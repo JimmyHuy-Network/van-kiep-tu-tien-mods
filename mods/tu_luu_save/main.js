@@ -1,0 +1,411 @@
+// Tự Lưu Save: cứ mỗi N năm trong game, xuất một bản save (.vkt, y như nút "Lưu tiến trình") vào bộ nhớ trình duyệt (IndexedDB).
+// Giữ N bản gần nhất (xoay vòng), có bảng để tải về / khôi phục / xóa. Không ghi đè save chính, không đổi luật game
+// (không dùng mod.patch / mod.modify → không khóa Tỉ thí).
+(window.tuTienMods ??= []).push({
+  id: 'tu_luu_save',
+  ready(tt, mod) {
+    const BAN = '0.1.1';
+    const ID = 'tu_luu_save';
+    const KCFG = 'mod:' + ID + ':cfg';
+    const KMOC = 'mod:' + ID + ':moc';
+    const MAC_DINH = { bat: true, chuKy: 1, giu: 20, bao: true, taiVe: false };
+    const CHU_KY = [1, 2, 5, 10, 20, 50, 100];
+
+    // ---------- cấu hình (localStorage) ----------
+    const docJ = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
+    const ghiJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { mod.log('không ghi được localStorage', e); } };
+    const CFG = Object.assign({}, MAC_DINH, docJ(KCFG, {}));
+    const luuCfg = () => ghiJ(KCFG, CFG);
+    const MOC = docJ(KMOC, {}); // seed → mốc (floor(năm / chu kỳ)) đã lưu gần nhất
+
+    // ---------- IndexedDB: 'meta' (danh sách nhẹ) + 'data' (chuỗi save) ----------
+    let dbP;
+    const db = () => dbP ??= new Promise((ok, loi) => {
+      const r = indexedDB.open('mod:' + ID, 1);
+      r.onupgradeneeded = () => {
+        const d = r.result;
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('data')) d.createObjectStore('data');
+      };
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => loi(r.error);
+    });
+    const yc = (r) => new Promise((ok, loi) => { r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error); });
+    const tx = async (stores, mode, fn) => {
+      const d = await db();
+      const t = d.transaction(stores, mode);
+      const xong = new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = () => loi(t.error); t.onabort = () => loi(t.error); });
+      const kq = await fn(t);
+      await xong;
+      return kq;
+    };
+    const dsBan = () => tx(['meta'], 'readonly', (t) => yc(t.objectStore('meta').getAll()))
+      .then((a) => a.sort((x, y) => y.luc - x.luc));
+    const layData = (id) => tx(['data'], 'readonly', (t) => yc(t.objectStore('data').get(id)));
+    const xoaBan = (ids) => tx(['meta', 'data'], 'readwrite', (t) => {
+      for (const id of ids) { t.objectStore('meta').delete(id); t.objectStore('data').delete(id); }
+    });
+
+    // ---------- tiện ích ----------
+    const G = () => tt.game;
+    const S = () => tt.state();
+    const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
+    const gio = (ms) => { const d = new Date(ms); const p = (x) => String(x).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+    const toast = (s) => { try { tt.ui.toast(s); } catch { /* */ } };
+    const tenTep = (m) => `van-kiep-tu-tien-kiep${m.kiep}-nam${m.nam}${m.loai === 'tay' ? '-tay' : m.loai === 'truoc' ? '-truoc-khoi-phuc' : '-tuluu'}.vkt`;
+
+    // Kiếp đang chơi lưu được không (giống điều kiện exportSave có gói run)
+    const lyDoKhongLuu = () => {
+      const s = S(); const r = s?.run;
+      if (!r) return 'chưa vào kiếp';
+      if (r.ketThuc) return 'kiếp đã kết thúc';
+      try { if (G().oneLifeActive) return 'kiếp Tuyệt Mệnh (game không cho nạp lại save)'; } catch { /* */ }
+      return '';
+    };
+    const dangBan = () => { const r = S()?.run; return !!(r && r.tran); }; // đang đánh: đợi đánh xong mới lưu
+
+    let dangGhi = false;
+    let veLai = () => {};
+
+    async function luu(loai) {
+      const ly = lyDoKhongLuu();
+      if (ly) { if (loai !== 'tu') toast('Tự Lưu Save: không lưu được, ' + ly); return null; }
+      if (dangGhi) return null;
+      dangGhi = true;
+      try {
+        const s = S(); const r = s.run;
+        const text = G().exportSave();
+        if (typeof text !== 'string' || !text.startsWith('VKTT')) throw new Error('exportSave trả về không phải save');
+        const m = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          luc: Date.now(),
+          loai, // 'tu' tự động · 'tay' bấm Lưu ngay · 'truoc' bản chụp trước khi khôi phục
+          seed: r.seed,
+          kiep: (s.meta?.kiep ?? 0) + 1,
+          nam: Math.floor(r.nam),
+          tuoi: Math.floor(r.nhanVat?.tuoi ?? 0),
+          ten: r.nhanVat?.ten ?? '',
+          size: text.length,
+        };
+        await tx(['meta', 'data'], 'readwrite', (t) => { t.objectStore('meta').put(m); t.objectStore('data').put(text, m.id); });
+        await xoayVong();
+        if (CFG.taiVe && loai === 'tu') taiTep(m, text);
+        if (CFG.bao || loai !== 'tu') toast(`Tự Lưu Save: đã lưu năm ${m.nam} (${kb(m.size)})`);
+        veLai();
+        return m;
+      } catch (e) {
+        mod.log('lưu lỗi', e);
+        toast('Tự Lưu Save: lưu lỗi — ' + (e?.message || e));
+        return null;
+      } finally { dangGhi = false; }
+    }
+
+    // Chỉ xoay vòng bản tự động; bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
+    async function xoayVong() {
+      const ds = (await dsBan()).filter((m) => m.loai === 'tu');
+      const giu = Math.max(1, Number(CFG.giu) || 1);
+      if (ds.length > giu) await xoaBan(ds.slice(giu).map((m) => m.id));
+    }
+
+    function taiTep(m, text) {
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/octet-stream' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = tenTep(m); a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 30000);
+    }
+
+    // ---------- theo dõi năm ----------
+    let choLuu = false;
+    let hen = 0;
+    function xet() {
+      if (!CFG.bat) return;
+      const r = S()?.run;
+      if (!r || r.ketThuc || typeof r.nam !== 'number') return;
+      const ck = Math.max(1, Number(CFG.chuKy) || 1);
+      const moc = Math.floor(Math.floor(r.nam) / ck);
+      const cu = MOC[r.seed];
+      if (cu === undefined || moc < cu) { MOC[r.seed] = moc; ghiJ(KMOC, MOC); return; } // lần đầu thấy kiếp / vừa nạp save cũ: chỉ đặt mốc
+      if (moc > cu) choLuu = true;
+      if (!choLuu || dangBan()) return;
+      if (hen) return; // đã hẹn (không dời hẹn, kẻo mod tự chạy đổi state liên tục làm hẹn trôi mãi)
+      hen = setTimeout(async () => { // đợi thao tác (bế quan, di chuyển) ghi xong rồi mới xuất
+        hen = 0;
+        const r2 = S()?.run;
+        if (!choLuu || !r2) return;
+        if (dangBan()) return; // đang đánh: lần đổi state sau sẽ hẹn lại
+        const m2 = Math.floor(Math.floor(r2.nam) / ck);
+        if (m2 <= (MOC[r2.seed] ?? -Infinity)) { choLuu = false; return; }
+        const kq = await luu('tu');
+        if (kq) { MOC[r2.seed] = m2; ghiJ(KMOC, MOC); choLuu = false; }
+      }, 1500);
+    }
+    tt.subscribe(() => { try { xet(); } catch (e) { mod.log('xet lỗi', e); } });
+    xet();
+
+    // ---------- khôi phục ----------
+    async function khoiPhuc(m) {
+      const ok = await tt.ui.confirm({
+        title: 'Khôi phục bản lưu',
+        text: `Nạp bản kiếp ${m.kiep}, năm ${m.nam}${m.ten ? ' (' + m.ten + ')' : ''}, lưu lúc ${gio(m.luc)}?\n` +
+          'Toàn bộ tiến trình hiện tại (kể cả điểm luân hồi, ký ức xuyên kiếp) sẽ bị thay bằng bản này. ' +
+          'Mod sẽ chụp một bản "trước khi khôi phục" để quay lại được.',
+        ok: 'Khôi phục',
+      });
+      if (!ok) return;
+      const text = await layData(m.id);
+      if (!text) { toast('Tự Lưu Save: bản này mất dữ liệu'); return; }
+      if (!lyDoKhongLuu()) await luu('truoc');
+      const loi = G().importSave(text);
+      if (loi) { toast('Tự Lưu Save: ' + loi); return; }
+      const r = S()?.run;
+      if (r) { MOC[r.seed] = Math.floor(Math.floor(r.nam) / Math.max(1, Number(CFG.chuKy) || 1)); ghiJ(KMOC, MOC); }
+      toast(`Tự Lưu Save: đã nạp năm ${m.nam}`);
+      veLai();
+    }
+
+    // ---------- bảng ----------
+    const o = mod.ui.addPanel({
+      id: 'bang',
+      title: 'Tự Lưu Save ' + BAN,
+      mount(el) {
+        const kit = tt.ui.kit;
+        const hop = document.createElement('div');
+        el.append(hop);
+        let song = true;
+        const hang = (...kids) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0'; d.append(...kids); return d; };
+        const chu = (s, css) => { const d = document.createElement('div'); d.textContent = s; if (css) d.style.cssText = css; return d; };
+
+        async function ve() {
+          if (!song) return;
+          hop.replaceChildren();
+          hop.append(kit.section({ title: 'Cài đặt' }));
+          hop.append(hang(kit.checkbox({ label: 'Bật tự lưu', checked: CFG.bat, onChange: (v) => { CFG.bat = v; luuCfg(); xet(); } })));
+          hop.append(hang(chu('Lưu mỗi'), kit.select({
+            options: CHU_KY.map((n) => ({ value: String(n), label: n + ' năm' })), value: String(CFG.chuKy),
+            onChange: (v) => { CFG.chuKy = Number(v); luuCfg(); for (const k in MOC) delete MOC[k]; ghiJ(KMOC, MOC); xet(); },
+          })));
+          hop.append(hang(chu('Giữ bản tự động gần nhất'), kit.input({
+            type: 'number', value: CFG.giu, min: 1, max: 200,
+            onChange: (v) => { const n = Math.max(1, Math.min(200, Math.floor(Number(v) || 1))); CFG.giu = n; luuCfg(); },
+            onEnter: () => xoayVong().then(ve),
+          })));
+          hop.append(hang(kit.checkbox({ label: 'Báo khi tự lưu', checked: CFG.bao, onChange: (v) => { CFG.bao = v; luuCfg(); } })));
+          hop.append(hang(kit.checkbox({ label: 'Đồng thời tải tệp .vkt về máy', hint: 'mỗi lần tự lưu, trình duyệt có thể hỏi cho phép tải nhiều tệp', checked: CFG.taiVe, onChange: (v) => { CFG.taiVe = v; luuCfg(); } })));
+          const ly = lyDoKhongLuu();
+          hop.append(hang(kit.button({ text: 'Lưu ngay', kind: 'chinh', disabled: !!ly, onClick: () => luu('tay') })));
+          const r = S()?.run;
+          if (ly) hop.append(chu('Không lưu được lúc này: ' + ly, 'opacity:.7;font-size:.9em'));
+          else if (r) {
+            const ck = Math.max(1, Number(CFG.chuKy) || 1);
+            const ke = (Math.floor(Math.floor(r.nam) / ck) + 1) * ck;
+            hop.append(chu(`Năm hiện tại ${Math.floor(r.nam)} · lần tự lưu kế: năm ${ke}${dangBan() ? ' (đợi đánh xong)' : ''}`, 'opacity:.75;font-size:.9em'));
+          }
+
+          let ds = [];
+          try { ds = await dsBan(); } catch (e) { hop.append(chu('Không mở được IndexedDB: ' + (e?.message || e), 'color:#c53030')); return; }
+          if (!song) return;
+          const tong = ds.reduce((a, m) => a + (m.size || 0), 0);
+          hop.append(kit.section({ title: `Bản đã lưu (${ds.length}, ${kb(tong)})` }));
+          if (navigator.storage?.estimate) {
+            navigator.storage.estimate().then((e) => { if (song && e?.quota) dung.textContent = `Trình duyệt cho phép ~${kb(e.quota)}, đang dùng ${kb(e.usage || 0)} (cả game).`; }).catch(() => {});
+          }
+          const dung = chu('', 'opacity:.7;font-size:.85em');
+          hop.append(dung);
+          if (!ds.length) { hop.append(kit.empty ? kit.empty({ text: 'Chưa có bản nào' }) : chu('Chưa có bản nào')); }
+          const NHAN = { tu: 'tự động', tay: 'bấm tay', truoc: 'trước khôi phục' };
+          const seedNay = r?.seed;
+          for (const m of ds) {
+            const tt1 = `Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${m.ten ? ' · ' + m.ten : ''}`;
+            const tt2 = `${NHAN[m.loai] || m.loai} · ${gio(m.luc)} · ${kb(m.size)}${m.seed !== seedNay ? ' · kiếp khác' : ''}`;
+            const k = document.createElement('div');
+            k.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:4px 0';
+            k.append(chu(tt1, 'font-weight:600'), chu(tt2, 'opacity:.75;font-size:.85em'));
+            k.append(hang(
+              kit.button({ text: 'Tải về', kind: 'nho', onClick: async () => { const t = await layData(m.id); if (t) taiTep(m, t); else toast('Bản này mất dữ liệu'); } }),
+              kit.button({ text: 'Khôi phục', kind: 'nho', onClick: () => khoiPhuc(m) }),
+              kit.button({ text: 'Xóa', kind: 'nho', onClick: async () => {
+                if (await tt.ui.confirm({ title: 'Xóa bản lưu', text: `Xóa bản kiếp ${m.kiep} năm ${m.nam}?`, ok: 'Xóa' })) { await xoaBan([m.id]); ve(); }
+              } }),
+            ));
+            hop.append(k);
+          }
+        }
+        veLai = () => { ve().catch((e) => mod.log('vẽ lỗi', e)); };
+        veLai();
+        return () => { song = false; veLai = () => {}; };
+      },
+    });
+    void o;
+
+    globalThis.__TLS_DO = async () => ({ ban: BAN, cfg: CFG, moc: MOC, ly: lyDoKhongLuu(), ds: await dsBan() });
+    mod.log('Tự Lưu Save ' + BAN + ' sẵn sàng');
+  },
+});
+/*@CAP_NHAT v1 · Kiểm bản mới từ GitHub. Khối này do tools/phat_hanh.py chép từ shared/cap-nhat.js: sửa ở shared/ rồi chạy lại tool, đừng sửa tay trong main.js.*/
+;(function (ID, VER, TEN) {
+  'use strict';
+  // Mỗi mod mang một bản khối này. Các bản cùng ghi danh vào window.__VKCN; sau vài giây, bản có số SNV cao nhất
+  // đứng ra kiểm một lần cho mọi mod (đọc versions.json trên GitHub) và hiện MỘT thẻ báo chung.
+  // Không tự cài âm thầm: chỉ cài khi người chơi bấm "Cập nhật". Tắt kiểm: màn Mods → mod → "Kiểm bản mới từ GitHub".
+  const SNV = 1;
+  const REPO = 'JimmyHuy-Network/van-kiep-tu-tien-mods';
+  const NHANH = 'main';
+  const R = window.__VKCN || (window.__VKCN = { mods: {}, impl: {} });
+  R.mods[ID] = { ver: VER, ten: TEN };
+  if (!R.impl[SNV]) R.impl[SNV] = taoBo;
+  if (!R.hen) R.hen = setTimeout(() => { try { const v = Math.max(...Object.keys(R.impl).map(Number)); R.bo = R.impl[v](); } catch (e) { console.warn('[cap-nhat]', e); } }, 8000);
+
+  function taoBo() {
+    const RAW = 'https://raw.githubusercontent.com/' + REPO + '/' + NHANH + '/';
+    const TRANG = 'https://github.com/' + REPO;
+    const LS_CFG = 'vkcn:cfg', LS_LAN = 'vkcn:lan', LS_DESAU = 'vkcn:desau';
+    const doc = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+    const ghi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } };
+    const cfg = () => Object.assign({ gio: 6 }, doc(LS_CFG, {}));
+    // Công tắc của từng mod nằm ở tùy chọn mod trong màn Mods (mod.yaml → options.kiem_ban_moi), game lưu ở 'tu-tien:mods'.
+    const batCho = (id) => { const o = (doc('tu-tien:mods', {}).options || {})[id] || {}; return o.kiem_ban_moi !== false; };
+    // So số bản theo từng cụm số: 4.6.3-tm3-2145 → [4,6,3,3,2145]; 0.10.0 > 0.9.0.
+    const so = (v) => (String(v || '').match(/\d+/g) || []).map(Number);
+    const hon = (a, b) => { const x = so(a), y = so(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d > 0; } return false; };
+    let DS = null; // versions.json lần đọc gần nhất
+
+    async function docDs() {
+      const r = await fetch(RAW + 'versions.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error('GitHub trả HTTP ' + r.status);
+      DS = await r.json();
+      return DS;
+    }
+
+    async function kiem(tay) {
+      ghi(LS_LAN, Date.now());
+      let ds;
+      try { ds = await docDs(); } catch (e) { if (tay) the([], 'Không đọc được danh sách bản mới: ' + (e.message || e)); return []; }
+      const desau = doc(LS_DESAU, {});
+      const moi = [];
+      for (const [id, m] of Object.entries(R.mods)) {
+        const xa = ds.mods && ds.mods[id];
+        if (!xa || !hon(xa.version, m.ver)) continue;
+        if (!tay && (!batCho(id) || desau[id] === xa.version)) continue;
+        moi.push({ id, cu: m.ver, ten: xa.ten || m.ten, xa });
+      }
+      if (moi.length || tay) the(moi, moi.length ? '' : 'Các mod đều đang ở bản mới nhất.');
+      return moi;
+    }
+
+    // ── kho mod của game: IndexedDB 'tu-tien-mods', bảng 'mods' (khóa id). Không tạo kho nếu chưa có. ──
+    const moKho = (ten, ban, nangCap) => new Promise((ok, no) => {
+      const rq = ban ? indexedDB.open(ten, ban) : indexedDB.open(ten);
+      let moiTao = false;
+      rq.onupgradeneeded = () => { if (nangCap) nangCap(rq.result); else { moiTao = true; try { rq.transaction.abort(); } catch (e) { /* bỏ qua */ } } };
+      rq.onsuccess = () => { if (moiTao) { rq.result.close(); no(new Error('chưa có kho ' + ten)); } else ok(rq.result); };
+      rq.onerror = () => no(rq.error || new Error('không mở được kho ' + ten));
+    });
+    const lam = (db, bang, che, f) => new Promise((ok, no) => {
+      const tx = db.transaction(bang, che); let kq; const q = f(tx.objectStore(bang));
+      if (q) q.onsuccess = () => { kq = q.result; };
+      tx.oncomplete = () => ok(kq); tx.onerror = () => no(tx.error); tx.onabort = () => no(tx.error || new Error('giao dịch bị hủy'));
+    });
+    const khoGame = async () => { const db = await moKho('tu-tien-mods'); if (!db.objectStoreNames.contains('mods')) { db.close(); throw new Error('chưa có kho mod của game'); } return db; };
+    const khoRieng = () => moKho('vkcn', 1, (db) => db.createObjectStore('truoc', { keyPath: 'id' }));
+    const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+    async function capNhat(id) {
+      const ds = DS || await docDs();
+      const xa = ds.mods && ds.mods[id];
+      if (!xa) throw new Error('không thấy ' + id + ' trong versions.json');
+      const kho = await khoGame();
+      let cu;
+      try { cu = await lam(kho, 'mods', 'readonly', (s) => s.get(id)); } finally { kho.close(); }
+      if (!cu) throw new Error('Mod này không nằm trong kho mod của game (chạy từ thư mục app hoặc userscript). Tải zip ở GitHub rồi thay tay.');
+      // Tải từng file của bản mới, đối chiếu sha256 với versions.json (GitHub giữ bộ nhớ đệm ~5 phút: lệch thì thử lại sau).
+      const files = {};
+      for (const [duong, sha] of Object.entries(xa.files || {})) {
+        const r = await fetch(RAW + 'mods/' + id + '/' + duong + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!r.ok) throw new Error('Tải ' + duong + ' lỗi HTTP ' + r.status);
+        const buf = await r.arrayBuffer();
+        if (hex(await crypto.subtle.digest('SHA-256', buf)) !== sha) throw new Error('GitHub chưa đồng bộ xong ' + duong + ' (bộ nhớ đệm vài phút). Thử lại sau ít phút.');
+        files[duong] = buf;
+      }
+      if (!files['main.js'] || !files['mod.yaml']) throw new Error('bản mới thiếu main.js hoặc mod.yaml');
+      const yaml = new TextDecoder().decode(files['mod.yaml']);
+      if (!new RegExp('^id:\\s*' + id + '\\s*$', 'm').test(yaml)) throw new Error('mod.yaml bản mới không đúng id ' + id);
+      if (((yaml.match(/^version:\s*(.+?)\s*$/m) || [])[1] || '').replace(/^["']|["']$/g, '') !== xa.version) throw new Error('mod.yaml bản mới không khớp số bản ' + xa.version);
+      try { new Function(new TextDecoder().decode(files['main.js'])); } // chỉ dịch thử, không chạy
+      catch (e) { if (e instanceof SyntaxError) throw new Error('Bản mới lỗi cú pháp, giữ bản cũ: ' + e.message); }
+      // Giữ bản đang cài để quay về được.
+      const rieng = await khoRieng();
+      try { await lam(rieng, 'truoc', 'readwrite', (s) => s.put(Object.assign({}, cu, { truocKhi: xa.version, luuLuc: Date.now() }))); } finally { rieng.close(); }
+      // Ghi bản mới như game cài từ link: file chữ lưu ArrayBuffer; nguồn 'url' trỏ zip cố định để nút "Kiểm bản mới" của game cũng dùng được.
+      const url = RAW + (xa.zip || ('dist/' + id + '.zip'));
+      const ten = ((yaml.match(/^name:\s*(.+?)\s*$/m) || [])[1] || cu.name || id).replace(/^["']|["']$/g, '');
+      const moi = Object.assign({}, cu, { name: ten, version: xa.version, files, source: 'url', url, label: url, updatedAt: Date.now() });
+      const kho2 = await khoGame();
+      try { await lam(kho2, 'mods', 'readwrite', (s) => s.put(moi)); } finally { kho2.close(); }
+      try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: 'mod-changed', id }); } catch (e) { /* bỏ qua */ }
+      return xa.version;
+    }
+
+    async function quayVe(id) {
+      const rieng = await khoRieng();
+      let cu;
+      try { cu = await lam(rieng, 'truoc', 'readonly', (s) => s.get(id)); } finally { rieng.close(); }
+      if (!cu) throw new Error('chưa có bản trước của ' + id);
+      const rec = Object.assign({}, cu, { updatedAt: Date.now() }); delete rec.truocKhi; delete rec.luuLuc;
+      const kho = await khoGame();
+      try { await lam(kho, 'mods', 'readwrite', (s) => s.put(rec)); } finally { kho.close(); }
+      try { navigator.serviceWorker && navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage({ type: 'mod-changed', id }); } catch (e) { /* bỏ qua */ }
+      return rec.version;
+    }
+
+    // ── thẻ báo (góc dưới trái) ──
+    function el(tag, css, text) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; }
+    function nut(chu, f, chinh) {
+      const b = el('button', 'margin:4px 6px 0 0;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:13px;border:1px solid ' + (chinh ? '#7a1f1a;background:#a8322a;color:#fff;font-weight:700' : '#8a7a5a;background:#f6efe0;color:#3a2e1e'), chu);
+      b.onclick = f; return b;
+    }
+    function the(moi, thongBao) {
+      const cu = document.getElementById('vkcn-the'); if (cu) cu.remove();
+      const hop = el('div', 'position:fixed;left:12px;bottom:12px;z-index:2147483000;max-width:360px;background:#fbf6ea;color:#2b2418;border:1px solid #8a7a5a;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.35);padding:10px 12px;font:13px/1.45 system-ui,sans-serif');
+      hop.id = 'vkcn-the';
+      hop.append(el('div', 'font-weight:700;margin-bottom:4px', moi.length ? '🔔 Có bản mod mới' : '🔔 Kiểm bản mod'));
+      if (thongBao) hop.append(el('div', '', thongBao));
+      for (const m of moi) {
+        const dong = el('div', 'border-top:1px dashed #c8b98f;margin-top:6px;padding-top:6px');
+        dong.append(el('div', 'font-weight:600', m.ten + ': ' + m.cu + ' → ' + m.xa.version));
+        if (m.xa.ghiChu) dong.append(el('div', 'opacity:.85;white-space:pre-line', String(m.xa.ghiChu).slice(0, 400)));
+        const kq = el('div', 'margin-top:2px;color:#7a1f1a');
+        dong.append(
+          nut('⬇ Cập nhật', async (ev) => {
+            ev.target.disabled = true; kq.textContent = 'Đang tải…';
+            try {
+              const v = await capNhat(m.id);
+              kq.textContent = 'Đã cài ' + v + '. Tải lại trang (F5) để chạy bản mới.';
+              kq.append(' ', nut('Tải lại ngay', () => location.reload(), true));
+            } catch (e) { kq.textContent = String((e && e.message) || e); ev.target.disabled = false; }
+          }, true),
+          nut('Để sau', () => { const d = doc(LS_DESAU, {}); d[m.id] = m.xa.version; ghi(LS_DESAU, d); dong.remove(); if (!hop.querySelector('button[data-c]')) hop.remove(); }),
+          kq);
+        dong.querySelector('button').dataset.c = '1';
+        hop.append(dong);
+      }
+      const chan = el('div', 'margin-top:8px;font-size:12px;opacity:.8');
+      const a = el('a', 'color:#7a4a1a', 'Xem trên GitHub'); a.href = TRANG + '/releases'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      chan.append(a, el('span', '', ' · Tắt kiểm: màn Mods → mod → "Kiểm bản mới từ GitHub".'));
+      hop.append(chan, nut('Đóng', () => hop.remove()));
+      (document.body || document.documentElement).append(hop);
+    }
+
+    // ── lịch kiểm: lúc mở game (nếu đã quá N giờ từ lần trước), rồi mỗi 30 phút xem đã tới hạn chưa ──
+    const toiHan = () => Date.now() - (Number(doc(LS_LAN, 0)) || 0) >= cfg().gio * 3600e3;
+    const coModBat = () => Object.keys(R.mods).some(batCho);
+    const thu = () => { if (coModBat() && toiHan()) kiem(false).catch((e) => console.warn('[cap-nhat]', e)); };
+    thu();
+    setInterval(thu, 30 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) thu(); });
+    const api = { kiem: () => kiem(true), capNhat, quayVe, cfg: (o) => (o ? ghi(LS_CFG, Object.assign(cfg(), o)) : cfg()), mods: R.mods };
+    Object.assign(R, api);
+    return api;
+  }
+})("tu_luu_save", "0.1.1", "Tự Lưu Save");
+/*@HET CAP_NHAT*/

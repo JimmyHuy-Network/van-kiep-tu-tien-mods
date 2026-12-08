@@ -1,0 +1,3 @@
+# Giữ nguyên byte từng tệp mod (CRLF / LF): mod tự cập nhật đối chiếu sha256 với versions.json.
+mods/** -text
+*.zip binary

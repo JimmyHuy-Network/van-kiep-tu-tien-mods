@@ -1,0 +1,18 @@
+# Mod riêng của Huy: chỉnh hệ số rơi đồ, cống hiến, linh thạch.
+id: dieu_chinh_thu_hoach
+name: Điều Chỉnh Thu Hoạch
+version: 0.3.2
+api_version: 1
+game_version: "0.3.2"
+author: Huy
+description: |
+  Nhân hệ số cho tỉ lệ rơi đồ, cống hiến, linh thạch và tu vi nhận được (mặc định ×1, tối đa ×10). Có công tắc tắt toàn bộ.
+  Dùng mod.patch của game, không sửa file save. Bán đồ, nộp đồ, quyên không bị nhân.
+  Mod ĐỔI LUẬT: game khóa Tỉ thí khi mod đang bật.
+options:
+  - key: kiem_ban_moi
+    label: Kiểm bản mới từ GitHub
+    hint: Vài giờ một lần đọc danh sách bản trên github.com/JimmyHuy-Network/van-kiep-tu-tien-mods. Có bản mới thì hiện thẻ báo, chỉ cài khi bấm Cập nhật.
+    type: bool
+    default: true
+script: main.js

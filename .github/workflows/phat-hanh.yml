@@ -1,0 +1,37 @@
+name: Phát hành
+on:
+  push:
+    branches: [main]
+    paths: ['versions.json', 'mods/**', 'shared/**', 'tools/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  phat-hanh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Kiểm versions.json khớp mã nguồn
+        run: python tools/phat_hanh.py --kiem
+      - name: Tạo Release cho bản chưa có tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, os, shutil, subprocess
+          ds = json.load(open('versions.json', encoding='utf-8'))
+          for id_, m in ds['mods'].items():
+              tag = m['tag']
+              if subprocess.run(['gh', 'release', 'view', tag], capture_output=True).returncode == 0:
+                  print('có rồi', tag); continue
+              os.makedirs('release', exist_ok=True)
+              asset = os.path.join('release', m['release'])
+              shutil.copyfile(m['zip'], asset)
+              note = (m.get('ghiChu') or '').strip() or 'Bản ' + m['version']
+              note += '\n\nCài: trong game mở Mods → Cài từ link, dán\n`https://raw.githubusercontent.com/%s/main/%s`\n(hoặc tải tệp zip bên dưới rồi Cài từ tệp).' % (ds['repo'], m['zip'])
+              subprocess.run(['gh', 'release', 'create', tag, asset, '--target', os.environ.get('GITHUB_SHA', 'main'),
+                              '--title', '%s %s' % (m['ten'], m['version']), '--notes', note], check=True)
+              print('đã tạo', tag)
+          PY

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "repo": "JimmyHuy-Network/van-kiep-tu-tien-mods",
+  "game": "0.3.2",
+  "mods": {
+    "dieu_chinh_thu_hoach": {
+      "ten": "Điều Chỉnh Thu Hoạch",
+      "version": "0.3.2",
+      "ngay": "2026-12-08",
+      "ghiChu": "Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.3.1.",
+      "zip": "dist/dieu_chinh_thu_hoach.zip",
+      "release": "Dieu-Chinh-Thu-Hoach-0.3.2.zip",
+      "tag": "dieu_chinh_thu_hoach-v0.3.2",
+      "files": {
+        "main.js": "db3fd0f4f23016a2d894994d8ad0fbc5e8722d04c9ba6aff47ba8ce4701c0e52",
+        "mod.yaml": "8eedda080a5c110e1f5c3bd607ee54a0b066357236a749b90cfbeeb2212dd773"
+      }
+    },
+    "ho_tro_tan_thu_tm": {
+      "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
+      "version": "4.6.3-tm3-2200",
+      "ngay": "2026-12-08",
+      "ghiChu": "Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên tm3-2145.",
+      "zip": "dist/ho_tro_tan_thu_tm.zip",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm3-2200.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm3-2200",
+      "files": {
+        "main.js": "8c2ad87b6e7d6972521455266bbda8d3fcc4c5ff9c78ace47cc9561c0e0bbf58",
+        "mod.yaml": "175a2e80b5d7d1d51dd18df6f15308ba8d76c0edd9b1f4ab399a9c25940c0308"
+      }
+    },
+    "ma_tu_chi_nam": {
+      "ten": "Ma Tu Chỉ Nam",
+      "version": "0.9.1",
+      "ngay": "2026-12-08",
+      "ghiChu": "Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.9.0.",
+      "zip": "dist/ma_tu_chi_nam.zip",
+      "release": "Ma-Tu-Chi-Nam-0.9.1.zip",
+      "tag": "ma_tu_chi_nam-v0.9.1",
+      "files": {
+        "main.js": "4d911fc15a2bdfa10693ea2fefb3ddcd370ca39a14f9fd11bb89ae0a01917db5",
+        "mod.yaml": "2037b01f18b9bff36726511c1ce509ffd7ae73d70645f874faf3ee9eaf31b4fd"
+      }
+    },
+    "tu_luu_save": {
+      "ten": "Tự Lưu Save",
+      "version": "0.1.1",
+      "ngay": "2026-12-08",
+      "ghiChu": "Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.1.0.",
+      "zip": "dist/tu_luu_save.zip",
+      "release": "Tu-Luu-Save-0.1.1.zip",
+      "tag": "tu_luu_save-v0.1.1",
+      "files": {
+        "main.js": "e52b4b164efd4f48ecec92a5dedcae7dc1a1b1b72c7a20ee9351686ad053a4fd",
+        "mod.yaml": "a935e0cdb4c72887d9c1d09a76e23cf466b8e4d8ee8d0163566b9ce461c92232"
+      }
+    }
+  }
+}

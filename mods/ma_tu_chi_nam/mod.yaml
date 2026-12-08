@@ -1,0 +1,17 @@
+# Mod riêng của Huy: hướng dẫn đi đường ma tu theo tư chất nhân vật.
+id: ma_tu_chi_nam
+name: Ma Tu Chỉ Nam
+version: 0.9.1
+api_version: 1
+game_version: "0.3.2"
+author: Huy
+description: |
+  Gợi ý đường ma tu tốt nhất theo linh căn, thể chất, chỉ số và cảnh giới hiện tại: xếp hạng 5 phái tà, món nên tìm, tỉ lệ ô tà so với ngưỡng 33%, đồ liễm tức, cảnh báo mang đồ ma về sơn môn chính đạo. Tô nổi bật món hợp ma tu trong túi, tiệm, kinh mạch, sự kiện. Gợi ý mua công pháp ở Tàng kinh các (mục tiêu lâu dài và bàn đạp tạm thời). Gợi ý tông ma đạo hợp tư chất.
+  Chỉ đọc và gợi ý: không sửa chỉ số, không thêm bớt đồ, không gửi dữ liệu đi (chỉ đọc danh sách bản mới trên GitHub, tắt được).
+options:
+  - key: kiem_ban_moi
+    label: Kiểm bản mới từ GitHub
+    hint: Vài giờ một lần đọc danh sách bản trên github.com/JimmyHuy-Network/van-kiep-tu-tien-mods. Có bản mới thì hiện thẻ báo, chỉ cài khi bấm Cập nhật.
+    type: bool
+    default: true
+script: main.js

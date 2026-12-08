@@ -1,0 +1,11 @@
+# Không đưa lên repo: save game, dữ liệu cá nhân, bản game, dữ liệu wiki thô
+*.vkt
+*.vkt.*
+saves/
+release/
+wiki-data/
+index-*.js
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db
