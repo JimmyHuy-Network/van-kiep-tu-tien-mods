@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1300';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1315';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -1693,9 +1693,18 @@
     b.onclick = (e) => { e.stopPropagation(); if (BAN.on && Date.now() - BAN.t0 > 180000) BAN.on = false; if (BAN.on) return; if (Date.now() < BAN_HOI) { BAN_HOI = 0; banStart('tay'); } else { BAN_HOI = Date.now() + 4000; setTimeout(banNutVe, 4100); } banNutVe(); };
     t.parentNode.insertBefore(b, t); BAN_NUT = b; banNutVe(); }
   /* gốc 4.9: bế quan bằng đúng bảng Bế quan của game (dưỡng thương hoặc đổi lịch luyện ra tu vi) */
+  /* tm4-1315 (Huy): bế quan không được ăn vào hạn việc đang nhận / tông giao. Trả về số năm tối đa còn bế quan được (null = không vướng hạn) và việc gấp nhất */
+  function bqHan() { const r = runNow(); const ctx = ctxNow(); if (!r || !ctx) return null; let cap = null, ten = '';
+    const dat = (v, t) => { if (cap === null || v < cap) { cap = v; ten = t; } };
+    for (const v of r.viecNhan || []) { const h = Number(v && v.hetHanNam); if (!(h > r.nam)) continue; const y = v.slot ? travelY(ctx, v.slot) : 0; dat(h - r.nam - (y === null ? 0 : y) - 0.1, tmClean(v.ten || 'việc đang nhận')); }   /* còn hạn − đường đi − 1 tháng dự phòng */
+    const du = tmDuty(r); const sm = r.tongMon?.slot; if (du && Number(du.deadline) > r.nam && !(du.kind === 'guard' && r.viTri === sm)) {   /* trấn thủ mà đang ở sơn môn thì bế quan chính là làm việc */
+      const y = sm ? travelY(ctx, sm) : 0; const lam = du.kind === 'guard' ? Math.max(0, (Number(du.need) || 0) - (Number(du.done) || 0)) : 0.25; dat(Number(du.deadline) - r.nam - (y === null ? 0 : y) - lam - 0.1, 'tông giao: ' + (DUTY_TEN[du.kind] || du.kind)); }
+    return cap === null ? null : { y: cap, ten }; }
   function beQuanTho(y, why) { const g = G(); const nv = runNow().nhanVat; if (typeof g.chuanBiBeQuan !== 'function' || typeof g.beQuan !== 'function' || typeof g.nhapDinh !== 'function') return false;
     const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null); if (max && max - nv.tuoi - y < Math.max(Number(CFG.san.thoMin) || 0, 1)) { alog('⏳ Không bế quan (' + why + '): thọ không đủ.'); return false; }
     const cb = safe(() => g.chuanBiBeQuan({ nam: y, dan: [] }).cb, null); if (!cb || cb.chan) { alog('🧘 Không bế quan được ở đây' + (cb && cb.chan ? ': ' + String(cb.chan).replace(/[-]/g, '') : '') + '.'); return false; }
+    { const H = safe(bqHan, null); if (H && H.y < y) { if (H.y < 1 / 12) { if (AUTO.bqHanBao !== H.ten + '|' + Math.floor(runNow().nam * 12)) { AUTO.bqHanBao = H.ten + '|' + Math.floor(runNow().nam * 12); alog('🧘 Không bế quan (' + why + '): ' + H.ten + ' sắp hết hạn.'); } return false; }
+      alog('🧘 Bế quan ngắn lại còn ' + yrs(H.y) + ' cho kịp hạn ' + H.ten + '.'); y = H.y; } }   /* tm4-1315 (Huy) */
     const yy = Math.min(y, Number(cb.namToiDa) || y); if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }
     const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') safe(() => g.nhapDinh(null)); return true; }, false);
     if (!ok) { safe(() => { const a = runNow().active; if (a && (a.id === 'ev.be_quan' || a.waiting?.kind === 'be_quan')) g.closeEncounter(); }); return false; }
@@ -5890,5 +5899,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1300", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1315", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
