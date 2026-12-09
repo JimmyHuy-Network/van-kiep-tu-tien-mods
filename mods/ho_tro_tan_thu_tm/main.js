@@ -80,7 +80,7 @@ if (!CFG.san.san464) { CFG.san.san464 = 1; CFG.san.mau = { an_toan: true, ngang_
 if ((CFG.sanVer || 1) < 2) { CFG.san.dungDotPha = false; CFG.sanVer = 2; }
 if (!CFG.san.khongToc) CFG.san.khongToc = 'bo_qua';
 CFG.san.ht = Object.assign({ bat: true, hai: true, dao: false, thanThuc: true, amKhi: false }, CFG.san.ht || {});
-const saveCfg = () => lsSet('cfg', CFG);
+const saveCfg = () => { if (globalThis.__HTT_RESET) return; lsSet('cfg', CFG); };
 const FNMAP = {}; const CPX = {};
 const doLai = (k) => { if (typeof k !== 'string' || !TT || !TT.core) return undefined; const key = '*.' + k; if (key in FNMAP) return FNMAP[key] ? FNMAP[key].v : undefined;
 let hit = null; const ix = TT.core.index; if (ix && ix[k] !== undefined) hit = { v: ix[k], m: 'index' };
@@ -1435,13 +1435,14 @@ const capText = () => { const m = CFG.san.capMode; if (m === 'tat') return 'khô
 if (m === 'tay') { const a = Number(CFG.san.capTu ?? 0); const b = Number(CFG.san.capDen ?? 0); return realmName(Math.min(a, b), 0).replace(/ Sơ kỳ$/, '') + ' → ' + realmName(Math.max(a, b), 0).replace(/ Sơ kỳ$/, ''); }
 return m === 'san' ? 'không yếu hơn quá 1 đại cảnh' : m === 'toi' ? 'quanh cảnh giới tôi ±1' : 'không giới hạn'; };
 const maNiem = (ctx) => safe(() => { const nv = ctx.run.nhanVat; if (fn('character/path', 'pathOf')(nv) !== 'ta') return null; const f = fn('character/path', 'controlCap'); const tr = f ? Math.round(f(nv, ctx.content)) : null; return { tm: Math.round(Number((nv.chiSo || {}).tam_ma) || 0), tran: Number.isFinite(tr) ? tr : null }; }, null);
-const newStat = () => ({ thang: 0, thua: 0, chay: 0, dichChay: 0, xuTri: 0, lan: 0, tuVi: 0, lt: 0, nam: 0, ms: 0, duoc: {}, mat: {}, last: null });
+const newStat = () => ({ ch: 0, viec: 0, t0: Date.now(), tlr0: tlrThem(), thang: 0, thua: 0, chay: 0, dichChay: 0, xuTri: 0, lan: 0, tuVi: 0, lt: 0, nam: 0, ms: 0, duoc: {}, mat: {}, last: null });
 const bagOf = (nv) => { const o = {}; for (const src of [nv.tuiDo, nv.choCat]) for (const [k, n] of Object.entries(src || {})) o[k] = (o[k] || 0) + Math.floor(Number(n) || 0); return o; };
 function trackStat() { const r = runNow(); const S2 = AUTO.st; if (!r || !S2) return; const nv = r.nhanVat;
-const now = { tv: Number(nv.tuVi) || 0, lt: Number(nv.linhThach) || 0, nam: Number(r.nam) || 0, t: Date.now(), bag: bagOf(nv), cs: { ...(nv.chiSo || {}), tho: Number(nv.tuoi) || 0, thuong_the: Number(nv.thuongThe) || 0 } }; const L = S2.last;
+const now = { ch: Number(nv.congHien) || 0, vn: (r.viecNhan || []).map((x) => x && x.id).filter(Boolean), tv: Number(nv.tuVi) || 0, lt: Number(nv.linhThach) || 0, nam: Number(r.nam) || 0, t: Date.now(), bag: bagOf(nv), cs: { ...(nv.chiSo || {}), tho: Number(nv.tuoi) || 0, thuong_the: Number(nv.thuongThe) || 0 } }; const L = S2.last;
 if (L && L.cs) { S2.cs = S2.cs || {}; for (const k of Object.keys(now.cs)) { const d = (Number(now.cs[k]) || 0) - (Number(L.cs[k]) || 0); if (d && k !== 'tho') S2.cs[k] = (S2.cs[k] || 0) + d; }
 const dk = (Number(now.cs.khi_van) || 0) - (Number(L.cs.khi_van) || 0); if (dk < 0 && AUTO.on && CFG.san.dungKhiVan !== false && !(AUTO.bypass || {}).dungKhiVan) { S2.last = now; autoStop('Khí vận bị trừ ' + num(-dk) + ' (theo cài đặt "Khí vận giảm thì dừng").', false, 'dungKhiVan'); return; } }
-if (L) { if (now.tv > L.tv) S2.tuVi += now.tv - L.tv; S2.lt += now.lt - L.lt; if (now.nam > L.nam) S2.nam += now.nam - L.nam; S2.ms += Math.min(5000, now.t - L.t);
+if (L && Array.isArray(L.vn)) { const conV = new Set(now.vn); for (const id of L.vn) if (!conV.has(id)) S2.viec = (S2.viec || 0) + 1; }
+if (L) { S2.ch = (S2.ch || 0) + (now.ch - (L.ch ?? now.ch)); if (now.tv > L.tv) S2.tuVi += now.tv - L.tv; S2.lt += now.lt - L.lt; if (now.nam > L.nam) S2.nam += now.nam - L.nam; S2.ms += Math.min(5000, now.t - L.t);
 for (const k of new Set([...Object.keys(now.bag), ...Object.keys(L.bag)])) { const d = (now.bag[k] || 0) - (L.bag[k] || 0); if (d > 0) { S2.duoc[k] = (S2.duoc[k] || 0) + d; const ng = AUTO.nguon || 'Đường đi, sự kiện'; S2.nguon = S2.nguon || {}; const m0 = S2.nguon[ng] = S2.nguon[ng] || {}; m0[k] = (m0[k] || 0) + d; } else if (d < 0) S2.mat[k] = (S2.mat[k] || 0) - d; } }
 if (L && AUTO.nguon && Object.keys(now.bag).some((k) => (now.bag[k] || 0) > (L.bag[k] || 0))) AUTO.nguon = null;
 S2.last = now; }
@@ -1460,6 +1461,7 @@ o('Thắng', s2.thang, 'Số trận thắng: đếm theo kết quả trận củ
 o('Tu vi', '+' + num(Math.round(s2.tuVi)), 'Tu vi tăng thêm lúc mod săn. Đúng lúc lên bậc nhỏ, game trừ tu vi để lên bậc nên phần đó có thể không tính hết.');
 o('Linh thạch', (s2.lt >= 0 ? '+' : '') + num(Math.round(s2.lt)), 'Linh thạch chênh lệch lúc mod săn: nhặt được trừ đi phần ném khi bỏ chạy.');
 o('Năm game', num(s2.nam, 1), 'Số năm trong game đã trôi khi mod săn (lần dấu, đi đường, đánh trận).');
+safe(() => huyStatThem(box, o, s2));
 box.append(g3);
 const list = (m) => Object.entries(m).sort((p, q) => q[1] - p[1]).slice(0, 10).map(([id, n]) => itemName(ctx, id) + ' ×' + n).join(', ');
 if (full && Object.keys(s2.duoc).length) box.append(el('div', S.txt, '🎁 Nhặt được: ' + list(s2.duoc) + (Object.keys(s2.duoc).length > 10 ? '…' : '')));
@@ -1652,7 +1654,7 @@ if (r.realmTrip) { AUTO.choTrip = true; toast('Đang ở trong bí cảnh: ra kh
 if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; } AUTO.bypass = AUTO.bypass || {}; AUTO.skipEnemy = AUTO.skipEnemy || {}; AUTO.htDone = AUTO.htDone || {}; AUTO.warnFull = false; AUTO.ht = null; AUTO.choTrip = false;
 if (!Object.values(CFG.san.mau).some(Boolean)) { toast('Hãy chọn ít nhất một màu được đánh.'); return; }
 AUTO.on = true; AUTO.n = 0; AUTO.why = ''; if (!tiep || !AUTO.origin) { AUTO.tired = {}; AUTO.origin = r.viTri; } AUTO.startYear = r.nam; AUTO.base = null;
-if (!AUTO.st) AUTO.st = newStat(); AUTO.st.last = null; AUTO.st.lan++; safe(trackStat); AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : AUTO.mode === 'cd' ? '▶ Bắt đầu đi cơ duyên. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.'); autoBadge(); autoTick();
+AUTO.stM = AUTO.stM || {}; if (!tiep || !AUTO.stM[AUTO.mode]) AUTO.stM[AUTO.mode] = newStat(); AUTO.st = AUTO.stM[AUTO.mode]; AUTO.st.last = null; AUTO.st.lan++; safe(trackStat); AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : AUTO.mode === 'cd' ? '▶ Bắt đầu đi cơ duyên. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.'); autoBadge(); autoTick();
 }
 const allowed = (lv) => !!(lv && CFG.san.mau[lv]);
 function autoTick() {
@@ -2171,7 +2173,7 @@ setTimeout(() => { let ch = false; for (const x of L) if (!x.seen && notiShow(x)
 nk(a, ctx, again) {
 a.append(section('td_nk', '📜 Nhật ký săn', (b) => {
 const sb = statBox(ctx, true); if (sb) b.append(sb);
-if (AUTO.st || AUTO.log.length) b.append(row(btn('🗑 Xoá nhật ký và bộ đếm', () => { AUTO.log = []; AUTO.st = AUTO.on ? newStat() : null; if (AUTO.st) AUTO.st.lan = 1; act('xoá nhật ký săn'); again(); }, 'nut-phu')));
+if (AUTO.st || AUTO.log.length) b.append(row(btn('🗑 Xoá nhật ký và bộ đếm', () => { AUTO.log = []; AUTO.stM = {}; AUTO.st = AUTO.on ? newStat() : null; if (AUTO.st) AUTO.stM[AUTO.mode] = AUTO.st; if (AUTO.st) AUTO.st.lan = 1; act('xoá nhật ký săn'); again(); }, 'nut-phu')));
 if (!AUTO.log.length) { b.append(el('div', S.sub, 'Chưa săn con nào. Bấm Chạy tự săn để bắt đầu.')); return; }
 for (const x of AUTO.log) b.append(el('div', S.txt + ';border-bottom:1px dotted var(--vien-hud);padding:3px 0', 'năm ' + Math.floor(x.nam) + ' · ' + x.t));
 }, false, AUTO.log.length ? AUTO.log.length + ' dòng · bộ đếm' : 'Chưa săn con nào'));
@@ -2857,7 +2859,8 @@ const keep = { winPos: CFG.winPos, fabPos: CFG.fabPos }; Object.assign(CFG, o.cf
 const off = Object.entries(DISABLED); if (off.length) b.append(el('div', S.txt + ';color:' + MUC.do, '🔒 Đang tạm tắt: ' + off.map(([k]) => k).join(', ')));
 b.append(batTat('Kèm file save vào file báo lỗi', () => CFG.loiKemSave !== false, (v) => { CFG.loiKemSave = v; }, tip4('Người sửa mở đúng tình huống lỗi.', 'kèm save.', 'chỉ gửi máy, phiên bản, lỗi.', 'Bật')));
 b.append(el('div', S.sub, 'Xuất / Nhập: mang cài đặt sang máy khác. Báo lỗi nằm ở ô đầu Cài đặt.'));
-}, false, 'Xuất · Nhập mã cài đặt'));
+safe(() => huyResetNut(b));
+}, false, 'Xuất · Nhập mã cài đặt · Đặt lại mọi cài đặt'));
 if (DEV_MO) a.append(section('gt_dev', '🛠 Dành cho người làm mod', (b) => {   /* 4.6.5: chỉ hiện khi đã mở khóa */
 b.append(el('div', S.txt + ';color:' + MUC.do, '⚠ Chỉ dành cho người làm mod. Người chơi không cần mở; mở cũng không đổi gì trong game.'));
 b.append(el('div', S.txt, 'Các nút dưới lấy dữ liệu game để người làm mod cập nhật mod khi game đổi. Người chơi không cần bấm, bấm cũng không thay đổi gì trong game.'));
@@ -4329,6 +4332,7 @@ a.append(section('td_tm', '🏯 Tự Tông Vụ', (b) => {
   if (du && AUTO.tm && AUTO.tm.giaoLyDo) st.append(el('div', S.sub + ';color:#b8322a', AUTO.tm.giaoLyDo));
   for (const v of tmViec(r).slice(0, 3)) st.append(line('🎯 Đang nhận: ' + tmClean(v.ten) + ' · ' + placeName(ctx, v.slot) + ' · hạn còn ' + yrs((Number(v.hetHanNam) || 0) - r.nam), null));
   if (AUTO.tm && AUTO.mode === 'tong') { const d = (Number(r.nhanVat.congHien) || 0) - AUTO.tm.ch0; st.append(el('div', S.sub, 'Cống hiến lượt này: ' + (d >= 0 ? '+' : '') + num(d) + ' · công tích ' + num(tv.congTich ?? 0))); }
+  { const sb = safe(() => huyStatBox(ctx, 'tong'), null); if (sb) st.append(sb); }
   if (AUTO.mode === 'tong') for (const e of (AUTO.log || []).slice(0, 3)) { const t = String(e.t || ''); st.append(el('div', S.sub + (/^(⏹|💀|⚠|✋)|Lỗi|lỗi/.test(t) ? ';color:#b8322a' : ''), t.slice(0, 90))); }
   b.append(st);
   const bt = (label, k, tip) => batTat(label, () => !!CFG.tm[k], (v) => { CFG.tm[k] = v; }, tip);
@@ -4584,6 +4588,7 @@ a.append(section('td_cdh', '🌟 Tự Cơ Duyên', (b) => {
   const big = dang || cho ? btn(cho ? '⏸ Chờ bạn · Dừng' : '⏹ DỪNG CƠ DUYÊN', () => { autoStop('Đạo hữu bấm Dừng.', true); again(); }, 'nut-chinh')
     : btn('▶ CHẠY TỰ CƠ DUYÊN', () => { if (AUTO.on) autoStop('Đạo hữu bấm Dừng.', true); autoStart(false, 'cd'); again(); }, 'nut-chinh');
   big.style.cssText += ';width:100%;min-height:48px;' + F(17); st.prepend(big);
+  { const sb = safe(() => huyStatBox(ctx, 'cd'), null); if (sb) st.append(sb); }
   if (AUTO.mode === 'cd') for (const e of (AUTO.log || []).slice(0, 3)) { const t = String(e.t || ''); st.append(el('div', S.sub + (/^(⏹|💀|⚠|✋)|Lỗi|lỗi/.test(t) ? ';color:#b8322a' : ''), t.slice(0, 90))); }
   b.append(st);
   const L = safe(() => cdDanhSach(ctx), []) || [];
@@ -4642,6 +4647,36 @@ if (tenThay.length) { R0.tmTen = R0.tmTen || []; g0.append(nhom('Tên tông (t�
 g0.append(el('div', S.sub, !ML ? 'Bấm Ước tính tỉ lệ để xem bao nhiêu kiếp có tông lúc vào và tông nào.' : 'Mẫu ' + tms.length + ' kiếp: ' + coTm.length + ' có tông lúc vào' + (coTm.length ? ', đọc được chính/ma hoặc phái ở ' + biet.length + '.' + (biet.length < coTm.length ? ' Kiếp thử khác bản đồ với kiếp đang chơi thì mod không đọc được tên, phái, chính/ma của tông: điều kiện phái / phe khi đó sẽ không đạt.' : '') : '.')));
 b.append(g0); }
 }
+/* ── them/60-dat-lai.js ── */
+// ♻ Đặt lại MỌI cài đặt mod (bản Huy, port từ 5.0.3 tm4-1545). Nút ở Cài đặt → 🔁 Mã cài đặt · chuyển máy.
+// Ghi cài đặt chỉ còn các khóa dữ liệu cần giữ rồi tải lại trang; trong lúc chờ tải lại, saveCfg không ghi đè (vá "đặt lại: saveCfg chờ tải lại").
+// Không đụng save game, sao lưu kiếp, mod khác, tùy chọn mod trong màn Mods của game.
+const CFG_GIU = ['watch', 'winPos', 'fabPos', 'tsPos', 'daChao', 'tabs', 'tabsVer', 'thuTu', 'hang', 'hangCl', 'quanTam', 'banLog'];
+function resetCfg() { const giu = {}; for (const k of CFG_GIU) if (CFG[k] !== undefined) giu[k] = CFG[k];
+  if (CFG.san && CFG.san.boQua) giu.san = { boQua: CFG.san.boQua }; if (CFG.dan && CFG.dan.chi) giu.dan = { chi: CFG.dan.chi };
+  globalThis.__HTT_RESET = true; try { localStorage.setItem(LS + 'cfg', JSON.stringify(giu)); } catch (_) { globalThis.__HTT_RESET = false; return false; }
+  setTimeout(() => location.reload(), 300); return true; }
+function huyResetNut(b) {
+  b.append(row(btn('♻ Đặt lại MỌI cài đặt mod', async () => {
+    if (!(await hoiChac('Đặt lại mọi cài đặt Hỗ Trợ Tân Thủ về mặc định?', 'Mọi công tắc, tùy chọn Tự săn / Tự Tông Vụ / Tự Cơ Duyên / Luân Hồi / Túi đồ / Giao diện về như mới cài. Tự động đang chạy sẽ dừng, trang tải lại.\nGIỮ nguyên: danh sách theo dõi, quan tâm, con "Không đánh", nhật ký bán, vị trí cửa sổ và nút, thứ tự mục. Save game không bị đụng.'))) return;
+    safe(() => autoStop('Đã tắt để đặt lại cài đặt.', true)); act('đặt lại mọi cài đặt');
+    if (!resetCfg()) toast('Không ghi được bộ nhớ trình duyệt, chưa đặt lại.'); else toast('Đã đặt lại, đang tải lại trang…');
+  }, 'nut-phu')), el('div', S.sub, 'Đưa mọi cài đặt của mod về mặc định, giữ các danh sách bạn đã tạo. Khác với Nhập mã: không cần mã.'));
+}
+/* ── them/70-thong-ke.js ── */
+// Thống kê riêng theo chế độ (bản Huy, port từ 5.0.3 tm3-0902): AUTO.stM.san / tong / cd, bấm Chạy lượt mới thì xóa bộ đếm của chế độ đó.
+// Thêm đếm cống hiến, việc xong; tách phần mod Điều Chỉnh Thu Hoạch cộng thêm (globalThis.__TLR_THEM, DCTH 0.3.1 trở lên).
+// Móc bằng các vá "thống kê: …" trong tools/htt/dung.py (newStat, trackStat, statBox, autoStart).
+function tlrThem() { const t = globalThis.__TLR_THEM; return t && typeof t === 'object' ? { lt: Number(t.lt) || 0, ch: Number(t.ch) || 0, tv: Number(t.tv) || 0 } : null; }
+/* phần thêm vào bảng thống kê của gốc: cống hiến, việc xong, phần DCTH cộng */
+function huyStatThem(box, o, s2) {
+  if (s2.ch) o('Cống hiến', (s2.ch >= 0 ? '+' : '') + num(Math.round(s2.ch)), 'Cống hiến tông môn chênh lệch lúc mod chạy.');
+  if (s2.viec) o('Việc xong', s2.viec, 'Số việc đã nhận biến khỏi danh sách việc (xong hoặc giao), và cơ duyên đã làm.');
+  const t0 = s2.tlr0, t1 = tlrThem(); if (t0 && t1) { const d = { lt: t1.lt - t0.lt, ch: t1.ch - t0.ch, tv: t1.tv - t0.tv };
+    if (d.lt || d.ch || d.tv) box.append(el('div', S.sub, '⚖ Trong đó mod Điều Chỉnh Thu Hoạch cộng thêm: ' + [d.lt ? num(Math.round(d.lt)) + ' linh thạch' : '', d.ch ? num(Math.round(d.ch)) + ' cống hiến' : '', d.tv ? num(Math.round(d.tv)) + ' tu vi' : ''].filter(Boolean).join(', '))); } }
+/* bảng thống kê của một chế độ (dùng trong mục Tự Tông Vụ / Tự Cơ Duyên) */
+function huyStatBox(ctx, mode) { const st = (AUTO.stM || {})[mode]; if (!st) return null; const cu = AUTO.st; AUTO.st = st;
+  try { return statBox(ctx, false); } finally { AUTO.st = cu; } }
 /* ───── hết phần thêm ───── */
 return {
 id: ID, name: NAME, version: VER, apiVersion: 1,

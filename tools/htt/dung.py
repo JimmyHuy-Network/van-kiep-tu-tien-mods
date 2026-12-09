@@ -180,6 +180,21 @@ VA = [
     ('luân hồi: xuất thân mở sẵn không ném lỗi', "const gia = safe(() => mk.get(muaK).nac[0].gia, null);",
      "const q0 = mk && mk.get ? mk.get(muaK) : null; const gia = q0 && q0.nac && q0.nac[0] ? q0.nac[0].gia : null;", 1),
 
+    # — ♻ Đặt lại mọi cài đặt (them/60-dat-lai.js) —
+    ('đặt lại: saveCfg chờ tải lại', "const saveCfg = () => lsSet('cfg', CFG);", "const saveCfg = () => { if (globalThis.__HTT_RESET) return; lsSet('cfg', CFG); };", 1),
+    ('đặt lại: nút ở mục Mã cài đặt', "}, false, 'Xuất · Nhập mã cài đặt'));", "safe(() => huyResetNut(b));\n}, false, 'Xuất · Nhập mã cài đặt · Đặt lại mọi cài đặt'));", 1),
+
+    # — Thống kê riêng theo chế độ (them/70-thong-ke.js) —
+    ('thống kê: thêm cống hiến, việc, phần DCTH', "const newStat = () => ({ thang: 0,", "const newStat = () => ({ ch: 0, viec: 0, t0: Date.now(), tlr0: tlrThem(), thang: 0,", 1),
+    ('thống kê: đọc cống hiến, việc đang nhận', "const now = { tv: Number(nv.tuVi) || 0,", "const now = { ch: Number(nv.congHien) || 0, vn: (r.viecNhan || []).map((x) => x && x.id).filter(Boolean), tv: Number(nv.tuVi) || 0,", 1),
+    ('thống kê: cộng cống hiến, đếm việc xong', "if (L) { if (now.tv > L.tv) S2.tuVi += now.tv - L.tv;",
+     "if (L && Array.isArray(L.vn)) { const conV = new Set(now.vn); for (const id of L.vn) if (!conV.has(id)) S2.viec = (S2.viec || 0) + 1; }\n"
+     "if (L) { S2.ch = (S2.ch || 0) + (now.ch - (L.ch ?? now.ch)); if (now.tv > L.tv) S2.tuVi += now.tv - L.tv;", 1),
+    ('thống kê: bảng có cống hiến, việc, DCTH', "box.append(g3);\nconst list = (m) =>", "safe(() => huyStatThem(box, o, s2));\nbox.append(g3);\nconst list = (m) =>", 1),
+    ('thống kê: bộ đếm riêng từng chế độ, Chạy lượt mới thì xóa', "if (!AUTO.st) AUTO.st = newStat(); AUTO.st.last = null;",
+     "AUTO.stM = AUTO.stM || {}; if (!tiep || !AUTO.stM[AUTO.mode]) AUTO.stM[AUTO.mode] = newStat(); AUTO.st = AUTO.stM[AUTO.mode]; AUTO.st.last = null;", 1),
+    ('thống kê: xóa nhật ký xóa cả bộ đếm chế độ', "AUTO.log = []; AUTO.st = AUTO.on ? newStat() : null;", "AUTO.log = []; AUTO.stM = {}; AUTO.st = AUTO.on ? newStat() : null; if (AUTO.st) AUTO.stM[AUTO.mode] = AUTO.st;", 1),
+
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),

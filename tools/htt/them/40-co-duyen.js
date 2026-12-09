@@ -67,6 +67,7 @@ a.append(section('td_cdh', '🌟 Tự Cơ Duyên', (b) => {
   const big = dang || cho ? btn(cho ? '⏸ Chờ bạn · Dừng' : '⏹ DỪNG CƠ DUYÊN', () => { autoStop('Đạo hữu bấm Dừng.', true); again(); }, 'nut-chinh')
     : btn('▶ CHẠY TỰ CƠ DUYÊN', () => { if (AUTO.on) autoStop('Đạo hữu bấm Dừng.', true); autoStart(false, 'cd'); again(); }, 'nut-chinh');
   big.style.cssText += ';width:100%;min-height:48px;' + F(17); st.prepend(big);
+  { const sb = safe(() => huyStatBox(ctx, 'cd'), null); if (sb) st.append(sb); }
   if (AUTO.mode === 'cd') for (const e of (AUTO.log || []).slice(0, 3)) { const t = String(e.t || ''); st.append(el('div', S.sub + (/^(⏹|💀|⚠|✋)|Lỗi|lỗi/.test(t) ? ';color:#b8322a' : ''), t.slice(0, 90))); }
   b.append(st);
   const L = safe(() => cdDanhSach(ctx), []) || [];
