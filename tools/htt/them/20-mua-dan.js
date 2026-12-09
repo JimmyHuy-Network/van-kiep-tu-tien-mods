@@ -34,11 +34,12 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
 HUY_KHOI.push(() => { setInterval(() => safe(danTuMua), 2500); });
 /* mục 💊 Tự mua đan trong tab Tự động (gọi từ VIEWS.td, sau mục Tự Tông Vụ) */
 function huyDanMuc(a, ctx) {
-  a.append(section('td_dan', '💊 Tự mua đan', (b) => {
+  a.append(section('td_dan', '💊 Đan dược', (b) => {
     b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
     const so = (k, ten, max) => { const r = el('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;' + F(13)); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(CFG.dan[k] ?? 0); i.style.cssText = 'width:84px;font-size:16px'; i.onchange = () => { CFG.dan[k] = Math.max(0, Math.min(max, Math.floor(Number(i.value) || 0))); saveCfg(); }; r.append(el('span', 'flex:1', ten), i); b.append(r); };
     so('giu', 'Giữ đủ (viên) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
     const c2 = CFG.dan.chi; const r = ctx && ctx.run;
     b.append(el('div', S.sub, 'Đang có ' + (r ? safe(() => danCo(ctx), 0) : 0) + ' viên dùng được · năm nay đã tự mua ' + num(c2 && r && c2.seed === seedKey() && c2.nam === Math.floor(r.nam || 0) ? c2.lt : 0) + ' linh thạch.' + (CFG.dan.loi ? ' Lỗi lần trước: ' + CFG.dan.loi : '')));
+    safe(() => huyDanBang(b, ctx));
   }, false, CFG.dan.tuMua ? 'Đang bật · giữ ' + (CFG.dan.giu || 0) + ' viên' : 'Đang tắt'));
 }

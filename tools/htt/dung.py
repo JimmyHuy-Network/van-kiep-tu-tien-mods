@@ -195,6 +195,10 @@ VA = [
      "AUTO.stM = AUTO.stM || {}; if (!tiep || !AUTO.stM[AUTO.mode]) AUTO.stM[AUTO.mode] = newStat(); AUTO.st = AUTO.stM[AUTO.mode]; AUTO.st.last = null;", 1),
     ('thống kê: xóa nhật ký xóa cả bộ đếm chế độ', "AUTO.log = []; AUTO.st = AUTO.on ? newStat() : null;", "AUTO.log = []; AUTO.stM = {}; AUTO.st = AUTO.on ? newStat() : null; if (AUTO.st) AUTO.stM[AUTO.mode] = AUTO.st;", 1),
 
+    # — Bảng đan, báo hết đan, dùng đan trong trận (them/25-bang-dan.js) —
+    ('đan: báo hết đan trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nconst W = ['tim', 'canh'];", "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nconst W = ['tim', 'canh'];", 1),
+    ('đan: trận tự đánh dùng đan theo cài đặt', "AM.nextAutomatedAction(r.tran, ctxNow().content, TU_DANH)", "AM.nextAutomatedAction(r.tran, ctxNow().content, tuDanhCfg())", 2),
+
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
