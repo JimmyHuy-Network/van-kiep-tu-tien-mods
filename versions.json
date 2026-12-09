@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "6.0.3",
+      "version": "6.1.0",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa khung Bán nhanh (mod) ở Túi đồ: biểu tượng phình to, nút lệch/đè nhau.",
+      "ghiChu": "6.1.0: thêm 🛒 Món nên kiếm trong Tu luyện → Kinh mạch: gợi ý mảnh kinh mạch đang bán nên mua (từng món, hoặc tổ hợp 2–3 món), chấm sức bằng hàm game. Gồm các sửa nút Bán nhanh của 6.0.2–6.0.3.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-6.0.3.zip",
-      "tag": "ho_tro_tan_thu_tm-v6.0.3",
+      "release": "Ho-Tro-Tan-Thu-6.1.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.1.0",
       "files": {
-        "main.js": "b976f9b0345e1db67b9c513286e0181a268932de77f2bc3db6e567b67a4f1afd",
-        "mod.yaml": "a9ca8880abbcd18e9f35a97c174a94a20aca916a8f353bd535ba02cd6a8197d5"
+        "main.js": "5ef3041690cc0ed979f3f91bc86180621e786666bffb9822cffb08cb9cc0620f",
+        "mod.yaml": "d3e967daa0c136c6d166ba5a0c8b65ffc86cb0e334d314564dea2ae2b9f6597b"
       }
     },
     "ma_tu_chi_nam": {
