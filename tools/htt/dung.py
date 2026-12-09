@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Dựng mods/ho_tro_tan_thu_tm/main.js = bản gốc của Mèo Lão Tổ (tools/htt/goc/) + phần vá của Huy.
+
+Chạy từ thư mục gốc repo:  python tools/htt/dung.py
+Sau đó chạy tools/phat_hanh.py như mọi lần (chép khối kiểm bản mới, đóng zip, ghi versions.json).
+
+Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạy lại):
+  1. Đọc tools/htt/goc/meo-<GOC>.js (giữ nguyên, không sửa tay).
+  2. Áp lần lượt từng VÁ: (tên, chuỗi cũ, chuỗi mới, số lần phải gặp). Chuỗi cũ không khớp đúng số lần → dừng, báo tên vá.
+     Bản Mèo mới đổi chỗ đó thì sửa lại vá ấy cho khớp.
+  3. Chèn các tệp tools/htt/them/*.js (theo thứ tự tên) vào trong HTT_CORE, ngay trước `return { id: ID, ...`:
+     chúng thấy mọi hàm của lõi (CFG, AUTO, safe, el, btn, VIEWS…). Mỗi tệp tự đăng ký việc chạy lúc khởi động
+     bằng HUY_KHOI.push((tt, mod) => …).
+"""
+import sys
+from pathlib import Path
+
+GOC_VER = '4.11.0'
+VER = '6.0.0'
+ROOT = Path(__file__).resolve().parent.parent.parent
+HTT = ROOT / 'tools' / 'htt'
+DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
+ISSUES = 'github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues'
+
+DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
+       "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.\n")
+
+# ───── VÁ ─────
+VA = [
+    # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
+    ('id ngoài', "const VA_ID = 'ho_tro_tan_thu_hd';\nconst VER_GOC = '" + GOC_VER + "';",
+     "const VA_ID = 'ho_tro_tan_thu_tm';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
+    ('id lõi', "const ID = 'ho_tro_tan_thu_hd';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ 4.8';",
+     "const ID = 'ho_tro_tan_thu_tm';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy) ' + ((INFO && INFO.goc) || '');", 1),
+    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm:*';
+    # không đụng mod khác, save game, sao lưu save, tùy chọn mod trong màn Mods của game). Cờ 'xoa6' ghi sau khi xóa nên bản sau không xóa lại.
+    ('xóa cài đặt cũ khi lên 6.x', "const KHOA_DP = null;\n",
+     "const KHOA_DP = null;\n"
+     "(() => { try { const P = 'mod:' + VA_ID + ':'; if (localStorage.getItem(P + 'xoa6')) return; const ds = [];"
+     " for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P)) ds.push(k); }"
+     " for (const k of ds) localStorage.removeItem(k); localStorage.setItem(P + 'xoa6', JSON.stringify({ ver: VER, t: Date.now(), n: ds.length }));"
+     " if (ds.length) console.info('[Hỗ Trợ Tân Thủ ' + VER + '] đã xóa ' + ds.length + ' mục cài đặt cũ'); } catch (e) { /* bỏ qua */ } })();\n", 1),
+    ('tên trong danh sách mod', "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ', version: VER_GOC",
+     "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ (bản Huy)', version: VER_GOC", 1),
+    ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm)$/.test(m.id)", 2),
+    ('không coi chính mình là mod trợ lý khác', "!/^ho_tro_tan_thu_hd/.test(m.id", "!/^ho_tro_tan_thu_(hd|tm)/.test(m.id", 2),
+
+    # — cập nhật: tắt kênh có chữ ký của Mèo (sẽ ghi đè bằng bản gốc); bản mới lấy từ repo của Huy (khối CAP_NHAT cuối tệp) —
+    ('tắt URL cập nhật của Mèo', "const CN_URL = 'https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu';",
+     "const CN_URL = '';   /* bản Huy: không nhận gói của bản gốc; bản mới lấy từ repo của Huy (khối CAP_NHAT cuối tệp) */", 1),
+    ('tải gói gốc → báo dùng repo', "async function tai() {\n",
+     "async function tai() {\nif (!CN_URL) throw new Error('Bản Huy cập nhật qua thẻ báo của repo GitHub (góc dưới trái). Hoặc tải zip ở github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/releases');\n", 1),
+    ('kiểm bản mới → repo', "async function kiemBanMoi(tay) {\nconst api = cnApi(); if (!api) return;",
+     "async function kiemBanMoi(tay) {\nif (tay) { if (window.__VKCN && window.__VKCN.kiem) { safe(() => window.__VKCN.kiem()); toast('Đang kiểm bản mới trên GitHub · thẻ báo hiện ở góc dưới trái.'); } else toast('Chưa nạp xong khối kiểm bản mới, thử lại sau vài giây.'); }\nreturn;   /* bản Huy: phần dưới là kênh cập nhật của Mèo, không dùng */\nconst api = cnApi(); if (!api) return;", 1),
+
+    # — báo lỗi trỏ về Huy (phần ghi công / ủng hộ Mèo giữ nguyên) —
+    ('lỗi chưa rõ → Huy', "'Chưa rõ nguyên nhân, gửi báo lỗi giúp Mèo 🐱'", "'Chưa rõ nguyên nhân, gửi báo lỗi cho Huy 🐞 (" + ISSUES + ")'", 1),
+    ('roll lệch → Huy', "báo Mèo giúp.'", "báo Huy giúp (" + ISSUES + ").'", 1),
+    ('nút gửi báo lỗi → GitHub', "r1.append(nutTo('💬 Discord', () => moLink(DISCORD, 'Discord', 'Dán báo lỗi vào ô chat.'), true), nutTo('📘 FB', () => moLink(FB_GROUP, 'nhóm Facebook', 'Dán báo lỗi vào bài viết hoặc bình luận.'), true));",
+     "r1.append(nutTo('🐞 GitHub (Huy)', () => moLink('https://" + ISSUES + "/new', 'GitHub của bản Huy', 'Dán báo lỗi vào ô nội dung.'), true));", 1),
+    ('cứu hộ → GitHub', "'Đã chép. Dán vào Discord hoặc FB của group.'", "'Đã chép. Dán vào " + ISSUES + "'", 1),
+    ('tiêu đề báo lỗi', "'🐞 Báo lỗi Hỗ Trợ Tân Thủ ' + VER_GOC + ' · game '", "'🐞 Báo lỗi Hỗ Trợ Tân Thủ (bản Huy) ' + VER_GOC + ' · gốc Mèo ' + GOC_MEO + ' · game '", 1),
+
+    # — bỏ móc mở khóa dev của bản gốc (gõ 5 lần nút Thêm) —
+    ('bỏ móc dev', "if (g.k === 'them') safe(devGo); ", "", 1),
+
+    # — sửa lỗi bản gốc chưa sửa —
+    # Tự săn dừng vì đã đủ số lần / thọ thì dừng hẳn, không vào "Chờ bạn" rồi tự chạy lại từ 0.
+    ('dừng hẳn khi đủ số lần', "key !== 'thoMin';", "!['thoMin', 'toiDa', 'dungLT'].includes(key);", 1),
+    # biDong.an_tuc là Liễm tức (số thô, vd 30), không phải phần trăm: trước bị ×100 / ×400 khi tính điểm.
+    ('Liễm tức không ×100', "'An tức': (b.an_tuc || 0) * 100", "'Liễm tức': b.an_tuc || 0", 1),
+    ('Liễm tức trong khóa mục tiêu', "['Đột phá', 'Kháng tâm ma', 'An tức', 'Linh lực']", "['Đột phá', 'Kháng tâm ma', 'Linh lực']", 1),
+    ('Liễm tức không vào điểm Đột phá', " + (b.an_tuc || 0) * 400", "", 1),
+
+    # — Tự Tông Vụ (them/10-tu-tong.js): móc vào bộ máy Tự săn —
+    ('tông vụ: dừng hẳn khi hết việc / cần người quyết', "!['thoMin', 'toiDa', 'dungLT'].includes(key);",
+     "!['thoMin', 'toiDa', 'dungLT', 'tmHet', 'tmHan', 'tmKet', 'tmKhong', 'tmTat'].includes(key);", 1),
+    ('tông vụ: tên chế độ khi báo dừng', "if (!quiet) { notify('san', 'san|' + Date.now(), 'Tự săn đã dừng', AUTO.why + ' · năm ' + Math.floor(safe(() => runNow().nam, 0) || 0), { open: ['td', 'san'] }); toast('Tự săn dừng: ' + AUTO.why); }",
+     "if (!quiet) { const tenCd = AUTO.mode === 'tong' ? 'Tự tông vụ' : 'Tự săn'; notify('san', 'san|' + Date.now(), tenCd + ' đã dừng', AUTO.why + ' · năm ' + Math.floor(safe(() => runNow().nam, 0) || 0), { open: ['td', 'san'] }); toast(tenCd + ' dừng: ' + AUTO.why); }", 1),
+    ('tông vụ: autoStart nhận chế độ', "function autoStart(tiep) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; }\nif (!CFG.sanDang) { CFG.sanDang = 1; saveCfg(); }",
+     "function autoStart(tiep, mode) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; }\n"
+     "if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : 'san';\n"
+     "if (AUTO.mode === 'tong' && !tiep) tongReset(r);\n"
+     "{ const dang = AUTO.mode === 'tong' ? 2 : 1; if (CFG.sanDang !== dang) { CFG.sanDang = dang; saveCfg(); } }", 1),
+    ('tông vụ: nhật ký bắt đầu', "AUTO.vayOk = !!r.tran?.req?.siegeLock; alog('▶ Bắt đầu săn. Được đánh: ' + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => MUC_TEN[k]).join(', ') + '.');",
+     "AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.');", 1),
+    # trận sinh ra từ lựa chọn may rủi mod vừa chọn (trong việc tông): game dự đoán thắng thì đánh luôn, trừ khi thua là tử trận
+    ('tông vụ: trận từ lựa chọn may rủi', "if (!d.thang) { for (const i of yen(() => (r.tran.dich || []).flatMap((x) => [x.id, x.ma, x.goc, x.enemyId].filter(Boolean)), []) || []) AUTO.skipEnemy[i] = 1; alog(",
+     "if (AUTO.mode === 'tong' && CFG.tm.mayDanh && AUTO.mayTran && d.thang && ((Number(r.nam) || 0) - (AUTO.mayTran.nam || 0)) < 0.25) { const MT = AUTO.mayTran;\n"
+     "if (!MT.xet) { MT.xet = true; const B = C('balance/combat'); const tuInj = Number(B.DEATH_INJURY_FROM ?? 2); const thg = Number(nv.thuongThe) || 0;\n"
+     "const rl = yen(() => (r.tran.dich || []).filter((x) => !x.daNga && !x.chet).map((x) => Number(x.canhGioi) || 0), []) || [];\n"
+     "const gap = safe(() => C('combat/result').deathByRealmGap(nv.canhGioi, rl), false);\n"
+     "MT.chet = thg >= tuInj - 1 ? 'đang bị thương (mức ' + thg + '), thua là dễ tử trận' : gap ? 'địch hơn mình từ ' + (B.DEATH_REALM_GAP ?? 2) + ' đại cảnh giới, thua là tử trận' : '';\n"
+     "alog(MT.chet ? '🎲 Trận từ lựa chọn may rủi nhưng ' + MT.chet + ': theo luật thường (thua thì bỏ chạy).' : '🎲 Trận từ lựa chọn may rủi, game dự đoán thắng: đánh luôn, không bỏ chạy.'); }\n"
+     "if (!MT.chet) { if (d.duocTocChien) { alog('⚔ Tốc chiến.'); g.tocChienTran(); return; }\n"
+     "const AM = tuDanhMod(); if (!AM || typeof g.hanhDongTran !== 'function') return autoStop('Trận từ lựa chọn may rủi: game không cho tốc chiến và không tìm thấy ⚡ Tự của game. Mời đạo hữu tự đánh.');\n"
+     "if (!r.tran.daGiaoChien) { AUTO.tdN = 0; g.hanhDongTran({ loai: 'giao_chien' }); return 400; }\n"
+     "if (++AUTO.tdN > 400) return autoStop('Trận kéo quá dài, mời đạo hữu xem.');\n"
+     "const a = safe(() => AM.nextAutomatedAction(r.tran, ctxNow().content, TU_DANH), null); if (a) safe(() => g.hanhDongTran(a)); return 350; } }\n"
+     "if (!d.thang) { for (const i of yen(() => (r.tran.dich || []).flatMap((x) => [x.id, x.ma, x.goc, x.enemyId].filter(Boolean)), []) || []) { AUTO.skipEnemy[i] = 1; (AUTO.thuaTD = AUTO.thuaTD || {})[i] = 1; } alog(", 1),
+    ('tông vụ: quên trận may rủi khi xong sự kiện', "AUTO.daDem = false; g.closeEncounter(); AUTO.hunting = false; AUTO.ht = null;",
+     "AUTO.daDem = false; g.closeEncounter(); AUTO.hunting = false; AUTO.ht = null; AUTO.mayTran = null;", 1),
+    ('tông vụ: sự kiện của việc tông', "const ch = ch0.filter((c) => !bad.includes(c));\n",
+     "const ch = ch0.filter((c) => !bad.includes(c));\nif (AUTO.mode === 'tong') { const w = tongEncounter(v, ch, r, g); if (w !== undefined) return w; }\n", 1),
+    # Truy đuổi: con game vừa báo thua thì không quay lại đánh (trước: bỏ chạy → bị đuổi → quay lại đánh đúng con đó);
+    # tông vụ đang ở trong sơn môn thì làm tiếp việc trong tông.
+    ('tông vụ: truy đuổi', "if (r.truyDuoi && typeof g.turnOnPursuer === 'function' && !yen(() => g.turnBackBlock(), 'x') && AUTO.danhTra !== r.nam) { AUTO.danhTra = r.nam; AUTO.danhTraT = Date.now(); alog('↩ Bị ' + (yen(() => r.truyDuoi.ten || r.truyDuoi.enemyId) || 'kẻ lạ') + ' đuổi: quay lại đánh trả.'); g.turnOnPursuer(); return 500; }\nif (r.truyDuoi) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).');",
+     "const tdTen = (td) => (td && td.ten) || safe(() => ctxNow().content.enemies.get(td.enemyId)?.ten, null) || 'kẻ lạ';\n"
+     "const tdThua = (td) => { const T0 = AUTO.thuaTD || {}; return !!(td && (T0[td.enemyId] || (td.kem || []).some((k) => T0[k.enemyId]))); };\n"
+     "if (r.truyDuoi && tdThua(r.truyDuoi) && AUTO.tdBao !== r.nam) { AUTO.tdBao = r.nam; alog('🏃 Bị ' + tdTen(r.truyDuoi) + ' đuổi: con này vừa bị game báo thua, không quay lại đánh.'); }\n"
+     "const smTd = (typeof r.flags?.mon_phai === 'string' && r.flags.mon_phai) || r.tongMon?.slot; const trongTong = !!(r.truyDuoi && AUTO.mode === 'tong' && smTd && r.viTri === smTd);\n"
+     "if (r.truyDuoi && !trongTong && !tdThua(r.truyDuoi) && typeof g.turnOnPursuer === 'function' && !yen(() => g.turnBackBlock(), 'x') && AUTO.danhTra !== r.nam) { AUTO.danhTra = r.nam; AUTO.danhTraT = Date.now(); alog('↩ Bị ' + tdTen(r.truyDuoi) + ' đuổi: quay lại đánh trả.'); g.turnOnPursuer(); return 500; }\n"
+     "if (r.truyDuoi && !trongTong) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).' + (AUTO.mode === 'tong' ? ' Tông vụ chỉ làm tiếp khi đang ở trong sơn môn.' : ''));\n"
+     "if (trongTong && AUTO.tdTong !== Math.floor(r.nam * 4)) { AUTO.tdTong = Math.floor(r.nam * 4); alog('🏃 Đang bị truy đuổi nhưng ở trong sơn môn: làm tiếp việc trong tông, không đi nơi khác.'); }", 1),
+    ('tông vụ: không đi bán giữa chừng', "if (CFG.san.banTiem && !BAN.on && (AUTO.baoTui", "if (AUTO.mode !== 'tong' && CFG.san.banTiem && !BAN.on && (AUTO.baoTui", 1),
+    ('tông vụ: không săn, không tính số lần săn', "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\n",
+     "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\nif (AUTO.mode === 'tong') return tongStep(r, nv, g);\n", 1),
+    ('tông vụ: bế quan trấn thủ', "if (r.active) {\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');",
+     "if (r.active) {\nif (AUTO.mode === 'tong' && r.active.waiting && r.active.waiting.kind === 'be_quan') { const w = tmBeQuan(r, g); if (w !== undefined) return w; }\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');", 1),
+    ('tông vụ: chờ bạn mà còn truy đuổi', "if (r.active || r.tran || r.bienCo || r.truyDuoi || r.realmTrip) return; AUTO.choTay = false; autoStart(true);",
+     "if (r.active || r.tran || r.bienCo || r.realmTrip) return; if (r.truyDuoi) { const sm0 = (typeof r.flags?.mon_phai === 'string' && r.flags.mon_phai) || r.tongMon?.slot; if (!(AUTO.mode === 'tong' && sm0 && r.viTri === sm0)) { const w = 'Chờ hết truy đuổi: đi xa, vào thành hoặc đánh, xong mod tự chạy tiếp' + (AUTO.mode === 'tong' ? ' (hoặc về tới sơn môn)' : '') + '.'; if (AUTO.why !== w) { AUTO.why = w; alog('⏸ ' + w); safe(autoBadge); } return; } } AUTO.choTay = false; autoStart(true);", 1),
+    # Ở tông ma, bỏ chạy giữa việc của tông là tội: không tự chạy.
+    ('tông vụ: không bỏ chạy giữa việc tông ma', "if (!t || CFG.san.chay !== 'tu' || !A.giaBoChay) return autoStop('Game dự đoán THUA trận này. Mời đạo hữu tự xử lý (nút Bỏ chạy trong trận).');\n",
+     "if (!t || CFG.san.chay !== 'tu' || !A.giaBoChay) return autoStop('Game dự đoán THUA trận này. Mời đạo hữu tự xử lý (nút Bỏ chạy trong trận).');\n"
+     "if (c && safe(() => tongLaMa(c), false) && safe(() => fn('world/bounty', 'viecDangLam')(c), null)) return autoStop(ld + ', nhưng đang làm việc của tông ma đạo: bỏ chạy giữa việc tông là tội. Mod không tự bỏ chạy, mời đạo hữu tự quyết (đánh tiếp hoặc chạy).', false, 'tmManh');\n", 1),
+    # Bế quan (dưỡng thương, lịch luyện đầy…) không quá hạn việc đang nhận / tông giao; số năm khớp mốc game cho.
+    ('bế quan theo hạn việc', "const yy = Math.min(y, Number(cb.namToiDa) || y); if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }\nconst ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') safe(() => g.nhapDinh(null)); return true; }, false);",
+     "{ const H = safe(bqHan, null); if (H && H.y < y) { if (H.y < 1 / 12) { if (AUTO.bqHanBao !== H.ten + '|' + Math.floor(runNow().nam * 12)) { AUTO.bqHanBao = H.ten + '|' + Math.floor(runNow().nam * 12); alog('🧘 Không bế quan (' + why + '): ' + H.ten + ' sắp hết hạn.'); } return false; }\n"
+     "alog('🧘 Bế quan ngắn lại còn ' + yrs(H.y) + ' cho kịp hạn ' + H.ten + '.'); y = H.y; } }\n"
+     "let yy = Math.min(y, Number(cb.namToiDa) || y);\n"
+     "{ const moc = (Array.isArray(cb.moc) ? cb.moc : []).map(Number).filter((x) => x > 0).sort((a, b) => a - b); if (moc.length && !moc.some((x) => Math.abs(x - yy) < 1e-6)) {\n"
+     "let m0 = moc.filter((x) => x <= yy + 1e-6).pop(); if (m0 === undefined) { const H2 = safe(bqHan, null); const m2 = moc.find((x) => x >= yy - 1e-6); if (m2 !== undefined && m2 <= (Number(cb.namToiDa) || Infinity) && (!H2 || m2 <= H2.y) && !(max && max - nv.tuoi - m2 < Math.max(Number(CFG.san.thoMin) || 0, 1))) m0 = m2; }\n"
+     "if (m0 === undefined) { alog('🧘 Không bế quan (' + why + '): mốc ngắn nhất game cho (' + yrs(moc[0]) + ') dài hơn ' + yrs(yy) + ' được phép.'); return false; } yy = m0; } }\n"
+     "if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }\n"
+     "const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') { safe(() => g.nhapDinh(null)); return false; } return true; }, false);", 1),
+    ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
+
+    # — chỗ cắm phần thêm của Huy —
+    ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
+     "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
+]
+
+
+def dung():
+    goc = (HTT / 'goc' / ('meo-' + GOC_VER + '.js')).read_text(encoding='utf-8')
+    if '\r\n' in goc:
+        sys.exit('tệp gốc có CRLF, dự kiến LF')
+    s = goc
+    loi = []
+    for ten, cu, moi, n in VA:
+        c = s.count(cu)
+        if c != n:
+            loi.append(f'vá "{ten}": gặp {c} lần, cần {n}')
+            continue
+        s = s.replace(cu, moi)
+    them = sorted((HTT / 'them').glob('*.js'))
+    khoi = '\n'.join('/* ── them/' + p.name + ' ── */\n' + p.read_text(encoding='utf-8').replace('\r\n', '\n').rstrip('\n') for p in them)
+    moc = "\nreturn {\nid: ID, name: NAME, version: VER, apiVersion: 1,\n"
+    if s.count(moc) != 1:
+        loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
+    else:
+        s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+    if loi:
+        print('\n'.join('✗ ' + x for x in loi))
+        sys.exit(1)
+    # giữ khối CAP_NHAT đang có ở cuối (tools/phat_hanh.py sẽ chép lại cho đúng bản)
+    cu = DICH.read_text(encoding='utf-8') if DICH.exists() else ''
+    i = cu.find('/*@CAP_NHAT')
+    duoi = ('\n' + cu[i:].replace('\r\n', '\n')) if i >= 0 else ''
+    DICH.write_text(DAU + s.rstrip('\n') + '\n' + duoi.lstrip('\n'), encoding='utf-8', newline='\n')
+    print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA)} vá + {len(them)} tệp thêm → bản {VER}')
+
+
+if __name__ == '__main__':
+    dung()
