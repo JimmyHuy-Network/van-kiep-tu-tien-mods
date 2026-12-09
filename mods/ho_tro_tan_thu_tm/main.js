@@ -178,7 +178,7 @@
     if (/Cứu hộ|cuu_ho/i.test(m + ' ' + (x && x.n || ''))) return ['🔴', 'Phần tính năng của mod bị hỏng hẳn. Nên tắt mod và gửi báo lỗi ngay.'];
     if (/NetworkError|Failed to fetch|Load failed/i.test(m)) return ['🟢', 'Mạng chập chờn lúc kiểm bản mới. Không ảnh hưởng chơi.'];
     if (/QuotaExceeded|localStorage/i.test(m)) return ['🟡', 'Bộ nhớ trình duyệt đầy: mod có thể không nhớ cài đặt. Xóa bớt dữ liệu trang khác.'];
-    return ['🟡', (muc ? 'Lỗi lúc mở ' + muc + ': mục này có thể hiện thiếu. ' : '') + 'Chưa rõ nguyên nhân, gửi báo lỗi giúp Mèo 🐱']; };
+    return ['🟡', (muc ? 'Lỗi lúc mở ' + muc + ': mục này có thể hiện thiếu. ' : '') + 'Chưa rõ nguyên nhân, gửi báo lỗi cho Huy 🐞 (github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues)']; };
   window.__HTT_GIAI = (x) => { try { const g = giaiLoi(x); return g[0] + ' ' + g[1]; } catch (e) { return ''; } };
   const chuongInfo = () => safe(() => { const M = C('world/lookupTopics'); if (!M || typeof M.lookupTopics !== 'function') return null; const L = M.lookupTopics(ctxNow(), []) || []; const ob = L.filter((t) => t.group === 'obstacle');
     const rieng = ob.find((t) => t.id !== 'obstacle'); const chung = ob.find((t) => t.id === 'obstacle'); if (!rieng && !chung) return null;
@@ -2386,7 +2386,7 @@
     if (!runNow() && document.querySelector('.mo-dau.chuyen')) { toast('Game đang chuyển cảnh, đợi 1–2 giây rồi bấm lại.'); act('chờ chuyển cảnh'); return; }
     const vao = () => { try { const n0 = RR.tried; TT.game.newRun(f.opts); const d = rrDesc(c, f.nv); act('áp tư chất mới');
         const nv2 = safe(() => TT.state().run.nhanVat, null); const khop = nv2 && nv2.theChat === f.nv.theChat && nv2.linhCan?.pham === f.nv.linhCan?.pham && (nv2.linhCan?.he || []).join() === (f.nv.linhCan?.he || []).join();   // 4.4: kiểm tư chất thật khớp bản roll
-        if (nv2 && !khop) { toast('Đã vào kiếp nhưng tư chất thật khác bản roll (' + rrDesc(c, nv2) + '). Game có thể vừa đổi cách tạo kiếp, báo Mèo giúp.'); act('roll lệch tư chất'); }
+        if (nv2 && !khop) { toast('Đã vào kiếp nhưng tư chất thật khác bản roll (' + rrDesc(c, nv2) + '). Game có thể vừa đổi cách tạo kiếp, báo Huy giúp (github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues).'); act('roll lệch tư chất'); }
         RR.log.unshift({ n: CFG.reroll.tong, t: '▶ Đã vào kiếp mới: ' + d, ok: true }); RR.vua = { d, n: n0 }; feed('Luân Hồi: vào kiếp với ' + d + ' (thử ' + n0 + ' lần)');
         toast('Đã vào kiếp mới: ' + d + '.'); RR.found = null; CTX_RUN = null; } catch (e) { note(e); toast('Không tạo được kiếp mới: ' + (e.message || e)); } };
     if (tuDong || !runNow()) return vao();   // đã bật "Đạt thì tự vào kiếp", hoặc chưa có kiếp nào để mất: không hỏi lại
