@@ -1,6 +1,7 @@
 """Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki. Mod tải tệp này từ repo (data/build-mau.json), không cần ra bản mod mới.
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
-Nhớ giữ: schema 1, giai đoạn 1..5, món dạng [id, vai]."""
+Nhớ giữ: schema 1, giai đoạn 1..5, món dạng [id, vai].
+'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà]} để mod chọn theo tư chất."""
 import json,re,sys
 # Dùng: python tools/gen_build_mau.py <thư mục wiki-data/json> [data/build-mau.json] [ngày]
 W=sys.argv[1]
@@ -50,7 +51,8 @@ PH=['dan','am','kiem','khi','phu','tran','phat','ngu_thu','khoi_loi','the','ma',
 STAGES={1:(0,1),2:(2,),3:(3,),4:(4,),5:(5,)}
 def pick(pool,cs,key,n):
     c=[i for i in pool if i['c'] in cs and key(i)>0]; c.sort(key=lambda i:(-key(i),-i['p'])); return c[:n]
-OUT={}; SRC={}
+OUT={}; SRC={}; UNG={}; IT={}
+TA={'ma','nghich','thi','quy','doc','hop_hoan'}   # = evilSchoolOf của game
 for k in PH:
     pool=[i for i in use if k in (i.get('ph') or [])]
     if not pool: continue
@@ -72,8 +74,22 @@ for k in PH:
             seen.add(x[0]); d2.append(x)
             i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
         if d2: OUT[k][cg]=d2
+        # 2026-12-09 (Huy: tính tư chất): ứng viên rộng hơn để mod chọn lại theo màu kinh mạch + thể chất của nhân vật
+        u=[]
+        for i in pick(pool,cs,tl,8): u.append([i['id'],'tl'])
+        for i in pick(pool,cs,score,10): u.append([i['id'],'atk'])
+        for i in pick(pool,cs,defv,4): u.append([i['id'],'def'])
+        for x in d2:
+            if x[1].startswith('bo:'): u.append(x)
+        sn=set(); u2=[]
+        for x in u:
+            if (x[0],x[1]) in sn: continue
+            sn.add((x[0],x[1])); u2.append(x)
+            i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
+            IT[x[0]]=[i['h'],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok)]
+        UNG.setdefault(k,{})[cg]=u2
 import datetime
 ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mau.json'
 ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-json.dump({'schema':1,'game':'0.3.2','ngay':ngay,'nguon':'Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026','mau':OUT,'src':SRC},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'schema':1,'game':'0.3.2','ngay':ngay,'nguon':'Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026','mau':OUT,'src':SRC,'ung':UNG,'it':IT},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()})

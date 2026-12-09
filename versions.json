@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1315",
+      "version": "4.6.3-tm4-1330",
       "ngay": "2026-12-09",
-      "ghiChu": "Bế quan (dưỡng thương, lịch luyện đầy) không ăn vào hạn việc đang nhận và tông giao: tự rút ngắn, sát hạn thì không bế quan.",
+      "ghiChu": "Build mẫu chọn món theo tư chất (linh căn, thể chất): 2 tâm pháp, 3 chiêu, 1 hộ thân hợp màu ô kinh mạch và thể chất; công tắc \"Build mẫu theo tư chất\". Gồm cả bế quan theo hạn việc (tm4-1315).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1315.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1315",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1330.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1330",
       "files": {
-        "main.js": "ad296ba175c69d5d049bba64c58cb9ab25438b91e05802a102ca7f7cbe7c782f",
-        "mod.yaml": "fab609fe9d8d1efa78430324be683dbe3e4d1de7269842fee6a3bdaee49c48f9"
+        "main.js": "72ca8629a86b80c69214befd8e2a2a2d1e254a4629d7025ae57db7cb9a82e316",
+        "mod.yaml": "1d30925d6a39be981c12cb50369fc50c9eb1053fa4a3f6626d4dafaa3f2f692a"
       }
     },
     "ma_tu_chi_nam": {
