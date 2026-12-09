@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
       "version": "4.6.3-tm4-1330",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu chọn món theo tư chất (linh căn, thể chất): 2 tâm pháp, 3 chiêu, 1 hộ thân hợp màu ô kinh mạch và thể chất; công tắc \"Build mẫu theo tư chất",
+      "ghiChu": "Build mẫu chọn món theo tư chất (linh căn, thể chất): 2 tâm pháp, 3 chiêu, 1 hộ thân hợp màu ô kinh mạch và thể chất; công tắc \"Build mẫu theo tư chất\". Gồm cả bế quan theo hạn việc (tm4-1315).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1330.zip",
       "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1330",
       "files": {
-        "main.js": "2d78fbd5c73fe520256a8c165f885d6f8ce61f429373c04718ed50b6879786c7",
+        "main.js": "72ca8629a86b80c69214befd8e2a2a2d1e254a4629d7025ae57db7cb9a82e316",
         "mod.yaml": "1d30925d6a39be981c12cb50369fc50c9eb1053fa4a3f6626d4dafaa3f2f692a"
       }
     },
