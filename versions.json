@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
       "version": "7.0.0",
       "ngay": "2026-12-09",
-      "ghiChu": "7.0.0: dựng lại trên Hỗ Trợ Tân Thủ 4.13.0 của Mèo Lão Tổ. Có lại từ 5.0.3: Tự Cơ Duyên, Luân hồi theo tu vi/năm và tông khởi đầu, bảng đan + viền 💊 ở tiệm + báo hết đan, thống kê riêng từng chế độ, nút Đặt lại mọi cài đặt. Nút Bán nhanh không chạy ở Tàng Kinh Các (ở đó là nộp).",
+      "ghiChu": "7.0.0: gốc Mèo 4.13.0 + Tự Tông Vụ, Tự cơ duyên, bảng đan, luân hồi (tu vi/năm, tông khởi đầu), đặt lại cài đặt, thống kê theo chế độ; tự chọn an toàn khi gặp lựa chọn chưa rõ; sửa Bán nhanh ở Tàng Kinh Các",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-7.0.0.zip",
       "tag": "ho_tro_tan_thu_tm-v7.0.0",
       "files": {
-        "main.js": "3db051f7e23577ddc685ed423240c60bc805498502bf929b97389565635fca58",
+        "main.js": "cc95b87fe609f6783cf198386eb2c801bf4ef5579220ba461299721939a01978",
         "mod.yaml": "413b1cc885e3db300bdf33dc19892ff100491249b39340323da5b3325baa2974"
       }
     },

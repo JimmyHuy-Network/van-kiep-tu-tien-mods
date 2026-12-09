@@ -4168,7 +4168,7 @@ function tmGiaoEnc(v, ch, r, g, T) {
   if ((G0.chon || 0) < 4) { const c = tmChonKhoa(ctx, v.id, ch, G0.re);
     if (c) { if (c.risk && !allowed(c.risk.level)) return dong('việc có trận ' + mucTen(c.risk.level) + ', ngoài màu cho phép.');
       G0.chon = (G0.chon || 0) + 1; alog('📋 ' + G0.ten + ': chọn "' + tmClean(c.text) + '" (tính cho tông giao).'); g.choose(c.index); return 700; }
-    if (!G0.chon) return dong('lúc này không có lựa chọn tính cho tông giao.'); }
+    if (!G0.chon) { T.giaoBo = T.giaoBo || {}; T.giaoBo[G0.kind] = Math.floor(r.nam); T.giaoLyDo = '📋 Tông giao (' + (DUTY_TEN[G0.kind] || G0.kind) + ') chưa làm được: ' + G0.ten + ' lúc này không có lựa chọn tính cho tông giao (có thể đang hồi), thử lại năm sau. Các lựa chọn: ' + tmLietKe(ch); return dong('lúc này không có lựa chọn tính cho tông giao, thử lại năm sau.'); } }
   return tmBuoc(v, ch, { ten: G0.ten }, g); }
 /* đang chờ bế quan sau khi nhận trấn thủ: nhập định đúng số năm còn thiếu (mốc gần nhất game cho) */
 function tmBeQuan(r, g) {
@@ -4196,7 +4196,7 @@ function tongStep(r, nv, g) {
   if (r.admin) return autoStop('Đạo hữu đang là Tông chủ / Lão tổ: không còn việc của đệ tử để làm.', false, 'tmKhong');
   T.vuaMo = false;
   // 1. Đang có việc sư môn: đi làm, việc sớm hết hạn trước
-  const jobs = tmViecXep(ctx, r);
+  const jobs = tmViecXep(ctx, r).filter((v) => { const B = T.boViec || {}; return !(B[v.id] || B[v.enc] || (v.slot && v.enc && B[v.slot + '|' + v.enc])); });
   /* tm4-1245: tông giao làm trong sơn môn sắp hết hạn → làm trước việc đã nhận (trừ việc đã nhận sắp trễ hạn) */
   const duN = CFG.tm.uuTienTongGiao && CFG.tm.giaoTaiNui ? tmDuty(r) : null; const nuiOk = !!(duN && DUTY_NUI.includes(duN.kind) && (T.giaoBo || {})[duN.kind] !== Math.floor(r.nam));
   const gapNui = nuiOk && ((Number(duN.deadline) || 0) - r.nam) <= (duN.kind === 'guard' ? Math.max(0, (Number(duN.need) || 0) - (Number(duN.done) || 0)) + 1 : 1.5) && !jobs.some((v) => tmSlack(ctx, r, v) < 1);
@@ -4268,7 +4268,8 @@ function tongEncounter(v, ch, r, g) {
    không quyết được thì tự chọn cái an toàn nhất theo dữ liệu sự kiện của game (phanLoaiLC, như Hé lộ):
    - loại: rút lui, tốn đồ, cần xác nhận, có cảnh báo, đang khóa, trận ngoài màu cho phép / địch mạnh, và mọi lựa chọn có hại (kể cả hại khi may rủi thất bại);
    - còn lại: lợi lớn > có lợi > không hại, cùng bậc thì tỉ lệ thành cao hơn;
-   - không còn gì: rút lui nếu rút lui không hại (mất việc này), trừ khi đang làm việc của tông ma (bỏ dở việc tông ma có thể thành tội) → dừng hỏi.
+   - không còn gì: rút lui nếu rút lui không hại (bỏ việc này, game có thể phạt như việc quá hạn). Theo mã game, tội "bỏ chạy khỏi việc tông" (flee_duty)
+     chỉ tính khi bỏ chạy trong TRẬN (rh.fled), không tính lựa chọn rời đi trong sự kiện.
    Trả { c, why } hoặc null. CFG.tm.tuQuyet (mặc định bật). */
 function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null); if (!ct) return null; const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
   const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[-]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
@@ -4291,8 +4292,10 @@ function tmBuoc(v, ch, job, g) { const T = AUTO.tm; {
     if (ch.length && ch.every((c) => c.risk)) { const any = ch[0]; return tmDung('Việc "' + tmClean(job.ten) + '": địch ở mức ' + mucTen(any.risk.level) + ', ngoài màu cho phép. Mod không đánh.', false, 'tmManh'); }
     const may = tmMayRui(v, ch, job, g); if (may !== undefined) return may;   /* tm3: lựa chọn may rủi theo ngưỡng tỉ lệ thành */
     const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
-    if (CFG.tm.tuQuyet !== false) { const ma = safe(() => tongLaMa(ctxNow()), false); const a = tmAnToan(v, ch, !ma); const lk = 'tq|' + v.id + '|' + (a ? a.c.index : '');
-      AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 ' + tmClean(job.ten) + ': các lựa chọn ' + tmLietKe(ch) + ' → tự chọn "' + tmClean(a.c.text) + '" (' + a.why + ').'); g.choose(a.c.index); return 600; } }
+    if (CFG.tm.tuQuyet !== false) { const a = tmAnToan(v, ch, true); const lk = 'tq|' + v.id + '|' + (a ? a.c.index : '');
+      AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 ' + tmClean(job.ten) + ': các lựa chọn ' + tmLietKe(ch) + ' → tự chọn "' + tmClean(a.c.text) + '" (' + a.why + ').');
+        if (a.rut) { T.boViec = T.boViec || {}; for (const k of [job.id, job.enc, job.slot && job.enc ? job.slot + '|' + job.enc : null]) if (k) T.boViec[k] = 1; alog('↷ Bỏ việc "' + tmClean(job.ten) + '": không vào lại việc này, làm việc khác.'); }
+        g.choose(a.c.index); return 600; } }
     alog('✋ Việc "' + tmClean(job.ten) + '" (' + tmClean(v.ten || v.id) + ') có các lựa chọn: ' + tmLietKe(ch) + '. Mod không tự chọn vì chưa biết lựa chọn nào có lợi (Hé lộ không cho thấy, không phải trận trong màu cho phép, không phải may rủi đủ ngưỡng).');
     return tmDung('Việc "' + tmClean(job.ten) + '": lựa chọn chưa rõ lợi hại' + (T.mayLyDo ? ' (' + T.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.');
   } }
