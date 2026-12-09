@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1315",
+      "version": "4.6.3-tm4-1330",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu chọn theo tư chất: màu ô kinh mạch (linh căn, thể chất) và cộng uy của thể chất.",
+      "ghiChu": "Build mẫu chọn món theo tư chất (linh căn, thể chất): 2 tâm pháp, 3 chiêu, 1 hộ thân hợp màu ô kinh mạch và thể chất; công tắc \"Build mẫu theo tư chất",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1315.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1315",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1330.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1330",
       "files": {
-        "main.js": "a97d02f5a8055f6a4d274c5b67bf5e6564ca9af78f6c6e5b80889661d8caea1a",
-        "mod.yaml": "fab609fe9d8d1efa78430324be683dbe3e4d1de7269842fee6a3bdaee49c48f9"
+        "main.js": "2d78fbd5c73fe520256a8c165f885d6f8ce61f429373c04718ed50b6879786c7",
+        "mod.yaml": "1d30925d6a39be981c12cb50369fc50c9eb1053fa4a3f6626d4dafaa3f2f692a"
       }
     },
     "ma_tu_chi_nam": {
