@@ -17,16 +17,16 @@
       }
     },
     "ho_tro_tan_thu_tm": {
-      "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1700",
+      "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
+      "version": "5.0.0",
       "ngay": "2026-12-09",
-      "ghiChu": "Lấy nốt từ bản gốc 4.10: Tìm mới (theo công dụng, Hợp tôi), Việc nên làm, Xếp hạng tu sĩ, trứng gọn + nút Ấp, chống kẹt Tự động, công tắc Hé lộ trên điện thoại.",
+      "ghiChu": "Đổi sang số bản riêng: 5.0.0 (thay cho 4.6.3-tm4-1700). Nội dung giống tm4-1700.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1700.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1700",
+      "release": "Ho-Tro-Tan-Thu-5.0.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v5.0.0",
       "files": {
-        "main.js": "88f94ca01f85d59efed453c3258264f3ba313c9d2728d469ae873b37a0e67cc0",
-        "mod.yaml": "17cd09e014645c0a172e25fc4d033be78dd6c229a6200070a3216fe9bde066a0"
+        "main.js": "0f335094719d401f1ee8d61349d3417a19d989aac34c875e15b699fcf28e03e7",
+        "mod.yaml": "7defa534bfe7992e5c3f5a11129e59b60deeb2afb89f1a5421c8e8dc0585e64c"
       }
     },
     "ma_tu_chi_nam": {

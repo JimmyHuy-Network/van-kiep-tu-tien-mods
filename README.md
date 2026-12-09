@@ -4,7 +4,7 @@ Bốn mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2)
 
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
-| Hỗ Trợ Tân Thủ (Tông vụ) | `ho_tro_tan_thu_tm` | Bản riêng sửa từ Hỗ Trợ Tân Thủ 4.6.3 của Mèo Lão Tổ: tự tông vụ / tự săn / tự cơ duyên, build kinh mạch, gợi ý mua, tự xếp kinh mạch, đề xuất nộp / bán | Không |
+| Hỗ Trợ Tân Thủ (bản Huy, 5.x) | `ho_tro_tan_thu_tm` | Bản riêng sửa từ Hỗ Trợ Tân Thủ 4.6.3 của Mèo Lão Tổ (có lấy thêm tính năng bản 4.10): tự tông vụ / tự săn / tự cơ duyên, build kinh mạch, gợi ý mua, tự xếp kinh mạch, đề xuất nộp / bán | Không |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt, có Khôi phục / Tải về | Không |

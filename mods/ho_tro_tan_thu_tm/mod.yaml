@@ -1,12 +1,12 @@
-# Bản riêng sửa từ Hỗ Trợ Tân Thủ 4.6.3 (Mèo Lão Tổ): thêm Tự Tông Vụ, tắt tự cập nhật của bản gốc (kiểm bản mới từ repo của Huy). Tắt mod gốc khi dùng bản này.
+# Bản riêng của Huy (số bản riêng từ 5.0.0), sửa từ Hỗ Trợ Tân Thủ 4.6.3 (Mèo Lão Tổ), có lấy thêm tính năng từ bản gốc 4.10: thêm Tự Tông Vụ, tắt tự cập nhật của bản gốc (kiểm bản mới từ repo của Huy). Tắt mod gốc khi dùng bản này.
 id: ho_tro_tan_thu_tm
-name: Hỗ Trợ Tân Thủ (Tông vụ)
-version: 4.6.3-tm4-1700
+name: Hỗ Trợ Tân Thủ (bản Huy)
+version: 5.0.0
 api_version: 1
 game_version: "0.3.2"
-author: Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên (bản riêng thêm Tự Tông Vụ)
+author: Huy (bản riêng) · gốc của Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên
 description: |
-  Bản riêng của Hỗ Trợ Tân Thủ 4.6.3 · cho game 0.3.2. Thêm 🏯 Tự Tông Vụ (tab Tự động): tự nhận việc Điện nhiệm vụ vừa sức, làm việc thường trực, ưu tiên việc tông giao; đánh theo luật Tự săn.
+  Bản riêng của Huy (5.x), sửa từ Hỗ Trợ Tân Thủ 4.6.3 của Mèo Lão Tổ, có lấy thêm tính năng bản 4.10 · cho game 0.3.2. Thêm 🏯 Tự Tông Vụ (tab Tự động): tự nhận việc Điện nhiệm vụ vừa sức, làm việc thường trực, ưu tiên việc tông giao; đánh theo luật Tự săn.
   Không nhận cập nhật của bản gốc (để bản gốc không ghi đè); bản mới của bản riêng này lấy từ github.com/JimmyHuy-Network/van-kiep-tu-tien-mods. Tắt mod Hỗ Trợ Tân Thủ gốc khi bật bản này.
   Chỉ hỗ trợ: không sửa chỉ số, không thêm bớt đồ, không khóa Tỉ thí, chạy offline, không gửi dữ liệu đi (chỉ đọc danh sách bản mới trên GitHub, tắt được).
 options:

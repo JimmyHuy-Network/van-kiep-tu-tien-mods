@@ -11,12 +11,12 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
-     | Hỗ Trợ Tân Thủ (Tông vụ) | `VER_GOC = '4.6.3'; const BAN_TM = 'tm3-2200'` | `4.6.3-tm3-2200` |
+     | Hỗ Trợ Tân Thủ (bản Huy) | `const VER = '5.0.0'` | `5.0.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
      | Tự Lưu Save | `const BAN = '0.1.1'` | `0.1.1` |
 
-   Mod so số bản theo từng cụm số (`4.6.3-tm3-2200` → 4, 6, 3, 3, 2200), nên bản mới phải **lớn hơn** bản cũ, ví dụ `tm3-2200` → `tm3-2215` hoặc `tm4-0900`, `0.9.1` → `0.10.0`. Không tăng số bản thì người chơi không được báo.
+   Mod so số bản theo từng cụm số (`5.0.0` → 5, 0, 0; bản cũ kiểu `4.6.3-tm4-1700` → 4, 6, 3, 4, 1700 nên 5.0.0 mới hơn), nên bản mới phải **lớn hơn** bản cũ, ví dụ `5.0.0` → `5.0.1` hoặc `5.1.0`, `0.9.1` → `0.10.0`. Không tăng số bản thì người chơi không được báo.
 3. **Chạy tool**, kèm ghi chú ngắn hiện trên thẻ báo trong game:
 
    ```
