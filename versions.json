@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "5.0.0",
+      "version": "5.0.1",
       "ngay": "2026-12-09",
-      "ghiChu": "Đổi sang số bản riêng: 5.0.0 (thay cho 4.6.3-tm4-1700). Nội dung giống tm4-1700.",
+      "ghiChu": "Sửa \"Chọn nhanh theo đường tu\" không điền hệ / chọn sai thể chất khi máy còn giữ build mẫu cũ (thiếu dữ liệu tư chất): bỏ bản lưu cũ, tải lại từ repo, thiếu thì dùng bản nhúng.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-5.0.0.zip",
-      "tag": "ho_tro_tan_thu_tm-v5.0.0",
+      "release": "Ho-Tro-Tan-Thu-5.0.1.zip",
+      "tag": "ho_tro_tan_thu_tm-v5.0.1",
       "files": {
-        "main.js": "0f335094719d401f1ee8d61349d3417a19d989aac34c875e15b699fcf28e03e7",
-        "mod.yaml": "7defa534bfe7992e5c3f5a11129e59b60deeb2afb89f1a5421c8e8dc0585e64c"
+        "main.js": "1fdd240dfbb89cf40f0dd148bcda85f3d489f1ee007898ec5a22721fb8f46719",
+        "mod.yaml": "b147cfb96b8b3c7f6bdb44f2a35d69e473de718e1390c0e5d288371a8cebeb8e"
       }
     },
     "ma_tu_chi_nam": {
