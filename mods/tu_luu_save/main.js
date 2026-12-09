@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.3';
+    const BAN = '0.1.4';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -55,6 +55,51 @@
     const S = () => tt.state();
     const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB');
     const gio = (ms) => { const d = new Date(ms); const p = (x) => String(x).padStart(2, '0'); return `${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+    // Tên cảnh giới như game ghi (core/kernel/realms.tenCanhGioi); lỗi thì ghi số
+    const tenCG = (cg, tcg) => {
+      if (typeof cg !== 'number') return '';
+      try { const f = tt.core?.['kernel/realms']?.tenCanhGioi; if (f) return f(cg, tcg ?? 0); } catch { /* */ }
+      return 'Cảnh giới ' + cg + (tcg ? '.' + tcg : '');
+    };
+    // Giải save "VKTT1." (base64 → 4 byte kiểm → XOR khóa → gói 0 thô / 1 LZ) để điền cảnh giới cho bản lưu từ bản mod cũ
+    const KHOA = new TextEncoder().encode('van-kiep-tu-tien/save#1');
+    function giaiSave(text) {
+      const b = Uint8Array.from(atob(text.slice(6)), (c) => c.charCodeAt(0)).subarray(4);
+      const x = new Uint8Array(b.length);
+      for (let i = 0; i < b.length; i++) x[i] = b[i] ^ KHOA[i % KHOA.length];
+      let raw = x.subarray(1);
+      if (x[0] === 1) {
+        const o = []; let i = 0;
+        while (i < raw.length) {
+          const op = raw[i++];
+          if (op === 0) { const n = raw[i++]; for (let k = 0; k < n; k++) o.push(raw[i++]); }
+          else if (op === 1) { const d = raw[i++] | (raw[i++] << 8); const n = raw[i++]; const a = o.length - d; for (let k = 0; k < n; k++) o.push(o[a + k]); }
+          else throw new Error('lz');
+        }
+        raw = Uint8Array.from(o);
+      } else if (x[0] !== 0) throw new Error('pack');
+      return JSON.parse(new TextDecoder().decode(raw));
+    }
+    let dangDien = false;
+    async function dienCanhGioi(ds) {
+      if (dangDien) return false;
+      const thieu = ds.filter((m) => typeof m.cg !== 'number' && !m.cgLoi);
+      if (!thieu.length) return false;
+      dangDien = true;
+      try {
+        for (const m of thieu) {
+          let nv;
+          try { nv = giaiSave(await layData(m.id) || '')?.run?.nhanVat; } catch (e) { mod.log('giải save lỗi', m.id, e); }
+          await tx(['meta'], 'readwrite', async (t) => {
+            const st = t.objectStore('meta'); const c = await yc(st.get(m.id));
+            if (!c) return;
+            if (typeof nv?.canhGioi === 'number') { c.cg = nv.canhGioi; c.tcg = nv.tieuCanhGioi ?? 0; } else c.cgLoi = true;
+            st.put(c);
+          });
+        }
+      } finally { dangDien = false; }
+      return true;
+    }
     const toast = (s) => { try { tt.ui.toast(s); } catch { /* */ } };
     const tenTep = (m) => `van-kiep-tu-tien-kiep${m.kiep}-nam${m.nam}${m.loai === 'tay' ? '-tay' : m.loai === 'truoc' ? '-truoc-khoi-phuc' : '-tuluu'}.vkt`;
 
@@ -90,6 +135,8 @@
           tuoi: Math.floor(r.nhanVat?.tuoi ?? 0),
           ten: r.nhanVat?.ten ?? '',
           size: text.length,
+          cg: r.nhanVat?.canhGioi,
+          tcg: r.nhanVat?.tieuCanhGioi ?? 0,
         };
         await tx(['meta', 'data'], 'readwrite', (t) => { t.objectStore('meta').put(m); t.objectStore('data').put(text, m.id); });
         await xoayVong();
@@ -218,8 +265,11 @@
           if (!ds.length) { hop.append(kit.empty ? kit.empty({ text: 'Chưa có bản nào' }) : chu('Chưa có bản nào')); }
           const NHAN = { tu: 'tự động', tay: 'bấm tay', truoc: 'trước khôi phục' };
           const seedNay = r?.seed;
+          ds.sort((a, b) => (b.ghim ? 1 : 0) - (a.ghim ? 1 : 0) || b.luc - a.luc); // bản ghim lên đầu
+          dienCanhGioi(ds).then((co) => { if (co && song) ve(); }).catch((e) => mod.log('điền cảnh giới lỗi', e));
           for (const m of ds) {
-            const tt1 = `${m.ghim ? '📌 ' : ''}Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${m.ten ? ' · ' + m.ten : ''}`;
+            const cgTxt = tenCG(m.cg, m.tcg);
+            const tt1 = `${m.ghim ? '📌 ' : ''}Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${cgTxt ? ' · ' + cgTxt : ''}${m.ten ? ' · ' + m.ten : ''}`;
             const tt2 = `${NHAN[m.loai] || m.loai} · ${gio(m.luc)} · ${kb(m.size)}${m.seed !== seedNay ? ' · kiếp khác' : ''}`;
             const k = document.createElement('div');
             k.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:4px 0';
@@ -413,5 +463,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.3", "Tự Lưu Save");
+})("tu_luu_save", "0.1.4", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

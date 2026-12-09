@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "ngay": "2026-12-09",
-      "ghiChu": "Thêm nút 📌 Ghim: bản ghim không bị xóa khi xoay vòng và không tính vào số bản giữ.",
+      "ghiChu": "Bản ghim lên đầu danh sách; mỗi bản lưu ghi thêm cảnh giới nhân vật (bản cũ tự điền).",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.3.zip",
-      "tag": "tu_luu_save-v0.1.3",
+      "release": "Tu-Luu-Save-0.1.4.zip",
+      "tag": "tu_luu_save-v0.1.4",
       "files": {
-        "main.js": "7f6cfb205f470858773dc40dc1f5f83c9b806423db95beee6048bbaf05e5b5a6",
-        "mod.yaml": "7c95efbd48bc02380f168c3622d41cfd3c230ea28a853d6179b8137ff82be1b2"
+        "main.js": "5ce0fb51d7c8d830ed854e62613027f4733158d5df4ca6ebcc7cd4b7468a4490",
+        "mod.yaml": "31f245e17a46a77ef237a70233b415df560760b2d21d5d9fbd6c0041b98b506b"
       }
     }
   }
