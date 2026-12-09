@@ -32,6 +32,14 @@ VA = [
      "const VA_ID = 'ho_tro_tan_thu_tm';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
     ('id lõi', "const ID = 'ho_tro_tan_thu_hd';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ 4.8';",
      "const ID = 'ho_tro_tan_thu_tm';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy) ' + ((INFO && INFO.goc) || '');", 1),
+    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm:*';
+    # không đụng mod khác, save game, sao lưu save, tùy chọn mod trong màn Mods của game). Cờ 'xoa6' ghi sau khi xóa nên bản sau không xóa lại.
+    ('xóa cài đặt cũ khi lên 6.x', "const KHOA_DP = null;\n",
+     "const KHOA_DP = null;\n"
+     "(() => { try { const P = 'mod:' + VA_ID + ':'; if (localStorage.getItem(P + 'xoa6')) return; const ds = [];"
+     " for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P)) ds.push(k); }"
+     " for (const k of ds) localStorage.removeItem(k); localStorage.setItem(P + 'xoa6', JSON.stringify({ ver: VER, t: Date.now(), n: ds.length }));"
+     " if (ds.length) console.info('[Hỗ Trợ Tân Thủ ' + VER + '] đã xóa ' + ds.length + ' mục cài đặt cũ'); } catch (e) { /* bỏ qua */ } })();\n", 1),
     ('tên trong danh sách mod', "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ', version: VER_GOC",
      "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ (bản Huy)', version: VER_GOC", 1),
     ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm)$/.test(m.id)", 2),
