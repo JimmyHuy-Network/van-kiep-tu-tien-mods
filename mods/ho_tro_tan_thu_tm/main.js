@@ -94,6 +94,7 @@
   CFG.tabsVer = 3; CFG.sub = CFG.sub || {}; CFG.cuon = CFG.cuon || {};
   CFG.san = Object.assign({ giuCap: true, giuVung: true, vung: 3, anDan: 'nho' }, CFG.san);
   if (!CFG.san.san462) { CFG.san.san462 = 1; if (!CFG.san.xuTri || CFG.san.xuTri === 'hoi') CFG.san.xuTri = 'tha'; if (!CFG.san.soVung) CFG.san.soVung = 8; }   /* 4.6.2: thắng tu sĩ mặc định Tha mạng để rảnh tay */
+  if (!CFG.san.san490) { CFG.san.san490 = 1; for (const [k, v] of [['bqThuong', true], ['llDay', 'bq'], ['catCho', true], ['banTiem', false]]) if (CFG.san[k] === undefined) CFG.san[k] = v; }   /* gốc 4.9 (không đè cài đặt sẵn có) */
   if (!CFG.san.san461) { Object.assign(CFG.san, { san461: 1, mau: { an_toan: true, ngang_suc: true, hiem: false, tu_dia: false }, capMode: 'san', khiVan: 'ne', dungThuong: true, dungTuiDay: false, dauDan: false, uuTienTamHuyet: false, dungLT: 0, toiDa: 1e9, dungDotPha: false, giuVung: true, anDan: CFG.san.anDan === 'lon' ? 'lon' : 'nho', ht: { bat: false, hai: false, dao: false, thanThuc: false, amKhi: false } }); }   /* 4.6.1: Tự Săn gọn — Xanh+Vàng, không quá yếu, bám vùng, tự chữa thương, hành tẩu tự tick */
   CFG.dan = Object.assign({ vien: true, canhBao: true, min: 2, tranDung: false, tuMua: false, giu: 3, giuLT: 200, namLT: 300, chuaBuild: true }, CFG.dan || {});   /* tm3: đan chữa thương / hồi khí huyết (khối dan_tu) */
   // 3.1.0: tu vi đầy thì chỉ cảnh báo, không dừng; trận không cho tốc chiến thì bỏ qua con đó; thêm hành tẩu (việc tại chỗ)
@@ -1565,6 +1566,8 @@
     safe(() => walk(cx.content, 0)); return out; };
   const kvBad = (cx, text) => { if (!KV_BAD) KV_BAD = buildKvBad(cx); const t = String(text || '').replace(/[\ue000-\uf8ff]/g, '').trim(); return KV_BAD.some((r) => r.test(t)); };
   const laHac = (ten) => /(^|\s)hạc(\s|$)/i.test(String(ten || ''));
+  const HIEN = new Map(); const laHien = (ctx, id, ten) => { const def = id && ctx ? safe(() => ctx.content.enemies.get(id), null) : null; if (!def) return laHac(ten);   /* gốc 4.8: hạc và linh thú hiền (đánh bị trừ khí vận / tăng tâm ma) theo dữ liệu quái của game */
+    if (HIEN.has(id)) return HIEN.get(id); const v = def.toc === 'hac' || (Array.isArray(def.roi) && def.roi.some((e) => e && (Number(e.khi_van) < 0 || Number(e.tam_ma) > 0))); HIEN.set(id, v); return v; };
   const XU_TEN = { hoi: 'Hỏi tôi', tha: 'Tha mạng', ket_lieu: 'Kết liễu', phe: 'Phế tu vi', suu_hon: 'Sưu hồn' };
   // Cấp quái: theo con đầu ±1 (mặc định), tự chọn khoảng cảnh giới, hoặc không giới hạn
   const capOk = (cg) => { if (cg === null || cg === undefined) return true; const m = CFG.san.capMode;
@@ -1822,9 +1825,15 @@
     const trongTong = !!(r.truyDuoi && AUTO.mode === 'tong' && r.viTri === ((typeof r.flags?.mon_phai === 'string' && r.flags.mon_phai) || r.tongMon?.slot));
     if (r.truyDuoi && !trongTong && !tdThua(r.truyDuoi) && typeof g.turnOnPursuer === 'function' && !yen(() => g.turnBackBlock(), 'x') && AUTO.danhTra !== r.nam) { AUTO.danhTra = r.nam; AUTO.danhTraT = Date.now(); alog('↩ Bị ' + tdTen(r.truyDuoi) + ' đuổi: quay lại đánh trả.'); g.turnOnPursuer(); return 500; }   /* 4.6.3 */
     if (r.truyDuoi) { const sm0 = (typeof r.flags?.mon_phai === 'string' && r.flags.mon_phai) || r.tongMon?.slot; if (!(AUTO.mode === 'tong' && sm0 && r.viTri === sm0)) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).' + (AUTO.mode === 'tong' ? ' Tông vụ chỉ làm tiếp khi đang ở trong sơn môn.' : '')); if (AUTO.tdTong !== Math.floor(r.nam * 4)) { AUTO.tdTong = Math.floor(r.nam * 4); alog('🏃 Đang bị truy đuổi nhưng ở trong sơn môn: làm tiếp việc trong tông, không đi nơi khác.'); } }   /* tm3-1845 (Huy) */
+    if (CFG.san.catCho !== false && typeof g.catDoCho === 'function') { const ids = Object.keys(nv.choCat || {}); const kk = Math.floor(r.nam * 12) + '|' + ids.length + '|' + Object.keys(nv.tuiDo || {}).length;   /* gốc 4.9: tự cất đồ chờ cất khi túi có chỗ */
+      if (ids.length && AUTO.catKey !== kk) { AUTO.catKey = kk; for (const id of ids) safe(() => g.catDoCho(id)); const con = Object.keys(TT.state().run.nhanVat.choCat || {}).length; if (con < ids.length) { alog('📦 Cất ' + (ids.length - con) + ' món chờ cất vào túi.'); return 300; } } }
+    if (AUTO.mode === 'san' && CFG.san.banTiem && !BAN.on && (AUTO.baoTui || Object.keys(nv.choCat || {}).length) && r.nam - (AUTO.banT ?? -9) > 1) { banStart('san'); return 300; }   /* gốc 4.9: túi đầy thì ghé tiệm bán rồi về bãi (chỉ Tự săn) */
+    if (BAN.on && BAN.why === 'san') { const w = banStep(); if (w) return w; if (BAN.on) return 1000; }
     // 3. Điều kiện an toàn
     if (Number(nv.thuongThe) > 0 && CFG.san.anDan && CFG.san.anDan !== 'tat') { const p = danHoi(nv); const kk = Math.floor(r.nam * 12) + '|' + nv.thuongThe;   /* 4.6: tự ăn đan chữa thương */
       if (p && AUTO.anKey !== kk) { AUTO.anKey = kk; alog('💊 Bị thương: ăn ' + p.ten + ' (phẩm ' + p.pc + ').'); safe(() => G().useItem(p.id)); return 600; } }
+    if (Number(nv.thuongThe) > 0 && CFG.san.bqThuong !== false && AUTO.bqKey !== Math.floor(r.nam * 12) + '|' + nv.thuongThe) { AUTO.bqKey = Math.floor(r.nam * 12) + '|' + nv.thuongThe;   /* gốc 4.9: hết đan thì bế quan dưỡng thương (bảng Bế quan của game) rồi chạy tiếp */
+      const need = safe(() => fn('kernel/time', 'namLanhHet')(nv), 0) || 0; if (need > 0 && beQuanTho(Math.max(1 / 12, need / 1.5 + 0.03), 'dưỡng thương')) return 800; }
     if (CFG.san.dungThuong && !BY.dungThuong && Number(nv.thuongThe) > 0) return autoStop('Đang bị thương' + (danHoi(nv) ? '' : ', túi không có đan chữa dùng được. ' + (safe(() => danGoiY(ctxNow(), 'thuong'), '') || '')) + ' Chữa thương rồi săn tiếp.', false, 'dungThuong');
     const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null);
     if (max && !BY.thoMin && max - nv.tuoi < (Number(CFG.san.thoMin) || 0)) return autoStop('Thọ còn dưới ' + CFG.san.thoMin + ' năm.', false, 'thoMin');
@@ -1833,6 +1842,11 @@
         notify('tvday', 'tvday|' + nv.canhGioi + '|' + Math.floor(r.nam), 'Tu vi đã đầy', 'Đủ đột phá cảnh giới lớn. Tự săn vẫn chạy (chỉ được linh thạch, đồ rơi, khí vận); lo đột phá khi tiện.', { open: ['tl', 'mt'] }); toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }
     if (AUTO.mode === 'tong') return tongStep(r, nv, g);
     if (AUTO.mode === 'cd') return cdStep(r, nv, g);   /* Tông vụ: không săn, không hành tẩu, không tính giới hạn số lần săn */
+    { const llMax = safe(() => fn('progress/lich_luyen', 'lichLuyenToiDa')(Number(nv.canhGioi) || 0), null); const llDay = typeof llMax === 'number' && typeof nv.lichLuyen === 'number' && nv.lichLuyen >= llMax - 0.01;   /* gốc 4.9: lịch luyện đầy (chỉ Tự săn) */
+      if (llDay && CFG.san.llDay === 'dung' && !BY.llDay) return autoStop('Lịch luyện đã đầy: săn tiếp chỉ còn được đồ. Bế quan để đổi ra tu vi rồi săn tiếp.', false, 'llDay');
+      if (llDay && (CFG.san.llDay || 'bq') === 'bq' && !canDotPhaLon(nv) && !(Number(nv.binhCanh) > 0) && AUTO.llKey !== Math.floor(r.nam / 2)) { AUTO.llKey = Math.floor(r.nam / 2);   /* mỗi 2 năm game tối đa 1 lần, mỗi lần ≤ 10 năm, giữ thọ ≥ 20% */
+        const mx = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null); const yn = safe(() => g.chuanBiBeQuan({ nam: 10, dan: [] }).nextRealmYears, null); const y = Math.min(10, typeof yn === 'number' && isFinite(yn) && yn > 0.1 ? yn : 10);
+        if ((!mx || mx - nv.tuoi - y >= mx * 0.2) && beQuanTho(y, 'lịch luyện đầy, đổi ra tu vi')) return 800; } }
     if (Number(CFG.san.dungLT) > 0 && !BY.dungLT && (Number(nv.linhThach) || 0) >= Number(CFG.san.dungLT)) return autoStop('Đã có đủ ' + num(CFG.san.dungLT) + ' linh thạch.', false, 'dungLT');
     if (AUTO.n >= (Number(CFG.san.toiDa) || 60)) return autoStop('Đã săn đủ ' + AUTO.n + ' lần theo cài đặt.', false, 'toiDa');
     // 3b. Hành tẩu: việc tại chỗ (hái thuốc, đào quặng, thần thức quét vùng) theo cài đặt, mỗi việc mỗi nơi tối đa 1 lần / 3 năm game
@@ -1846,7 +1860,7 @@
     if (!block) {
       const cx = ctxNow();
       const T = (g.huntTargets() || []).map((t) => ({ ...t, lv: safe(() => g.huntRisk(t.id, !!CFG.san.dauDan)?.level, null), cg: enemyCg(cx, t.id) }))
-        .filter((t) => allowed(t.lv) && !(CFG.san.boQua || {})[t.id] && !(AUTO.skipEnemy || {})[t.id] && !(CFG.san.boHac !== false && laHac(t.ten)) && (CFG.san.capMode === 'san' || capOk(t.cg)));   /* 4.6.2: vùng còn lượt thì đánh hết con Xanh/Vàng, sàn cấp chỉ dùng khi chọn vùng mới */
+        .filter((t) => allowed(t.lv) && !(CFG.san.boQua || {})[t.id] && !(AUTO.skipEnemy || {})[t.id] && !(CFG.san.boHac !== false && laHien(cx, t.id, t.ten)) && (CFG.san.capMode === 'san' || capOk(t.cg)));   /* 4.6.2: vùng còn lượt thì đánh hết con Xanh/Vàng, sàn cấp chỉ dùng khi chọn vùng mới */
       if (T.length) {
         T.sort((x, y) => (CFG.san.uuTienTamHuyet ? MUC_BAC[y.lv] - MUC_BAC[x.lv] : MUC_BAC[x.lv] - MUC_BAC[y.lv]) || ((CFG.san.dauDan ? x.apexMonths - y.apexMonths : x.months - y.months)));
         const t = T[0]; AUTO.hunting = true; AUTO.n++;
@@ -1865,14 +1879,14 @@
       const lv = regionLevel(ctx, slot); if (!allowed(lv)) continue; if (typeof inf.capNen === 'number' && inf.capNen < me - 1) continue;
       const yo = slot === goc ? 0 : travelBetween(ctx, goc, slot); if (yo === null) continue; C0.push({ slot, yo, inf }); }
     C0.sort((a, b) => a.yo - b.yo); const vong = C0.slice(0, Math.max(1, Number(CFG.san.soVung) || 8));
-    for (const x of vong) { const slot = x.slot; if (slot === r.viTri) continue; const tired = AUTO.tired[slot]; if (tired !== undefined && r.nam - tired < 5) continue;
+    for (const x of vong) { const slot = x.slot; if (slot === r.viTri) continue; const tired = AUTO.tired[slot]; if (tired !== undefined && r.nam - tired < hoiSan()) continue;
       if (safe(() => g.travelBlockReason(slot), null)) continue;
       const cl = conLuot(slot); if (cl < 1) { const cho = (1 - cl) * 2; if (hoiSom === null || cho < hoiSom) hoiSom = cho; continue; }
-      const y = travelY(ctx, slot); if (y === null) continue; const dd = Math.floor(cl) / (y + 0.25) - ((MUC_BAC[regionLevel(ctx, slot)] || 0) > 0 ? 0.3 : 0);   /* 4.6.3: lượt săn / năm đường từ chỗ đang đứng → đi vòng, không quay lại */
+      const y = travelY(ctx, slot); if (y === null) continue; const gd = (AUTO.ganDay || []).includes(slot) && cl < 3; const dd = Math.floor(cl) * Math.floor(cl) / (y + 0.25) - ((MUC_BAC[regionLevel(ctx, slot)] || 0) > 0 ? 0.3 : 0) - (gd ? 9 : 0);   /* gốc 4.6.4: ưu tiên vùng còn nhiều lượt, tránh quay lại vùng vừa đi */
       if (!best || dd > best.dd) best = { slot, y, yo: x.yo, dd, ten: x.inf.ten }; }
-    if (!best) for (const x of C0.slice(vong.length)) { if (x.slot === r.viTri || conLuot(x.slot) < 1 || safe(() => g.travelBlockReason(x.slot), null)) continue; const tired = AUTO.tired[x.slot]; if (tired !== undefined && r.nam - tired < 5) continue; const y = travelY(ctx, x.slot); if (y === null || y > 1) continue; best = { slot: x.slot, y, yo: x.yo, ten: x.inf.ten }; break; }   /* 4.6.2: cụm gần cạn hết thì nới ra vùng kế tiếp (≤ 1 năm đường), hồi lượt thì quay về */
+    if (!best) for (const x of C0.slice(vong.length)) { if (x.slot === r.viTri || conLuot(x.slot) < 1 || safe(() => g.travelBlockReason(x.slot), null)) continue; const tired = AUTO.tired[x.slot]; if (tired !== undefined && r.nam - tired < hoiSan()) continue; const y = travelY(ctx, x.slot); if (y === null || y > 1) continue; best = { slot: x.slot, y, yo: x.yo, ten: x.inf.ten }; break; }   /* 4.6.2: cụm gần cạn hết thì nới ra vùng kế tiếp (≤ 1 năm đường), hồi lượt thì quay về */
     if (!best) return autoStop('Đã săn cạn ' + vong.length + ' vùng quanh chỗ bắt đầu' + (hoiSom !== null ? ' (vùng gần nhất hồi lượt sau ~' + yrs(hoiSom) + ', bế quan chờ rồi bấm Bắt đầu lại)' : '') + (CFG.san.capMode !== 'tat' ? ', cấp quái ' + capText() : '') + (Object.keys(CFG.san.boQua || {}).length ? ', trừ con đã đánh dấu Không đánh' : '') + '. Có thể đã săn cạn: đổi màu, nới khu vực hoặc bắt đầu ở chỗ khác.');
-    alog('🚶 Đi tới ' + best.ten + ' (' + mucTen(regionLevel(ctx, best.slot)) + ', ' + yrs(best.y) + ').'); AUTO.prevSlot = r.viTri; AUTO.lastSlot = best.slot; g.travelTo(best.slot); return 700;
+    alog('🚶 Đi tới ' + best.ten + ' (' + mucTen(regionLevel(ctx, best.slot)) + ', ' + yrs(best.y) + ').'); AUTO.prevSlot = r.viTri; AUTO.ganDay = [r.viTri].concat(AUTO.ganDay || []).slice(0, 4); AUTO.lastSlot = best.slot; g.travelTo(best.slot); return 700;
   }
 
   // Thắng tu sĩ: game hỏi cách xử trí kẻ bại trận (cachXuTri / xuTri của game). Có hậu quả hoặc chưa dùng được thì luôn dừng hỏi.
@@ -3228,6 +3242,12 @@
           bt('Túi đầy thì dừng', 'Mặc định: Tắt (game vẫn nhận đồ, mod nhắc 1 lần).', 'dungTuiDay', 'Túi đầy game vẫn nhận đồ, để riêng chờ xếp lại.', false),
           kem(hang('Dừng khi thọ còn dưới (năm)', 'Thọ còn ít thì dừng để lo đột phá hoặc tìm đan tăng thọ.', soO(() => CFG.san.thoMin, (v) => { CFG.san.thoMin = v; }, 0, 500)), 'Mặc định 20.'),
           kem(hang('Dừng khi đủ linh thạch', '0 = không dừng.', soO(() => CFG.san.dungLT || 0, (v) => { CFG.san.dungLT = v; }, 0, 1e9)), 'Mặc định 0 (tắt).')));
+        b.append(nhom('🧘 Bế quan · túi đồ',   /* tm4: lấy từ bản gốc 4.9 */
+          bt('Hết đan thì bế quan dưỡng thương', 'Mặc định: Bật.', 'bqThuong', 'Bị thương mà hết đan thì bế quan tại chỗ đúng số tháng cần cho lành (bảng Bế quan của game), xong chạy tiếp. Thọ không đủ, không đủ linh thạch thuê chỗ, hoặc chỗ đó không cho bế quan thì dừng như cũ.', true),
+          one('Lịch luyện đầy (Tự săn)', 'Mặc định: bế quan rồi săn tiếp.', 'llDay', [['bq', 'Bế quan rồi săn tiếp'], ['dung', 'Dừng'], ['san', 'Săn tiếp lấy đồ']], 'Lịch luyện đầy thì săn thêm không tích thêm được năm bế quan, chỉ còn đồ rơi. Bế quan: đổi lịch luyện ra tu vi (tối đa 10 năm, 2 năm 1 lần, giữ thọ ≥ 20%), xong quay lại săn. Tu vi đã đầy hoặc kẹt bình cảnh thì không bế quan.'),
+          bt('Tự cất đồ chờ cất', 'Mặc định: Bật.', 'catCho', 'Đồ rơi lúc túi đầy game để riêng chờ cất; túi có chỗ lại thì mod cất vào túi (đúng nút Cất của game), không vứt gì.', true),
+          bt('Túi đầy thì ghé tiệm bán (Tự săn)', 'Mặc định: Tắt.', 'banTiem', 'Túi đầy thì mod đi tới thành trấn gần nhất (tối đa 2 năm đường), vào tiệm, bán theo bộ lọc dưới đây bằng nút Bán nhanh của game, rồi về bãi săn. Không bao giờ bán phẩm Thiên trở lên, vật theo kiếp, đồ chữa thương, món trong bộ kinh mạch / build mục tiêu / đã khóa.', false),
+          fold('td_ban', '🏪 Bán ở tiệm', 'Loại đồ · tới phẩm · giữ lại', (c3) => c3.append(banBoLoc()))));
         { const sm = safe(() => (typeof ctx.run.flags.mon_phai === 'string' ? ctx.run.flags.mon_phai : null), null); const p = sm ? maRui(ctx, sm) : null; const ma = safe(() => maTrenNguoi(ctx), []) || [];
           b.append(nhom('☯ Ma đạo',
             kem(batTat('Dùng đồ ma đạo (ma khí)', () => !!CFG.choMa, (v) => { CFG.choMa = v; KM_TD.k = ''; }, MA_TIP), 'Mặc định: Tắt. Đang ở tông ma đạo thì tự coi như Bật. Áp cho cả Tự xếp kinh mạch.'),
