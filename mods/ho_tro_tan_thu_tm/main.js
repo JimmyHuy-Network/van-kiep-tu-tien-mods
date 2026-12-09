@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1435';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1500';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -1628,7 +1628,7 @@
   const alog = (t) => { const r = runNow(); AUTO.log.unshift({ t, nam: r ? r.nam : 0 }); if (AUTO.log.length > 80) AUTO.log.pop(); act('săn: ' + t.slice(0, 60)); };
   const autoBadge = () => { if (FAB) FAB.style.boxShadow = AUTO.on ? '0 0 0 2px #3d8a4a,0 0 0 4.5px #f3ead6,0 2px 6px rgba(0,0,0,.45)' : '0 0 0 1.5px #3a2a1c,0 2px 6px rgba(0,0,0,.45)'; };
   /* tm4 (Huy): lấy từ bản gốc 4.9 / 4.10 của Mèo Lão Tổ — bán ở tiệm bằng nút Bán nhanh của game, bế quan bằng bảng Bế quan của game, bãi săn hồi lượt theo game, dự kiến trận */
-  const banGiu = (nv) => { const o = new Set([...(nv.lockedItems || []), ...(nv.favoriteItems || nv.yeuThich || []), ...(CFG.watch || [])]); safe(() => { for (const k of boMon(nv).keys()) o.add(k); }); safe(() => { for (const k of buildIds()) o.add(k); }); if (nv.natal?.item) o.add(nv.natal.item); return o; };
+  const banGiu = (nv) => { const o = new Set([...(nv.lockedItems || []), ...(nv.favoriteItems || nv.yeuThich || []), ...(CFG.watch || [])]); safe(() => { for (const k of boMon(nv).keys()) o.add(k); }); safe(() => { for (const k of buildIdsGiu()) o.add(k); }); if (nv.natal?.item) o.add(nv.natal.item); return o; };
   /* gốc 4.9: Bán ở tiệm bằng đúng nút Bán nhanh của game (previewBulkSell / shopSellBulk). Chỉ bán khi đứng trong tiệm, không sửa save. */
   const BAN = { on: false };
   const BAN_LOAI = [['yeu_tai', 'Yêu tài'], ['nguyen_lieu', 'Nguyên liệu'], ['phap_khi', 'Pháp khí'], ['cong_phap', 'Công pháp'], ['don_phuong', 'Đan phương'], ['phu_luc', 'Phù'], ['linh_duoc', 'Linh dược'], ['dan_duoc', 'Đan dược']];
@@ -1649,7 +1649,9 @@
   function banStep() { const g = G(); const r = runNow(); if (!r || r.tran || r.bienCo || r.realmTrip) return null; if (r.truyDuoi) { banXong('đang bị truy đuổi'); return null; }
     if (Date.now() - BAN.t0 > 180000) { banXong('quá lâu chưa tới được tiệm'); return null; }
     const ctx = ctxNow(); if (!ctx) return null;
-    if (r.active) { if (r.active.done || r.active.waiting || !safe(() => g.shopView(), null)) return null; const F = banLoc(); const p = safe(() => g.previewBulkSell(F), null); if (p && p.skipped && BAN.ids) BAN.kmua = Math.max(BAN.kmua || 0, Number(p.skipped.notBought) || 0);
+    if (r.active) { if (r.active.done || r.active.waiting) return null; const sv0 = safe(() => g.shopView(), null); if (!sv0) return null;
+      if (sv0.offering || (sv0.currency && sv0.currency !== 'linh_thach')) { if (BAN.why === 'tay' && !BAN.ban) { banXong('đang ở ' + (sv0.title || 'Tàng Kinh Các') + ': ở đây "bán" là nộp lấy cống hiến, mod không làm. Ra tiệm thường rồi bấm lại'); return null; } BAN.thu[r.viTri + '|' + r.active.id] = 1; safe(() => g.leaveShop()); if (runNow().active) safe(() => g.closeEncounter()); return 500; }   /* rà soát 2026-12-09 */
+      const F = banLoc(); const p = safe(() => g.previewBulkSell(F), null); if (p && p.skipped && BAN.ids) BAN.kmua = Math.max(BAN.kmua || 0, Number(p.skipped.notBought) || 0);
       if (p && p.totalQty > 0) { const dem = (nv) => Object.values(nv.tuiDo || {}).reduce((a, b) => a + (b > 0 ? b : 0), 0); const lt0 = Number(r.nhanVat.linhThach) || 0; const n0 = dem(r.nhanVat); if (safe(() => { g.shopSellBulk(F); return true; }, false)) { const nv1 = runNow().nhanVat; const n1 = n0 - dem(nv1); const lt1 = Number(nv1.linhThach) || 0; if (n1 > 0) { BAN.ban += n1; BAN.lt += lt1 - lt0; alog('🏪 Bán ' + n1 + ' món ở ' + placeName(ctx, r.viTri) + ', +' + num(lt1 - lt0) + ' linh thạch.'); } } }
       BAN.thu[r.viTri + '|' + r.active.id] = 1; safe(() => g.leaveShop()); if (runNow().active) safe(() => g.closeEncounter()); return 500; }
     if (laThanh(ctx, r.viTri) && !BAN.khong[r.viTri]) { if (r.oNoi !== r.viTri) { safe(() => g.reopenPlace()); return 400; }
@@ -1922,6 +1924,8 @@
   function autoFlee(lyDo) {
     const ld = lyDo || 'Trận dự đoán thua'; const A = C('combat/actions'); const g = G(); const c = safe(() => g.readCtx(), null); const t = c?.run?.tran;
     if (!t || CFG.san.chay !== 'tu' || !A.giaBoChay) return autoStop('Game dự đoán THUA trận này. Mời đạo hữu tự xử lý (nút Bỏ chạy trong trận).');
+    /* rà soát 2026-12-09: ở tông ma đạo, bỏ chạy giữa việc của tông (flee_duty) là tội → không tự chạy, dừng để đạo hữu quyết */
+    if (c && safe(() => tongLaMa(c), false) && safe(() => fn('world/bounty', 'viecDangLam')(c), null)) return autoStop(ld + ', nhưng đang làm việc của tông ma đạo: bỏ chạy giữa việc tông là tội. Mod không tự bỏ chạy, mời đạo hữu tự quyết (đánh tiếp hoặc chạy).', false, 'tmManh');
     const blk = safe(() => A.escapeBlock(t), null); if (blk) return autoStop('Không thể bỏ chạy: ' + blk + '. Mời đạo hữu tự xử lý ngay!');
     const greed = safe(() => A.escapeGreed(t), 'all'); const cost = safe(() => A.giaBoChay(t), null); if (!cost) return autoStop('Không đọc được giá bỏ chạy. Mời đạo hữu tự xử lý.');
     const nv = c.run.nhanVat; const lt = Math.max(0, (t.ta.linhThach ?? nv.linhThach) - (t.ta.linhThachMat || 0));
@@ -1931,7 +1935,7 @@
     if (greed === 'all' && lt >= cost.linhThach && chance({ linhThach: cost.linhThach }) >= 1) return go({ linhThach: cost.linhThach }, ld + ': ném ' + num(cost.linhThach) + ' linh thạch để thoát (chắc thoát 100%).');
     // 2. Đồ rẻ nhất trước, bỏ qua đồ khóa và đồ từ Thiên phẩm trở lên
     if (greed !== 'none') {
-      const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || [])]); const items = Object.entries(t.ta.tui || {}).map(([id, n]) => ({ id, n: Math.floor(n), it: c.content.items.get(id) }))
+      const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || [])]); const items = Object.entries(t.ta.tui || {}).map(([id, n]) => ({ id, n: Math.floor(n), it: c.content.items.get(id) }))
         .filter((x) => x.n > 0 && x.it && x.it.gia > 0 && !locked.has(x.id) && (x.it.pham_cap ?? 2) < 5 && !x.it.thuoc && x.it.loai !== 'lenh_bai').sort((p, q) => p.it.gia - q.it.gia);
       const nem = { items: {} }; let val = 0; if (greed === 'all' && lt > 0) { nem.linhThach = Math.min(lt, cost.linhThach); val = nem.linhThach; }
       for (const x of items) { if (val >= cost.linhThach) break; const need = Math.ceil((cost.linhThach - val) / x.it.gia); const k = Math.min(x.n, need); nem.items[x.id] = k; val += k * x.it.gia; }
@@ -2368,11 +2372,13 @@
   const maChanSonMon = (ctx, slot) => { const p = maRui(ctx, slot); if (p !== null) return p > 0 ? p : 0; if (CFG.choMa || tongLaMa(ctx)) return 0; return maTrenNguoi(ctx).length ? -1 : 0; };
   const maPct = (p) => p > 0 ? Math.round(p * 100) + '%' : 'chưa rõ';
   /* món thuộc build mục tiêu của kiếp đang chơi (đã mua hoặc sắp mua): không vào 🧹 / 🧩 */
+  /* rà soát 2026-12-09: build mục tiêu của mọi bộ kinh mạch (CFG.kmBuild = bộ đang dùng, CFG.kmBuildBo[i] = bộ khác) — dùng để GIỮ món (không bán / nộp / ném / mở khóa) */
+  const buildIdsGiu = () => { const sk = seedKey(); const o = new Set(buildIds()); for (const B of [...Object.values(CFG.kmBuildBo || {})]) { if (!B || B.seed !== sk) continue; for (const q of (Array.isArray(B.plan) ? B.plan : [])) if (q && q.item) o.add(q.item); for (const id of (Array.isArray(B.mua) ? B.mua : [])) if (id) o.add(id); } return [...o]; };
   const buildIds = () => { const B = CFG.kmBuild; return B && B.seed === seedKey() ? [...new Set([...(Array.isArray(B.plan) ? B.plan.map((q) => q && q.item).filter(Boolean) : []), ...(Array.isArray(B.mua) ? B.mua : [])])] : []; };   /* tm3-1645: gồm cả món đã có trong plan (trước chỉ món phải mua → món build trong túi bị đề xuất bán) */
   function donTuiDeXuat(ctx, opt = {}) {
     const nv = ctx.run.nhanVat; const ct = ctx.content; const cg = nv.canhGioi || 0; const K = C('character/kinh_mach'); const tui = nv.tuiDo || {};
     const gan = new Set(boMon(nv).keys());   /* tm4-1115: món trong bất kỳ bộ kinh mạch nào (bộ đang dùng = kinhMach.manh) không bao giờ đề xuất nộp / bán */
-    const khoa = new Set([...(nv.lockedItems || []), ...(nv.favoriteItems || nv.yeuThich || []), ...buildIds(), ...(safe(() => mauMoiBo(ctx).flatMap((M) => [...M.map.keys()]), []) || [])]); const watch = new Set(CFG.watch || []);   /* tm3-1645: món build mẫu (cảnh giới này + kế tiếp) cũng không đề xuất bán */   /* tm3: món thuộc build mục tiêu không bao giờ đề xuất bán / nộp */ const loaiThu = new Set((nv.familiars || []).map((f) => f.kind));
+    const khoa = new Set([...(nv.lockedItems || []), ...(nv.favoriteItems || nv.yeuThich || []), ...(safe(() => buildIdsGiu(), null) || buildIds()), ...(safe(() => mauMoiBo(ctx).flatMap((M) => [...M.map.keys()]), []) || [])]); const watch = new Set(CFG.watch || []);   /* tm3-1645: món build mẫu (cảnh giới này + kế tiếp) cũng không đề xuất bán */   /* tm3: món thuộc build mục tiêu không bao giờ đề xuất bán / nộp */ const loaiThu = new Set((nv.familiars || []).map((f) => f.kind));
     const PHAI = safe(() => [...ct.schools.values()], []) || []; const st = safe(() => fn('character/path', 'styleOf')(nv), null);
     const duongId = CFG.kmDuong && PHAI.some((x) => x.id === CFG.kmDuong) ? CFG.kmDuong : (PHAI.find((x) => x.id === st || x.id === 'school.' + st)?.id || null); const pd = PHAI.find((x) => x.id === duongId) || null;
     const pds = [pd]; if (CFG.kmBoRieng !== false) for (let i = 0; i < boDs(nv).length; i++) { const d2 = boHuong(i).duong; const x2 = d2 && PHAI.find((x) => x.id === d2); if (x2 && !pds.includes(x2)) pds.push(x2); }   /* tm4-1115: món hợp đường tu của bộ nào cũng giữ */
@@ -2412,7 +2418,7 @@
       for (const a of ['alt', 'title', 'aria-label']) { const v = e.getAttribute(a); if (v) { const t = norm(String(v).split(/\n| [-·|] /)[0]).replace(/\s*([x×]\s*\d+|\(\d+\))$/, ''); it = VD.tenId && VD.tenId.get(t); if (it) return it; } } return null; };
     if (CFG.vienLoai !== false && KM_LOAI.size) { if (!VD.tenId || VD.tenIdN !== KM_LOAI.size + VD.ids.size) { const c0 = ctxNow(); VD.tenId = new Map(); for (const id of new Set([...KM_LOAI.keys(), ...VD.ids.keys()])) { const t = safe(() => c0.content.items.get(id)?.ten, null); if (t) VD.tenId.set(norm(t), id); } VD.tenIdN = KM_LOAI.size + VD.ids.size; }
       for (const e of document.querySelectorAll('img[alt],[title],[aria-label],[data-id],[data-item],[data-item-id]')) { if (e.getAttribute('data-htt-don-tip') || e.closest('.htt-root,.htt-win,[data-htt-skip]') || (WIN.el && WIN.el.contains(e))) continue;
-        const id = nhan(e); if (!id || !KM_LOAI.has(id) || buildIds().includes(id)) continue; const o = /^(IMG|svg|CANVAS|PICTURE)$/i.test(e.tagName) ? e.parentElement : e; if (!o || o.getAttribute('data-htt-loai')) continue;
+        const id = nhan(e); if (!id || !KM_LOAI.has(id) || buildIdsGiu().includes(id)) continue; const o = /^(IMG|svg|CANVAS|PICTURE)$/i.test(e.tagName) ? e.parentElement : e; if (!o || o.getAttribute('data-htt-loai')) continue;
         o.setAttribute('data-htt-loai', '1'); if (safe(() => getComputedStyle(o).position, 'static') === 'static') o.setAttribute('data-htt-don-rel', '1');
         if (!o.getAttribute('title') || o.getAttribute('data-htt-don-tip')) { o.setAttribute('title', '🧩 Tự xếp kinh mạch bỏ ra: ' + KM_LOAI.get(id)); o.setAttribute('data-htt-don-tip', '1'); } } }
     if (!roots.size || !VD.ids.size) return;
@@ -2872,6 +2878,7 @@
     for (const id of [...KM.ids]) if (!dangKhoa.has(id)) { KM.ids = KM.ids.filter((x) => x !== id); if (!KM.bo.includes(id)) KM.bo.push(id); doi = true; }
     const B = CFG.kmBuild; const bat = CFG.khoaBuild !== false;
     const trong = new Set(bat && B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []);
+    if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
     if (CFG.khoaBo !== false) for (const id of boMon(nv).keys()) trong.add(id);
     if (bat && CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctxNow()), []) || []) for (const x of M.ds) if (x.gd === M.gd) trong.add(x.id);   /* tm4-1400 (Huy): món build mẫu của cảnh giới hiện tại cũng khóa */   /* tm4-1115 (Huy): khóa mọi món đang nằm trong một bộ kinh mạch bất kỳ, rời mọi bộ thì mở (chỉ món mod khóa) */
     const co = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
@@ -5999,5 +6006,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1435", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1500", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
