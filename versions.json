@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm3-2215",
-      "ngay": "2026-12-08",
-      "ghiChu": "Thu gọn phần Build ở cửa hàng: mặc định gập, mỗi món 1 dòng; chú giải chuyển vào mục Kinh mạch.",
+      "version": "4.6.3-tm4-0945",
+      "ngay": "2026-12-09",
+      "ghiChu": "Thêm tùy chọn Bám sát build mẫu (mục Kinh mạch, mặc định tắt): ưu tiên món build mẫu khi lập build và tự xếp.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm3-2215.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm3-2215",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-0945.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-0945",
       "files": {
-        "main.js": "f3646cfe599d3b5a2d77f66263d2ac11763a6e8d1f7b0d9dd4f15e550dff0659",
-        "mod.yaml": "7d44890a7a3138af0c9efb24e00a51c421d7eab4b6568f894b9e80f7d3581335"
+        "main.js": "4e22204e61cdeae080c9e00071d29b336ec20d05ee1508c42b175abe639e7ea3",
+        "mod.yaml": "8758e5ffe966c8e3e4a537532f117cd0960f8770aa0a8214546143522bafd985"
       }
     },
     "ma_tu_chi_nam": {
