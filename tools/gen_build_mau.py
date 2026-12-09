@@ -1,7 +1,7 @@
 """Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki. Mod tải tệp này từ repo (data/build-mau.json), không cần ra bản mod mới.
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
 Nhớ giữ: schema 1, giai đoạn 1..5, món dạng [id, vai].
-'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà]} để mod chọn theo tư chất."""
+'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
 import json,re,sys
 # Dùng: python tools/gen_build_mau.py <thư mục wiki-data/json> [data/build-mau.json] [ngày]
 W=sys.argv[1]
@@ -46,6 +46,13 @@ def defv(i):
         m=re.match(r'(Hộ thể|Khí huyết) \+(\d+)%',b)
         if m: v+=int(m.group(2))
     return v
+def dpv(i):
+    # 2026-12-09 (Huy: build mẫu theo mục tiêu tu): điểm Đột phá theo tỉ lệ điểm mục tiêu Đột phá của mod (đột phá ×3000, kháng tâm ma ×400)
+    v=0
+    for b in i.get('bd') or []:
+        m=re.match(r'(Đột phá|Kháng tâm ma) \+([\d.]+)%',b)
+        if m: v+=float(m.group(2))*(1 if m.group(1)=='Đột phá' else 400/3000)
+    return round(v,2)
 use=[i for i in items if i['l'] in ('cong_phap','phap_khi') and i['p']<8]
 PH=['dan','am','kiem','khi','phu','tran','phat','ngu_thu','khoi_loi','the','ma','thi','doc','hop_hoan','quy','hoa_phap','loi_phap','bang_phap','am_sat']
 STAGES={1:(0,1),2:(2,),3:(3,),4:(4,),5:(5,)}
@@ -56,6 +63,7 @@ TA={'ma','nghich','thi','quy','doc','hop_hoan'}   # = evilSchoolOf của game
 for k in PH:
     pool=[i for i in use if k in (i.get('ph') or [])]
     if not pool: continue
+    chung=pool+[i for i in use if not (i.get('ph') or []) and not set(i.get('tag') or [])&TA]
     st=[s for s in sets if any(k in (byname.get(m,{}).get('ph') or []) for m in s['mon'])]
     OUT[k]={}
     for cg,cs in STAGES.items():
@@ -79,6 +87,7 @@ for k in PH:
         for i in pick(pool,cs,tl,8): u.append([i['id'],'tl'])
         for i in pick(pool,cs,score,10): u.append([i['id'],'atk'])
         for i in pick(pool,cs,defv,4): u.append([i['id'],'def'])
+        for i in pick(chung,cs,dpv,8): u.append([i['id'],'dp'])   # đột phá: món chung (không nhãn phái) + món của phái
         for x in d2:
             if x[1].startswith('bo:'): u.append(x)
         sn=set(); u2=[]
@@ -86,7 +95,7 @@ for k in PH:
             if (x[0],x[1]) in sn: continue
             sn.add((x[0],x[1])); u2.append(x)
             i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
-            IT[x[0]]=[i['h'],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok)]
+            IT[x[0]]=[i['h'],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok),dpv(i)]
         UNG.setdefault(k,{})[cg]=u2
 import datetime
 ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mau.json'

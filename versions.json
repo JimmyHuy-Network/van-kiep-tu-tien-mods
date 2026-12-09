@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1330",
+      "version": "4.6.3-tm4-1435",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu chọn món theo tư chất (linh căn, thể chất): 2 tâm pháp, 3 chiêu, 1 hộ thân hợp màu ô kinh mạch và thể chất; công tắc \"Build mẫu theo tư chất\". Gồm cả bế quan theo hạn việc (tm4-1315).",
+      "ghiChu": "Build mẫu theo mục tiêu tu (Chiến đấu / Bế quan / Đột phá) và theo từng bộ kinh mạch. Món trong build có viền tím hồng 📌 (cả trên kệ Tàng Kinh Các / tiệm) và được tự khóa. Build tà tính ma niệm nạp / đốt của món.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1330.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1330",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1435.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1435",
       "files": {
-        "main.js": "72ca8629a86b80c69214befd8e2a2a2d1e254a4629d7025ae57db7cb9a82e316",
-        "mod.yaml": "1d30925d6a39be981c12cb50369fc50c9eb1053fa4a3f6626d4dafaa3f2f692a"
+        "main.js": "4610e41cf3e067558b03aefce89dd5267500b84f2a494c5670bb791f84bfa49e",
+        "mod.yaml": "6009be12ec05a78665bcb1e12de0be49cfa0eee20fea0f3b05240fca245de0f6"
       }
     },
     "ma_tu_chi_nam": {
