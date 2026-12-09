@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.1",
-      "ngay": "2026-12-08",
-      "ghiChu": "Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.1.0.",
+      "version": "0.1.2",
+      "ngay": "2026-12-09",
+      "ghiChu": "Khôi phục không còn tự lưu bản hiện tại trước khi nạp (muốn giữ thì bấm Lưu ngay).",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.1.zip",
-      "tag": "tu_luu_save-v0.1.1",
+      "release": "Tu-Luu-Save-0.1.2.zip",
+      "tag": "tu_luu_save-v0.1.2",
       "files": {
-        "main.js": "e52b4b164efd4f48ecec92a5dedcae7dc1a1b1b72c7a20ee9351686ad053a4fd",
-        "mod.yaml": "a935e0cdb4c72887d9c1d09a76e23cf466b8e4d8ee8d0163566b9ce461c92232"
+        "main.js": "2c8910076d9c54e32a257cf037117745cf6b6d6353c83aeca7e6b36676a2797c",
+        "mod.yaml": "c4b5da0643bf015b18449f0018c069b1edee1eab38cd85bb6ccc3da3412b2184"
       }
     }
   }

@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.1';
+    const BAN = '0.1.2';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -79,7 +79,7 @@
         const m = {
           id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           luc: Date.now(),
-          loai, // 'tu' tự động · 'tay' bấm Lưu ngay · 'truoc' bản chụp trước khi khôi phục
+          loai, // 'tu' tự động · 'tay' bấm Lưu ngay · 'truoc' bản chụp trước khi khôi phục (chỉ bản ≤0.1.1 tạo)
           seed: r.seed,
           kiep: (s.meta?.kiep ?? 0) + 1,
           nam: Math.floor(r.nam),
@@ -149,13 +149,12 @@
         title: 'Khôi phục bản lưu',
         text: `Nạp bản kiếp ${m.kiep}, năm ${m.nam}${m.ten ? ' (' + m.ten + ')' : ''}, lưu lúc ${gio(m.luc)}?\n` +
           'Toàn bộ tiến trình hiện tại (kể cả điểm luân hồi, ký ức xuyên kiếp) sẽ bị thay bằng bản này. ' +
-          'Mod sẽ chụp một bản "trước khi khôi phục" để quay lại được.',
+          'Mod không lưu lại tiến trình hiện tại: muốn giữ thì bấm Lưu ngay trước.',
         ok: 'Khôi phục',
       });
       if (!ok) return;
       const text = await layData(m.id);
       if (!text) { toast('Tự Lưu Save: bản này mất dữ liệu'); return; }
-      if (!lyDoKhongLuu()) await luu('truoc');
       const loi = G().importSave(text);
       if (loi) { toast('Tự Lưu Save: ' + loi); return; }
       const r = S()?.run;
@@ -407,5 +406,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.1", "Tự Lưu Save");
+})("tu_luu_save", "0.1.2", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
