@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "5.0.1",
+      "version": "5.0.3",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa \"Chọn nhanh theo đường tu\" không điền hệ / chọn sai thể chất khi máy còn giữ build mẫu cũ (thiếu dữ liệu tư chất): bỏ bản lưu cũ, tải lại từ repo, thiếu thì dùng bản nhúng.",
+      "ghiChu": "Chọn nhanh đường tu luôn lấy tổ hợp tốt nhất, không giới hạn số lần thử (Thử tối đa 0 = không giới hạn); sắp lại mục Luân hồi: Chọn nhanh → Chạy roll → Yêu cầu chi tiết → Tỉ lệ & số lần thử → Kiếp mới → Nhật ký",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-5.0.1.zip",
-      "tag": "ho_tro_tan_thu_tm-v5.0.1",
+      "release": "Ho-Tro-Tan-Thu-5.0.3.zip",
+      "tag": "ho_tro_tan_thu_tm-v5.0.3",
       "files": {
-        "main.js": "1fdd240dfbb89cf40f0dd148bcda85f3d489f1ee007898ec5a22721fb8f46719",
-        "mod.yaml": "b147cfb96b8b3c7f6bdb44f2a35d69e473de718e1390c0e5d288371a8cebeb8e"
+        "main.js": "cf6a5acd0ecf699eca762dcc75b27f2628b739f0d7b13b46914adc5fd890818e",
+        "mod.yaml": "9294ba74973ca9014a93b5db78c1f7897d6ad84ffcb8e4a00e56505ab0d55f83"
       }
     },
     "ma_tu_chi_nam": {
