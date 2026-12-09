@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1245';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1300';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -597,11 +597,12 @@
         notify('canh_dg', 'dg|' + h.id + '|' + h.slot + '|' + Math.floor(h.nam), ten + ' có ' + itemName(ctx, h.id), 'Ở ' + placeName(ctx, h.slot) + ' · ' + (d <= 0 ? 'đang mở, còn ' + yrs(h.nam + 1 - nam) + ' nữa đóng' : conNua(h.nam, nam, 'mở')),
           { slot: h.slot, open: W, het: h.nam + 1, lv: d <= REMIND ? 'do' : 'vang', st: d <= 0 ? 'mo' : d <= REMIND ? 'gan' : 'xa' }); }
       const KK = new Set(); /* 4.4.3: hẹn không kịp tới (kể cả truyền tống) thì không báo; thế cục tách loại riêng */
-      if (!missing('hen').length) for (const e of buildHen(ctx)) if ((e.biet || CFG.heLo) && e.hen - nam <= REMIND && e.hen >= nam && e.loai !== 'viec') {
+      if (!missing('hen').length) for (const e of buildHen(ctx)) if ((e.biet || CFG.heLo) && e.hen - nam <= REMIND && e.hen >= nam && e.loai !== 'viec' && !(run.tongMon?.slot && laTinTuyen(e.key, e.ten))) {   /* gốc 4.9: đã vào tông thì không báo tuyển đồ */
         const kH = 'hen|' + (e.key || e.ten + e.slot) + '|' + Math.floor(e.hen); const batDau = e.loai === 'the_cuc' && !String(e.key || '').startsWith('dd:');
         if (!batDau && e.slot && (safe(() => goiYTruyenTong(ctx, e.slot, e.hen), null) || {}).muc === 'do') { KK.add(kH); continue; }
         notify(e.loai === 'the_cuc' ? 'thecuc' : 'hen', 'hen|' + (e.key || e.ten + e.slot) + '|' + Math.floor(e.hen), ({ hen: 'Hẹn', the_cuc: 'Thế cục', co_duyen: 'Cơ duyên', bi_canh: 'Bí cảnh' }[e.loai] ? { hen: 'Hẹn', the_cuc: 'Thế cục', co_duyen: 'Cơ duyên', bi_canh: 'Bí cảnh' }[e.loai] + ': ' : 'Sắp tới: ') + e.ten, (e.slot ? placeName(ctx, e.slot) + ' · ' : '') + conNua(e.hen, nam), { slot: e.slot, open: ['tl', 'mt'], het: e.hen }); }
       HOP_KK = KK.size; if (KK.size) for (const x of notiList()) if (KK.has(x.k)) x.gone = true;
+      if (run.tongMon?.slot) for (const x of notiList()) if (laTinTuyen(x.k, x.t)) x.gone = true;   /* gốc 4.9: tin tuyển đồ cũ cũng ẩn khi đã có tông */
       for (const [slot, v] of Object.entries(run.noiChon || {})) if (v && v.chuNhan === 'nguoi_choi' && v.dongPhu) { const ripe = (v.dongPhu.linhDien || []).filter((cr) => cr.chinNam <= nam);
         if (ripe.length) notify('chin', 'chin|' + slot, 'Linh dược đã chín', (/^Động phủ/i.test(v.tenMoi || placeName(ctx, slot)) ? '' : 'Động phủ ') + (v.tenMoi || placeName(ctx, slot)) + ': ' + [...new Set(ripe.map((cr) => itemName(ctx, cr.item)))].join(', ') + ' · về thu kẻo lỡ', { slot, open: ['tl', 'dp'] }); }
       if (!missing('dibao').length) for (const r of buildRelics(ctx)) { if (r.have) continue;
@@ -630,7 +631,7 @@
         else { const k = GT.grandTermIndex(ctx, bang) + 1; const y = GT.grandTermStart(ctx, bang, k); if (typeof y === 'number' && y > nam && y - nam <= 1) notify('hen', 'gt|' + bang + '|' + k, 'Đại hội tỉ thí bảng ' + ten + ' sắp mở', 'Còn ' + yrs(y - nam) + ' nữa (năm ' + Math.floor(y) + ').', { het: y + 0.5 }); } });
       // ⭐ Quan tâm: tới gần (≤ 1 năm) hoặc tông môn đang tuyển đồ thì báo
       safe(() => { const tdm = new Map(); for (const e of run.theGioi?.dangDien || []) if (e.id === 'world.tong_mon_tuyen_do') tdm.set(e.slot, e);
-        for (const [k, v] of Object.entries(CFG.quanTam || {})) { if (v.kind === 'tm') { const e = tdm.get(v.slot); if (e) notify('hen', 'qt|' + k + '|' + Math.floor(e.tuNam), '⭐ ' + v.ten + ' đang tuyển đồ', 'Tới năm ' + Math.floor(e.denNam) + ' (còn ' + yrs(e.denNam - nam) + ').', { slot: v.slot, het: e.denNam }); }
+        for (const [k, v] of Object.entries(CFG.quanTam || {})) { if (v.kind === 'tm') { const e = run.tongMon?.slot ? null : tdm.get(v.slot); if (e) notify('hen', 'qt|' + k + '|' + Math.floor(e.tuNam), '⭐ ' + v.ten + ' đang tuyển đồ', 'Tới năm ' + Math.floor(e.denNam) + ' (còn ' + yrs(e.denNam - nam) + ').', { slot: v.slot, het: e.denNam }); }
           else if (v.nam && v.nam - nam <= 1 && v.nam + 0.5 > nam) notify('hen', 'qt|' + k, '⭐ ' + v.ten + (v.nam > nam ? ' sắp tới' : ' đang diễn'), v.nam > nam ? 'Còn ' + yrs(v.nam - nam) + ' nữa (năm ' + Math.floor(v.nam) + ').' : '', { slot: v.slot || null, het: v.nam + 0.5 }); } });
       // Xuất quan mà vẫn mang bộ bế quan (bộ 2): nhắc đổi về bộ 1 (chỉ khi đã bấm Bế quan với bộ 2 của mod và thời gian đã trôi)
       safe(() => { const a0 = C('character/meridianLoadout').activeLoadout(nv); const dangBQ = run.active?.waiting?.kind === 'be_quan';
@@ -1566,6 +1567,7 @@
     safe(() => walk(cx.content, 0)); return out; };
   const kvBad = (cx, text) => { if (!KV_BAD) KV_BAD = buildKvBad(cx); const t = String(text || '').replace(/[\ue000-\uf8ff]/g, '').trim(); return KV_BAD.some((r) => r.test(t)); };
   const laHac = (ten) => /(^|\s)hạc(\s|$)/i.test(String(ten || ''));
+  function laTinTuyen(k, t) { return /tuyen_do|chieu_thu/.test(String(k || '')) || /tuyển đồ|chiêu thu đệ tử/i.test(String(t || '')); }   /* hàm khai báo: dùng được cả trước dòng này */
   const HIEN = new Map(); const laHien = (ctx, id, ten) => { const def = id && ctx ? safe(() => ctx.content.enemies.get(id), null) : null; if (!def) return laHac(ten);   /* gốc 4.8: hạc và linh thú hiền (đánh bị trừ khí vận / tăng tâm ma) theo dữ liệu quái của game */
     if (HIEN.has(id)) return HIEN.get(id); const v = def.toc === 'hac' || (Array.isArray(def.roi) && def.roi.some((e) => e && (Number(e.khi_van) < 0 || Number(e.tam_ma) > 0))); HIEN.set(id, v); return v; };
   const XU_TEN = { hoi: 'Hỏi tôi', tha: 'Tha mạng', ket_lieu: 'Kết liễu', phe: 'Phế tu vi', suu_hon: 'Sưu hồn' };
@@ -3281,7 +3283,20 @@
           const lp = (m.repeatFare || []).map(ten); const lpNay = (m.nextLifeGoods || []).map(ten);
           b.append(nhom('Bến Vong Xuyên (đặt trong game)', el('div', S.txt, '🪙 Điểm luân hồi: ' + num(m.diemLuanHoi || 0) + ' · đã mở ' + Object.keys(m.moKhoa || {}).length + ' mục Mở Khóa'),
             el('div', S.txt, '🌟 Thiên Mệnh: ' + (tmL.length ? 'đã chọn ' + tmL.join(', ') : 'chưa chọn')), el('div', S.txt, '🎒 Lộ phí kiếp tới: ' + (lpNay.length ? lpNay.join(', ') : 'chưa mua') + (lp.length ? ' · tự mua lại mỗi kiếp: ' + lp.join(', ') : '')),
-            el('div', S.sub, 'Roll đã tính theo đúng các mục trên. Muốn đổi thì mua / chọn ở màn Bến Vong Xuyên của game trước rồi roll. Mod chỉ đọc, không tự tiêu điểm luân hồi.'))); });
+            el('div', S.sub, 'Roll đã tính theo đúng các mục trên. Muốn đổi thì mua / chọn ở màn Bến Vong Xuyên của game trước rồi roll. Mod chỉ đọc, không tự tiêu điểm luân hồi.')));
+          /* gốc 4.10: Chọn xuất thân (mặc định tắt) — chỉ đặt qua đúng nút Thiên Mệnh của game (datThienMenh); mod không tự mua quyền / mở xuất thân */
+          b.append(batTat('Chọn xuất thân kiếp sau', () => !!CFG.reroll.xtChon, (v) => { CFG.reroll.xtChon = v; }, 'Mặc định tắt. Mặc định game: xuất thân ngẫu nhiên theo nơi sinh. Chọn được cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên (tốn điểm luân hồi), và từng xuất thân phải mở riêng (cũng tốn điểm).', () => again()));
+          if (CFG.reroll.xtChon) { const KQ = 'mo_khoa.chon_xuat_than'; const q = safe(() => mk.get(KQ), null); const coQ = !!(m.moKhoa || {})[KQ]; const giaQ = q && q.nac && q.nac[0] ? q.nac[0].gia : null;
+            const w = el('div', 'display:grid;gap:4px;margin:2px 0 6px 6px;padding-left:8px;border-left:2px solid var(--vien-muc)');
+            w.append(el('div', S.sub, coQ ? '✓ Đã mở quyền chọn xuất thân. Chạm một xuất thân để đặt cho kiếp sau (miễn phí), chạm lại để bỏ (về ngẫu nhiên).' : '🔒 Chưa mở quyền chọn xuất thân: cần ' + (giaQ ?? '?') + ' điểm luân hồi' + (q && q.can_kiep ? ', trải đủ ' + q.can_kiep + ' kiếp' : '') + ' (bạn có ' + num(m.diemLuanHoi || 0) + '). Mua ở Bến Vong Xuyên của game.'));
+            const XT = fn('progress/luan_hoi', 'xuatThanDaMo'); const ds = [...(ctx.content.origins?.values?.() || [])].filter((o) => o && o.id); const cur = (m.thienMenh || {}).xuatThan;
+            const chips = el('div', 'display:flex;gap:5px;flex-wrap:wrap');
+            for (const o of ds) { const k = String(o.id).replace(/^origin\./, ''); const mo = XT ? safe(() => XT(m, ctx.content, k), false) : false; const muaK = 'mo_khoa.xuat_than.' + k; const gia = safe(() => mk.get(muaK).nac[0].gia, null);
+              const c = btn((cur === k ? '✓ ' : mo ? '' : '🔒 ') + (o.ten || k) + (!mo && gia ? ' · ' + gia + ' điểm' : ''), () => { if (!coQ) { toast('Cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên trước.'); return; } if (!mo) { toast('Xuất thân này chưa mở: mua ở Bến Vong Xuyên (' + (gia ?? '?') + ' điểm luân hồi).'); return; }
+                const ok = safe(() => { const r0 = TT.game.datThienMenh({ xuatThan: cur === k ? undefined : k }); return r0 === undefined || r0 === true || (r0 && !r0.loi); }, false); toast(ok ? (cur === k ? 'Đã bỏ chọn, kiếp sau xuất thân ngẫu nhiên.' : 'Kiếp sau xuất thân: ' + (o.ten || k) + '.') : 'Game chưa cho đặt lúc này: mở màn Bến Vong Xuyên của game rồi chọn ở mục Thiên Mệnh.'); act('đặt xuất thân ' + k); again(); }, cur === k ? 'nut-chinh' : 'nut-phu');
+              c.style.cssText += ';border-radius:14px;padding:3px 10px;' + F(12.5); if (o.mo_ta) c.title = String(o.mo_ta).replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); chips.append(c); }
+            w.append(chips); b.append(w); }
+        });
         const R0 = CFG.reroll; const LC = lcList(ctx); const TC = [...ctx.content.theChat.values()].filter((x) => Number(x.ti_le) > 0).sort((p, q) => (q.ti_le - p.ti_le) || p.ten.localeCompare(q.ten, 'vi')); const tcSum = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1;
         const fp = (p) => (p * 100 < 10 ? (p * 100).toFixed(1).replace('.', ',') : Math.round(p * 100)) + '%';
         const ML = RR.mau && RR.mau.list.length ? RR.mau.list : null;
@@ -5875,5 +5890,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1245", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1300", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
