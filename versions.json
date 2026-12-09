@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "6.0.0",
+      "version": "6.0.1",
       "ngay": "2026-12-09",
-      "ghiChu": "6.0.0: dựng lại trên bản gốc 4.11.0 của Mèo Lão Tổ (Tự xếp kinh mạch, bảng Bán, Bộ đồ, Xếp hạng mới của Mèo). Giữ 🏯 Tự Tông Vụ và 💊 Tự mua đan (mặc định tắt). Bỏ các phần riêng cũ (luân hồi nhanh, gợi ý mua, build mẫu, kinh mạch nâng cao, cơ duyên, đề xuất bán). Lần đầu chạy 6.0.0 sẽ xóa sạch cài đặt cũ của mod này (một lần).",
+      "ghiChu": "6.0.1: hiện lại mục 🏯 Tự Tông Vụ và 💊 Tự mua đan trong Tự động → Tự Săn (6.0.0 bị ẩn).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-6.0.0.zip",
-      "tag": "ho_tro_tan_thu_tm-v6.0.0",
+      "release": "Ho-Tro-Tan-Thu-6.0.1.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.0.1",
       "files": {
-        "main.js": "fbf7c1b044e61dcb1aa4d228214e3a7cc4308487030974d1093aa3cf415548b5",
-        "mod.yaml": "2bad9a8d4d3ea5524ad0276dfd9bfd505013c93a7f94b90fdd5acca0b5713002"
+        "main.js": "78ade7a42039a9df7b612ce2559189b75ea26e3c6cf9ec3fccc67bd7c561e267",
+        "mod.yaml": "5802d8eb20293187df490ec040a40eae8427bb446baaf70bfcd62e0e87974ac4"
       }
     },
     "ma_tu_chi_nam": {
