@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1435",
+      "version": "4.6.3-tm4-1500",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu theo mục tiêu tu (Chiến đấu / Bế quan / Đột phá) và theo từng bộ kinh mạch. Món trong build có viền tím hồng 📌 (cả trên kệ Tàng Kinh Các / tiệm) và được tự khóa. Build tà tính ma niệm nạp / đốt của món.",
+      "ghiChu": "Roll nhân vật: mục \"Chọn nhanh theo đường tu\" tự điền hệ linh căn và thể chất hợp với phái (tùy chọn kèm tông khởi đầu cùng phái), vẫn chỉnh tay được.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1435.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1435",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1500.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1500",
       "files": {
-        "main.js": "4610e41cf3e067558b03aefce89dd5267500b84f2a494c5670bb791f84bfa49e",
-        "mod.yaml": "6009be12ec05a78665bcb1e12de0be49cfa0eee20fea0f3b05240fca245de0f6"
+        "main.js": "e91a68255e23c8deeb0afec46200cf549bc734fdfbb9219dbac9ac48d3a1d935",
+        "mod.yaml": "29a4e3273d357762607c8d4f8cf4b6867f43a8bb2697fb55d5dbe14fb273fb73"
       }
     },
     "ma_tu_chi_nam": {
