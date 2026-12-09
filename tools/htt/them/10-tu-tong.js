@@ -172,6 +172,8 @@ function tongStep(r, nv, g) {
 
 /* tm2: autoStop không trả gì; trả 0 để autoStep không rơi xuống luật chung của Tự săn (luật đó bấm rút lui, hỏng việc) */
 const tmDung = (...a) => { autoStop(...a); return 0; };
+/* 7.0.0 (test 2026-12-09: dừng "lựa chọn chưa rõ" mà nhật ký không nói có những lựa chọn nào): ghi từng lựa chọn kèm lý do mod không tự bấm */
+const tmLietKe = (ch) => (ch || []).map((c, i) => (i + 1) + ') "' + tmClean(c.text) + '"' + [c.thoat ? 'rút lui / rời đi' : '', c.risk ? 'có trận ' + mucTen(c.risk.level) : '', c.chance ? 'may rủi' : '', (c.vat || []).length ? 'tốn đồ' : '', c.xacNhan ? 'cần xác nhận' : '', c.canhBao ? 'có cảnh báo' : '', c.available === false ? 'đang khóa' : ''].filter(Boolean).map((t) => ' [' + t + ']').join('')).join(' · ');
 /* tm3: lựa chọn may rủi (có kiểm tra thành / bại) trong sự kiện của việc: tính tỉ lệ thành thật bằng hàm của game (như ⓘ Hé lộ);
    tỉ lệ thành ≥ ngưỡng cài đặt thì chọn, chọn cái cao nhất. Không tính được tỉ lệ thì không chọn (để dừng hỏi như cũ). Bỏ qua lựa chọn có trận, tốn đồ, cần xác nhận, có cảnh báo. */
 function tmMayRui(v, ch, job, g) {
@@ -207,6 +209,7 @@ function tmBuoc(v, ch, job, g) { const T = AUTO.tm; {
     if (ch.length && ch.every((c) => c.risk)) { const any = ch[0]; return tmDung('Việc "' + tmClean(job.ten) + '": địch ở mức ' + mucTen(any.risk.level) + ', ngoài màu cho phép. Mod không đánh.', false, 'tmManh'); }
     const may = tmMayRui(v, ch, job, g); if (may !== undefined) return may;   /* tm3: lựa chọn may rủi theo ngưỡng tỉ lệ thành */
     const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
+    alog('✋ Việc "' + tmClean(job.ten) + '" (' + tmClean(v.ten || v.id) + ') có các lựa chọn: ' + tmLietKe(ch) + '. Mod không tự chọn vì chưa biết lựa chọn nào có lợi (Hé lộ không cho thấy, không phải trận trong màu cho phép, không phải may rủi đủ ngưỡng).');
     return tmDung('Việc "' + tmClean(job.ten) + '": lựa chọn chưa rõ lợi hại' + (T.mayLyDo ? ' (' + T.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.');
   } }
 function tongBang(v, ch, r, g, T, ctx) {

@@ -1469,7 +1469,7 @@ if (full && Object.keys(s2.duoc).length) box.append(el('div', S.txt, '🎁 Nhặ
 if (full && Object.keys(s2.mat).length) box.append(el('div', S.txt, '📤 Đã ném / dùng: ' + list(s2.mat)));
 if (full && s2.nguon && Object.keys(s2.nguon).length) { box.append(el('div', 'font-weight:700;' + F(12.5), '📦 Đồ rơi theo nguồn')); for (const [ng, m0] of Object.entries(s2.nguon).slice(0, 12)) box.append(el('div', S.txt, '· ' + ng + ': ' + list(m0))); }
 const csd0 = Object.entries(s2.cs || {}).filter(([, v]) => Math.abs(v) >= 0.01).sort((p, q) => Math.abs(q[1]) - Math.abs(p[1])); const csd = full ? csd0 : csd0.slice(0, 3); if (csd.length) box.append(el('div', S.txt, (full ? '📈 Chỉ số đổi: ' : '📈 ') + csd.map(([k, v]) => (k === 'thuong_the' ? 'Thương thế' : (STAT_TIP[k] || k).split(':')[0]) + ' ' + (v > 0 ? '+' : '') + num(Math.round(v * 100) / 100)).join(' · ')));
-box.append(el('div', S.sub, s2.lan + ' lượt săn · ' + Math.round(s2.ms / 60000) + ' phút chạy thật' + (s2.xuTri ? ' · xử trí ' + s2.xuTri + ' kẻ bại trận' : '') + (s2.dichChay ? ' · ' + s2.dichChay + ' lần địch bỏ chạy' : '')));
+box.append(el('div', S.sub, s2.lan + ' lượt ' + (s2 === (AUTO.stM || {}).tong ? 'tông vụ' : s2 === (AUTO.stM || {}).cd ? 'cơ duyên' : 'săn') + ' · ' + Math.round(s2.ms / 60000) + ' phút chạy thật' + (s2.xuTri ? ' · xử trí ' + s2.xuTri + ' kẻ bại trận' : '') + (s2.dichChay ? ' · ' + s2.dichChay + ' lần địch bỏ chạy' : '')));
 return box; };
 const enemyCg = (ctx, id) => safe(() => ctx.content.enemies.get(id)?.canh_gioi, null);
 const travelBetween = (ctx, from, to) => { const f = fn('world/travel', 'travelYears'); if (!f || !from) return null; if (from === to) return 0; return safe(() => f({ ...ctx, run: { ...ctx.run, viTri: from } }, to), null); };
@@ -4233,6 +4233,8 @@ function tongStep(r, nv, g) {
 
 /* tm2: autoStop không trả gì; trả 0 để autoStep không rơi xuống luật chung của Tự săn (luật đó bấm rút lui, hỏng việc) */
 const tmDung = (...a) => { autoStop(...a); return 0; };
+/* 7.0.0 (test 2026-12-09: dừng "lựa chọn chưa rõ" mà nhật ký không nói có những lựa chọn nào): ghi từng lựa chọn kèm lý do mod không tự bấm */
+const tmLietKe = (ch) => (ch || []).map((c, i) => (i + 1) + ') "' + tmClean(c.text) + '"' + [c.thoat ? 'rút lui / rời đi' : '', c.risk ? 'có trận ' + mucTen(c.risk.level) : '', c.chance ? 'may rủi' : '', (c.vat || []).length ? 'tốn đồ' : '', c.xacNhan ? 'cần xác nhận' : '', c.canhBao ? 'có cảnh báo' : '', c.available === false ? 'đang khóa' : ''].filter(Boolean).map((t) => ' [' + t + ']').join('')).join(' · ');
 /* tm3: lựa chọn may rủi (có kiểm tra thành / bại) trong sự kiện của việc: tính tỉ lệ thành thật bằng hàm của game (như ⓘ Hé lộ);
    tỉ lệ thành ≥ ngưỡng cài đặt thì chọn, chọn cái cao nhất. Không tính được tỉ lệ thì không chọn (để dừng hỏi như cũ). Bỏ qua lựa chọn có trận, tốn đồ, cần xác nhận, có cảnh báo. */
 function tmMayRui(v, ch, job, g) {
@@ -4268,6 +4270,7 @@ function tmBuoc(v, ch, job, g) { const T = AUTO.tm; {
     if (ch.length && ch.every((c) => c.risk)) { const any = ch[0]; return tmDung('Việc "' + tmClean(job.ten) + '": địch ở mức ' + mucTen(any.risk.level) + ', ngoài màu cho phép. Mod không đánh.', false, 'tmManh'); }
     const may = tmMayRui(v, ch, job, g); if (may !== undefined) return may;   /* tm3: lựa chọn may rủi theo ngưỡng tỉ lệ thành */
     const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
+    alog('✋ Việc "' + tmClean(job.ten) + '" (' + tmClean(v.ten || v.id) + ') có các lựa chọn: ' + tmLietKe(ch) + '. Mod không tự chọn vì chưa biết lựa chọn nào có lợi (Hé lộ không cho thấy, không phải trận trong màu cho phép, không phải may rủi đủ ngưỡng).');
     return tmDung('Việc "' + tmClean(job.ten) + '": lựa chọn chưa rõ lợi hại' + (T.mayLyDo ? ' (' + T.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.');
   } }
 function tongBang(v, ch, r, g, T, ctx) {
@@ -4667,7 +4670,7 @@ function cdEncounter(v, ch, r, g) { if (!CD.dang) return undefined; const ten = 
   const fight = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
   if (fight) { alog('⚔ ' + ten + ': ' + tmClean(fight.text) + ' (' + mucTen(fight.risk.level) + ').'); g.choose(fight.index); return 600; }
   if (ch.length && ch.every((c) => c.thoat || c.risk)) { const lui = ch.find((c) => c.thoat && !c.risk && !(c.vat || []).length && !c.xacNhan); if (lui && CFG.cd.luiKhiManh) { alog('↩ ' + ten + ': địch ngoài màu cho phép, rút lui (mất cơ duyên này).'); CD.bo[CD.dang] = 1; g.choose(lui.index); return 600; } }
-  return tmDung('Cơ duyên "' + ten + '": lựa chọn chưa rõ lợi hại' + (AUTO.tm && AUTO.tm.mayLyDo ? ' (' + AUTO.tm.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.'); }
+  alog('✋ Cơ duyên "' + ten + '" có các lựa chọn: ' + tmLietKe(ch) + '. Mod không tự chọn vì chưa biết lựa chọn nào có lợi.'); return tmDung('Cơ duyên "' + ten + '": lựa chọn chưa rõ lợi hại' + (AUTO.tm && AUTO.tm.mayLyDo ? ' (' + AUTO.tm.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.'); }
 /* ── mục 🌟 Tự Cơ Duyên trong tab Tự động → Tự Săn ── */
 function huyCdMuc(a, ctx, again) {
 const kem = (row, ngan) => { const w = el('div', 'display:grid;gap:0'); w.append(row, el('div', S.sub + ';margin:-1px 0 5px 2px', ngan)); return w; };
