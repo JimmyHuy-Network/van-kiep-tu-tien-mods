@@ -4831,5 +4831,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "6.0.3", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "6.0.4", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
