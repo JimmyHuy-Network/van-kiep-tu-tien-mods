@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 6.0.1 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 6.0.2 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '6.0.1'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
+const VER = '6.0.2'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -1545,7 +1545,8 @@ const ly = banKhong(); if (ly) k.append(el('div', 'color:#a8322a', 'Chưa bán �
 const nb = btn('💰 Bán', () => { k.remove(); const l2 = banKhong(); if (l2) { toast('💰 Chưa bán được: ' + l2 + '.'); return; } act('bán nhanh từ túi game'); banStart('tay'); banNutVe(); }, 'nut-chinh'); nb.disabled = !n || !!ly;
 k.append(row(nb, btn('⚙ Xem lọc', () => { k.remove(); act('xem lọc bán'); moMuc(['tim', 'tui']); }, 'nut-phu'), btn('Đóng', () => k.remove(), 'nut-nho'))); safe(() => inkify(k)); b.parentNode.insertBefore(k, b.nextSibling); }
 function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return; if (BAN_NUT && BAN_NUT.isConnected && BAN_NUT.nextElementSibling === t) return;
-const b = el('button', 'display:block;margin:0 0 6px;min-height:30px;padding:2px 12px;border-radius:15px;font-weight:700;touch-action:manipulation;' + F(12.5)); b.type = 'button'; b.className = 'nut-phu htt-ban-tui';
+{ const cu = [...document.querySelectorAll('.htt-ban-tui[data-htt-huy]')]; const giu = BAN_NUT && cu.includes(BAN_NUT) ? BAN_NUT : cu[0]; for (const x of cu) if (x !== giu) x.remove(); if (giu) { if (giu.nextElementSibling !== t) t.parentNode.insertBefore(giu, t); BAN_NUT = giu; return; } }
+const b = el('button', 'display:block;margin:0 0 6px;min-height:30px;padding:2px 12px;border-radius:15px;font-weight:700;touch-action:manipulation;' + F(12.5)); b.type = 'button'; b.className = 'nut-phu htt-ban-tui'; b.dataset.httHuy = '1';
 b.title = 'Hỗ Trợ Tân Thủ: bán theo bộ lọc ở Tìm đồ › Túi đồ của mod, bằng đúng nút Bán nhanh của game.';
 b.onclick = (e) => { e.stopPropagation(); if (BAN.on && Date.now() - BAN.t0 > 180000) BAN.on = false; if (BAN.on) return; banKhungGame(b); };
 t.parentNode.insertBefore(b, t); BAN_NUT = b; banNutVe(); }
@@ -4824,5 +4825,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "6.0.1", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "6.0.2", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
