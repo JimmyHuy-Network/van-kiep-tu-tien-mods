@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 6.0.0 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 6.0.1 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '6.0.0'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
+const VER = '6.0.1'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -828,7 +828,7 @@ const GROUPS = [
 { k: 'nl', ten: 'Ngự linh', ic: 'i_nl', v: 'nlv', whole: true, show: ownPet } ] },
 { k: 'td', ten: 'Tự động', ic: 'td', gi: 'war', items: [
 { k: 'hop', ten: 'Hộp tin', ic: 'i_hop', v: 'hop', whole: true },
-{ k: 'san', ten: 'Tự Săn', ic: 'i_san', parts: [['td', ['td_san', 'td_cd']]], help: 'td' },
+{ k: 'san', ten: 'Tự Săn', ic: 'i_san', parts: [['td', ['td_san', 'td_tm', 'td_dan', 'td_cd']]], help: 'td' },
 { k: 'rr', ten: 'Luân Hồi', ic: 'i_rr', v: 'td', secs: ['td_rr'], help: 'td' } ] },
 { k: 'tim', ten: 'Tìm đồ', ic: 'do', gi: 'treasury', items: [
 { k: 'canh', ten: 'Canh đồ', ic: 'i_canh', v: 'do', sec: '_main', help: 'do' },
@@ -4824,5 +4824,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "6.0.0", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "6.0.1", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

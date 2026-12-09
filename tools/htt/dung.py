@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.11.0'
-VER = '6.0.0'
+VER = '6.0.1'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -133,6 +133,8 @@ VA = [
      "if (m0 === undefined) { alog('🧘 Không bế quan (' + why + '): mốc ngắn nhất game cho (' + yrs(moc[0]) + ') dài hơn ' + yrs(yy) + ' được phép.'); return false; } yy = m0; } }\n"
      "if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }\n"
      "const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') { safe(() => g.nhapDinh(null)); return false; } return true; }, false);", 1),
+    # Tab Tự động → Tự Săn chỉ hiện các mục có key trong danh sách parts (section() lúc này chỉ ghi lại, không vẽ). 6.0.0 quên bước này nên 2 mục không hiện.
+    ('tông vụ: thêm mục vào tab Tự Săn', "parts: [['td', ['td_san', 'td_cd']]]", "parts: [['td', ['td_san', 'td_tm', 'td_dan', 'td_cd']]]", 1),
     ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
 
     # — chỗ cắm phần thêm của Huy —
