@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1030",
+      "version": "4.6.3-tm4-1115",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu tự cập nhật từ repo (mỗi 6 giờ, có nút Tải lại); tải không được thì dùng bản nhúng.",
+      "ghiChu": "Hướng tu riêng cho từng bộ kinh mạch, nhận bộ đang dùng, tự khóa món trong các bộ, đề xuất bán bỏ qua món trong bộ.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1030.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1030",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1115.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1115",
       "files": {
-        "main.js": "63aff8b13127ec1879b568b199eabe809025db27a4af2ad9b2a5863ed338a409",
-        "mod.yaml": "da51c8c21967261a1249b49b73533a80370770ba22df1699feaf43153443962b"
+        "main.js": "f343ca8ed425b5b39a02df383832e245370bda8916cbb4d8e1c02a09e8484c16",
+        "mod.yaml": "b118e88e3a54dca5ab6fff3417b0c153925c9389d6417d3648f46a095b2c22a0"
       }
     },
     "ma_tu_chi_nam": {
