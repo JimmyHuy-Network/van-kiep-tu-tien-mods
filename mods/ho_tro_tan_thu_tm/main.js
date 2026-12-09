@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1230';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1245';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -62,7 +62,7 @@
   CFG.san = Object.assign({ mau: { an_toan: true, ngang_suc: false, hiem: false, tu_dia: false }, dauDan: false, dungThuong: true, dungTuiDay: true, thoMin: 20, chanDuong: 3, gapBienCo: 'an_toan', chay: 'tu', toiDa: 60, uuTienTamHuyet: false }, CFG.san || {});
   if (CFG.san.gapBienCo === 'lui') CFG.san.gapBienCo = 'an_toan';
   /* Tông vụ: tự làm việc thường trực, việc bảng Điện nhiệm vụ, ưu tiên việc tông giao */
-  CFG.tm = Object.assign({ bang: true, thuongTruc: true, uuTienTongGiao: true, lechMax: 0, diSu: true, hoTong: false, thuongTrucMax: 10, toiDa: 20, mayRui: true, nguongMay: 70, mayDanh: true, phatKho: 30 }, CFG.tm || {});
+  CFG.tm = Object.assign({ bang: true, thuongTruc: true, uuTienTongGiao: true, giaoTaiNui: true, giaoVuotLech: true, lechMax: 0, diSu: true, hoTong: false, thuongTrucMax: 10, toiDa: 20, mayRui: true, nguongMay: 70, mayDanh: true, phatKho: 30 }, CFG.tm || {});
   CFG.cd = Object.assign({ duongMax: 3, chuaBiet: false, luiKhiManh: false, diBao: false, biCanh: false }, CFG.cd || {});   /* tm3: Tự cơ duyên */
   if (CFG.kmMau === undefined) CFG.kmMau = true;
   if (CFG.kmBamMau === undefined) CFG.kmBamMau = false;   /* tm4 (Huy): bám sát build mẫu, mặc định tắt */
@@ -1691,6 +1691,7 @@
     }
     // 2. Đang trong sự kiện
     if (r.active) {
+      if (AUTO.mode === 'tong' && r.active.waiting && r.active.waiting.kind === 'be_quan') { const w = tmBeQuan(r, g); if (w !== undefined) return w; }   /* tm4-1245: trấn thủ cho tông giao */
       const v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');
       if (v.waiting === 'xu_tri') return autoXuTri();
       if (v.waiting === 'enemy_escape') { if (typeof g.choosePursuit !== 'function') return autoStop('Địch bỏ chạy. Mời đạo hữu chọn đuổi theo hay buông tha.');
@@ -1861,7 +1862,90 @@
   /* việc của sư môn đã nhận: nhận ở sơn môn mình (bảng Điện nhiệm vụ, ngoại vụ), không phải việc nhờ vả / việc thuê nhà */
   const tmViec = (r) => { const s = r && r.tongMon && r.tongMon.slot; return ((r && r.viecNhan) || []).filter((v) => v && !v.giver && !v.house && (v.tuNoi === s || v.duty || tmLaNgoaiVu(v))).sort((a, b) => (a.hetHanNam || 0) - (b.hetHanNam || 0)); };
   const tmDuty = (r) => { const d = r && r.tongMon && r.tongMon.duty; return d && (d.done || 0) < (d.need || 1) ? d : null; };
-  const DUTY_TEN = { bounty: 'việc Điện nhiệm vụ', place: 'việc ở nơi đặc trưng', order: 'đơn của tông', hall: 'việc chức đường', errand: 'việc ngoại vụ', guard: 'canh giữ' };
+  const DUTY_TEN = { bounty: 'việc Điện nhiệm vụ', place: 'việc ở nơi đặc trưng', order: 'đơn của tông', hall: 'việc chức đường', errand: 'việc ngoại vụ', guard: 'trấn thủ' };
+  /* tm4-1245 (Huy: ưu tiên đủ mọi loại tông giao). Luật theo mã game (progress/sect_law, sect_guard, tong_mon):
+     bounty: xong việc bảng có cống hiến, địch ≥ dutyGap = min(minGap, cảnh giới tối đa − mình) · errand: xong bất kỳ ngoại vụ nào (game tự giao 1 việc có cờ duty)
+     place / hall: lựa chọn có hiệu ứng nghia_vu_dem ở việc trong sơn môn · order: giao đơn ở Bảo khố (cần đủ món, món khóa không tính) · guard: Trấn thủ = bế quan ở sơn môn, tính theo năm */
+  const DUTY_NUI = ['place', 'order', 'guard', 'hall'];
+  const tmDutyGap = (ctx, d) => { const g0 = Number(d && d.minGap) || 0; const f = fn('progress/sect_law', 'dutyGap'); if (f) { const v = safe(() => f(ctx, g0), null); if (Number.isFinite(v)) return v; }
+    const R = C('kernel/realms'); return Math.min(g0, (R.CANH_GIOI_MAX ?? 5) - (Number(ctx.run.nhanVat.canhGioi) || 0)); };
+  /* việc đã nhận này làm xong có được tính cho tông giao đang có không */
+  const tmTinhDuty = (ctx, r, v, du) => { if (!du || !v) return false; if (v.duty) return true; const nv = tmLaNgoaiVu(v); if (du.kind === 'errand') return nv;
+    if (du.kind !== 'bounty' || nv || v.giver || v.house || !v.congHien) return false;
+    const cg = safe(() => fn('world/bounty', 'bountyRealm')(ctx, r, v), null); return cg !== null && cg !== undefined && cg - (Number(r.nhanVat.canhGioi) || 0) >= tmDutyGap(ctx, du); };
+  /* việc đã nhận: việc tính cho tông giao lên trước, trừ khi có việc thường sắp trễ hạn (dư < 1 năm sau khi trừ đường đi) */
+  const tmSlack = (ctx, r, v) => { const y = travelY(ctx, v.slot); return ((Number(v.hetHanNam) || 0) - r.nam) - (y === null ? 0 : y); };
+  const tmViecXep = (ctx, r) => { const L = tmViec(r); const du = CFG.tm.uuTienTongGiao ? tmDuty(r) : null; if (!du || L.length < 2) return L;
+    const co = L.filter((v) => tmTinhDuty(ctx, r, v, du)); if (!co.length || co.length === L.length) return L;
+    if (L.some((v) => !co.includes(v) && tmSlack(ctx, r, v) < 1)) return L;
+    return [...co, ...L.filter((v) => !co.includes(v))]; };
+  const TM_ENC = {};
+  const tmEncCo = (ctx, id, re) => { const k = id + '|' + re.source; if (!(k in TM_ENC)) TM_ENC[k] = !!safe(() => re.test(JSON.stringify(ctx.content.encounters.get(id))), false); return TM_ENC[k]; };
+  /* chọn lựa chọn đang hiện có hiệu ứng khớp re trong dữ liệu sự kiện (khớp chữ, không thì theo vị trí) */
+  function tmChonKhoa(ctx, encId, ch, re) {
+    const enc = safe(() => ctx.content.encounters.get(encId), null); if (!enc) return null;
+    const nm = (x) => tmClean(x).replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); const all = [];
+    (function walk(o, d) { if (!o || typeof o !== 'object' || d > 10) return; if (Array.isArray(o)) { for (const x of o) walk(x, d + 1); return; }
+      if (typeof o.text === 'string') all.push(o); for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') walk(o[k], d + 1); })(enc, 0);
+    for (const c of ch) { if (c.thoat) continue; const t = nm(c.text); const top = (enc.choices || [])[c.index];
+      let hit = top && nm(top.text) === t ? top : all.find((o) => nm(o.text) === t && t); if (!hit) hit = top;
+      if (hit && safe(() => re.test(JSON.stringify(hit)), false)) return c; }
+    return null; }
+  /* làm tông giao trong sơn môn (place / order / guard / hall). Trả số ms nếu đã bấm, null nếu lúc này không làm được (ghi lý do, năm nay không thử lại) */
+  function tmGiaoTaiNui(ctx, r, g, T) {
+    const du = CFG.tm.uuTienTongGiao && CFG.tm.giaoTaiNui ? tmDuty(r) : null; if (!du || !DUTY_NUI.includes(du.kind)) return null;
+    const S0 = r.tongMon; if (!S0 || r.viTri !== S0.slot) return null;
+    const nam = Math.floor(r.nam); T.giaoBo = T.giaoBo || {}; if (T.giaoBo[du.kind] === nam) return null;
+    const ten0 = DUTY_TEN[du.kind] || du.kind;
+    const bo = (why) => { T.giaoBo[du.kind] = nam; T.giaoLyDo = '📋 Tông giao (' + ten0 + ') chưa làm được: ' + why; alog(T.giaoLyDo); return null; };
+    const dn = Number(du.done) || 0; if (T.giaoDem0 !== dn) { T.giaoDem0 = dn; T.giaoMo = 0; }
+    if (++T.giaoMo > 4) return bo('đã mở việc ' + (T.giaoMo - 1) + ' lần mà chưa tính thêm. Mời đạo hữu xem.');
+    const hd = safe(() => htViecHere(ctx), []) || [];
+    const mo = (h, extra) => { const ten = tmClean(h.ten) || ten0; T.giao = Object.assign({ id: h.id, kind: du.kind, ten, done0: dn, chon: 0 }, extra || {}); T.giaoLyDo = '';
+      if (r.oNoi !== r.viTri) safe(() => g.reopenPlace()); alog('📋 Làm tông giao (' + ten0 + ' ' + dn + '/' + (du.need ?? '?') + '): mở ' + ten + '.'); g.chooseActivity(h.id); return 700; };
+    if (du.kind === 'guard') {
+      if (S0.trial) return bo('đang có án treo ở Chấp pháp đường, game không cho trấn thủ.');
+      const h = hd.find((x) => x.id === 'ev.tran_thu') || hd.find((x) => /trấn thủ/i.test(tmClean(x.ten))); if (!h) return bo('không thấy mục Trấn thủ trong sơn môn.');
+      return mo(h); }
+    if (du.kind === 'order') {
+      const o = safe(() => fn('progress/tong_mon', 'sectOrder')(ctx), null); if (!o) return bo('tông chưa ra đơn.');
+      const co = Number(safe(() => fn('progress/tong_mon', 'orderHave')(ctx, o.id), 0)) || 0; const ten = itemName(ctx, o.id);
+      if (co < o.qty) { const sl = Number(r.nhanVat.tuiDo?.[o.id]) || 0; return bo('đơn cần ' + ten + ' ×' + o.qty + ', đang có ' + sl + (sl >= o.qty ? ' nhưng món đang KHÓA (mở khóa thì mod giao)' : '') + '. Đủ món thì mod tự giao.'); }
+      const h = hd.find((x) => tmEncCo(ctx, x.id, /don_tong/)); if (!h) return bo('không thấy Bảo khố có mục giao đơn.');
+      return mo(h); }
+    if (du.kind === 'hall' && !S0.hall) return bo('chưa nhận chức đường: vào Chấp sự đường chọn một đường (mod không tự chọn chức).');
+    const re = new RegExp('"nghia_vu_dem"\\s*:\\s*"' + du.kind + '"');
+    const h = hd.find((x) => tmEncCo(ctx, x.id, re)); if (!h) return bo('chưa có việc trong sơn môn tính cho nghĩa vụ này (có thể đang hồi, thử lại năm sau).');
+    return mo(h, { re }); }
+  /* bước trong sự kiện tông giao mod vừa mở */
+  function tmGiaoEnc(v, ch, r, g, T) {
+    const G0 = T.giao; const ctx = ctxNow(); const du = tmDuty(r);
+    const xong = !du || du.kind !== G0.kind || (Number(du.done) || 0) > G0.done0;
+    const dong = (why) => { alog('📋 ' + G0.ten + ': ' + why); T.giao = null; const th = ch.find((c) => c.thoat && !c.risk && !(c.vat || []).length);
+      if (th) { g.choose(th.index); return 600; } if (typeof g.resume === 'function') g.resume(null); else g.closeEncounter(); return 600; };
+    if (G0.chon && xong) return dong(du && du.kind === G0.kind ? 'tông giao ' + (Number(du.done) || 0) + '/' + du.need + ', rời đi.' : 'xong việc tông giao.');
+    if (G0.kind === 'guard') { if (G0.chon) return dong('chưa vào được trấn thủ.');
+      const c = ch.find((x) => !x.thoat && !x.risk && !(x.vat || []).length && !x.xacNhan); if (!c) return dong('chưa có chỗ trấn thủ mở cho bậc của đạo hữu.');
+      G0.chon = 1; alog('🛡 Nhận trấn thủ: ' + tmClean(c.text) + '.'); g.choose(c.index); return 700; }
+    if (G0.kind === 'order') { const c = ch.find((x) => /^đơn của tông/i.test(tmClean(x.text)));
+      if (c) { G0.chon = 1; alog('📦 Giao ' + tmClean(c.text) + '.'); g.choose(c.index); return 700; }
+      if ((G0.menu = (G0.menu || 0) + 1) <= 2) { const m = tmChonKhoa(ctx, v.id, ch, /don_tong/); if (m) { alog('📦 ' + G0.ten + ': mở "' + tmClean(m.text) + '".'); g.choose(m.index); return 600; } }
+      return dong('không thấy mục giao đơn (thiếu món hoặc kỳ này đã giao).'); }
+    if ((G0.chon || 0) < 4) { const c = tmChonKhoa(ctx, v.id, ch, G0.re);
+      if (c) { if (c.risk && !allowed(c.risk.level)) return dong('việc có trận ' + mucTen(c.risk.level) + ', ngoài màu cho phép.');
+        G0.chon = (G0.chon || 0) + 1; alog('📋 ' + G0.ten + ': chọn "' + tmClean(c.text) + '" (tính cho tông giao).'); g.choose(c.index); return 700; }
+      if (!G0.chon) return dong('lúc này không có lựa chọn tính cho tông giao.'); }
+    return tmBuoc(v, ch, { ten: G0.ten }, g); }
+  /* đang chờ bế quan sau khi nhận trấn thủ: nhập định đúng số năm còn thiếu (mốc gần nhất game cho) */
+  function tmBeQuan(r, g) {
+    const T = AUTO.tm; const G0 = T && T.giao; if (!G0 || G0.kind !== 'guard') return undefined;
+    const du = tmDuty(r); if (!du || du.kind !== 'guard') { T.giao = null; alog('🛡 Tông giao trấn thủ không còn: không nhập định.'); safe(() => g.nhapDinh(null)); return 600; }
+    if (G0.bqDem !== (Number(du.done) || 0)) { G0.bqDem = Number(du.done) || 0; G0.bq = 0; }
+    if ((G0.bq = (G0.bq || 0) + 1) > 3) return tmDung('Trấn thủ: bấm nhập định ' + (G0.bq - 1) + ' lần mà chưa vào. Mời đạo hữu xem.', false, 'tmKet');
+    const p = safe(() => g.chuanBiBeQuan({ nam: 1, dan: [] }), null); const cb = p && p.cb; if (cb && cb.chan) { T.giao = null; safe(() => g.nhapDinh(null)); return tmDung('Trấn thủ: ' + cb.chan + '.', false, 'tmKet'); }
+    const con = Math.max(0, (Number(du.need) || 0) - (Number(du.done) || 0)); const moc = ((cb && cb.moc) || []).filter((x) => Number(x) > 0);
+    const nam = moc.find((x) => x >= con - 1e-9) ?? moc[moc.length - 1] ?? 1;
+    alog('🛡 Trấn thủ: nhập định ' + yrs(nam) + ' (tông giao còn thiếu ' + yrs(con) + ').'); g.nhapDinh({ nam, dan: [] }); return 800; }
   /* Điện nhiệm vụ trong danh sách việc của sơn môn: theo id / tên (dữ liệu game), không có thì tìm sự kiện có việc thường trực */
   const tmDien = (ctx) => { const hd = safe(() => htViecHere(ctx), []) || [];
     let h = hd.find((x) => /nhiem_vu/.test(String(x.id)) || /nhiệm vụ/i.test(String(x.ten || '')));
@@ -1876,8 +1960,12 @@
     if (r.admin) return autoStop('Đạo hữu đang là Tông chủ / Lão tổ: không còn việc của đệ tử để làm.', false, 'tmKhong');
     T.vuaMo = false;
     // 1. Đang có việc sư môn: đi làm, việc sớm hết hạn trước
-    const jobs = tmViec(r);
-    if (jobs.length) { const v = jobs[0]; const ten = tmClean(v.ten) || 'việc sư môn'; const con = (Number(v.hetHanNam) || 0) - r.nam;
+    const jobs = tmViecXep(ctx, r);
+    /* tm4-1245: tông giao làm trong sơn môn sắp hết hạn → làm trước việc đã nhận (trừ việc đã nhận sắp trễ hạn) */
+    const duN = CFG.tm.uuTienTongGiao && CFG.tm.giaoTaiNui ? tmDuty(r) : null; const nuiOk = !!(duN && DUTY_NUI.includes(duN.kind) && (T.giaoBo || {})[duN.kind] !== Math.floor(r.nam));
+    const gapNui = nuiOk && ((Number(duN.deadline) || 0) - r.nam) <= (duN.kind === 'guard' ? Math.max(0, (Number(duN.need) || 0) - (Number(duN.done) || 0)) + 1 : 1.5) && !jobs.some((v) => tmSlack(ctx, r, v) < 1);
+    if (gapNui && !T.baoGapNui) { T.baoGapNui = true; alog('⏰ Tông giao (' + (DUTY_TEN[duN.kind] || duN.kind) + ') sắp hết hạn: về sơn môn làm trước.'); }
+    if (jobs.length && !gapNui) { const v = jobs[0]; const ten = tmClean(v.ten) || 'việc sư môn'; const con = (Number(v.hetHanNam) || 0) - r.nam;
       if (r.viTri === v.slot) {
         if (tmLaNgoaiVu(v)) { const rows = safe(() => fn('progress/sect_errand', 'errandsAt')(ctx, v.slot), []) || []; const row0 = rows.find((x) => x.id === v.id) || rows[0];
           if (row0 && typeof g.doErrand === 'function') { const k = 'e|' + v.id; T.vaoNode[k] = (T.vaoNode[k] || 0) + 1; if (T.vaoNode[k] > 3) return autoStop('Việc "' + ten + '": đã tới nơi nhưng bấm việc nhiều lần không xong. Mời đạo hữu xem.', false, 'tmKet');
@@ -1896,10 +1984,12 @@
       if (r.truyDuoi) return autoStop('Đang bị truy đuổi: việc "' + ten + '" ở ' + placeName(ctx, v.slot) + ' phải ra khỏi sơn môn nên mod dừng. Hết truy đuổi thì bấm Chạy lại.', false, 'tmKet');
       alog('🚶 Đi làm "' + ten + '" ở ' + placeName(ctx, v.slot) + ' (' + yrs(y) + ', hạn còn ' + yrs(con) + ').'); AUTO.prevSlot = r.viTri; AUTO.lastSlot = v.slot; g.travelTo(v.slot); return 700; }
     // 2. Hết việc: về sơn môn mở Điện nhiệm vụ
-    if (!CFG.tm.bang && !CFG.tm.thuongTruc) return autoStop('Đã tắt cả việc bảng lẫn việc thường trực.', false, 'tmTat');
+    if (!CFG.tm.bang && !CFG.tm.thuongTruc && !nuiOk) return autoStop('Đã tắt cả việc bảng lẫn việc thường trực.', false, 'tmTat');
     if (r.viTri !== S0.slot) { const y = travelY(ctx, S0.slot); const blk = safe(() => g.travelBlockReason(S0.slot), null); if (blk) return autoStop('Không về được sơn môn: ' + blk + '.', false, 'tmKet');
       { const p = maChanSonMon(ctx, S0.slot); if (p) { const ma = maTrenNguoi(ctx); return autoStop('Về sơn môn lúc này có ' + maPct(p) + ' bị trưởng lão nhìn thấu ma khí và trục xuất' + (ma.length ? ' (đồ ma đang gắn kinh mạch: ' + ma.map((id) => itemName(ctx, id)).join(', ') + ')' : '') + '. Tháo đồ ma khỏi kinh mạch (để trong túi thì không sao) rồi bấm Chạy lại.', false, 'tmMa'); } }   /* tm3 (Huy): tỉ lệ thật của game, chặn cả khi bật "Dùng đồ ma đạo" vì bị lộ ở sơn môn là bị trục xuất */
       alog('🏯 Về sơn môn ' + placeName(ctx, S0.slot) + (y !== null ? ' (' + yrs(y) + ')' : '') + ' nhận việc.'); g.travelTo(S0.slot); return 700; }
+    { const w = tmGiaoTaiNui(ctx, r, g, T); if (w) return w; if (gapNui && jobs.length) return 300; }   /* tm4-1245: tông giao trong sơn môn trước khi mở bảng */
+    if (!CFG.tm.bang && !CFG.tm.thuongTruc) return autoStop('Đã tắt cả việc bảng lẫn việc thường trực.', false, 'tmTat');
     const dien = tmDien(ctx); if (!dien) return autoStop('Không thấy Điện nhiệm vụ trong các việc ở sơn môn (có thể bậc chưa đủ hoặc tông không có điện). Gõ __HTT_TM() trong F12 → Console rồi gửi kết quả để sửa mod.', false, 'tmKet');
     if (++T.moBang > 3) return autoStop('Mở Điện nhiệm vụ nhiều lần mà không làm được gì. Gõ __HTT_TM() trong F12 → Console rồi gửi kết quả để sửa mod.', false, 'tmKet');
     if (r.oNoi !== r.viTri) safe(() => g.reopenPlace());
@@ -1926,18 +2016,26 @@
     g.choose(best.c.index); return 600; }
   function tongEncounter(v, ch, r, g) {
     const T = AUTO.tm || (tongReset(r), AUTO.tm); const ctx = ctxNow(); if (!ctx) return undefined;
+    if (T.giao && v.id === T.giao.id) { const w = tmGiaoEnc(v, ch, r, g, T); if (w !== undefined) return w; }   /* tm4-1245: tông giao trong sơn môn */
     // A. Sự kiện của việc đang làm (node việc, đi sứ, hộ tống): ưu tiên giao chiến trong màu cho phép, không bấm rút lui (rút là hỏng việc)
     if (!tmBoard(v, r)) {
       const job = safe(() => fn('world/bounty', 'viecDangLam')(ctx), null);
       if (T.vuaMo) { T.vuaMo = false; if (!job) { alog('⚠ Mở điện nhưng game mở "' + tmClean(v.ten || v.id) + '" (chờ: ' + String((r.active && r.active.waiting && r.active.waiting.kind) || v.waiting || 'không') + ').'); return tmDung('Mở Điện nhiệm vụ nhưng không nhận ra màn bảng. Gõ __HTT_TM() trong F12 → Console rồi gửi kết quả để sửa mod.', false, 'tmKet'); } }
       if (!job) return undefined;   // sự kiện khác giữa đường: luật chung của Tự săn
+      return tmBuoc(v, ch, job, g);
+    }
+    return tongBang(v, ch, r, g, T, ctx);
+  }
+  /* các bước trong sự kiện của việc: ưu tiên giao chiến trong màu cho phép, không bấm rút lui (rút là hỏng việc) */
+  function tmBuoc(v, ch, job, g) { const T = AUTO.tm; {
       const fight = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
       if (fight) { alog('⚔ ' + tmClean(job.ten) + ': ' + tmClean(fight.text) + ' (' + mucTen(fight.risk.level) + ').'); g.choose(fight.index); return 600; }
       if (ch.length && ch.every((c) => c.risk)) { const any = ch[0]; return tmDung('Việc "' + tmClean(job.ten) + '": địch ở mức ' + mucTen(any.risk.level) + ', ngoài màu cho phép. Mod không đánh.', false, 'tmManh'); }
       const may = tmMayRui(v, ch, job, g); if (may !== undefined) return may;   /* tm3: lựa chọn may rủi theo ngưỡng tỉ lệ thành */
       const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
       return tmDung('Việc "' + tmClean(job.ten) + '": lựa chọn chưa rõ lợi hại' + (T.mayLyDo ? ' (' + T.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.');
-    }
+    } }
+  function tongBang(v, ch, r, g, T, ctx) {
     // B. Màn bảng Điện nhiệm vụ đang mở
     T.vuaMo = false; T.moBang = 0;
     const nv = r.nhanVat; const me = Number(nv.canhGioi) || 0; const du = CFG.tm.uuTienTongGiao ? tmDuty(r) : null;
@@ -1949,18 +2047,19 @@
     if (CFG.tm.bang && T.n < toiDa) {
       const offers = (safe(() => r.noiChon[r.viTri].treoThuong.viec, null) || []).filter(Boolean); const taken = new Set((r.viecNhan || []).map((x) => x.id));
       const BR = fn('world/bounty', 'bountyRealm'); const lech = Number(CFG.tm.lechMax) || 0;
+      const dg = du && du.kind === 'bounty' ? tmDutyGap(ctx, du) : null; const lechDu = dg !== null && CFG.tm.giaoVuotLech ? Math.max(lech, dg) : lech;   /* tm4-1245: việc tông giao được vượt "Việc khó nhất" tới đúng mức tông đòi */
       const L = [];
       for (const o of offers) { if (taken.has(o.id)) continue; if (r.truyDuoi && o.slot !== r.viTri) continue;   /* tm3-1915: đang bị truy đuổi thì chỉ nhận việc ngay trong sơn môn */ const err = tmLaNgoaiVu(o);
         if (err && !(o.kind === 'envoy' ? CFG.tm.diSu : CFG.tm.hoTong)) continue;
         const cg = err ? null : safe(() => BR(ctx, r, o), null); const gap = cg === null || cg === undefined ? null : cg - me;
-        if (!err && (gap === null || gap > lech)) continue;
-        const y = travelY(ctx, o.slot); if (y === null || y > (Number(o.han) || 3) * 0.6) continue;   // đường đi không quá 60% hạn
+        const tinh = du && ((du.kind === 'bounty' && !err && o.congHien && gap !== null && gap >= dg) || (du.kind === 'errand' && err));   /* việc này xong được tính cho tông giao */
+        if (!err && (gap === null || gap > (tinh ? lechDu : lech))) continue;
+        const y = travelY(ctx, o.slot); if (y === null || y > (Number(o.han) || 3) * (tinh ? 0.85 : 0.6)) continue;   // đường đi không quá 60% hạn (việc tính tông giao: 85%)
         let d = (Number(o.congHien) || 0) / (y + 0.5);
         if (gap !== null && gap > 0) d *= Math.pow(1 - Math.min(100, Math.max(0, Number(CFG.tm.phatKho) || 0)) / 100, gap);   /* tm3 (Huy): việc càng khó hơn mình càng bị trừ điểm, mỗi cảnh giới chênh trừ phatKho% */
-        if (du && du.kind === 'bounty' && !err && gap >= (Number(du.minGap) || 0)) d += 1e6;
-        if (du && du.kind === 'errand' && err) d += 1e6;
+        if (tinh) d += 1e6;
         L.push({ o, err, gap, y, d }); }
-      if (du && du.kind === 'bounty' && (Number(du.minGap) || 0) > lech && !T.baoGap) { T.baoGap = true; alog('⚠ Việc tông giao cần việc khó hơn mức lệch cho phép (cần lệch ≥ ' + du.minGap + '): nâng "Việc khó tối đa" nếu muốn mod lo phần này.'); }
+      if (dg !== null && dg > lech && !T.baoGap) { T.baoGap = true; alog(CFG.tm.giaoVuotLech ? '📋 Tông giao cần việc địch cao hơn ' + dg + ' cảnh giới: chỉ riêng việc tính cho tông giao được nhận vượt "Việc khó nhất". Trận vẫn theo màu cho phép và dự đoán thắng.' : '⚠ Việc tông giao cần việc địch cao hơn ' + dg + ' cảnh giới, vượt "Việc khó nhất": bật "Tông giao được vượt độ khó" hoặc nâng độ khó nếu muốn mod lo phần này.'); }
       L.sort((a, b) => b.d - a.d); const best = L[0];
       if (best && typeof g.nhanViec === 'function') { const o = best.o; T.n++;
         alog('📜 Nhận việc ' + T.n + ': ' + tmClean(o.ten) + ' ở ' + placeName(ctx, o.slot) + (best.err ? ' (ngoại vụ)' : ' (địch ' + (best.gap > 0 ? '+' : '') + best.gap + ' cảnh giới)') + (o.congHien ? ', ' + num(o.congHien) + ' cống hiến' : '') + (best.d >= 1e6 ? ' · tính cho việc tông giao' : '') + '.');
@@ -1977,7 +2076,8 @@
   safe(() => { window.__HTT_TM = () => { const r = runNow(); const cx = ctxNow(); const g = G(); if (!r) return 'chưa vào kiếp';
     const ev = safe(() => g.encounterView(), null);
     return { mode: AUTO.mode, on: AUTO.on, why: AUTO.why, tm: AUTO.tm, sect: r.tongMon && { slot: r.tongMon.slot, capBac: r.tongMon.capBac, duty: r.tongMon.duty }, viTri: r.viTri, oNoi: r.oNoi,
-      dien: safe(() => tmDien(cx), null), hoatDong: safe(() => htViecHere(cx).map((h) => ({ id: h.id, ten: h.ten })), null),
+      dien: safe(() => tmDien(cx), null), giao: { gap: safe(() => r.tongMon.duty && tmDutyGap(cx, r.tongMon.duty), null), don: safe(() => fn('progress/tong_mon', 'sectOrder')(cx), null), dang: AUTO.tm && AUTO.tm.giao, lyDo: AUTO.tm && AUTO.tm.giaoLyDo, bo: AUTO.tm && AUTO.tm.giaoBo,
+        viecNui: safe(() => htViecHere(cx).filter((h) => tmEncCo(cx, h.id, /nghia_vu_dem|don_tong/) || h.id === 'ev.tran_thu').map((h) => h.id), null) }, hoatDong: safe(() => htViecHere(cx).map((h) => ({ id: h.id, ten: h.ten })), null),
       waiting: r.active && r.active.waiting && r.active.waiting.kind, view: ev && { id: ev.id, ten: ev.ten, waiting: ev.waiting, done: ev.done, choices: (ev.choices || []).map((c) => ({ i: c.index, t: tmClean(c.text), ok: c.available, risk: c.risk && c.risk.level })), thuongTruc: ev.thuongTruc && ev.thuongTruc.map((c) => ({ i: c.index, t: tmClean(c.text), ok: c.available })) },
       bang: safe(() => (r.noiChon?.[r.viTri]?.treoThuong?.viec || []).map((o) => ({ id: o.id, ten: tmClean(o.ten), slot: o.slot, kind: o.kind, congHien: o.congHien, han: o.han })), null),
       viecNhan: (r.viecNhan || []).map((v) => ({ id: v.id, ten: tmClean(v.ten), slot: v.slot, kind: v.kind, tuNoi: v.tuNoi, het: v.hetHanNam, giver: v.giver })),
@@ -2979,6 +3079,7 @@
           : btn('▶ CHẠY TỰ TÔNG VỤ', () => { if (AUTO.on) autoStop('Đạo hữu bấm Dừng.', true); autoStart(false, 'tong'); again(); }, 'nut-chinh');
         big.style.cssText += ';width:100%;min-height:48px;' + F(17); st.prepend(big);
         const du = tv.law && tv.law.duty; if (du) st.append(line('📋 Việc tông giao: ' + (du.name || DUTY_TEN[du.kind] || du.kind) + ' ' + (du.done ?? 0) + '/' + (du.need ?? '?') + (du.yearsLeft !== undefined ? ' · còn ' + yrs(du.yearsLeft) : ''), null, du.yearsLeft !== undefined && du.yearsLeft < 1 ? MUC.do : null));
+        if (du && AUTO.tm && AUTO.tm.giaoLyDo) st.append(el('div', S.sub + ';color:#b8322a', AUTO.tm.giaoLyDo));
         for (const v of tmViec(r).slice(0, 3)) st.append(line('🎯 Đang nhận: ' + tmClean(v.ten) + ' · ' + placeName(ctx, v.slot) + ' · hạn còn ' + yrs((Number(v.hetHanNam) || 0) - r.nam), null));
         { const sb = statBox(ctx, false, 'tong'); if (sb) st.append(sb); }
         if (AUTO.tm && AUTO.mode === 'tong') { const d = (Number(r.nhanVat.congHien) || 0) - AUTO.tm.ch0; st.append(el('div', S.sub, 'Cống hiến lượt này: ' + (d >= 0 ? '+' : '') + num(d) + ' · công tích ' + num(tv.congTich ?? 0))); }
@@ -2989,7 +3090,9 @@
           nhom('Nhận việc gì',
             kem(bt('Việc trên bảng Điện nhiệm vụ', 'bang', 'Nhận việc đánh quái / ngoại vụ trên bảng, đi tới nơi, đánh theo ⚖ Luật chung. Mỗi lần nhận 1 việc, làm xong mới nhận việc khác.'), 'Mặc định: Bật.'),
             kem(bt('Việc thường trực', 'thuongTruc', 'Khi bảng không còn việc vừa sức: làm việc thường trực của điện (làm tại chỗ, không hạn) tới số lần giới hạn ở Nâng cao.'), 'Mặc định: Bật. Làm khi bảng hết việc vừa sức.'),
-            kem(bt('Ưu tiên việc tông giao', 'uuTienTongGiao', 'Đang có nghĩa vụ tông giao chưa xong thì chọn trước việc được tính cho nghĩa vụ (việc Điện nhiệm vụ đủ độ khó, hoặc việc ngoại vụ).'), 'Mặc định: Bật. Quá hạn tông giao bị +15 tội.'),
+            kem(bt('Ưu tiên việc tông giao', 'uuTienTongGiao', 'Đang có nhiệm vụ tông giao chưa xong: trên bảng chọn trước việc được tính (việc đủ độ khó tông đòi, hoặc ngoại vụ); việc đã nhận được tính thì làm trước (trừ việc khác sắp trễ hạn).'), 'Mặc định: Bật. Quá hạn tông giao bị +15 tội.'),
+            kem(bt('Làm tông giao trong sơn môn', 'giaoTaiNui', 'Trấn thủ (bế quan đúng số năm còn thiếu), giao đơn ở Bảo khố khi đủ món, việc ở nơi đặc trưng, việc chức đường. Sắp hết hạn thì về núi làm trước việc đã nhận. Không tự chọn chức đường, không tự mua món cho đơn.'), 'Mặc định: Bật.'),
+            kem(bt('Tông giao được vượt độ khó', 'giaoVuotLech', 'Tông đòi việc địch cao hơn bạn (thường là Chân truyền, +1 cảnh giới) mà "Việc khó nhất" thấp hơn: riêng việc tính cho tông giao vẫn được nhận, tới đúng mức tông đòi. Trận vẫn theo màu cho phép và dự đoán thắng; thua thì bỏ chạy (ở tông ma, bỏ chạy giữa việc tông là có tội).'), 'Mặc định: Bật.'),
             kem(bt('Việc đi sứ', 'diSu', 'Đi sứ: mang thư / cống phẩm tới tông khác; trên đường có thể bị chặn.'), 'Mặc định: Bật.'),
             kem(bt('Việc hộ tống', 'hoTong', 'Hộ tống đồng môn: người đi cùng chết là việc hỏng.'), 'Mặc định: Tắt. Người đi cùng chết là hỏng việc.')),
           nhom('Độ khó',
@@ -5669,5 +5772,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1230", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1245", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
