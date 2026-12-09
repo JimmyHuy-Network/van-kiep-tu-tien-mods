@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1400",
+      "version": "4.6.3-tm4-1430",
       "ngay": "2026-12-09",
-      "ghiChu": "Món trong build (build mục tiêu, build mẫu cảnh giới hiện tại) có viền tím hồng 📌 và được tự khóa (cả build mẫu). Build tà ma tính ma niệm nạp / đốt thật của từng món: chiêu đốt chỉ mạnh khi đủ ma niệm, vượt trần bị trừ, chính đạo không tính chiêu nạp / đốt.",
+      "ghiChu": "Build mẫu theo mục tiêu tu (Chiến đấu / Bế quan / Đột phá) và theo từng bộ kinh mạch. Món trong build có viền tím hồng 📌 và được tự khóa. Build tà tính ma niệm nạp / đốt của món.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1400.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1400",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1430.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1430",
       "files": {
-        "main.js": "f185ca62d7034b16db9e04803a93f86a5a53870d30e7e6053b9b8646ef52b568",
-        "mod.yaml": "6eca74b8d6cd5cf95203aec3d8ce615ed6d1d5cd0688e2930e4b0700df4452be"
+        "main.js": "2b4f2286e752f40499618f1bce6368ce45584e8d8be1bca479dc3f47053f5bb4",
+        "mod.yaml": "f02105ea642d2b414ffa85e2617c8818a396a6d5230666642381096c54f287f8"
       }
     },
     "ma_tu_chi_nam": {
