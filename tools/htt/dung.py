@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.11.0'
-VER = '6.0.1'
+VER = '6.1.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -136,6 +136,10 @@ VA = [
     # Tab Tự động → Tự Săn chỉ hiện các mục có key trong danh sách parts (section() lúc này chỉ ghi lại, không vẽ). 6.0.0 quên bước này nên 2 mục không hiện.
     ('tông vụ: thêm mục vào tab Tự Săn', "parts: [['td', ['td_san', 'td_cd']]]", "parts: [['td', ['td_san', 'td_tm', 'td_dan', 'td_cd']]]", 1),
     ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
+
+    # — 🛒 Món nên kiếm (them/30-mon-nen-kiem.js): mục dưới nút Tự xếp, dùng chính hàm điểm của Tự xếp —
+    ('món nên kiếm: móc vào Kinh mạch', "a.append(runBtn, say, tom, tuyChon);\n",
+     "a.append(runBtn, say, tom, tuyChon);\nsafe(() => huyMonNenKiem(a, ctx, { K, ct, nv, mt, MT, diem, tinh, cs, DV, moc, ban, tranh: cheNghich === 'tranh' }));\n", 1),
 
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",

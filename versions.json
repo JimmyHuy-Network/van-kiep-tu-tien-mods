@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "6.0.1",
+      "version": "6.1.0",
       "ngay": "2026-12-09",
-      "ghiChu": "6.0.1: hiện lại mục 🏯 Tự Tông Vụ và 💊 Tự mua đan trong Tự động → Tự Săn (6.0.0 bị ẩn).",
+      "ghiChu": "6.1.0: thêm 🛒 Món nên kiếm trong Tu luyện → Kinh mạch: gợi ý mảnh kinh mạch đang bán nên mua, chấm sức bằng hàm game",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-6.0.1.zip",
-      "tag": "ho_tro_tan_thu_tm-v6.0.1",
+      "release": "Ho-Tro-Tan-Thu-6.1.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.1.0",
       "files": {
-        "main.js": "78ade7a42039a9df7b612ce2559189b75ea26e3c6cf9ec3fccc67bd7c561e267",
-        "mod.yaml": "5802d8eb20293187df490ec040a40eae8427bb446baaf70bfcd62e0e87974ac4"
+        "main.js": "9daf6db031de361f098c46772a4cd838454fb65311325416f0949afa447fc5c8",
+        "mod.yaml": "d3e967daa0c136c6d166ba5a0c8b65ffc86cb0e334d314564dea2ae2b9f6597b"
       }
     },
     "ma_tu_chi_nam": {
