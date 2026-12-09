@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1245",
+      "version": "4.6.3-tm4-1300",
       "ngay": "2026-12-09",
-      "ghiChu": "Tự Tông Vụ ưu tiên đủ mọi loại tông giao: trấn thủ, giao đơn, nơi đặc trưng, chức đường; sửa độ khó việc tông giao.",
+      "ghiChu": "Lấy từ bản gốc 4.10: bán ở tiệm bằng nút Bán nhanh của game, Tự săn bế quan dưỡng thương / lịch luyện đầy, cất đồ chờ cất, dự kiến trận trên nút Giao chiến, chọn xuất thân, sửa lỗi Bản mệnh.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1245.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1245",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1300.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1300",
       "files": {
-        "main.js": "a8f83b14ad45f531fe70238ee43b8415bb418e6a7bbc9f8dcf4c3f809e4d6ca0",
-        "mod.yaml": "f861117d11911c0fff0e336f3b12994025beea119cc8dbdde7d09d18d184a76a"
+        "main.js": "8146492fab24e350eb90a98ad30f6139eb621ad967edc15281fae81206e0ec1f",
+        "mod.yaml": "24f729d0ce14c03d33c996367b1c3d3ef8d31432df986334e0f7665c996f602d"
       }
     },
     "ma_tu_chi_nam": {
