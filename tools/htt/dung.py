@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.11.0'
-VER = '6.0.4'
+VER = '6.1.1'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -157,6 +157,10 @@ VA = [
      "safe(() => inkify(k)); for (const s of k.querySelectorAll('svg')) { const u = s.querySelector('use'); const id = u && (u.getAttribute('href') || '').replace(/^#/, ''); if (u && !document.getElementById(id)) { s.remove(); continue; } s.setAttribute('width', '1.15em'); s.setAttribute('height', '1.15em'); s.style.cssText = 'width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block'; }\n"
      "for (const r of k.children) { if (r.style.display === 'flex') { r.style.flexWrap = 'wrap'; r.style.alignItems = 'center'; for (const x of r.children) x.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:auto;height:32px;min-height:32px;margin:0;padding:0 10px;line-height:1;flex:none;white-space:nowrap'; } else r.style.cssText += ';display:block;white-space:normal;line-height:1.45'; }\n"
      "b.parentNode.insertBefore(k, b.nextSibling); }", 1),
+
+    # — 🛒 Món nên kiếm (them/30-mon-nen-kiem.js): mục dưới nút Tự xếp, dùng chính hàm điểm của Tự xếp —
+    ('món nên kiếm: móc vào Kinh mạch', "a.append(runBtn, say, tom, tuyChon);\n",
+     "a.append(runBtn, say, tom, tuyChon);\nsafe(() => huyMonNenKiem(a, ctx, { K, ct, nv, mt, MT, diem, tinh, cs, DV, moc, ban, tranh: cheNghich === 'tranh' }));\n", 1),
 
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
