@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1645';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1700';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -6256,5 +6256,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1645", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1700", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/

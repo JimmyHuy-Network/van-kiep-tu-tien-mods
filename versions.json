@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1645",
+      "version": "4.6.3-tm4-1700",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa 2 lỗi báo từ iPhone: lỗi lúc nạp build mẫu (mauDung) và lỗi lặp ×38 khi mở Tự động > Luân hồi (giá xuất thân). Báo lỗi nay gửi cho Huy (issues trên repo).",
+      "ghiChu": "Lấy nốt từ bản gốc 4.10: Tìm mới (theo công dụng, Hợp tôi), Việc nên làm, Xếp hạng tu sĩ, trứng gọn + nút Ấp, chống kẹt Tự động, công tắc Hé lộ trên điện thoại.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1645.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1645",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1700.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1700",
       "files": {
-        "main.js": "a5e2caefcf907d4a2d53bfe03934c2a8f51eafc8db598d4676f0f11a18ad64c5",
-        "mod.yaml": "1de86753ca5c2293ba2ab56bea2febe82358553e5d87860f43487a31ab4cbb2d"
+        "main.js": "88f94ca01f85d59efed453c3258264f3ba313c9d2728d469ae873b37a0e67cc0",
+        "mod.yaml": "17cd09e014645c0a172e25fc4d033be78dd6c229a6200070a3216fe9bde066a0"
       }
     },
     "ma_tu_chi_nam": {
