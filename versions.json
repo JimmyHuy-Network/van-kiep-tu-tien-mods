@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1215",
+      "version": "4.6.3-tm4-1230",
       "ngay": "2026-12-09",
-      "ghiChu": "Bộ kinh mạch: hiện đủ 3 bộ, nhận biết bộ đã mở / chưa mở, chọn trước hướng tu cho bộ chưa mở, nút mở khóa bằng linh thạch.",
+      "ghiChu": "Chỉ số trước / sau: thêm bảng chỉ số cả 3 bộ kinh mạch, 3 cột cạnh nhau.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1215.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1215",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1230.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1230",
       "files": {
-        "main.js": "55a019ea394bc182ee8781e28f2781036b6ef592a84f94e6e9938035ab90de51",
-        "mod.yaml": "7ebefb455445773e43874e1ba1ec28010dab3b17fbe5c23c3756f49119c0667c"
+        "main.js": "9c655335db056929aeecc4be2f0a37aa335697bd3cd37579a4100cf8e3c4ea89",
+        "mod.yaml": "14ebd23e5b31c02517413303a78d2d996394bcba83e012e943e230cbb4a6af70"
       }
     },
     "ma_tu_chi_nam": {

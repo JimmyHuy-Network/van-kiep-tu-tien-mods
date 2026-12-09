@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1215';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1230';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -4043,7 +4043,23 @@
         hang('Dự đoán: chỉ tiệm đi tới trong (năm)', '0 (mặc định) = chỉ tính tiệm đến kịp trước khi sang năm mới (kệ đổi mỗi năm, đến muộn hàng đã khác). Nhập số năm (vd 0.3) để chỉ tính tiệm gần hơn nữa. Tiệm bị chặn đường thì luôn bỏ.', soO(() => Number(CFG.kmDuDoanXa) || 0, (v) => { CFG.kmDuDoanXa = v; MUA.combo = null; KM_TD.bk = ''; }, 0, 1, 0.05))),
         el('div', S.sub, MUA.tt ? 'Cửa hàng lần gần nhất: đọc được ' + MUA.tt.o + ' ô, nhận ra ' + MUA.tt.nhan + ', ' + MUA.tt.mon + ' món kinh mạch chưa có, đã tính ' + MUA.tt.xong + ' · ' + MUA.tt.tot + ' món đáng lấy' + (MUA.tt.mo ? ' · ' + MUA.tt.mo + ' ô trùng hình nhiều món, bỏ qua' : '') + '. Gửi kết quả __HTT_MUA() nếu thấy sai.' : 'Chưa mở cửa hàng nào kể từ lúc tải game.'),
         (MUA.bo && MUA.bo.length) ? fold('km_muabo', '🛒 Món ở cửa hàng không được gợi ý (' + MUA.bo.length + ')', 'Phẩm cao trước · kèm lý do', (b2) => { for (const x of [...MUA.bo].sort((p2, q2) => q2.pc - p2.pc).slice(0, 25)) b2.append(el('div', S.sub, '• ' + x.ten + ': ' + x.ly)); }) : el('div', 'display:none')));
-      const fBang = fold('km_bang', '📊 Chỉ số trước / sau', 'Bảng so sánh đầy đủ', (b2) => b2.append(KM_OUT));
+      /* tm4-1230 (Huy): bảng chỉ số cả 3 bộ, 3 cột cạnh nhau (gọn cho điện thoại). Bộ đang dùng = kinhMach.manh, bộ khác = mảnh đã lưu của bộ đó; tính bằng hàm game trên bản sao, lĩnh ngộ thật. */
+      const bang3 = () => { const w = el('div', 'display:grid;gap:4px;margin-top:6px'); w.append(el('div', 'font-weight:700;' + F(13), '🗂 Chỉ số 3 bộ kinh mạch'));
+        const soBo = Number(safe(() => L.MERIDIAN_LOADOUT_SLOTS, 0)) || 3; const daMo = Math.max(1, slots.length); const KQ3 = [];
+        for (let i = 0; i < soBo; i++) { if (i >= daMo) { KQ3.push(null); continue; } const n3 = structuredClone(nv); if (i !== act0) n3.kinhMach.manh = ((slots[i] && (slots[i].pieces || slots[i].manh)) || []).filter((p) => p && (nv.tuiDo || {})[p.item] > 0).map((p) => ({ ...p }));
+          const k3 = tinh(n3); KQ3.push(k3 ? { cs: cs(k3), so: n3.kinhMach.manh.length } : { cs: {}, so: n3.kinhMach.manh.length }); }
+        const t = el('div', 'display:grid;grid-template-columns:minmax(0,1.3fr) repeat(' + soBo + ',minmax(0,1fr));gap:2px 6px;align-items:baseline;' + F(12));
+        t.append(el('span', S.sub, ''));
+        for (let i = 0; i < soBo; i++) t.append(el('span', 'text-align:right;font-weight:700;' + (i === act0 ? 'color:' + MUC.xanh : ''), 'Bộ ' + (i + 1) + (i === act0 ? ' ✓' : KQ3[i] ? '' : ' 🔒')));
+        t.append(el('span', S.sub, 'Hướng'));
+        for (let i = 0; i < soBo; i++) t.append(el('span', S.sub + ';text-align:right', CFG.kmBoRieng !== false ? MT_TEN[boHuong(i).muc] : '·'));
+        t.append(el('span', S.sub, 'Số mảnh'));
+        for (let i = 0; i < soBo; i++) t.append(el('span', 'text-align:right', KQ3[i] ? String(KQ3[i].so) : '–'));
+        const keys = Object.keys(cs({})); for (const k of keys) { const vals = KQ3.map((x) => x ? (x.cs[k] || 0) : null); if (vals.every((v) => !v)) continue;
+          const tot = /nghịch/i.test(k) ? Math.min(...vals.filter((v) => v !== null)) : Math.max(...vals.filter((v) => v !== null)); const khac = new Set(vals.filter((v) => v !== null).map((v) => Math.round(v * 10))).size > 1;
+          t.append(el('span', null, k)); for (const v of vals) t.append(el('span', 'text-align:right' + (v !== null && khac && Math.abs(v - tot) < 0.05 ? ';font-weight:700;color:' + MUC.xanh : ''), v === null ? '–' : num(v, 1) + (DV[k] || ''))); }
+        w.append(t, el('div', S.sub, 'Xanh đậm = bộ cao nhất hàng đó (điểm nghịch: thấp nhất). Bộ khác tính theo mảnh đã lưu lúc rời bộ đó, món đã mất không tính.')); return w; };
+      const fBang = fold('km_bang', '📊 Chỉ số trước / sau', 'Bảng so sánh đầy đủ · chỉ số 3 bộ', (b2) => { b2.append(KM_OUT); if (slots.length > 1 || CFG.kmBoRieng !== false) { const x = safe(bang3, null); if (x) b2.append(x); } });
       const oKin = (km) => (km.manh || []).reduce((x, m) => x + (m && m.thong && Array.isArray(m.o) ? m.o.length : 0), 0);   // số ô đã lấp bằng mảnh thông
       const diem = (km) => { if (!km) return -1e9; const b = km.biDong || {}; const uy = (km.chieu || []).reduce((x, c) => x + (c.uyLuc || 0), 0); const lap = oKin(km) * (mt === 'bequan' ? 2 : 3);
         const chienD = (km.linhLuc || 0) + (b.toc_do || 0) * 5 + uy / 10 + (b.khi_huyet || 0) * 60 + (b.ho_the || 0) * 60 - (km.diemNghich || 0) + lap;
@@ -5653,5 +5669,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1215", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1230", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
