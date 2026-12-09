@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
       "version": "6.0.2",
       "ngay": "2026-12-09",
-      "ghiChu": "6.0.2: sửa nút Bán nhanh (mod) ở Túi đồ bị nhân thành nhiều nút.",
+      "ghiChu": "6.0.2: sửa nút Bán nhanh (mod) ở Túi đồ bị nhân thành nhiều nút (khi bấm nút hoặc khi game vẽ lại túi).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-6.0.2.zip",
       "tag": "ho_tro_tan_thu_tm-v6.0.2",
       "files": {
-        "main.js": "91ade5e559bf8356f650042f0179ddf6428e1521dbebd4f7f1837ef9765e4aba",
+        "main.js": "e9c1fd9121d8d74d663f3a9409fe8060ba3f98f2fb4bbf2610f1a4e1335a27e6",
         "mod.yaml": "51232ef71045c0084472b5e399e7c16c016b0f9cbbb2b66c17869d252e8a38bb"
       }
     },

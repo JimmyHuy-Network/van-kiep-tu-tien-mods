@@ -137,11 +137,17 @@ VA = [
     ('tông vụ: thêm mục vào tab Tự Săn', "parts: [['td', ['td_san', 'td_cd']]]", "parts: [['td', ['td_san', 'td_tm', 'td_dan', 'td_cd']]]", 1),
     ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
 
-    # Nút "Bán nhanh (mod)" ở Túi đồ bị nhân lên: game vẽ lại .bnv-tui (React tạo phần tử mới) thì nút cũ không còn đứng ngay trước nó,
-    # bản gốc gắn thêm nút mới mà không gỡ nút cũ. Sửa: nút của mod đã có (dù ở đâu) thì dời về đúng chỗ, gỡ nút thừa.
+    # Nút "Bán nhanh (mod)" ở Túi đồ bị nhân lên. Nguyên nhân chính (Huy thấy khi bấm nút 2 lần): bấm nút thì khung xác nhận
+    # (.htt-ban-khung) chen vào giữa nút và .bnv-tui, ganNutBan của bản gốc thấy nút "không còn đứng ngay trước túi" nên gắn thêm nút mới.
+    # Ngoài ra game vẽ lại .bnv-tui cũng làm nút cũ lệch chỗ. Sửa: coi [nút, khung, túi] là đúng chỗ; nút của mod đã có thì dời
+    # (kèm khung) về trước túi và gỡ nút thừa, không gắn thêm.
     ('nút Bán nhanh không nhân lên', "function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return; if (BAN_NUT && BAN_NUT.isConnected && BAN_NUT.nextElementSibling === t) return;\n",
-     "function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return; if (BAN_NUT && BAN_NUT.isConnected && BAN_NUT.nextElementSibling === t) return;\n"
-     "{ const cu = [...document.querySelectorAll('.htt-ban-tui[data-htt-huy]')]; const giu = BAN_NUT && cu.includes(BAN_NUT) ? BAN_NUT : cu[0]; for (const x of cu) if (x !== giu) x.remove(); if (giu) { if (giu.nextElementSibling !== t) t.parentNode.insertBefore(giu, t); BAN_NUT = giu; return; } }\n", 1),
+     "function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return;\n"
+     "const sau = (x) => { let n = x.nextElementSibling; if (n && n.classList.contains('htt-ban-khung')) n = n.nextElementSibling; return n; };\n"
+     "if (BAN_NUT && BAN_NUT.isConnected && sau(BAN_NUT) === t) return;\n"
+     "{ const cu = [...document.querySelectorAll('.htt-ban-tui[data-htt-huy]')]; const giu = BAN_NUT && cu.includes(BAN_NUT) ? BAN_NUT : cu[0];\n"
+     "for (const x of cu) if (x !== giu) { const k = x.nextElementSibling; if (k && k.classList.contains('htt-ban-khung')) k.remove(); x.remove(); }\n"
+     "if (giu) { if (sau(giu) !== t) { const k = giu.nextElementSibling && giu.nextElementSibling.classList.contains('htt-ban-khung') ? giu.nextElementSibling : null; t.parentNode.insertBefore(giu, t); if (k) t.parentNode.insertBefore(k, t); } BAN_NUT = giu; return; } }\n", 1),
     ('đánh dấu nút Bán nhanh của bản Huy', "b.type = 'button'; b.className = 'nut-phu htt-ban-tui';", "b.type = 'button'; b.className = 'nut-phu htt-ban-tui'; b.dataset.httHuy = '1';", 1),
 
     # — chỗ cắm phần thêm của Huy —
