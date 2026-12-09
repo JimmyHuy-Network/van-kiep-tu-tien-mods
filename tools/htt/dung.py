@@ -199,6 +199,16 @@ VA = [
     ('đan: báo hết đan trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nconst W = ['tim', 'canh'];", "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nconst W = ['tim', 'canh'];", 1),
     ('đan: trận tự đánh dùng đan theo cài đặt', "AM.nextAutomatedAction(r.tran, ctxNow().content, TU_DANH)", "AM.nextAutomatedAction(r.tran, ctxNow().content, tuDanhCfg())", 2),
 
+    # — lỗi đã biết (rà soát 2026-12-09, lỗi 3), gốc 4.13 vẫn còn: đang mở Tàng Kinh Các / bảo khố tông (shopView có offering, hoặc tiền là
+    #   cống hiến) thì shopSellBulk của game là NỘP vào kho tông chứ không phải bán lấy linh thạch. Nút Bán nhanh của mod không được chạy ở đó.
+    ('bán: không bán ở Tàng Kinh Các (= nộp)', "if (r.active && !safe(() => G().shopView(), null)) return 'đang mở một sự kiện, xong việc rồi bán'; return ''; };",
+     "if (r.active && !safe(() => G().shopView(), null)) return 'đang mở một sự kiện, xong việc rồi bán';\n"
+     "if (r.active) { const sv = safe(() => G().shopView(), null); if (sv && (sv.offering || (sv.currency && sv.currency !== 'linh_thach'))) return 'đang ở ' + (sv.title || 'kho tông môn') + ': ở đây bán là NỘP lấy cống hiến, ra tiệm thường rồi bán'; } return ''; };", 1),
+    ('bán: chuyến bán không bán ở Tàng Kinh Các', "if (r.active) { if (r.active.done || r.active.waiting || !safe(() => g.shopView(), null)) return null; const F = banLoc(BAN.why === 'tay');",
+     "if (r.active) { if (r.active.done || r.active.waiting || !safe(() => g.shopView(), null)) return null;\n"
+     "{ const sv = safe(() => g.shopView(), null); if (sv && (sv.offering || (sv.currency && sv.currency !== 'linh_thach'))) { BAN.thu[r.viTri + '|' + r.active.id] = 1; alog('🏪 ' + (sv.title || 'Kho tông môn') + ' không phải tiệm (bán ở đây là nộp lấy cống hiến): bỏ qua.'); safe(() => g.leaveShop()); if (runNow().active) safe(() => g.closeEncounter()); return 500; } }\n"
+     "const F = banLoc(BAN.why === 'tay');", 1),
+
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
