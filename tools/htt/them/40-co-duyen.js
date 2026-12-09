@@ -55,6 +55,8 @@ function cdEncounter(v, ch, r, g) { if (!CD.dang) return undefined; const ten = 
   const fight = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
   if (fight) { alog('⚔ ' + ten + ': ' + tmClean(fight.text) + ' (' + mucTen(fight.risk.level) + ').'); g.choose(fight.index); return 600; }
   if (ch.length && ch.every((c) => c.thoat || c.risk)) { const lui = ch.find((c) => c.thoat && !c.risk && !(c.vat || []).length && !c.xacNhan); if (lui && CFG.cd.luiKhiManh) { alog('↩ ' + ten + ': địch ngoài màu cho phép, rút lui (mất cơ duyên này).'); CD.bo[CD.dang] = 1; g.choose(lui.index); return 600; } }
+  if (CFG.tm.tuQuyet !== false) { const a = tmAnToan(v, ch, false); const lk = 'tq|' + v.id + '|' + (a ? a.c.index : ''); AUTO.lap = AUTO.lap || {};
+    if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 ' + ten + ': các lựa chọn ' + tmLietKe(ch) + ' → tự chọn "' + tmClean(a.c.text) + '" (' + a.why + ').'); g.choose(a.c.index); return 600; } }
   alog('✋ Cơ duyên "' + ten + '" có các lựa chọn: ' + tmLietKe(ch) + '. Mod không tự chọn vì chưa biết lựa chọn nào có lợi.'); return tmDung('Cơ duyên "' + ten + '": lựa chọn chưa rõ lợi hại' + (AUTO.tm && AUTO.tm.mayLyDo ? ' (' + AUTO.tm.mayLyDo + ')' : '') + '. Mời đạo hữu tự chọn, xong mod làm tiếp.'); }
 /* ── mục 🌟 Tự Cơ Duyên trong tab Tự động → Tự Săn ── */
 function huyCdMuc(a, ctx, again) {
