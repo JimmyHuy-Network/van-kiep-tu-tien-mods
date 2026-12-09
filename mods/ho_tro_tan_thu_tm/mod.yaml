@@ -1,7 +1,7 @@
 # Bản riêng của Huy (số bản riêng từ 5.0.0), sửa từ Hỗ Trợ Tân Thủ 4.6.3 (Mèo Lão Tổ), có lấy thêm tính năng từ bản gốc 4.10: thêm Tự Tông Vụ, tắt tự cập nhật của bản gốc (kiểm bản mới từ repo của Huy). Tắt mod gốc khi dùng bản này.
 id: ho_tro_tan_thu_tm
 name: Hỗ Trợ Tân Thủ (bản Huy)
-version: 5.0.2
+version: 5.0.3
 api_version: 1
 game_version: "0.3.2"
 author: Huy (bản riêng) · gốc của Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên

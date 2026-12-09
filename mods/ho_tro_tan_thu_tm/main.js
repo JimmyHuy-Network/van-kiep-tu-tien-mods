@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER = '5.0.2'; const VER_GOC = VER; const BAN_TM = VER;   /* Huy 2026-12-09: số bản riêng (5.x), thay cho 4.6.3-tmN-HHMM; nhãn ở thanh trạng thái = số bản. Bản tm4-1700 là bản cuối đánh số kiểu cũ */
+  const VER = '5.0.3'; const VER_GOC = VER; const BAN_TM = VER;   /* Huy 2026-12-09: số bản riêng (5.x), thay cho 4.6.3-tmN-HHMM; nhãn ở thanh trạng thái = số bản. Bản tm4-1700 là bản cuối đánh số kiểu cũ */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -2372,7 +2372,7 @@
        - Phẩm có ti_le_nac bằng 0 ở mọi nấc thì không bao giờ ra → bỏ.
        - Thể chất bốc độc lập với linh căn (trọng số ti_le, xuất thân làm lệch) → không ràng buộc với hệ; thể chất ti_le = 0 không chọn.
        - Tu vi/năm tối thiểu: tính bằng hàm game (5 × tocDoTuLuyen) trên bản sao nhân vật, cho MỌI cặp phẩm × thể chất đã chọn, lấy cặp thấp nhất × 95% → luôn đạt được.
-       Tổ hợp tốt nhất quá hiếm (dưới ~1 lần ra trong 5000 lần thử, chưa tính tu vi/năm) thì hạ dần: 3 thể chất tốt nhất → thêm Song linh căn → bỏ điều kiện thể chất. */
+       5.0.3 (Huy): luôn lấy tổ hợp tốt nhất khả thi, không hạ mức, không giới hạn số lần thử (Thử tối đa = 0). */
     const LCd = lcList(ctx).filter((x) => (x.ti_le_nac || []).some((v) => Number(v) > 0) || Number(x.ti_le) > 0); const NGU0 = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
     const soHe = (x) => Array.isArray(x.so_he) ? x.so_he : Array.isArray(x.so) ? x.so : [0, 0]; const bdOf = (x) => x.he_bien_di || [];
     const raDuoc = (x) => !heChon.length || heChon.some((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h));
@@ -2387,8 +2387,8 @@
     const lcSong = hopLc.filter((x) => tocLc(x) >= 1);
     const tongTc = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; const tlTcOf = (ds) => ds.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tongTc;
     const pLcOf = (ds) => ds.reduce((t, x) => t + tlNac(x) / tongNac * pHe(x), 0);
-    const MUC = [[lcTot.length ? lcTot : lcSong, diem.slice(0, 1), 'tốt nhất'], [lcTot.length ? lcTot : lcSong, diem.slice(0, 3), 'hạ: 3 thể chất tốt nhất'], [lcSong, diem.slice(0, 3), 'hạ: thêm Song linh căn'], [lcSong, [], 'hạ: bỏ điều kiện thể chất']];
-    let chon = null; for (const [ls, ts, ten] of MUC) { if (!ls.length) continue; const p = pLcOf(ls) * (ts.length ? tlTcOf(ts) : 1); chon = { ls, ts, ten, p }; if (p * 5000 >= 1) break; }
+    const lsTot = hopLc.filter((x) => tocLc(x) >= tot1 - 0.15); const tsTot = diem.slice(0, 1);
+    let chon = lsTot.length ? { ls: lsTot, ts: tsTot, ten: 'tốt nhất', p: pLcOf(lsTot) * (tsTot.length ? tlTcOf(tsTot) : 1) } : null;
     if (!chon) chon = { ls: [], ts: [], ten: 'không có phẩm nào ra được hệ đã chọn', p: 0 };
     const phamChon = chon.ls.map((x) => x.id.slice(9)); diem.length = 0; diem.push(...chon.ts); const tlLc = pLcOf(chon.ls); const pTong = chon.p;
     let tuMin = 0; { const nv0 = safe(() => ctxNow().run.nhanVat, null) || safe(() => RR.mau.list[0], null); const vals = [];
@@ -2396,7 +2396,7 @@
         const he0 = heChon.find((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h)); sao.linhCan = { ...(sao.linhCan || {}), pham: x.id.slice(9), he: he0 ? [he0] : ((sao.linhCan || {}).he || []) }; if (t) sao.theChat = t.id;
         const td = rrTd(sao); if (td) vals.push(5 * td); }
       if (vals.length) tuMin = Math.floor(Math.min(...vals) * 0.95 * 10) / 10; }
-    R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 5000; if (tuMin > 0) R0.tuMin = tuMin;
+    R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 0; if (tuMin > 0) R0.tuMin = tuMin;
     if (kemTong) { R0.tmCo = 'co'; R0.tmPhai = RR_PHAI[k] ? [k] : []; R0.tmPhe = RR_PHAI[k] ? '' : (ta ? 'ma' : 'chinh'); R0.tmTen = []; }
     const ten = (sc && sc.ten) || (typeof MAU_TEN !== 'undefined' && MAU_TEN[k]) || k;
     R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, pham: chon.ls.map((x) => x.ten + ' ×' + x.toc_do), tlLc, pTong, tuMin, muc: chon.ten, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
@@ -2434,7 +2434,7 @@
     return out; }; });
   async function rerollFind(ctx, after) {
     const kr = C('kernel/run'); if (!kr.createRun) { toast('Bản game này thiếu hàm tạo kiếp.'); return; }
-    const opts0 = rrOpts(); RR.busy = true; RR.tried = 0; RR.found = null; RR.stop = false; const max = Math.max(1, Math.min(5000, Number(CFG.reroll.toiDa) || 200));
+    const opts0 = rrOpts(); RR.busy = true; RR.tried = 0; RR.found = null; RR.stop = false; const n0 = Number(CFG.reroll.toiDa); const max = n0 === 0 ? Infinity : Math.max(1, Math.floor(n0) || 200);   /* 5.0.3: 0 = không giới hạn */
     while (RR.tried < max && !RR.stop) {
       for (let k = 0; k < 6 && RR.tried < max; k++) {
         const x = rrMake(kr, opts0); RR.tried++; CFG.reroll.tong++; if (!x) continue; const ok = rrMatch(x.nv);
@@ -3517,25 +3517,28 @@
       a.append(section('td_rr', '🎲 Luân Hồi: chọn lại tư chất', (b) => {
         const r = ctx.run; const young = rrYoung(r);
         if (RR.vua && !RR.busy && !RR.found) { const v0 = card('✓ Đã vào kiếp mới', RR.vua.d + ' · sau ' + RR.vua.n + ' lần thử', 'xanh'); v0.style.background = 'rgba(61,138,74,.12)'; v0.append(row(btn('Ẩn', () => { RR.vua = null; again(); }, 'nut-nho'))); b.append(v0); }
-        if (!RR.found && !RR.busy) b.append(giaiThich('① Vào kiếp mới, chưa đi hay làm gì · ② chọn linh căn, hệ, thể chất bên dưới · ③ bấm CHẠY ROLL. Thử bao nhiêu lần cũng không tốn gì, vào kiếp thì kiếp chỉ +1.'));
+        if (!RR.found && !RR.busy) b.append(giaiThich('① Vào kiếp mới, chưa đi hay làm gì · ② chạm một đường tu ở ⚡ Chọn nhanh (hoặc tự chọn ở Yêu cầu chi tiết) · ③ bấm CHẠY ROLL. Thử bao nhiêu lần cũng không tốn gì, vào kiếp thì kiếp chỉ +1.'));
         if (RR.found && !RR.busy && !(CFG.reroll.tuVao !== false && young && r)) { const tcd0 = safe(() => ctx.content.theChat.get(RR.found.nv.theChat), null);
           const ok = card('✓ Đã roll được tư chất đúng yêu cầu', (RR.found.def?.ten || '') + ' · hệ ' + (RR.found.nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + ' · ' + (tcd0?.ten || RR.found.nv.theChat) + ' (sau ' + RR.tried + ' lần)', 'xanh');
           ok.style.background = 'rgba(61,138,74,.12)'; ok.style.border = '1.5px solid ' + MUC.xanh; ok.style.borderLeftWidth = '5px'; ok.style.cursor = 'pointer'; ok.onclick = (e) => { if (e.target.closest && e.target.closest('button')) return; rerollApply(false); };
           ok.append(row(btn('▶ Vào kiếp này', () => rerollApply(), 'nut-chinh'), btn('🎲 Roll tiếp', () => { RR.found = null; rerollFind(ctx, () => again()); }, 'nut-phu'))); b.append(ok); }
-        if (young) { const big = btn(RR.busy ? '⏳ ĐANG ROLL… ' + RR.tried : '🎲 CHẠY ROLL', () => { if (RR.busy) { RR.stop = true; return; } rerollFind(ctx, () => again()); }, 'nut-chinh'); big.style.cssText += ';width:100%;min-height:48px;' + F(17); b.append(big);
-          b.append(batTat('Đạt yêu cầu thì tự vào kiếp', () => CFG.reroll.tuVao !== false, (v) => { CFG.reroll.tuVao = v; }, 'Bật (mặc định): roll ra đúng tư chất là mod vào kiếp mới luôn, không hỏi lại (giống Trợ Lý). Tắt: hiện khung xanh, bạn tự bấm Vào kiếp hoặc Roll tiếp. Màn đầu game thì luôn chờ bạn vào game trước.', again)); }
-        if (!young) b.append(lock(r && r.tran ? 'Đang trong trận: không roll được' : 'Kiếp này không roll được nữa', r && r.tran ? 'đánh xong trận rồi xem lại' : 'nhân vật đã làm việc (đi đường, bế quan, sự kiện…) nên thời gian đã trôi. Sang kiếp mới, vào kiếp xong chưa làm gì thì roll ngay'));
-        if (!r) b.append(nhom('Kiếp mới (chưa vào kiếp)', el('div', S.sub, 'Bạn đang ở màn đầu. Chọn độ khó, giới tính rồi roll; đạt thì bấm "Vào kiếp này" là vào ngay, mod mở kiếp bằng đúng hàm Kiếp mới của game.'),
+        /* 5.0.3 (Huy: sắp lại): ⚡ Chọn nhanh → Chạy roll + kết quả → Yêu cầu chi tiết (tư chất, tông khởi đầu) → Tỉ lệ & số lần thử → Kiếp mới (độ khó, giới tính, xuất thân) → Nhật ký. Key CFG giữ nguyên. */
+        const kd = () => el('div', 'display:contents'); const kNhanh = kd(), kChay = kd(), kTc = kd(), kTm = kd(), kThu = kd(), kKiep = kd(), kLog = kd();
+        b.append(kNhanh, kChay, kTc, kTm, kThu, kKiep, kLog);
+        if (young) { const big = btn(RR.busy ? '⏳ ĐANG ROLL… ' + RR.tried + ' (chạm để dừng)' : '🎲 CHẠY ROLL', () => { if (RR.busy) { RR.stop = true; return; } rerollFind(ctx, () => again()); }, 'nut-chinh'); big.style.cssText += ';width:100%;min-height:48px;' + F(17); kChay.append(big);
+          kChay.append(batTat('Đạt yêu cầu thì tự vào kiếp', () => CFG.reroll.tuVao !== false, (v) => { CFG.reroll.tuVao = v; }, 'Bật (mặc định): roll ra đúng tư chất là mod vào kiếp mới luôn, không hỏi lại (giống Trợ Lý). Tắt: hiện khung xanh, bạn tự bấm Vào kiếp hoặc Roll tiếp. Màn đầu game thì luôn chờ bạn vào game trước.', again)); }
+        if (!young) kChay.append(lock(r && r.tran ? 'Đang trong trận: không roll được' : 'Kiếp này không roll được nữa', r && r.tran ? 'đánh xong trận rồi xem lại' : 'nhân vật đã làm việc (đi đường, bế quan, sự kiện…) nên thời gian đã trôi. Sang kiếp mới, vào kiếp xong chưa làm gì thì roll ngay'));
+        if (!r) kKiep.append(nhom('Kiếp mới (chưa vào kiếp)', el('div', S.sub, 'Bạn đang ở màn đầu. Chọn độ khó, giới tính rồi roll; đạt thì bấm "Vào kiếp này" là vào ngay, mod mở kiếp bằng đúng hàm Kiếp mới của game.'),
           hang('Độ khó', 'Tên độ khó lấy từ game: Thuận Thiên (dễ), Trung Đạo (thường), Nghịch Thiên (khó).', chonNut([['easy', 'Thuận Thiên'], ['normal', 'Trung Đạo'], ['hardcore', 'Nghịch Thiên']], (v) => (CFG.reroll.doKho || 'normal') === v, (v) => { CFG.reroll.doKho = v; RR.mau = null; saveCfg(); })),
           hang('Giới tính', null, chonNut([['nam', 'Nam'], ['nu', 'Nữ']], (v) => (CFG.reroll.gioiTinh || 'nam') === v, (v) => { CFG.reroll.gioiTinh = v; saveCfg(); }))));
         if (!r) safe(() => { const m = TT.state().meta || {}; const mk = ctx.content.moKhoa; const ten = (id) => safe(() => mk.get(id).ten, null) || id;   // 4.4: roll đã tính theo Mở Khóa / Thiên Mệnh / Lộ phí đang đặt trong game (mod không tự tiêu điểm)
           const tm = m.thienMenh || {}; const tmK = { nuoc: 'nước', xuatThan: 'xuất thân', he: 'hệ', spiritRoot: 'linh căn', constitution: 'thể chất' }; const tmL = Object.keys(tm).filter((k) => tm[k] !== undefined).map((k) => tmK[k] || k);
           const lp = (m.repeatFare || []).map(ten); const lpNay = (m.nextLifeGoods || []).map(ten);
-          b.append(nhom('Bến Vong Xuyên (đặt trong game)', el('div', S.txt, '🪙 Điểm luân hồi: ' + num(m.diemLuanHoi || 0) + ' · đã mở ' + Object.keys(m.moKhoa || {}).length + ' mục Mở Khóa'),
+          kKiep.append(nhom('Bến Vong Xuyên (đặt trong game)', el('div', S.txt, '🪙 Điểm luân hồi: ' + num(m.diemLuanHoi || 0) + ' · đã mở ' + Object.keys(m.moKhoa || {}).length + ' mục Mở Khóa'),
             el('div', S.txt, '🌟 Thiên Mệnh: ' + (tmL.length ? 'đã chọn ' + tmL.join(', ') : 'chưa chọn')), el('div', S.txt, '🎒 Lộ phí kiếp tới: ' + (lpNay.length ? lpNay.join(', ') : 'chưa mua') + (lp.length ? ' · tự mua lại mỗi kiếp: ' + lp.join(', ') : '')),
             el('div', S.sub, 'Roll đã tính theo đúng các mục trên. Muốn đổi thì mua / chọn ở màn Bến Vong Xuyên của game trước rồi roll. Mod chỉ đọc, không tự tiêu điểm luân hồi.')));
           /* gốc 4.10: Chọn xuất thân (mặc định tắt) — chỉ đặt qua đúng nút Thiên Mệnh của game (datThienMenh); mod không tự mua quyền / mở xuất thân */
-          b.append(batTat('Chọn xuất thân kiếp sau', () => !!CFG.reroll.xtChon, (v) => { CFG.reroll.xtChon = v; }, 'Mặc định tắt. Mặc định game: xuất thân ngẫu nhiên theo nơi sinh. Chọn được cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên (tốn điểm luân hồi), và từng xuất thân phải mở riêng (cũng tốn điểm).', () => again()));
+          kKiep.append(batTat('Chọn xuất thân kiếp sau', () => !!CFG.reroll.xtChon, (v) => { CFG.reroll.xtChon = v; }, 'Mặc định tắt. Mặc định game: xuất thân ngẫu nhiên theo nơi sinh. Chọn được cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên (tốn điểm luân hồi), và từng xuất thân phải mở riêng (cũng tốn điểm).', () => again()));
           if (CFG.reroll.xtChon) { const KQ = 'mo_khoa.chon_xuat_than'; const q = safe(() => mk.get(KQ), null); const coQ = !!(m.moKhoa || {})[KQ]; const giaQ = q && q.nac && q.nac[0] ? q.nac[0].gia : null;
             const w = el('div', 'display:grid;gap:4px;margin:2px 0 6px 6px;padding-left:8px;border-left:2px solid var(--vien-muc)');
             w.append(el('div', S.sub, coQ ? '✓ Đã mở quyền chọn xuất thân. Chạm một xuất thân để đặt cho kiếp sau (miễn phí), chạm lại để bỏ (về ngẫu nhiên).' : '🔒 Chưa mở quyền chọn xuất thân: cần ' + (giaQ ?? '?') + ' điểm luân hồi' + (q && q.can_kiep ? ', trải đủ ' + q.can_kiep + ' kiếp' : '') + ' (bạn có ' + num(m.diemLuanHoi || 0) + '). Mua ở Bến Vong Xuyên của game.'));
@@ -3545,7 +3548,7 @@
               const c = btn((cur === k ? '✓ ' : mo ? '' : '🔒 ') + (o.ten || k) + (!mo && gia ? ' · ' + gia + ' điểm' : ''), () => { if (!coQ) { toast('Cần mở quyền "Thiên mệnh: Chọn xuất thân" ở Bến Vong Xuyên trước.'); return; } if (!mo) { toast('Xuất thân này chưa mở: mua ở Bến Vong Xuyên (' + (gia ?? '?') + ' điểm luân hồi).'); return; }
                 const ok = safe(() => { const r0 = TT.game.datThienMenh({ xuatThan: cur === k ? undefined : k }); return r0 === undefined || r0 === true || (r0 && !r0.loi); }, false); toast(ok ? (cur === k ? 'Đã bỏ chọn, kiếp sau xuất thân ngẫu nhiên.' : 'Kiếp sau xuất thân: ' + (o.ten || k) + '.') : 'Game chưa cho đặt lúc này: mở màn Bến Vong Xuyên của game rồi chọn ở mục Thiên Mệnh.'); act('đặt xuất thân ' + k); again(); }, cur === k ? 'nut-chinh' : 'nut-phu');
               c.style.cssText += ';border-radius:14px;padding:3px 10px;' + F(12.5); if (o.mo_ta) c.title = String(o.mo_ta).replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); chips.append(c); }
-            w.append(chips); b.append(w); }
+            w.append(chips); kKiep.append(w); }
         });
         const R0 = CFG.reroll; const LC = lcList(ctx); const TC = [...ctx.content.theChat.values()].filter((x) => Number(x.ti_le) > 0).sort((p, q) => (q.ti_le - p.ti_le) || p.ten.localeCompare(q.ten, 'vi')); const tcSum = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1;
         const fp = (p) => (p * 100 < 10 ? (p * 100).toFixed(1).replace('.', ',') : Math.round(p * 100)) + '%';
@@ -3559,20 +3562,21 @@
         { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; let kem = !!(NH && NH.tong);
           const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { rrNhanh(ctx, v, kem); act('roll: chọn nhanh ' + v); again(); }),
             batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => { kem = v; R0.nhanh = NH ? { ...NH, tong: v } : NH; if (NH) rrNhanh(ctx, NH.k, v); if (!v) { R0.tmCo = ''; saveCfg(); } again(); }, 'Tắt (mặc định): chỉ điền hệ linh căn và thể chất. Bật: thêm điều kiện "Phải có tông khởi đầu" thuộc phái đó (hiếm, roll lâu hơn nhiều).'),
-            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; if (p * 5000 < 1) return ' · ⚠ kể cả hạ hết mức vẫn rất hiếm (~' + (p * 100).toFixed(3).replace('.', ',') + '%): nên chọn thêm hệ / phẩm bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa đặt 5000'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay bên dưới để nới.'
-              : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó; quá hiếm thì tự hạ dần. Roll có thể lâu.'));
-          b.append(g); }
-        b.append(nhom('Linh căn (chọn một hay nhiều)', chonNut(LC.map((x) => [x.id.slice(9), x.ten + ' ×' + x.toc_do + pc((m) => m.linhCan?.pham === x.id.slice(9))]), (v) => R0.pham.includes(v), (v) => togg(R0.pham, v)),
+            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 0.01 ? (p * 100).toFixed(4).replace('.', ',') : p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa = 0 (không giới hạn, bấm CHẠY ROLL lần nữa để dừng)'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay ở Yêu cầu chi tiết để nới.'
+              : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó. Không giới hạn số lần thử, roll có thể rất lâu.'));
+          kNhanh.append(g); }
+        kTc.append(nhomT('🎯 Yêu cầu chi tiết: tư chất (Chọn nhanh đã điền sẵn, chỉnh tay ở đây)'));
+        kTc.append(nhom('Linh căn (chọn một hay nhiều)', chonNut(LC.map((x) => [x.id.slice(9), x.ten + ' ×' + x.toc_do + pc((m) => m.linhCan?.pham === x.id.slice(9))]), (v) => R0.pham.includes(v), (v) => togg(R0.pham, v)),
           el('div', S.sub, (R0.pham.length ? 'Đạt khi ra một trong các phẩm đã chọn.' : 'Chưa chọn: phẩm nào cũng được.') + ' ×số là tốc độ tu luyện theo game.'), R0.pham.length ? row(xoa('pham')) : null));
-        b.append(nhom('Hệ linh căn', chonNut(Object.entries(HE_TEN).map(([k, t]) => [k, t + pc((m) => (m.linhCan?.he || []).includes(k))]), (v) => R0.he.includes(v), (v) => togg(R0.he, v)),
+        kTc.append(nhom('Hệ linh căn', chonNut(Object.entries(HE_TEN).map(([k, t]) => [k, t + pc((m) => (m.linhCan?.he || []).includes(k))]), (v) => R0.he.includes(v), (v) => togg(R0.he, v)),
           hang('Cách xét hệ', 'Có ít nhất 1: linh căn chứa ít nhất một hệ đã chọn. Có đủ: chứa tất cả các hệ đã chọn (có thể thêm hệ khác). Chỉ gồm: mọi hệ của linh căn đều nằm trong các hệ đã chọn.',
             chonNut([['co', 'Có ít nhất 1'], ['du', 'Có đủ'], ['chi', 'Chỉ gồm']], (v) => R0.heMode === v, (v) => { R0.heMode = v; saveCfg(); safe(rate); })), R0.he.length ? row(xoa('he')) : el('div', S.sub, 'Chưa chọn: hệ nào cũng được.')));
-        b.append(nhom('Thể chất (chọn một hay nhiều)', chonNut(TC.map((x) => [x.id, x.ten + ' ' + fp(x.ti_le / tcSum) + (ML ? ' (thử' + pc((m) => m.theChat === x.id).replace(' ·', '') + ')' : '')]), (v) => R0.tc.includes(v), (v) => togg(R0.tc, v)),
+        kTc.append(nhom('Thể chất (chọn một hay nhiều)', chonNut(TC.map((x) => [x.id, x.ten + ' ' + fp(x.ti_le / tcSum) + (ML ? ' (thử' + pc((m) => m.theChat === x.id).replace(' ·', '') + ')' : '')]), (v) => R0.tc.includes(v), (v) => togg(R0.tc, v)),
           hang('Tỉ lệ gốc', 'Số % cạnh tên là tỉ lệ gốc tính từ trọng số ti_le trong dữ liệu thể chất của game (' + TC.map((x) => x.ten + ' ' + x.ti_le).join(', ') + '; tổng ' + tcSum + '). Khi tạo kiếp, xuất thân làm lệch tỉ lệ một số thể chất (ti_le_xuat_than), nên bấm Ước tính tỉ lệ để xem số (thử) gần thực tế hơn.', null),
           R0.tc.length ? row(xoa('tc')) : el('div', S.sub, 'Chưa chọn: thể chất nào cũng được. Chạm tên để chọn, chạm lần nữa để bỏ.')));
         { const f0 = fn('character/character', 'tocDoTuLuyen'); const tds = ML ? ML.map((x) => rrTv(x)).filter((v) => typeof v === 'number').sort((p, q) => p - q) : []; const chuaNoi = ML ? ML.filter((x) => x.tvn && !x.tvn.noi).length : 0;
           const phanVi = tds.length ? 'Mẫu ' + tds.length + ' kiếp (tu vi/năm): thấp nhất ' + num(tds[0], 1) + ' · giữa ' + num(tds[Math.floor(tds.length / 2)], 1) + ' · top 10% từ ' + num(tds[Math.floor(tds.length * 0.9)], 1) + ' · cao nhất ' + num(tds[tds.length - 1], 1) + '.' : 'Bấm Ước tính tỉ lệ để xem tốc độ tu luyện thường gặp.';
-          b.append(nhom('Tu luyện (tu vi/năm)', f0 ? hang('Tối thiểu (tu vi/năm)', 'Tu vi/năm lúc vừa vào kiếp, coi linh khí và phòng trọ nơi ở đều ×1: gốc 5 × tốc độ sau nén (linh căn, ngộ tính, thể chất… như bảng giải thích của game). Số trên bảng Nhân vật còn nhân thêm hệ số nơi đang đứng. Đạt khi ≥ số này. 0 hoặc để trống: không xét.', soO(() => Number(R0.tuMin) || 0, (v) => { R0.tuMin = v; safe(rate); }, 0, 10000, 0.1)) : el('div', S.sub, 'Bản game này thiếu hàm tốc độ tu luyện, mục này tạm tắt.'), el('div', S.sub, phanVi))); }
+          kTc.append(nhom('Tu luyện (tu vi/năm)', f0 ? hang('Tối thiểu (tu vi/năm)', 'Tu vi/năm lúc vừa vào kiếp, coi linh khí và phòng trọ nơi ở đều ×1: gốc 5 × tốc độ sau nén (linh căn, ngộ tính, thể chất… như bảng giải thích của game). Số trên bảng Nhân vật còn nhân thêm hệ số nơi đang đứng. Đạt khi ≥ số này. 0 hoặc để trống: không xét.', soO(() => Number(R0.tuMin) || 0, (v) => { R0.tuMin = v; safe(rate); }, 0, 10000, 0.1)) : el('div', S.sub, 'Bản game này thiếu hàm tốc độ tu luyện, mục này tạm tắt.'), el('div', S.sub, phanVi))); }
         { const tms = ML ? ML.map((x) => x.tm).filter(Boolean) : []; const coTm = tms.filter((t) => t.co); const biet = coTm.filter((t) => t.ma !== null || t.phai);
           const tenThay = [...new Set(coTm.map((t) => t.ten).filter(Boolean))].sort((p, q) => p.localeCompare(q, 'vi'));
           const g0 = nhom('Tông môn khởi đầu', hang('Điều kiện', 'Tông môn nhân vật thuộc về ngay lúc vào kiếp (do xuất thân, vd đệ tử ngoại môn). Không xét: tông nào hay không có tông đều được.', chonNut([['', 'Không xét'], ['co', 'Phải có'], ['khong', 'Phải không có']], (v) => (R0.tmCo || '') === v, (v) => { R0.tmCo = v; saveCfg(); again(); })));
@@ -3580,22 +3584,22 @@
             R0.tmPhai = R0.tmPhai || []; g0.append(nhom('Phái của tông (chọn một hay nhiều)', chonNut(Object.entries(RR_PHAI).map(([k, t]) => [k, t + pc((m) => m.tm && m.tm.phai === k)]), (v) => R0.tmPhai.includes(v), (v) => togg(R0.tmPhai, v))));
             if (tenThay.length) { R0.tmTen = R0.tmTen || []; g0.append(nhom('Tên tông (từ mẫu ước tính)', chonNut(tenThay.map((t) => [t, t + pc((m) => m.tm && m.tm.ten === t)]), (v) => R0.tmTen.includes(v), (v) => togg(R0.tmTen, v)))); } }
           g0.append(el('div', S.sub, !ML ? 'Bấm Ước tính tỉ lệ để xem bao nhiêu kiếp có tông lúc vào và tông nào.' : 'Mẫu ' + tms.length + ' kiếp: ' + coTm.length + ' có tông lúc vào' + (coTm.length ? ', đọc được chính/ma hoặc phái ở ' + biet.length + '.' + (biet.length < coTm.length ? ' Kiếp thử khác bản đồ với kiếp đang chơi thì mod không đọc được tên, phái, chính/ma của tông: điều kiện phái / phe khi đó sẽ không đạt.' : '') : '.')));
-          b.append(g0); }
+          kTm.append(g0); }
         const est = btn(RR.mauBusy ? '⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/300' : (ML ? '📊 Ước tính lại tỉ lệ' : '📊 Ước tính tỉ lệ (thử mẫu 300 kiếp)'), () => { if (!RR.mauBusy) rerollSample(ctx, () => { if (!RR.mauBusy) again(); else est.textContent = '⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/300'; }); }, 'nut-phu');
-        b.append(nhom('Tỉ lệ', row(est), rateBox, el('div', S.sub, 'Tỉ lệ tính bằng cách tạo thử kiếp thật bằng hàm của game (trên bản sao) theo độ khó, giới tính hiện tại; số % là ước lượng từ mẫu, không phải số cố định.')));
+        kThu.append(nhom('Tỉ lệ và số lần thử', row(est), rateBox, el('div', S.sub, 'Tỉ lệ tính bằng cách tạo thử kiếp thật bằng hàm của game (trên bản sao) theo độ khó, giới tính hiện tại; số % là ước lượng từ mẫu, không phải số cố định.'),
+          hang('Thử tối đa (lần)', 'Thử đủ số lần này mà chưa đạt thì dừng để bạn nới yêu cầu. 0 = không giới hạn: thử đến khi đạt hoặc bạn bấm dừng (Chọn nhanh đặt 0).', soO(() => R0.toiDa, (v) => { R0.toiDa = v; }, 0, 1000000))));
         rate();
-        b.append(nhom('Thử', hang('Thử tối đa (lần)', 'Thử đủ số lần này mà chưa đạt thì dừng để bạn nới yêu cầu.', soO(() => R0.toiDa, (v) => { R0.toiDa = v; }, 1, 5000))));
-        const res = el('div', 'display:grid;gap:4px'); const draw = () => { res.replaceChildren();
+        const res = el('div', 'display:grid;gap:4px'); const logBox = el('div', 'display:grid;gap:4px'); const draw = () => { res.replaceChildren();
           res.append(el('div', S.sub, 'Lượt này: ' + RR.tried + ' lần · Tổng đã thử: ' + num(R0.tong) + ' lần'));
           if (RR.busy) res.append(el('div', S.txt, '⏳ Đang thử… ' + RR.tried + ' lần'), row(btn('Dừng thử', () => { RR.stop = true; }, 'nut-phu')));
           else if (RR.found) { const tcd = safe(() => ctx.content.theChat.get(RR.found.nv.theChat), null);
             res.append(card('✓ Tìm được sau ' + RR.tried + ' lần', 'Linh căn: ' + (RR.found.def?.ten || '') + ' (tu luyện ×' + (RR.found.def?.toc_do ?? '?') + ') · hệ ' + (RR.found.nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + '\nThể chất: ' + (tcd?.ten || RR.found.nv.theChat) + (tcd?.mo_ta ? ' · ' + tcd.mo_ta : '') + '\nXuất thân: ' + (safe(() => ctx.content.origins.get('origin.' + RR.found.nv.xuatThan)?.ten, null) || RR.found.nv.xuatThan || '?'), 'xanh', btn(runNow() ? 'Bắt đầu kiếp này' : 'Vào kiếp này', () => rerollApply(), 'nut-chinh'), null, 'Bấm Bắt đầu: game hỏi xác nhận, đồng ý thì kiếp hiện tại được thay bằng kiếp mới với tư chất này.')); }
           else if (RR.tried) { const cd = card('Chưa đạt sau ' + RR.tried + ' lần', 'Yêu cầu khó quá. Bấm Nới yêu cầu: mod tự thêm linh căn kế dưới (hoặc nới hệ, bỏ thể chất) rồi chạy tiếp. Hoặc tăng Thử tối đa.' + (RR.noi ? '\nVừa nới: ' + RR.noi + '.' : ''), 'vang');
             if (young) cd.append(row(btn('↘ Nới yêu cầu và roll tiếp', () => { const t = rrNoi(ctx); RR.noi = t; if (!t) { toast('Đã nới hết mức, hãy tăng Thử tối đa.'); return; } act('nới roll: ' + t); rerollFind(ctx, () => again()); }, 'nut-chinh'))); res.append(cd); }
-          if (RR.log.length) { res.append(nhomT('Nhật ký thử (' + RR.log.length + ' lần gần nhất)'), row(btn('Xoá nhật ký', () => { RR.log = []; safe(draw); }, 'nut-phu')));
-            for (const x of RR.log.slice(0, 25)) res.append(el('div', S.txt + ';border-bottom:1px dotted var(--vien-hud);padding:2px 0' + (x.ok ? ';color:' + MUC.xanh + ';font-weight:700' : ''), '#' + x.n + ' · ' + x.t + (x.ok ? ' ✓' : ''))); }
+          logBox.replaceChildren(); if (RR.log.length) { logBox.append(nhomT('Nhật ký thử (' + RR.log.length + ' lần gần nhất)'), row(btn('Xoá nhật ký', () => { RR.log = []; safe(draw); }, 'nut-phu')));
+            for (const x of RR.log.slice(0, 25)) logBox.append(el('div', S.txt + ';border-bottom:1px dotted var(--vien-hud);padding:2px 0' + (x.ok ? ';color:' + MUC.xanh + ';font-weight:700' : ''), '#' + x.n + ' · ' + x.t + (x.ok ? ' ✓' : ''))); }
         };
-        b.append(res); draw();
+        kChay.append(res); kLog.append(logBox); draw();
       }, false, 'Linh căn, hệ, thể chất mong muốn'));
     },
     /*@HET v_td*/
@@ -6287,5 +6291,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "5.0.2", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "5.0.3", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
