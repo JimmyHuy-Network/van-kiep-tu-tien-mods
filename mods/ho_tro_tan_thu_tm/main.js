@@ -1622,7 +1622,82 @@
   const travelBetween = (ctx, from, to) => { const f = fn('world/travel', 'travelYears'); if (!f || !from) return null; if (from === to) return 0; return safe(() => f({ ...ctx, run: { ...ctx.run, viTri: from } }, to), null); };
   const alog = (t) => { const r = runNow(); AUTO.log.unshift({ t, nam: r ? r.nam : 0 }); if (AUTO.log.length > 80) AUTO.log.pop(); act('săn: ' + t.slice(0, 60)); };
   const autoBadge = () => { if (FAB) FAB.style.boxShadow = AUTO.on ? '0 0 0 2px #3d8a4a,0 0 0 4.5px #f3ead6,0 2px 6px rgba(0,0,0,.45)' : '0 0 0 1.5px #3a2a1c,0 2px 6px rgba(0,0,0,.45)'; };
+  /* tm4 (Huy): lấy từ bản gốc 4.9 / 4.10 của Mèo Lão Tổ — bán ở tiệm bằng nút Bán nhanh của game, bế quan bằng bảng Bế quan của game, bãi săn hồi lượt theo game, dự kiến trận */
+  const banGiu = (nv) => { const o = new Set([...(nv.lockedItems || []), ...(nv.favoriteItems || nv.yeuThich || []), ...(CFG.watch || [])]); safe(() => { for (const k of boMon(nv).keys()) o.add(k); }); safe(() => { for (const k of buildIds()) o.add(k); }); if (nv.natal?.item) o.add(nv.natal.item); return o; };
+  /* gốc 4.9: Bán ở tiệm bằng đúng nút Bán nhanh của game (previewBulkSell / shopSellBulk). Chỉ bán khi đứng trong tiệm, không sửa save. */
+  const BAN = { on: false };
+  const BAN_LOAI = [['yeu_tai', 'Yêu tài'], ['nguyen_lieu', 'Nguyên liệu'], ['phap_khi', 'Pháp khí'], ['cong_phap', 'Công pháp'], ['don_phuong', 'Đan phương'], ['phu_luc', 'Phù'], ['linh_duoc', 'Linh dược'], ['dan_duoc', 'Đan dược']];
+  const banCfg = () => { CFG.ban = Object.assign({ loai: ['yeu_tai', 'nguyen_lieu'], pham: 3, giu: 0 }, CFG.ban || {}); return CFG.ban; };
+  const banLoc = () => { const b = banCfg(); const s = TT.state(); const nv = s.run.nhanVat; const its = ctxNow().content.items; const hold = {};
+    if (BAN.ids) { for (const id of Object.keys(nv.tuiDo || {})) if (!BAN.ids.has(id)) hold[id] = 1e9; for (const id of banGiu(nv)) hold[id] = 1e9; return { kinds: [...new Set([...BAN.ids].map((id) => safe(() => its.get(id).loai, null)).filter(Boolean))], minGrade: 1, maxGrade: 4, keepEach: 0, hold, trade: 'all' }; }   /* gốc 4.10: bán đúng các món của mục trong Túi đồ mod */
+    for (const id of Object.keys(nv.tuiDo || {})) { const it = its.get(id); if (!it) continue; const d = it.dung; if (((s.meta && s.meta.vatTheoKiep) || []).includes(id) || (Array.isArray(d) && d.some((e) => e && typeof e.heal === 'number'))) hold[id] = 999; }   /* giữ vật theo kiếp và đồ chữa thương */
+    for (const id of banGiu(nv)) hold[id] = 1e9;   /* tm4 (Huy): không bao giờ bán món trong bộ kinh mạch, build mục tiêu, đang canh, bản mệnh, món đã khóa */
+    return { kinds: (b.loai || []).filter((k) => BAN_LOAI.some((x) => x[0] === k)), minGrade: 1, maxGrade: Math.min(4, Math.max(1, Math.floor(Number(b.pham) || 3))), keepEach: Math.max(0, Math.min(99, Math.floor(Number(b.giu) || 0))), hold, trade: 'all' }; };   /* phẩm Thiên trở lên không bao giờ tự bán */
+  const laThanh = (ctx, slot) => ['kinh_do', 'thanh', 'tran', 'thon', 'gia_toc'].includes(safe(() => ctx.world.info(slot).diaDanh.loai, ''));
+  const laTiem = (ctx, id) => { const d = safe(() => ctx.content.encounters.get(id), null); return !!d && (d.giao_dien === 'cua_hang' || (!d.giao_dien && d.kind === 'cua_hang')) && !!(d.ke_hang && d.ke_hang.length); };
+  const tiemGan = (ctx) => { let best = null; for (const slot of ctx.run.daKhamPha || []) { if (BAN.khong[slot] || !laThanh(ctx, slot) || safe(() => G().travelBlockReason(slot), null)) continue; const y = slot === ctx.run.viTri ? 0 : travelY(ctx, slot); if (y === null || y > 2) continue; if (!best || y < best.y) best = { slot, y, ten: placeName(ctx, slot) }; } return best; };
+  function banXong(why) { if (!BAN.on) return; BAN.on = false; const r = runNow(); AUTO.banT = r ? r.nam : 0; AUTO.baoTui = false;
+    const kq = (BAN.ban ? 'Đã bán ' + BAN.ban + ' món, +' + num(BAN.lt || 0) + ' linh thạch' : 'Không bán được món nào' + (why ? ' (' + why + ')' : '')) + (BAN.kmua ? ' · ' + BAN.kmua + ' loại tiệm không mua' : '') + '.'; alog('🏪 ' + kq); if (BAN.why === 'tay') { toast('🏪 ' + kq); safe(banNutVe); }
+    if (BAN.ids) { BAN.ids = null; safe(() => document.querySelectorAll('.htt-ban-muc').forEach((x) => { x.textContent = '✓ ' + (BAN.ban ? 'Đã bán ' + BAN.ban + ' món' : 'Chưa bán được'); x.disabled = true; })); } }   /* 4.10 */
+  function banStart(why) { if (BAN.on) return; if (!banLoc().kinds.length) { toast('🏪 Chưa chọn loại đồ để bán (Tự động → ⚖ Luật chung → 🏪 Bán ở tiệm).'); return; } Object.assign(BAN, { on: true, why, thu: {}, khong: {}, ban: 0, lt: 0, t0: Date.now(), soThanh: 0, kmua: 0 }); alog('🏪 Đi bán đồ theo bộ lọc.'); safe(banNutVe);
+    if (why === 'tay' && !AUTO.on) { const loop = () => { if (!BAN.on || AUTO.on) return; let w = null; try { w = banStep(); } catch (e) { note(e); banXong('lỗi'); return; } if (BAN.on) setTimeout(loop, w || 1000); }; loop(); } }
+  function banStep() { const g = G(); const r = runNow(); if (!r || r.tran || r.bienCo || r.realmTrip) return null; if (r.truyDuoi) { banXong('đang bị truy đuổi'); return null; }
+    if (Date.now() - BAN.t0 > 180000) { banXong('quá lâu chưa tới được tiệm'); return null; }
+    const ctx = ctxNow(); if (!ctx) return null;
+    if (r.active) { if (r.active.done || r.active.waiting || !safe(() => g.shopView(), null)) return null; const F = banLoc(); const p = safe(() => g.previewBulkSell(F), null); if (p && p.skipped && BAN.ids) BAN.kmua = Math.max(BAN.kmua || 0, Number(p.skipped.notBought) || 0);
+      if (p && p.totalQty > 0) { const dem = (nv) => Object.values(nv.tuiDo || {}).reduce((a, b) => a + (b > 0 ? b : 0), 0); const lt0 = Number(r.nhanVat.linhThach) || 0; const n0 = dem(r.nhanVat); if (safe(() => { g.shopSellBulk(F); return true; }, false)) { const nv1 = runNow().nhanVat; const n1 = n0 - dem(nv1); const lt1 = Number(nv1.linhThach) || 0; if (n1 > 0) { BAN.ban += n1; BAN.lt += lt1 - lt0; alog('🏪 Bán ' + n1 + ' món ở ' + placeName(ctx, r.viTri) + ', +' + num(lt1 - lt0) + ' linh thạch.'); } } }
+      BAN.thu[r.viTri + '|' + r.active.id] = 1; safe(() => g.leaveShop()); if (runNow().active) safe(() => g.closeEncounter()); return 500; }
+    if (laThanh(ctx, r.viTri) && !BAN.khong[r.viTri]) { if (r.oNoi !== r.viTri) { safe(() => g.reopenPlace()); return 400; }
+      const hd = htViecHere(ctx).filter((h) => laTiem(ctx, h.id) && !BAN.thu[r.viTri + '|' + h.id]).sort((a, b) => (b.id === 'ev.tiem_tap_hoa') - (a.id === 'ev.tiem_tap_hoa'));
+      if (BAN.ban > 0 && !hd.length) { banXong(); return 300; }
+      if (hd.length) { BAN.thu[r.viTri + '|' + hd[0].id] = 1; if (safe(() => { g.chooseActivity(hd[0].id); return true; }, false)) return 500; return 300; }
+      BAN.khong[r.viTri] = 1; BAN.soThanh++; }
+    if (BAN.ban > 0) { banXong(); return 300; } if (BAN.soThanh >= 3) { banXong('3 thành gần nhất không mua loại đồ này'); return null; }
+    const t = tiemGan(ctx); if (!t) { banXong('không có thành trấn nào trong 2 năm đường'); return null; }
+    alog('🏪 Đi tới ' + t.ten + ' bán đồ (' + yrs(t.y) + ').'); safe(() => g.travelTo(t.slot)); return 700; }
+  const banBoLoc = () => { const w = el('div', 'display:grid;gap:4px;margin:2px 0 6px 6px;padding-left:8px;border-left:2px solid var(--vien-muc)');   /* gốc 4.9: bộ lọc bán ở tiệm, dùng chung cho nút Bán nhanh và Tự Săn */
+    w.append(hang('Loại đồ được bán', 'Chạm để chọn hoặc bỏ. Mặc định Yêu tài + Nguyên liệu (đồ rơi khi săn).', chonNut(BAN_LOAI, (k) => (banCfg().loai || []).includes(k), (k) => { const L = banCfg().loai; const i = L.indexOf(k); if (i >= 0) L.splice(i, 1); else L.push(k); saveCfg(); act('bán loại ' + k); })),
+      hang('Bán tới phẩm', 'Chỉ bán đồ từ Phàm tới phẩm này. Từ Thiên trở lên không bao giờ tự bán.', chonNut([1, 2, 3, 4].map((p) => [p, PHAM[p]]), (p) => Number(banCfg().pham) === p, (p) => { banCfg().pham = p; saveCfg(); })),
+      hang('Giữ lại mỗi món', 'Mỗi loại đồ giữ lại bấy nhiêu cái, phần dư mới bán.', soO(() => banCfg().giu, (v) => { banCfg().giu = v; }, 0, 99)),
+      row(btn(BAN.on ? '⏳ Đang đi bán…' : '🏪 Bán ngay', () => { if (!BAN.on) banStart('tay'); }, 'nut-nho'), el('span', S.sub, 'Đứng ở thành thì vào tiệm bán luôn; chưa ở thành thì đi tới thành gần nhất. Trong Túi đồ của game cũng có nút này.')));
+    return w; };
+  /* gốc 4.10: nút Bán ở Túi đồ của mod — chạm 2 lần; không bán được thì nói rõ vì sao */
+  const banKhong = () => { const r = runNow(); if (!r) return 'chưa vào kiếp'; if (BAN.on) return 'đang đi bán rồi, chờ xong đã'; if (AUTO.on) return 'Tự động đang chạy (bấm Dừng trước, hoặc bật "Túi đầy thì ghé tiệm" để Tự săn tự bán)';
+    if (r.tran) return 'đang trong trận'; if (r.bienCo) return 'đang có biến cố'; if (r.realmTrip) return 'đang ở trong bí cảnh'; if (r.truyDuoi) return 'đang bị truy đuổi'; if (r.active && !safe(() => G().shopView(), null)) return 'đang mở một sự kiện, xong việc rồi bán'; return ''; };
+  let TUI_HOI = {};
+  function banTui(k, ids, ten, b) { const ly = banKhong(); if (ly) { toast('🏪 Chưa bán được: ' + ly + '.'); return; }
+    if (!ids.length) { toast('🏪 Mục ' + ten + ' không có món bán được (từ phẩm Thiên trở lên luôn giữ).'); return; }
+    const now = Date.now(); const ctx = ctxNow(); const r = runNow(); if (!ctx || !r) return;
+    if (!(TUI_HOI.k === k && now < TUI_HOI.t)) { BAN.khong = BAN.khong || {}; const o = laThanh(ctx, r.viTri) || !!(r.active && safe(() => G().shopView(), null)); const t = o ? null : safe(() => tiemGan(ctx), null);
+      if (!o && !t) { TUI_HOI = {}; toast('🏪 Chưa bán được: không có thành trấn nào trong 2 năm đường.'); return; }
+      TUI_HOI = { k, t: now + 4000 }; const goc = b.textContent; b.textContent = o ? '🏪 Chạm lại để bán ' + ids.length + ' món' : '🏪 Chạm lại: đi ' + t.ten + ' (' + yrs(t.y) + ') bán';
+      setTimeout(() => { if (b.isConnected && TUI_HOI.k === k && !BAN.on) { TUI_HOI = {}; b.textContent = goc; } }, 4100); return; }
+    TUI_HOI = {}; BAN.ids = new Set(ids); act('bán mục ' + k); banStart('tay'); if (BAN.on) b.textContent = '⏳ Đang bán…'; else BAN.ids = null; }
+  /* gốc 4.10: Hé lộ bật → 1 dòng dự kiến thắng/thua ngay trên nút Giao chiến (số duKienTran của game) */
+  function ganTranDK() { const hd = document.querySelector('.tran-vao-hanh-dong'); const cu = document.querySelector('.htt-tran-dk');
+    if (!hd || !CFG.heLo) { if (cu) cu.remove(); return; } const r = runNow(); if (!r || !r.tran) return; if (cu && cu.nextElementSibling === hd && cu._tran === r.tran) return; if (cu) cu.remove();
+    const d = safe(() => G().duKienTran(), null); const max = Number(r.tran.ta?.khiHuyetToiDa) || 0; const pc = d && max ? Math.max(0, Math.round((Number(d.khiHuyetThapNhat) || 0) / max * 100)) : null;
+    const t = !d ? '🔮 Chưa đoán được trận này' : d.thang ? '🔮 Thắng · ' + (d.nHiep || '?') + ' hiệp' + (pc !== null ? ' · còn ≥' + pc + '% máu' : '') : d.ketQua?.enemyFled ? '🔮 Địch sẽ bỏ chạy sau ' + (d.nHiep || '?') + ' hiệp' : '🔮 Thua · nên Bỏ chạy';
+    const c = d && d.thang ? (pc !== null && pc < 30 ? '#a56a00' : '#2f7a3a') : '#a8322a'; const e = el('div', 'margin:4px auto 6px;padding:3px 12px;width:fit-content;max-width:100%;box-sizing:border-box;border-radius:14px;text-align:center;font-weight:700;color:' + c + ';border:1.5px solid ' + c + ';background:' + c + '14;' + F(13), t);
+    e.className = 'htt-tran-dk'; e.title = 'Hỗ Trợ Tân Thủ · Hé lộ: dự kiến của chính game cho trận này (đánh đều tay, chưa tính chiêu bạn tự chọn).'; e._tran = r.tran; hd.parentNode.insertBefore(e, hd); }
+  let BAN_NUT = null; let BAN_HOI = 0;   /* gốc 4.9: nút Bán nhanh gắn vào Túi đồ của game: chạm 2 lần mới đi, tránh bấm nhầm */
+  function banNutVe() { const b = BAN_NUT; if (!b || !b.isConnected) return; b.textContent = BAN.on ? '⏳ Đang đi bán…' : Date.now() < BAN_HOI ? '🏪 Chạm lại để đi bán' : '🏪 Bán nhanh'; }
+  function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return; if (BAN_NUT && BAN_NUT.isConnected && BAN_NUT.nextElementSibling === t) return;
+    const b = el('button', 'display:block;margin:0 0 6px;min-height:30px;padding:2px 12px;border-radius:15px;font-weight:700;touch-action:manipulation;' + F(12.5)); b.type = 'button'; b.className = 'nut-phu htt-ban-tui';
+    b.title = 'Hỗ Trợ Tân Thủ: vào tiệm gần nhất bán đồ theo bộ lọc (Tự động → ⚖ Luật chung → 🏪 Bán ở tiệm), bằng đúng nút Bán nhanh của game.';
+    b.onclick = (e) => { e.stopPropagation(); if (BAN.on && Date.now() - BAN.t0 > 180000) BAN.on = false; if (BAN.on) return; if (Date.now() < BAN_HOI) { BAN_HOI = 0; banStart('tay'); } else { BAN_HOI = Date.now() + 4000; setTimeout(banNutVe, 4100); } banNutVe(); };
+    t.parentNode.insertBefore(b, t); BAN_NUT = b; banNutVe(); }
+  /* gốc 4.9: bế quan bằng đúng bảng Bế quan của game (dưỡng thương hoặc đổi lịch luyện ra tu vi) */
+  function beQuanTho(y, why) { const g = G(); const nv = runNow().nhanVat; if (typeof g.chuanBiBeQuan !== 'function' || typeof g.beQuan !== 'function' || typeof g.nhapDinh !== 'function') return false;
+    const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null); if (max && max - nv.tuoi - y < Math.max(Number(CFG.san.thoMin) || 0, 1)) { alog('⏳ Không bế quan (' + why + '): thọ không đủ.'); return false; }
+    const cb = safe(() => g.chuanBiBeQuan({ nam: y, dan: [] }).cb, null); if (!cb || cb.chan) { alog('🧘 Không bế quan được ở đây' + (cb && cb.chan ? ': ' + String(cb.chan).replace(/[-]/g, '') : '') + '.'); return false; }
+    const yy = Math.min(y, Number(cb.namToiDa) || y); if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }
+    const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') safe(() => g.nhapDinh(null)); return true; }, false);
+    if (!ok) { safe(() => { const a = runNow().active; if (a && (a.id === 'ev.be_quan' || a.waiting?.kind === 'be_quan')) g.closeEncounter(); }); return false; }
+    alog('🧘 Bế quan ' + yrs(yy) + ' (' + why + ').'); if (AUTO.st) AUTO.st.bq = (AUTO.st.bq || 0) + 1; return true; }
+  let HOI_SAN = 0; const hoiSan = () => { if (!HOI_SAN) { HOI_SAN = 2; for (const m of Object.keys((TT && TT.core) || {})) { const v = safe(() => TT.core[m].HUNT_RECOVERY_YEARS, null); if (typeof v === 'number' && v > 0) { HOI_SAN = v; break; } } } return HOI_SAN; };   /* gốc 4.9: bãi hồi lượt theo game (2 năm), không khóa cứng 5 năm */
   function autoStop(why, quiet, key) {
+    if (BAN.on && BAN.why === 'san') BAN.on = false;   /* gốc 4.9: tự động dừng thì thôi chuyến đi bán */
     if (!AUTO.on) { if (/^Đạo hữu bấm Dừng/.test(String(why || '')) && AUTO.choTay) { AUTO.choTay = false; if (CFG.sanDang) { CFG.sanDang = 0; saveCfg(); } } return; } AUTO.on = false; clearTimeout(AUTO.timer);
     { const r0 = runNow(); const tay = !!(r0 && (r0.active || r0.tran || r0.bienCo || r0.truyDuoi)) && !/^(Đạo hữu bấm Dừng|Đã tắt)/.test(String(why || '')) && !['thoMin', 'toiDa', 'tmHet', 'cdHet', 'tmHan', 'tmKet'].includes(key);   /* tm3-1745 (Huy): dừng vì đã đủ số lần / hết việc / cần người quyết thì dừng hẳn, không vào "chờ bạn" rồi tự chạy lại */   /* 4.6.2: việc cần người chơi → xử lý xong tự săn tiếp */
       const n0 = Date.now(); AUTO.tayT = (AUTO.tayT || []).filter((t) => n0 - t < 120000); if (tay) AUTO.tayT.push(n0); AUTO.choTay = tay && AUTO.tayT.length <= 5;
@@ -1632,6 +1707,7 @@
   /* Tông vụ: mode 'san' = tự săn (như cũ), 'tong' = tự làm tông vụ; chạy tiếp (tiep) mà không nói mode thì giữ mode cũ (mở lại game: CFG.sanDang 2 = tông vụ) */
   function autoStart(tiep, mode) {
     const r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; }
+    if (BAN.on && BAN.why === 'tay') banXong('đã bấm chạy tự động');   /* tm4: chuyến bán tay dừng giữa chừng khi bật tự động, không để kẹt */
     if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : CFG.sanDang === 3 ? 'cd' : 'san';
     if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && !tiep) tongReset(r);   /* cd dùng chung AUTO.tm (ngưỡng may rủi) */
     if (AUTO.mode === 'cd' && !tiep) cdReset();
@@ -1656,6 +1732,7 @@
     if (!r || r.ketThuc) return autoStop('Kiếp đã kết thúc.');
     if (r.realmTrip) { AUTO.choTrip = true; return autoStop('Đang ở trong bí cảnh: tự săn tạm nghỉ. Ra khỏi bí cảnh là mod tự săn tiếp.', false, 'trip'); }
     const nv = r.nhanVat; const BY = AUTO.bypass || {};
+    if (BAN.on && r.active && !r.tran) { const w = banStep(); if (w) return w; }   /* gốc 4.9: đang ở tiệm bán đồ */
     // 1. Trận đang diễn ra: chỉ tốc chiến khi game dự đoán THẮNG
     if (r.tran) {
       if (r.tran.ketThuc) { const kq = r.tran.ketThuc; AUTO.nguon = safe(() => (r.tran.dich || []).map((x) => x.ten).filter(Boolean).slice(0, 2).join(', '), null) || AUTO.nguon; AUTO.daDem = true; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++; else if (kq === 'thua') AUTO.st.thua++; else if (kq === 'enemy_fled') AUTO.st.dichChay++; }
@@ -3458,6 +3535,7 @@
         const idle = Object.keys(nv.natalRunes || {}).filter((id) => id !== nt.innate?.id && !(nt.runes || []).includes(id));
         for (const id of idle) { const blk = safe(() => N.engraveBlock(nv, id, NR.RUNES), null); const r = rl(id, 'đã ngộ, chưa khắc'); r.style.borderLeft = '4px solid ' + (blk ? MUC.vang : MUC.xanh); r.append(el('div', S.sub, blk ? 'Chưa khắc được: ' + blk : 'Khắc được ngay' + (safe(() => N.engraveCost(nv, id), 0) ? ' (tốn ' + num(N.engraveCost(nv, id)) + ' linh thạch)' : ' (miễn phí)') + ' ở bảng Bản mệnh của game.')); a.append(r); }
         }));
+        const idle = Object.keys(nv.natalRunes || {}).filter((id) => id !== nt.innate?.id && !(nt.runes || []).includes(id));   /* gốc 4.6.5: idle khai báo trong ô gập nên ở đây báo lỗi "idle is not defined" */
         a.append(nhomT('Việc làm được'));
         const asc = safe(() => N.ascendBlock(nv), 'Không đọc được'); const q = safe(() => N.ascendQuote(nv, nt), null);
         a.append(asc ? no('Dưỡng giai (lên phẩm)', asc) : ok('Dưỡng giai lên ' + (PHAM[nt.grade + 1] || '') + ' phẩm', q ? 'tốn ' + num(q.stone) + ' linh thạch, ' + yrs(q.years) + ', đốt tinh huyết ' + num(q.essence) + ' năm thọ, thất bại ' + q.failPercent + '%' : ''));
@@ -4307,7 +4385,7 @@
       const N = { giu: [], ban: [], rac: [] }; for (const [id, n] of Object.entries(tui)) { if (!(n > 0)) continue; const r = xep(id); if (r) N[r[0]].push({ id, n, ly: r[1], it: ct.items.get(id) }); }
       for (const k of Object.keys(N)) N[k].sort((x, y) => (y.it.gia || 0) * y.n - (x.it.gia || 0) * x.n);
       const tong = (L) => L.reduce((t, x) => t + (x.it.gia || 0) * x.n, 0);
-      a.append(el('div', S.sub, Object.values(N).reduce((t, L) => t + L.length, 0) + ' loại đồ trong túi. Mod chỉ đánh dấu để dễ dọn túi, không tự bán hay vứt — bán ở tiệm, vứt bằng nút của game.'));
+      a.append(el('div', S.sub, Object.values(N).reduce((t, L) => t + L.length, 0) + ' loại đồ trong túi. Mod chỉ bán khi bạn chạm nút 🏪 (2 lần), bằng nút Bán nhanh của game; phẩm Thiên trở lên, món trong bộ kinh mạch, build mục tiêu, đã khóa luôn giữ.'));
       const hangMon = (x) => { const r = el('div', 'display:flex;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--vien-hud,#cbbd9f)'); const ic = safe(() => icon(x.id, 26), null); if (ic) r.append(ic);
         const t = el('div', 'flex:1;min-width:0;display:grid'); t.append(el('span', F(13), x.it.ten + ' ×' + x.n + ' · ' + (PHAM[x.it.pham_cap] || '')), el('span', S.sub, x.ly + (x.it.gia ? ' · giá gốc ' + num(x.it.gia) : ''))); r.append(t); return r; };
       const tiem = safe(() => { const near = (SHOP.idx ? [...SHOP.idx.values()].flat() : []).map((x) => ({ ...x, y: travelY(ctx, x.slot) })).filter((x) => x.y !== null && !x.rong).sort((p, q) => p.y - q.y)[0]; return near; }, null);
@@ -4320,7 +4398,9 @@
         b.append(el('div', S.sub, 'Bỏ chọn món nào thì mod nhớ, không đề xuất nữa.'));
         /* tm3: nối đúng hàm game: G().shopView().sells (giá, khóa, số tối đa) + G().shopSell(id, số). Ở Tàng Kinh Các sơn môn, "bán" của game chính là Nộp vào bảo khố lấy cống hiến (có hạn mức mỗi năm). */
         const sv = safe(() => G().shopView(), null);
-        if (!sv || typeof G().shopSell !== 'function') { b.append(el('div', S.sub, 'Muốn nộp / bán: mở Tàng Kinh Các (sơn môn) hoặc vào một tiệm, rồi mở lại mục này, nút sẽ hiện ở đây.')); return; }
+        if (!sv || typeof G().shopSell !== 'function') { b.append(el('div', S.sub, 'Muốn nộp: mở Tàng Kinh Các (sơn môn). Muốn bán ngay: nút dưới đây đi tới tiệm gần nhất (chạm 2 lần), bán bằng nút Bán nhanh của game. Công pháp để dành nộp nên không bán ở đây.'));
+          { const vk = new Set(safe(() => TT.state().meta.vatTheoKiep, null) || []); const I = DS.filter((x) => !CFG.donBo[x.id] && !x.nop && (x.it.pham_cap || 0) <= 4 && !vk.has(x.id)).map((x) => x.id); const bb = btn('🏪 Bán ' + I.length + ' món đề xuất ở tiệm gần nhất', () => banTui('don', I, 'Đề xuất', bb), 'nut-nho'); bb.classList.add('htt-ban-muc'); bb.disabled = !I.length || BAN.on; b.append(bb); }   /* tm4: nối nút bán của bản gốc 4.10 */
+          return; }
         const nop = !!sv.offering; const dv = sv.currency === 'cong_hien' ? 'CH' : 'linh thạch'; const sells = new Map((sv.sells || []).map((x) => [x.itemId, x]));
         const L = DS.filter((x) => !CFG.donBo[x.id]).map((x) => ({ x, s: sells.get(x.id) })); const duoc = L.filter((o) => o.s && !o.s.lockedReason && o.s.count > 0); const khong = L.filter((o) => !o.s || o.s.lockedReason);
         const uoc = duoc.reduce((t, o) => t + (o.s.unitPrice || 0) * Math.min(o.s.count, o.s.maxQty || o.s.count), 0);
@@ -4366,6 +4446,9 @@
             const c2 = CFG.dan.chi; ckT.append(el('div', S.sub, 'Năm nay đã tự mua: ' + num(c2 && c2.seed === seedKey() && c2.nam === Math.floor(ctx.run.nam || 0) ? c2.lt : 0) + ' linh thạch.')); }
           }));
         })); });
+      { const vk = new Set(safe(() => TT.state().meta.vatTheoKiep, null) || []); const giu = banGiu(nv); const ids = (L) => L.filter((x) => (x.it.pham_cap || 0) <= 4 && !vk.has(x.id) && !giu.has(x.id)).map((x) => x.id);   /* gốc 4.10: nút bán ngay trong Túi đồ mod */
+        const nut = (k, L, ten) => { const I = ids(L); const b = btn('🏪 Bán ' + ten + ' (' + I.length + ')', () => banTui(k, I, ten, b), 'nut-nho'); b.classList.add('htt-ban-muc'); b.dataset.k = k; b.disabled = !I.length || BAN.on; return b; };
+        a.append(row(nut('rac', N.rac, 'Rác'), nut('rac_ban', N.rac.concat(N.ban), 'Rác + Bán được'))); }
       a.append(fold('tui_loai', '📦 Cả túi theo cảnh giới', 'Rác ' + N.rac.length + ' · bán được ' + N.ban.length + ' · giữ ' + N.giu.length, (a) => {
       for (const [k, ten, mo] of [['rac', '🔴 Rác (' + N.rac.length + ')', 'Dưới cảnh giới, phẩm thấp · giá gốc ~' + num(tong(N.rac))], ['ban', '🟡 Bán được (' + N.ban.length + ')', 'Không cần cho cảnh giới hiện tại · giá gốc ~' + num(tong(N.ban))], ['giu', '🟢 Giữ (' + N.giu.length + ')', 'Đang dùng / sắp dùng']])
         a.append(fold('tui_' + k, ten, mo, (b) => { const L = N[k]; if (!L.length) { b.append(el('div', S.sub, 'Không có.')); return; } for (const x of L.slice(0, 60)) b.append(hangMon(x)); if (L.length > 60) b.append(el('div', S.sub, '… còn ' + (L.length - 60) + ' loại.')); }));
@@ -5343,7 +5426,7 @@
           const vis = el('span', (thuGon ? 'opacity:.55;' : '') + 'display:flex;gap:1px;align-items:center;justify-content:center;min-width:' + (chat ? 20 : 24) + 'px;height:' + (chat ? 20 : 24) + 'px;padding:0 3px;border-radius:12px;line-height:1;pointer-events:none;font-size:' + (chat ? 11 : 13) + 'px;background:' + M[0] + ';border:1.5px solid ' + M[1] + (pl.tier === 'kc' ? ';box-shadow:0 0 6px #e8b93a' : ''), ic);
           mk.append(vis); giuCham(mk, mo(mk)); hoverMo(mk, mo(mk)); hang.append(mk); } };
       // dựng ngay khi khung sự kiện vừa hiện (không chờ 800ms để khỏi nhảy chỗ), vẫn giữ vòng 800ms dự phòng
-      let HL_RAF = 0; safe(() => new MutationObserver(() => { if (HL_RAF || !CFG.heLo) return; HL_RAF = requestAnimationFrame(() => { HL_RAF = 0; if (document.querySelector('.lua-chon-hang') && hangMoi().length) cdChay('helo', veThuong); }); }).observe(document.body, { childList: true, subtree: true }));
+      let HL_RAF = 0; safe(() => new MutationObserver(() => { if (HL_RAF) return; HL_RAF = requestAnimationFrame(() => { HL_RAF = 0; safe(ganNutBan); cdChay('tran', ganTranDK); if (!CFG.heLo) return; if (document.querySelector('.lua-chon-hang') && hangMoi().length) cdChay('helo', veThuong); }); }).observe(document.body, { childList: true, subtree: true }));
       setInterval(() => { if (TIP && TIP_SRC && !TIP_SRC.isConnected) hideTip(); if (document.hidden || quiet()) return; cdChay('helo', veThuong); }, 800);   // 4.3.1: ⓘ cũ gộp vào dấu lợi hại
       setInterval(() => { if (!document.hidden && !quiet()) ranh(() => safe(kiemSuKienLon)); }, 15000);
       const on = (ev, f) => { try { tt.on(ev, (p) => { try { f(p); } catch (e) { note(e); } }); } catch (e) { if (!/Không có sự kiện|no such event|unknown event/i.test(String((e && e.message) || e))) note(e); } }; /* 4.4.3: game bản cũ chưa có sự kiện nào thì im lặng bỏ qua */
