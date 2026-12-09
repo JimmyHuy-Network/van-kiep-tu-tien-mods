@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1245",
+      "version": "4.6.3-tm4-1315",
       "ngay": "2026-12-09",
-      "ghiChu": "Tự Tông Vụ ưu tiên đủ mọi loại tông giao: trấn thủ, giao đơn, nơi đặc trưng, chức đường; sửa độ khó việc tông giao.",
+      "ghiChu": "Build mẫu chọn theo tư chất: màu ô kinh mạch (linh căn, thể chất) và cộng uy của thể chất.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1245.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1245",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1315.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1315",
       "files": {
-        "main.js": "a8f83b14ad45f531fe70238ee43b8415bb418e6a7bbc9f8dcf4c3f809e4d6ca0",
-        "mod.yaml": "f861117d11911c0fff0e336f3b12994025beea119cc8dbdde7d09d18d184a76a"
+        "main.js": "a97d02f5a8055f6a4d274c5b67bf5e6564ca9af78f6c6e5b80889661d8caea1a",
+        "mod.yaml": "fab609fe9d8d1efa78430324be683dbe3e4d1de7269842fee6a3bdaee49c48f9"
       }
     },
     "ma_tu_chi_nam": {
