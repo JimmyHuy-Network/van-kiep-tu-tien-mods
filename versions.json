@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "5.0.1",
+      "version": "5.0.2",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa \"Chọn nhanh theo đường tu\" không điền hệ / chọn sai thể chất khi máy còn giữ build mẫu cũ (thiếu dữ liệu tư chất): bỏ bản lưu cũ, tải lại từ repo, thiếu thì dùng bản nhúng.",
+      "ghiChu": "Chọn nhanh theo đường tu lấy tổ hợp tốt nhất: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó, Thử tối đa 5000. Kiểm ràng buộc của game (Thiên chỉ ra 1 hệ ngũ hành, Biến dị chỉ ra hệ biến dị…); quá hiếm thì tự hạ dần, hiện tỉ lệ ước tính.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-5.0.1.zip",
-      "tag": "ho_tro_tan_thu_tm-v5.0.1",
+      "release": "Ho-Tro-Tan-Thu-5.0.2.zip",
+      "tag": "ho_tro_tan_thu_tm-v5.0.2",
       "files": {
-        "main.js": "1fdd240dfbb89cf40f0dd148bcda85f3d489f1ee007898ec5a22721fb8f46719",
-        "mod.yaml": "b147cfb96b8b3c7f6bdb44f2a35d69e473de718e1390c0e5d288371a8cebeb8e"
+        "main.js": "388ff36e6fdba70d1e9f639f11259e21e5c36c4e87ea6203e0be33db0cb06e8c",
+        "mod.yaml": "25c3deaac2a19706bff069004932c133e86b96473abf5c0fe33cbedbc910f6b3"
       }
     },
     "ma_tu_chi_nam": {

@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER = '5.0.1'; const VER_GOC = VER; const BAN_TM = VER;   /* Huy 2026-12-09: số bản riêng (5.x), thay cho 4.6.3-tmN-HHMM; nhãn ở thanh trạng thái = số bản. Bản tm4-1700 là bản cuối đánh số kiểu cũ */
+  const VER = '5.0.2'; const VER_GOC = VER; const BAN_TM = VER;   /* Huy 2026-12-09: số bản riêng (5.x), thay cho 4.6.3-tmN-HHMM; nhãn ở thanh trạng thái = số bản. Bản tm4-1700 là bản cuối đánh số kiểu cũ */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -2337,7 +2337,7 @@
      - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mau.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
        Theo code game: ô kinh mạch mang màu hệ linh căn; mảnh đúng màu ×1,30, cùng gốc biến dị (Lôi, Phong → Mộc; Băng, Ám → Thủy) ×1,075, lệch ×0,85.
      - Thể chất: chấm theo dac_tinh thật của game: uy_luc_he của hệ phái dùng, kiem_uy_luc (kiếm tu), the_uy_luc + khí huyết/hộ thể (thể tu), doc_uy_luc (độc tu), dan_tran (đan/trận/phù), ép ô Băng/Ám khi phái dùng hệ đó, tốc độ tu luyện, phản phệ tà công (đường tà). Lấy mọi thể chất điểm ≥ 0,2 (cộng uy hệ chỉ tính khi hệ đó chiếm ≥ 15% món của phái).
-     - Phẩm linh căn và tu vi/năm tối thiểu không đổi (không gắn với đường tu). */
+     - Phẩm linh căn, tu vi/năm tối thiểu: từ 5.0.2 (xem dưới). */
   function rrNhanh(ctx, k, kemTong) { const R0 = CFG.reroll; const U = (BUILD_MAU.ung && BUILD_MAU.ung[k]) || null; const IT = BUILD_MAU.it || {}; const dem = {}; let n = 0;
     const ds = U ? Object.values(U).flat() : Object.values((BUILD_MAU.mau || {})[k] || {}).flat();
     for (const [id, vai] of ds) { if (vai !== 'tl' && vai !== 'atk' && !/^bo:/.test(vai)) continue; const hs = (IT[id] && IT[id][0]) || []; const hs2 = hs.filter((h) => h !== 'vo_sac'); if (!hs2.length) continue; for (const h of hs2) { dem[h] = (dem[h] || 0) + 1 / hs2.length; } n++; }
@@ -2365,10 +2365,41 @@
         if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
         if (s >= 0.1) diem.push({ id: x.id, ten: x.ten, s, ly }); }
       diem.sort((a2, b2) => b2.s - a2.s); diem.splice(3); }
-    R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id);
+    /* 5.0.2 (Huy: chọn cả phẩm linh căn, "cứ lấy tốt nhất, không cần quan tâm bao lâu, kể cả tu vi/năm", "kiểm ràng buộc tránh tổ hợp không thể có").
+       Ràng buộc theo code game (character/linh_can.rollElements, thể chất YZ):
+       - Linh căn có so_he [a,b] hệ ngũ hành; phẩm có he_bien_di thì thêm 1 hệ biến dị. Thiên (so_he [1,1], không biến dị) chỉ ra ĐÚNG 1 hệ ngũ hành → không bao giờ có Lôi/Băng/Phong/Ám.
+         Biến dị (không so_he, có he_bien_di) chỉ ra 1 hệ biến dị → không bao giờ có hệ ngũ hành. Nên phẩm chỉ được chọn khi ra được ít nhất 1 hệ đã chọn (cách xét "Có ít nhất 1").
+       - Phẩm có ti_le_nac bằng 0 ở mọi nấc thì không bao giờ ra → bỏ.
+       - Thể chất bốc độc lập với linh căn (trọng số ti_le, xuất thân làm lệch) → không ràng buộc với hệ; thể chất ti_le = 0 không chọn.
+       - Tu vi/năm tối thiểu: tính bằng hàm game (5 × tocDoTuLuyen) trên bản sao nhân vật, cho MỌI cặp phẩm × thể chất đã chọn, lấy cặp thấp nhất × 95% → luôn đạt được.
+       Tổ hợp tốt nhất quá hiếm (dưới ~1 lần ra trong 5000 lần thử, chưa tính tu vi/năm) thì hạ dần: 3 thể chất tốt nhất → thêm Song linh căn → bỏ điều kiện thể chất. */
+    const LCd = lcList(ctx).filter((x) => (x.ti_le_nac || []).some((v) => Number(v) > 0) || Number(x.ti_le) > 0); const NGU0 = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
+    const soHe = (x) => Array.isArray(x.so_he) ? x.so_he : Array.isArray(x.so) ? x.so : [0, 0]; const bdOf = (x) => x.he_bien_di || [];
+    const raDuoc = (x) => !heChon.length || heChon.some((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h));
+    const kN = heChon.filter((h) => NGU0.includes(h)).length;
+    const tlNac = (x) => Number((x.ti_le_nac || [])[0] ?? x.ti_le ?? 0) || 0; const tongNac = LCd.reduce((t, x) => t + tlNac(x), 0) || 1;
+    const pHe = (x) => { if (!heChon.length) return 1; const [r0, r1] = soHe(x); const so = Math.round((r0 + r1) / 2); const bd = bdOf(x);
+      const pN = so <= 0 || !kN ? 0 : so >= 5 ? 1 : 1 - [...Array(so).keys()].reduce((t, q) => t * Math.max(0, 5 - kN - q) / (5 - q), 1);
+      const kB = heChon.filter((h) => bd.includes(h)).length; const pB = bd.length ? kB / bd.length : 0; return 1 - (1 - pN) * (1 - pB); };
+    const tocLc = (x) => Number(x.toc_do) || 0; const hopLc = LCd.filter(raDuoc).sort((p2, q2) => tocLc(q2) - tocLc(p2));
+    const tot1 = hopLc.length ? tocLc(hopLc[0]) : 0;
+    const lcTot = hopLc.filter((x) => tocLc(x) >= tot1 - 0.15 && tocLc(x) > 1);   /* Thiên ×1,3 và Biến dị ×1,2 (nếu hợp hệ) */
+    const lcSong = hopLc.filter((x) => tocLc(x) >= 1);
+    const tongTc = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; const tlTcOf = (ds) => ds.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tongTc;
+    const pLcOf = (ds) => ds.reduce((t, x) => t + tlNac(x) / tongNac * pHe(x), 0);
+    const MUC = [[lcTot.length ? lcTot : lcSong, diem.slice(0, 1), 'tốt nhất'], [lcTot.length ? lcTot : lcSong, diem.slice(0, 3), 'hạ: 3 thể chất tốt nhất'], [lcSong, diem.slice(0, 3), 'hạ: thêm Song linh căn'], [lcSong, [], 'hạ: bỏ điều kiện thể chất']];
+    let chon = null; for (const [ls, ts, ten] of MUC) { if (!ls.length) continue; const p = pLcOf(ls) * (ts.length ? tlTcOf(ts) : 1); chon = { ls, ts, ten, p }; if (p * 5000 >= 1) break; }
+    if (!chon) chon = { ls: [], ts: [], ten: 'không có phẩm nào ra được hệ đã chọn', p: 0 };
+    const phamChon = chon.ls.map((x) => x.id.slice(9)); diem.length = 0; diem.push(...chon.ts); const tlLc = pLcOf(chon.ls); const pTong = chon.p;
+    let tuMin = 0; { const nv0 = safe(() => ctxNow().run.nhanVat, null) || safe(() => RR.mau.list[0], null); const vals = [];
+      if (nv0) for (const x of chon.ls) for (const t of (chon.ts.length ? chon.ts : [null])) { const sao = safe(() => structuredClone(nv0), null); if (!sao) continue; delete sao.td; delete sao.__tvn; delete sao.tvn;
+        const he0 = heChon.find((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h)); sao.linhCan = { ...(sao.linhCan || {}), pham: x.id.slice(9), he: he0 ? [he0] : ((sao.linhCan || {}).he || []) }; if (t) sao.theChat = t.id;
+        const td = rrTd(sao); if (td) vals.push(5 * td); }
+      if (vals.length) tuMin = Math.floor(Math.min(...vals) * 0.95 * 10) / 10; }
+    R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 5000; if (tuMin > 0) R0.tuMin = tuMin;
     if (kemTong) { R0.tmCo = 'co'; R0.tmPhai = RR_PHAI[k] ? [k] : []; R0.tmPhe = RR_PHAI[k] ? '' : (ta ? 'ma' : 'chinh'); R0.tmTen = []; }
     const ten = (sc && sc.ten) || (typeof MAU_TEN !== 'undefined' && MAU_TEN[k]) || k;
-    R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
+    R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, pham: chon.ls.map((x) => x.ten + ' ×' + x.toc_do), tlLc, pTong, tuMin, muc: chon.ten, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
     saveCfg(); return R0.nhanh; }
   /* tm3 (Huy): số "Tu luyện … tu vi/năm" game hiện ở bảng Nhân vật = "Bế quan ở đây" (progress/be_quan.chuanBiBeQuan().tuViNam):
      gốc 5 × tốc độ (tocDoTuLuyen, sau nén) × phòng trọ × linh khí nơi đứng. Kiếp thử cùng bản đồ với kiếp đang chơi thì gọi đúng hàm game ở chỗ khởi đầu; khác bản đồ thì chỉ tính được gốc × tốc độ (chưa có hệ số nơi ở) */
@@ -3528,8 +3559,8 @@
         { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; let kem = !!(NH && NH.tong);
           const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { rrNhanh(ctx, v, kem); act('roll: chọn nhanh ' + v); again(); }),
             batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => { kem = v; R0.nhanh = NH ? { ...NH, tong: v } : NH; if (NH) rrNhanh(ctx, NH.k, v); if (!v) { R0.tmCo = ''; saveCfg(); } again(); }, 'Tắt (mặc định): chỉ điền hệ linh căn và thể chất. Bật: thêm điều kiện "Phải có tông khởi đầu" thuộc phái đó (hiếm, roll lâu hơn nhiều).'),
-            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay bên dưới. Phẩm linh căn và tu vi/năm tối thiểu giữ nguyên.'
-              : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Phẩm linh căn và tu vi/năm giữ nguyên.'));
+            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; if (p * 5000 < 1) return ' · ⚠ kể cả hạ hết mức vẫn rất hiếm (~' + (p * 100).toFixed(3).replace('.', ',') + '%): nên chọn thêm hệ / phẩm bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa đặt 5000'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay bên dưới để nới.'
+              : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó; quá hiếm thì tự hạ dần. Roll có thể lâu.'));
           b.append(g); }
         b.append(nhom('Linh căn (chọn một hay nhiều)', chonNut(LC.map((x) => [x.id.slice(9), x.ten + ' ×' + x.toc_do + pc((m) => m.linhCan?.pham === x.id.slice(9))]), (v) => R0.pham.includes(v), (v) => togg(R0.pham, v)),
           el('div', S.sub, (R0.pham.length ? 'Đạt khi ra một trong các phẩm đã chọn.' : 'Chưa chọn: phẩm nào cũng được.') + ' ×số là tốc độ tu luyện theo game.'), R0.pham.length ? row(xoa('pham')) : null));
@@ -6256,5 +6287,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "5.0.1", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "5.0.2", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
