@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1130';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1145';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -4017,6 +4017,8 @@
         hang('Món nghịch', 'Nghịch (theo code game): mỗi lượt đánh có 4% × điểm nghịch (tối đa 40%) bị phản phệ: lượt đó không sinh linh lực, mất 5% khí huyết. Tự cân nhắc (mặc định): bỏ nghịch nếu chỉ mất ít sức (≤ 15%), còn không thì giữ và nói rõ cái giá. Luôn tránh: không bao giờ đặt món gây nghịch. Cho phép: xếp như game.',
           chonNut([['can', 'Tự cân nhắc'], ['tranh', 'Luôn tránh'], ['cho', 'Cho phép']], (v) => cheNghich === v, (v) => { CFG.kmNghich = v !== 'cho'; CFG.kmNghichCD = v === 'cho' ? 'can' : v; saveCfg(); again(); })),
         batTat('Tự xếp khi có cách tốt hơn', () => !!CFG.kmTuDong, (v) => { CFG.kmTuDong = v; KM_TD.k = ''; }, 'Bật (mặc định): mỗi khi túi có mảnh mới, lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự tính (cách Nhanh / Kỹ, mục tiêu, món nghịch như trên) và tự áp nếu tốt hơn rõ (≥ 1%) cho bộ đang dùng, tính như mọi món đã đủ lực (món mới gắn cần thời gian lĩnh ngộ). Có build mục tiêu thì ưu tiên gắn theo build; món ngoài build mà tốt hơn đồ đang gắn thì gắn tạm tới khi build vượt lên. Chỉ chạy lúc rảnh (không trận, không sự kiện, không bí cảnh). Có báo ở Tin và nút Hoàn tác.'),
+        batTat('Nút Tự xếp: tự áp và tìm lại tới khi hết cách tốt hơn', () => !!CFG.kmLap, (v) => { CFG.kmLap = v; }, 'Tắt (mặc định): bấm ✨ Tự xếp tốt nhất thì mod tính 1 lần rồi chờ bạn bấm Áp dụng. Bật: mod tự áp, rồi tính lại từ cách mới, lặp tới khi không còn cách nào tốt hơn ≥ 0,1% (hoặc đủ số vòng bên dưới). Mỗi vòng chỉ áp khi tốt hơn nên không lặp mãi. Hoàn tác trả về cách xếp trước vòng đầu. Áp hỏng (vd túi đầy) thì trả lại và dừng.', () => again()),
+        CFG.kmLap ? hang('Số vòng tối đa', 'Mỗi vòng = 1 lần tính (Nhanh / Kỹ như trên) + áp. Mặc định 8.', soO(() => Math.round(Number(CFG.kmLapMax) || 8), (v) => { CFG.kmLapMax = Math.round(v); }, 1, 30, 1)) : el('div', 'display:none'),
         hang('Tháo tối đa bao nhiêu món cùng lúc', 'Khi thử gắn món mới (gợi ý mua) hoặc xếp lại (Tự xếp cách Kỹ, lập build), mod được tháo tối đa chừng này món đang gắn một lúc rồi lấp lại. 1 = chỉ đổi từng món. Mặc định 2. Số càng lớn càng dễ tìm cách xếp tốt hơn nhưng tính lâu hơn (mỗi lần có giới hạn thời gian nên máy yếu có thể không xét hết). Cho phép 1–4.', soO(() => thaoMax(), (v) => { CFG.kmThaoMax = Math.round(v); KM_TD.k = ''; KM_TD.bk = ''; MUA.k = ''; MUA.combo = null; }, 1, 4, 1)),
         batTat('Tính cả hàng tiệm chưa mở (dự đoán)', () => CFG.kmDuDoan !== false, (v) => { CFG.kmDuDoan = v; KE.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): game bày hàng mỗi tiệm theo công thức cố định (kiếp, nơi, tiệm, năm), nên mod tính trước được kệ của các tiệm ở những nơi bạn đã đi qua và đưa món kinh mạch ở đó vào build mục tiêu, ghi "dự đoán năm X". Chỉ đúng trong năm đó; giá là ước; món cần Chân truyền / cấp bậc chỉ biết khi vào tiệm. Không gồm Tàng Kinh Các tông môn.' + (KE.loi ? ' (Lỗi: ' + KE.loi + ')' : '')),
         hang('Dự đoán: chỉ tiệm đi tới trong (năm)', '0 (mặc định) = chỉ tính tiệm đến kịp trước khi sang năm mới (kệ đổi mỗi năm, đến muộn hàng đã khác). Nhập số năm (vd 0.3) để chỉ tính tiệm gần hơn nữa. Tiệm bị chặn đường thì luôn bỏ.', soO(() => Number(CFG.kmDuDoanXa) || 0, (v) => { CFG.kmDuDoanXa = v; MUA.combo = null; KM_TD.bk = ''; }, 0, 1, 0.05)),
@@ -4058,6 +4060,7 @@
       const runBtn = btn('✨ Tự xếp tốt nhất', async () => {
         if (ban) { say.textContent = ban + (document.querySelector('.ui-trade') ? ': đang mở tiệm, ra khỏi tiệm rồi bấm lại.' : ': chờ rảnh rồi tính.'); return; }
         runBtn.disabled = true; tom.replaceChildren(); act('tính kinh mạch ' + mt + ' ' + kieu + ' ' + cheNghich);
+        if (CFG.kmLap) { await lapXep(); return; }   /* tm4-1145 (Huy): tự áp rồi tìm lại tới khi không còn cách tốt hơn */
         const tien = (pha) => (t) => { say.textContent = 'Đang tính' + pha + '… ' + t + ' (không đổi gì trong game)'; };
         let R; let giuNghich = null; let C0;
         try { C0 = await M.chon(tien); R = C0.R; giuNghich = C0.giuNghich; }
@@ -4100,6 +4103,25 @@
         CFG.kmCu = cuList; saveCfg(); act('áp kinh mạch'); CTX_RUN = null; DATA_VER++;
         const tin = 'Xếp xong ' + (KQ ? KQ.bo : '') + (KQ && KQ.ds.length ? ' · ' + KQ.ds.join(', ') : '') + (KQ && KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (loi ? ' · ' + loi + ' mảnh không gắn được' : '');
         toast('✓ ' + tin); safe(() => feed('🧘 ' + tin)); again(); };
+      /* tm4-1145 (Huy): Tự xếp lặp: tính → áp → tính lại từ cách mới, tới khi không còn cách tốt hơn ≥ 0,1% (tối đa CFG.kmLapMax vòng, mặc định 8).
+         Hoàn tác (CFG.kmCu) trả về cách xếp TRƯỚC vòng đầu. Áp hỏng ở vòng nào thì trả về cách trước vòng đó và dừng. */
+      const lapXep = async () => { const cu0 = nv.kinhMach.manh.map((p) => ({ ...p })); const maxV = Math.max(1, Math.min(30, Math.round(Number(CFG.kmLapMax) || 8))); let v = 0, d0 = null, dN = null, ly = '';
+        const tien = (t) => (x) => { say.textContent = 'Vòng ' + (v + 1) + '/' + maxV + t + '… ' + x; };
+        try { while (v < maxV) { const c = ctxNow(); if (!c) { ly = 'mất dữ liệu game'; break; } const b2 = safe(() => K.banViec(c), null); if (b2 || inTrip()) { ly = (b2 || 'đang ở bí cảnh') + ', dừng'; break; }
+            const M2 = kmMay(c); if (!M2) { ly = 'không tính được'; break; } if (d0 === null) d0 = M2.diemThat(M2.moc);
+            const C2 = await M2.chon(tien); const R2 = C2.R; const dM = M2.diem(M2.moc);
+            const ich = C2.boMa.length > 0 || C2.hetNghich || R2.d > dM + Math.max(1e-6, Math.abs(dM) * 0.001);
+            if (!C2.tot || !ich) { ly = v ? 'không còn cách xếp nào tốt hơn' : 'cách đang xếp đã tốt nhất'; break; }
+            const truoc = c.run.nhanVat.kinhMach.manh.map((p) => ({ ...p })); const e0 = kmApDung(R2.plan);
+            if (typeof e0 === 'string' || (e0 && e0.loi)) { safe(() => kmApDung(truoc)); ly = 'vòng ' + (v + 1) + ' áp hỏng (' + (typeof e0 === 'string' ? e0 : e0.loi + ' mảnh' + (KM_LOI ? ', ' + KM_LOI : '')) + '), đã trả về cách trước vòng đó'; break; }
+            v++; CTX_RUN = null; DATA_VER++; const c3 = ctxNow(); dN = safe(() => { const M3 = kmMay(c3); return M3.diemThat(M3.moc); }, dN);
+            await new Promise((r) => setTimeout(r, 50)); }
+          if (v >= maxV) ly = 'đủ ' + maxV + ' vòng (tăng số vòng ở ⚙ Tùy chọn nếu muốn tìm tiếp)';
+        } catch (e) { note(e); ly = 'lỗi: ' + (e.message || e); }
+        runBtn.disabled = false; KM_GIU.k = '';
+        if (v > 0) { CFG.kmCu = cu0; saveCfg(); const pc = d0 && dN !== null ? Math.round((dN - d0) / Math.max(1, Math.abs(d0)) * 1000) / 10 : null;
+          const tin = 'Tự xếp lặp ' + v + ' vòng' + (pc !== null ? ' · ' + (pc >= 0 ? '+' : '') + pc + '% (tính như đủ lực)' : '') + ' · ' + ly; act(tin); toast('✓ ' + tin); safe(() => feed('🧘 ' + tin + ' (Hoàn tác ở mục Kinh mạch trả về trước vòng 1)')); KM_TD.k = ''; again(); }
+        else say.textContent = '✓ ' + ly.charAt(0).toUpperCase() + ly.slice(1) + '.'; };
       runBtn.style.cssText += ';display:block;width:100%;min-height:48px;font-weight:700;' + F(16);
       a.append(runBtn, say, tom, tuyChon);
       if (Array.isArray(CFG.kmCu) && CFG.kmCu.length) a.append(row(btn('↶ Hoàn tác lần xếp trước', () => { const cuL = CFG.kmCu; CFG.kmCu = null; apDung(cuL, nv.kinhMach.manh.map((p) => ({ ...p }))); CFG.kmCu = null; saveCfg(); }, 'nut-phu')));
@@ -5614,5 +5636,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1130", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1145", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/

@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1130",
+      "version": "4.6.3-tm4-1145",
       "ngay": "2026-12-09",
-      "ghiChu": "Hướng tu riêng từng bộ kinh mạch, tự khóa món trong các bộ, đề xuất bán bỏ qua món trong bộ; Luôn tránh nghịch thử hết món trong túi để lấp ô.",
+      "ghiChu": "Tùy chọn Tự xếp lặp: tự áp và tìm lại tới khi không còn cách tốt hơn.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1130.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1130",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1145.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1145",
       "files": {
-        "main.js": "5e415774abaa11bde6eb515d80e889c6152eaf7741fa4c76cbc70a444079bd8c",
-        "mod.yaml": "09e848da3d60420e0d4de8e73b42fc28b2f7717b86c0ab78d878fa2c799f0af3"
+        "main.js": "592abd689a0ca8fe65cf72cbc14b45b70a865bd22c8ca59c0daa7f2beea19a5f",
+        "mod.yaml": "b151dfb74ce6fcea489549e69b9128eb4f99da1d735576f9fd2d6b87b332d81e"
       }
     },
     "ma_tu_chi_nam": {
