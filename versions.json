@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "6.0.1",
+      "version": "6.0.2",
       "ngay": "2026-12-09",
-      "ghiChu": "6.0.1: hiện lại mục 🏯 Tự Tông Vụ và 💊 Tự mua đan trong Tự động → Tự Săn (6.0.0 bị ẩn).",
+      "ghiChu": "6.0.2: sửa nút Bán nhanh (mod) ở Túi đồ bị nhân thành nhiều nút (khi bấm nút hoặc khi game vẽ lại túi).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-6.0.1.zip",
-      "tag": "ho_tro_tan_thu_tm-v6.0.1",
+      "release": "Ho-Tro-Tan-Thu-6.0.2.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.0.2",
       "files": {
-        "main.js": "78ade7a42039a9df7b612ce2559189b75ea26e3c6cf9ec3fccc67bd7c561e267",
-        "mod.yaml": "5802d8eb20293187df490ec040a40eae8427bb446baaf70bfcd62e0e87974ac4"
+        "main.js": "e9c1fd9121d8d74d663f3a9409fe8060ba3f98f2fb4bbf2610f1a4e1335a27e6",
+        "mod.yaml": "51232ef71045c0084472b5e399e7c16c016b0f9cbbb2b66c17869d252e8a38bb"
       }
     },
     "ma_tu_chi_nam": {
