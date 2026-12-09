@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1600",
+      "version": "4.6.3-tm4-1615",
       "ngay": "2026-12-09",
-      "ghiChu": "Roll nhân vật: mục \"Chọn nhanh theo đường tu\" tự điền hệ linh căn và thể chất hợp với phái (tùy chọn kèm tông khởi đầu cùng phái). Gồm các sửa lỗi của tm4-1545.",
+      "ghiChu": "Rà soát lần 2: bế quan dưỡng thương ngắn hơn mốc game thì lấy mốc nhỏ nhất (nếu kịp hạn, đủ thọ); món mod khóa đã dùng/bán rồi mua lại vẫn tự khóa.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1600.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1600",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1615.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1615",
       "files": {
-        "main.js": "46f7040a3d371839a30a56ae10f40625b6b0a83bf1506e30246a48d1c80f07f4",
-        "mod.yaml": "5e414e62729689a8201634d63380184d0aa8950d09026982439fe99dcf7e8641"
+        "main.js": "8eb97aa10318cf7991fb57a0242ae5adfadee659cd2e982cbfce50c49fce4562",
+        "mod.yaml": "55f7b16ea46a2fdf1598dbe444d044bd15934e8f926cda0da9662c860b774934"
       }
     },
     "ma_tu_chi_nam": {
