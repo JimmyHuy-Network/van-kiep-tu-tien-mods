@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 6.0.2 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 6.0.3 · dựng bằng tools/htt/dung.py từ bản gốc 4.11.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '6.0.2'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
+const VER = '6.0.3'; const VER_GOC = VER; const GOC_MEO = '4.11.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -1543,7 +1543,9 @@ const k = el('div', 'display:grid;gap:6px;margin:0 0 8px;padding:8px 10px;border
 k.append(el('div', 'font-weight:700', 'Sẽ bán ' + n + ' món (' + L.length + ' loại)'), el('div', 'opacity:.8', ((bc.loai || []).map((x) => (BAN_LOAI.find((y) => y[0] === x) || [0, x])[1]).join(', ') || 'chưa chọn loại') + ' · ' + PHAM[Math.max(1, Number(bc.tu) || 1)] + '–' + PHAM[Number(bc.pham) || 4] + ' · giữ ' + (bc.giu || 0) + ' · món 🔒 và đồ đang cần luôn giữ'));
 const ly = banKhong(); if (ly) k.append(el('div', 'color:#a8322a', 'Chưa bán được: ' + ly + '.'));
 const nb = btn('💰 Bán', () => { k.remove(); const l2 = banKhong(); if (l2) { toast('💰 Chưa bán được: ' + l2 + '.'); return; } act('bán nhanh từ túi game'); banStart('tay'); banNutVe(); }, 'nut-chinh'); nb.disabled = !n || !!ly;
-k.append(row(nb, btn('⚙ Xem lọc', () => { k.remove(); act('xem lọc bán'); moMuc(['tim', 'tui']); }, 'nut-phu'), btn('Đóng', () => k.remove(), 'nut-nho'))); safe(() => inkify(k)); b.parentNode.insertBefore(k, b.nextSibling); }
+k.append(row(nb, btn('⚙ Xem lọc', () => { k.remove(); act('xem lọc bán'); moMuc(['tim', 'tui']); }, 'nut-phu'), btn('Đóng', () => k.remove(), 'nut-nho'))); safe(() => inkify(k)); for (const s of k.querySelectorAll('svg')) { s.setAttribute('width', '1.15em'); s.setAttribute('height', '1.15em'); s.style.cssText = 'width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block'; }
+for (const r of k.children) if (r.style.display === 'flex') { r.style.flexWrap = 'wrap'; r.style.alignItems = 'center'; for (const x of r.children) x.style.cssText += ';width:auto;height:auto;min-height:30px;flex:none;white-space:nowrap'; }
+b.parentNode.insertBefore(k, b.nextSibling); }
 function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return;
 const sau = (x) => { let n = x.nextElementSibling; if (n && n.classList.contains('htt-ban-khung')) n = n.nextElementSibling; return n; };
 if (BAN_NUT && BAN_NUT.isConnected && sau(BAN_NUT) === t) return;
@@ -4829,5 +4831,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "6.0.2", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "6.0.3", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

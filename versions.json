@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "6.0.2",
+      "version": "6.0.3",
       "ngay": "2026-12-09",
-      "ghiChu": "6.0.2: sửa nút Bán nhanh (mod) ở Túi đồ bị nhân thành nhiều nút (khi bấm nút hoặc khi game vẽ lại túi).",
+      "ghiChu": "Sửa khung Bán nhanh (mod) ở Túi đồ: biểu tượng phình to, nút lệch/đè nhau.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-6.0.2.zip",
-      "tag": "ho_tro_tan_thu_tm-v6.0.2",
+      "release": "Ho-Tro-Tan-Thu-6.0.3.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.0.3",
       "files": {
-        "main.js": "e9c1fd9121d8d74d663f3a9409fe8060ba3f98f2fb4bbf2610f1a4e1335a27e6",
-        "mod.yaml": "51232ef71045c0084472b5e399e7c16c016b0f9cbbb2b66c17869d252e8a38bb"
+        "main.js": "b976f9b0345e1db67b9c513286e0181a268932de77f2bc3db6e567b67a4f1afd",
+        "mod.yaml": "a9ca8880abbcd18e9f35a97c174a94a20aca916a8f353bd535ba02cd6a8197d5"
       }
     },
     "ma_tu_chi_nam": {
