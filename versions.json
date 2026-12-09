@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1500",
+      "version": "4.6.3-tm4-1600",
       "ngay": "2026-12-09",
-      "ghiChu": "Roll nhân vật: mục \"Chọn nhanh theo đường tu\" tự điền hệ linh căn và thể chất hợp với phái (tùy chọn kèm tông khởi đầu cùng phái), vẫn chỉnh tay được.",
+      "ghiChu": "Roll nhân vật: mục \"Chọn nhanh theo đường tu\" tự điền hệ linh căn và thể chất hợp với phái (tùy chọn kèm tông khởi đầu cùng phái). Gồm các sửa lỗi của tm4-1545.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1500.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1500",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1600.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1600",
       "files": {
-        "main.js": "e91a68255e23c8deeb0afec46200cf549bc734fdfbb9219dbac9ac48d3a1d935",
-        "mod.yaml": "29a4e3273d357762607c8d4f8cf4b6867f43a8bb2697fb55d5dbe14fb273fb73"
+        "main.js": "46f7040a3d371839a30a56ae10f40625b6b0a83bf1506e30246a48d1c80f07f4",
+        "mod.yaml": "5e414e62729689a8201634d63380184d0aa8950d09026982439fe99dcf7e8641"
       }
     },
     "ma_tu_chi_nam": {
