@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1545",
+      "version": "4.6.3-tm4-1600",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa 7 lỗi rà soát (giữ món build mọi bộ, không tự bỏ chạy việc tông ma, không nộp nhầm ở Tàng Kinh Các, trấn thủ/bế quan theo hạn việc, tông giao không chọn lựa chọn tốn đồ, không gắn build có đồ ma ở tông chính); Tông giao được vượt độ khó mặc định tắt; nút Đặt lại mọi cài đặt (Giao diện).",
+      "ghiChu": "Roll nhân vật: mục \"Chọn nhanh theo đường tu\" tự điền hệ linh căn và thể chất hợp với phái (tùy chọn kèm tông khởi đầu cùng phái). Gồm các sửa lỗi của tm4-1545.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1545.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1545",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1600.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1600",
       "files": {
-        "main.js": "8a8f4ceb64ac573ba92bcfb1a6cdd214aa5a43edd101c2c375a72b8c661b1a4c",
-        "mod.yaml": "09cb4b30011117dafd76b8a15a93fdf95ea327e2ab3302f227a417d6c132f2a0"
+        "main.js": "46f7040a3d371839a30a56ae10f40625b6b0a83bf1506e30246a48d1c80f07f4",
+        "mod.yaml": "5e414e62729689a8201634d63380184d0aa8950d09026982439fe99dcf7e8641"
       }
     },
     "ma_tu_chi_nam": {
