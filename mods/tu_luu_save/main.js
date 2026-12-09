@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.2';
+    const BAN = '0.1.3';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -44,6 +44,10 @@
     const layData = (id) => tx(['data'], 'readonly', (t) => yc(t.objectStore('data').get(id)));
     const xoaBan = (ids) => tx(['meta', 'data'], 'readwrite', (t) => {
       for (const id of ids) { t.objectStore('meta').delete(id); t.objectStore('data').delete(id); }
+    });
+    const datGhim = (id, v) => tx(['meta'], 'readwrite', async (t) => {
+      const st = t.objectStore('meta'); const m = await yc(st.get(id));
+      if (m) { if (v) m.ghim = true; else delete m.ghim; st.put(m); }
     });
 
     // ---------- tiện ích ----------
@@ -100,9 +104,9 @@
       } finally { dangGhi = false; }
     }
 
-    // Chỉ xoay vòng bản tự động; bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
+    // Chỉ xoay vòng bản tự động chưa ghim; bản ghim, bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
     async function xoayVong() {
-      const ds = (await dsBan()).filter((m) => m.loai === 'tu');
+      const ds = (await dsBan()).filter((m) => m.loai === 'tu' && !m.ghim);
       const giu = Math.max(1, Number(CFG.giu) || 1);
       if (ds.length > giu) await xoaBan(ds.slice(giu).map((m) => m.id));
     }
@@ -184,7 +188,7 @@
             options: CHU_KY.map((n) => ({ value: String(n), label: n + ' năm' })), value: String(CFG.chuKy),
             onChange: (v) => { CFG.chuKy = Number(v); luuCfg(); for (const k in MOC) delete MOC[k]; ghiJ(KMOC, MOC); xet(); },
           })));
-          hop.append(hang(chu('Giữ bản tự động gần nhất'), kit.input({
+          hop.append(hang(chu('Giữ bản tự động gần nhất (không tính bản ghim)'), kit.input({
             type: 'number', value: CFG.giu, min: 1, max: 200,
             onChange: (v) => { const n = Math.max(1, Math.min(200, Math.floor(Number(v) || 1))); CFG.giu = n; luuCfg(); },
             onEnter: () => xoayVong().then(ve),
@@ -215,7 +219,7 @@
           const NHAN = { tu: 'tự động', tay: 'bấm tay', truoc: 'trước khôi phục' };
           const seedNay = r?.seed;
           for (const m of ds) {
-            const tt1 = `Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${m.ten ? ' · ' + m.ten : ''}`;
+            const tt1 = `${m.ghim ? '📌 ' : ''}Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${m.ten ? ' · ' + m.ten : ''}`;
             const tt2 = `${NHAN[m.loai] || m.loai} · ${gio(m.luc)} · ${kb(m.size)}${m.seed !== seedNay ? ' · kiếp khác' : ''}`;
             const k = document.createElement('div');
             k.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:4px 0';
@@ -223,8 +227,11 @@
             k.append(hang(
               kit.button({ text: 'Tải về', kind: 'nho', onClick: async () => { const t = await layData(m.id); if (t) taiTep(m, t); else toast('Bản này mất dữ liệu'); } }),
               kit.button({ text: 'Khôi phục', kind: 'nho', onClick: () => khoiPhuc(m) }),
+              kit.button({ text: m.ghim ? 'Bỏ ghim' : '📌 Ghim', kind: 'nho', tip: 'Bản ghim không bị xóa khi xoay vòng và không tính vào số bản giữ', onClick: async () => {
+                await datGhim(m.id, !m.ghim); ve();
+              } }),
               kit.button({ text: 'Xóa', kind: 'nho', onClick: async () => {
-                if (await tt.ui.confirm({ title: 'Xóa bản lưu', text: `Xóa bản kiếp ${m.kiep} năm ${m.nam}?`, ok: 'Xóa' })) { await xoaBan([m.id]); ve(); }
+                if (await tt.ui.confirm({ title: 'Xóa bản lưu', text: `Xóa bản kiếp ${m.kiep} năm ${m.nam}${m.ghim ? ' (đang ghim)' : ''}?`, ok: 'Xóa' })) { await xoaBan([m.id]); ve(); }
               } }),
             ));
             hop.append(k);
@@ -406,5 +413,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.2", "Tự Lưu Save");
+})("tu_luu_save", "0.1.3", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

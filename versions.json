@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "ngay": "2026-12-09",
-      "ghiChu": "Khôi phục không còn tự lưu bản hiện tại trước khi nạp (muốn giữ thì bấm Lưu ngay).",
+      "ghiChu": "Thêm nút 📌 Ghim: bản ghim không bị xóa khi xoay vòng và không tính vào số bản giữ.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.2.zip",
-      "tag": "tu_luu_save-v0.1.2",
+      "release": "Tu-Luu-Save-0.1.3.zip",
+      "tag": "tu_luu_save-v0.1.3",
       "files": {
-        "main.js": "2c8910076d9c54e32a257cf037117745cf6b6d6353c83aeca7e6b36676a2797c",
-        "mod.yaml": "c4b5da0643bf015b18449f0018c069b1edee1eab38cd85bb6ccc3da3412b2184"
+        "main.js": "7f6cfb205f470858773dc40dc1f5f83c9b806423db95beee6048bbaf05e5b5a6",
+        "mod.yaml": "7c95efbd48bc02380f168c3622d41cfd3c230ea28a853d6179b8137ff82be1b2"
       }
     }
   }
