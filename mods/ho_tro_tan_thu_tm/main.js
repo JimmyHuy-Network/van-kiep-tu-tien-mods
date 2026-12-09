@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1430';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1435';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -2887,7 +2887,7 @@
     if (CFG.kmMau !== false) for (const M of safe(() => mauMoiBo(ctxNow()), []) || []) for (const x of M.ds) if (x.gd === M.gd && !m.has(x.id)) m.set(x.id, '📘 build mẫu ' + M.ten + ' · bộ ' + (M.bo + 1));
     return m; }
   function bvCss() { if (document.getElementById('htt-bv-css')) return; const st = document.createElement('style'); st.id = 'htt-bv-css';
-    st.textContent = '[data-htt-build]{box-shadow:inset 0 0 0 3px #b83280 !important}[data-htt-build-rel]{position:relative}[data-htt-build]::before{content:"📌";position:absolute;bottom:1px;left:1px;font-size:10px;line-height:13px;padding:0 2px;border-radius:3px;background:#b83280;color:#fff;z-index:6;pointer-events:none}[data-htt-build][data-htt-mua]{box-shadow:inset 0 0 0 3px #1e8e3e,0 0 0 2px #b83280 !important}';
+    st.textContent = '[data-htt-build]{box-shadow:inset 0 0 0 3px #b83280 !important}[data-htt-build-rel]{position:relative}[data-htt-build]:not([data-htt-mua])::before{content:"📌";position:absolute;bottom:1px;left:1px;font-size:10px;line-height:13px;padding:0 2px;border-radius:3px;background:#b83280;color:#fff;z-index:6;pointer-events:none}[data-htt-build][data-htt-mua]{box-shadow:inset 0 0 0 3px #1e8e3e,0 0 0 2px #b83280 !important}';
     document.head.append(st); }
   function bvQuet() { const cu = document.querySelectorAll('[data-htt-build]'); if (CFG.vienBuild === false) { for (const o of cu) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } return; }
     const ids = bvIds(); const thay = new Set();
@@ -5999,5 +5999,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1430", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1435", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
