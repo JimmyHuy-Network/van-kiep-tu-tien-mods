@@ -74,22 +74,23 @@ VA = [
 
     # — Tự Tông Vụ (them/10-tu-tong.js): móc vào bộ máy Tự săn —
     ('tông vụ: dừng hẳn khi hết việc / cần người quyết', "!['thoMin', 'toiDa', 'dungLT'].includes(key);",
-     "!['thoMin', 'toiDa', 'dungLT', 'tmHet', 'tmHan', 'tmKet', 'tmKhong', 'tmTat'].includes(key);", 1),
+     "!['thoMin', 'toiDa', 'dungLT', 'tmHet', 'tmHan', 'tmKet', 'tmKhong', 'tmTat', 'cdHet', 'cdBc'].includes(key);", 1),
     # 4.13: thẻ báo dừng gộp (san|dung, đếm ×n); chỉ đổi chữ "Tự săn" thành tên chế độ đang chạy.
     ('tông vụ: tên chế độ khi báo dừng', "if (!quiet) { { const LN = notiList();",
-     "if (!quiet) { const tenCd = AUTO.mode === 'tong' ? 'Tự tông vụ' : 'Tự săn'; { const LN = notiList();", 1),
+     "if (!quiet) { const tenCd = AUTO.mode === 'tong' ? 'Tự tông vụ' : AUTO.mode === 'cd' ? 'Tự cơ duyên' : 'Tự săn'; { const LN = notiList();", 1),
     ('tông vụ: tên chế độ trong thẻ dừng', "notify('san', 'san|dung', 'Tự săn đã dừng' + (nd > 1", "notify('san', 'san|dung', tenCd + ' đã dừng' + (nd > 1", 1),
     ('tông vụ: tên chế độ trong toast dừng', "toast('Tự săn dừng: ' + AUTO.why); } safe(autoSync);", "toast(tenCd + ' dừng: ' + AUTO.why); } safe(autoSync);", 1),
     ('tông vụ: autoStart nhận chế độ', "function autoStart(tiep) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false;\nif (!CFG.sanDang) { CFG.sanDang = 1; saveCfg(); }",
      "function autoStart(tiep, mode) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false;\n"
-     "if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : 'san';\n"
-     "if (AUTO.mode === 'tong' && !tiep) tongReset(r);\n"
-     "{ const dang = AUTO.mode === 'tong' ? 2 : 1; if (CFG.sanDang !== dang) { CFG.sanDang = dang; saveCfg(); } }", 1),
+     "if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : CFG.sanDang === 3 ? 'cd' : 'san';\n"
+     "if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && !tiep) tongReset(r);\n"
+     "if (AUTO.mode === 'cd' && !tiep) cdReset();\n"
+     "{ const dang = AUTO.mode === 'tong' ? 2 : AUTO.mode === 'cd' ? 3 : 1; if (CFG.sanDang !== dang) { CFG.sanDang = dang; saveCfg(); } }", 1),
     ('tông vụ: nhật ký bắt đầu', "AUTO.vayOk = !!r.tran?.req?.siegeLock; alog('▶ Bắt đầu săn. Được đánh: ' + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => MUC_TEN[k]).join(', ') + '.');",
-     "AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.');", 1),
+     "AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : AUTO.mode === 'cd' ? '▶ Bắt đầu đi cơ duyên. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.');", 1),
     # trận sinh ra từ lựa chọn may rủi mod vừa chọn (trong việc tông): game dự đoán thắng thì đánh luôn, trừ khi thua là tử trận
     ('tông vụ: trận từ lựa chọn may rủi', "if (!d.thang) { for (const i of yen(() => (r.tran.dich || []).flatMap((x) => [x.id, x.ma, x.goc, x.enemyId].filter(Boolean)), []) || []) AUTO.skipEnemy[i] = 1; alog(",
-     "if (AUTO.mode === 'tong' && CFG.tm.mayDanh && AUTO.mayTran && d.thang && ((Number(r.nam) || 0) - (AUTO.mayTran.nam || 0)) < 0.25) { const MT = AUTO.mayTran;\n"
+     "if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && CFG.tm.mayDanh && AUTO.mayTran && d.thang && ((Number(r.nam) || 0) - (AUTO.mayTran.nam || 0)) < 0.25) { const MT = AUTO.mayTran;\n"
      "if (!MT.xet) { MT.xet = true; const B = C('balance/combat'); const tuInj = Number(B.DEATH_INJURY_FROM ?? 2); const thg = Number(nv.thuongThe) || 0;\n"
      "const rl = yen(() => (r.tran.dich || []).filter((x) => !x.daNga && !x.chet).map((x) => Number(x.canhGioi) || 0), []) || [];\n"
      "const gap = safe(() => C('combat/result').deathByRealmGap(nv.canhGioi, rl), false);\n"
@@ -104,7 +105,8 @@ VA = [
     ('tông vụ: quên trận may rủi khi xong sự kiện', "AUTO.daDem = false; g.closeEncounter(); AUTO.hunting = false; AUTO.ht = null;",
      "AUTO.daDem = false; g.closeEncounter(); AUTO.hunting = false; AUTO.ht = null; AUTO.mayTran = null;", 1),
     ('tông vụ: sự kiện của việc tông', "const ch = ch0.filter((c) => !bad.includes(c));\n",
-     "const ch = ch0.filter((c) => !bad.includes(c));\nif (AUTO.mode === 'tong') { const w = tongEncounter(v, ch, r, g); if (w !== undefined) return w; }\n", 1),
+     "const ch = ch0.filter((c) => !bad.includes(c));\nif (AUTO.mode === 'tong') { const w = tongEncounter(v, ch, r, g); if (w !== undefined) return w; }\n"
+     "if (AUTO.mode === 'cd') { const w = cdEncounter(v, ch, r, g); if (w !== undefined) return w; }\n", 1),
     # Truy đuổi: con game vừa báo thua thì không quay lại đánh (trước: bỏ chạy → bị đuổi → quay lại đánh đúng con đó);
     # tông vụ đang ở trong sơn môn thì làm tiếp việc trong tông.
     ('tông vụ: truy đuổi', "if (r.truyDuoi && typeof g.turnOnPursuer === 'function' && !yen(() => g.turnBackBlock(), 'x') && AUTO.danhTra !== r.nam) { AUTO.danhTra = r.nam; AUTO.danhTraT = Date.now(); alog('↩ Bị ' + (yen(() => r.truyDuoi.ten || r.truyDuoi.enemyId) || 'kẻ lạ') + ' đuổi: quay lại đánh trả.'); g.turnOnPursuer(); return 500; }\nif (r.truyDuoi) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).');",
@@ -115,9 +117,9 @@ VA = [
      "if (r.truyDuoi && !trongTong && !tdThua(r.truyDuoi) && typeof g.turnOnPursuer === 'function' && !yen(() => g.turnBackBlock(), 'x') && AUTO.danhTra !== r.nam) { AUTO.danhTra = r.nam; AUTO.danhTraT = Date.now(); alog('↩ Bị ' + tdTen(r.truyDuoi) + ' đuổi: quay lại đánh trả.'); g.turnOnPursuer(); return 500; }\n"
      "if (r.truyDuoi && !trongTong) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).' + (AUTO.mode === 'tong' ? ' Tông vụ chỉ làm tiếp khi đang ở trong sơn môn.' : ''));\n"
      "if (trongTong && AUTO.tdTong !== Math.floor(r.nam * 4)) { AUTO.tdTong = Math.floor(r.nam * 4); alog('🏃 Đang bị truy đuổi nhưng ở trong sơn môn: làm tiếp việc trong tông, không đi nơi khác.'); }", 1),
-    ('tông vụ: không đi bán giữa chừng', "if (CFG.san.banTiem && !BAN.on && (AUTO.baoTui", "if (AUTO.mode !== 'tong' && CFG.san.banTiem && !BAN.on && (AUTO.baoTui", 1),
+    ('tông vụ: không đi bán giữa chừng', "if (CFG.san.banTiem && !BAN.on && (AUTO.baoTui", "if (AUTO.mode === 'san' && CFG.san.banTiem && !BAN.on && (AUTO.baoTui", 1),
     ('tông vụ: không săn, không tính số lần săn', "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\n",
-     "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\nif (AUTO.mode === 'tong') return tongStep(r, nv, g);\n", 1),
+     "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\nif (AUTO.mode === 'tong') return tongStep(r, nv, g);\nif (AUTO.mode === 'cd') return cdStep(r, nv, g);\n", 1),
     ('tông vụ: bế quan trấn thủ', "if (r.active) {\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');",
      "if (r.active) {\nif (AUTO.mode === 'tong' && r.active.waiting && r.active.waiting.kind === 'be_quan') { const w = tmBeQuan(r, g); if (w !== undefined) return w; }\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');", 1),
     ('tông vụ: chờ bạn mà còn truy đuổi', "if (r.active || r.tran || r.bienCo || r.truyDuoi || r.realmTrip) return; AUTO.choTay = false; autoStart(true);",
@@ -137,8 +139,8 @@ VA = [
      "if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }\n"
      "const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') { safe(() => g.nhapDinh(null)); return false; } return true; }, false);", 1),
     # Tab Tự động → Tự Săn chỉ hiện các mục có key trong danh sách parts (section() lúc này chỉ ghi lại, không vẽ). 6.0.0 quên bước này nên 2 mục không hiện.
-    ('tông vụ: thêm mục vào tab Tự Săn', "parts: [['td', ['td_san', 'td_cd']], ['nk', ['td_nk'], '_gap']]", "parts: [['td', ['td_san', 'td_tm', 'td_dan', 'td_cd']], ['nk', ['td_nk'], '_gap']]", 1),
-    ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
+    ('tông vụ: thêm mục vào tab Tự Săn', "parts: [['td', ['td_san', 'td_cd']], ['nk', ['td_nk'], '_gap']]", "parts: [['td', ['td_san', 'td_tm', 'td_cdh', 'td_dan', 'td_cd']], ['nk', ['td_nk'], '_gap']]", 1),
+    ('tông vụ: mục trong tab Tự động', "}, true));\na.append(section('td_cd', '🛠 Nâng cao'", "}, true));\nhuyTongMuc(a, ctx, again);\nhuyCdMuc(a, ctx, again);\nhuyDanMuc(a, ctx);\na.append(section('td_cd', '🛠 Nâng cao'", 1),
 
     # (6.0.2 có 2 vá chống nhân nút Bán nhanh; từ gốc 4.13 Mèo đã tự gỡ nút/khung thừa trong ganNutBan nên bỏ.)
 
@@ -153,6 +155,30 @@ VA = [
     # — 🛒 Món nên kiếm (them/30-mon-nen-kiem.js): mục dưới nút Tự xếp, dùng chính hàm điểm của Tự xếp —
     ('món nên kiếm: móc vào Kinh mạch', "a.append(runBtn, say, tom, tuyChon);\n",
      "a.append(runBtn, say, tom, tuyChon);\nsafe(() => huyMonNenKiem(a, ctx, { K, ct, nv, mt, MT, diem, tinh, cs, DV, moc, ban, tranh: cheNghich === 'tranh' }));\n", 1),
+
+    # — Luân hồi nâng cao (them/50-luan-hoi.js): roll thêm tu vi/năm tối thiểu, tông môn khởi đầu; Thử tối đa 0 = không giới hạn —
+    ('luân hồi: điều kiện thêm', "if (R0.tc.length && !R0.tc.includes(nv.theChat)) return false; return true; };",
+     "if (R0.tc.length && !R0.tc.includes(nv.theChat)) return false;\n"
+     "if (!rrTmMatch(nv.__tm || nv.tm)) return false; if (Number(R0.tuMin) > 0) { const tv = rrTv(nv); if (tv === null || tv < Number(R0.tuMin) - 1e-9) return false; } return true; };", 1),
+    ('luân hồi: mô tả có tu vi/năm, tông', "return (d?.ten || nv.linhCan?.pham || '?') + ' (' + (nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + ') · ' + (tc?.ten || nv.theChat || '?'); };",
+     "const td = rrTd(nv); return (d?.ten || nv.linhCan?.pham || '?') + ' (' + (nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + ') · ' + (tc?.ten || nv.theChat || '?')"
+     " + (() => { const t = nv.__tvn || nv.tvn; return t && t.v !== null ? ' · tu luyện ' + num(t.v, 1) + ' tu vi/năm' : (td !== null ? ' · tốc độ ×' + num(td, 2) : ''); })()"
+     " + (() => { const t = nv.__tm || nv.tm; return t ? (t.co ? ' · 🏯 ' + (t.ten || 'có tông') + (t.ma === true ? ' (ma)' : t.ma === false ? ' (chính)' : '') : ' · không tông') : ''; })(); };", 1),
+    ('luân hồi: kiếp thử ghi tông, tu vi/năm', "const run = safe(() => kr.createRun(TT.game.env, structuredClone(TT.state().meta), { ...opts0, seed }), null); return run ?",
+     "const run = safe(() => kr.createRun(TT.game.env, structuredClone(TT.state().meta), { ...opts0, seed }), null); if (run) safe(() => { run.nhanVat.__tm = rrTm(run); run.nhanVat.__tvn = rrTvn(run); }); return run ?", 1),
+    ('luân hồi: thử tối đa 0 = không giới hạn', "const max = Math.max(1, Math.min(5000, Number(CFG.reroll.toiDa) || 200));",
+     "const n0 = Number(CFG.reroll.toiDa); const max = n0 === 0 ? Infinity : Math.max(1, Math.floor(n0) || 200);", 1),
+    ('luân hồi: ô thử tối đa nhận 0', "soO(() => R0.toiDa, (v) => { R0.toiDa = v; }, 1, 5000)", "soO(() => R0.toiDa, (v) => { R0.toiDa = v; }, 0, 1000000)", 1),
+    ('luân hồi: chữ thử tối đa', "'Thử đủ số lần này mà chưa đạt thì dừng để bạn nới yêu cầu.'", "'Thử đủ số lần này mà chưa đạt thì dừng để bạn nới yêu cầu. 0 = không giới hạn: thử đến khi đạt hoặc bạn bấm dừng.'", 1),
+    ('luân hồi: nới cả điều kiện thêm', "if (R0.he.length) { R0.he = []; saveCfg(); return 'bỏ yêu cầu hệ'; }\nreturn ''; };",
+     "if (R0.he.length) { R0.he = []; saveCfg(); return 'bỏ yêu cầu hệ'; }\nreturn huyRrNoi(); };", 1),
+    ('luân hồi: mẫu ước tính có tông, tu vi/năm', "if (x) list.push({ linhCan: x.nv.linhCan, theChat: x.nv.theChat });",
+     "if (x) list.push({ linhCan: x.nv.linhCan, theChat: x.nv.theChat, td: rrTd(x.nv), tvn: x.nv.__tvn, tm: x.nv.__tm });", 1),
+    ('luân hồi: mục thêm sau Thể chất', "const est = btn(RR.mauBusy ? '⏳ Đang ước tính… '",
+     "safe(() => huyRrMuc(b, ctx, R0, ML, pc, togg, rate, again));\nconst est = btn(RR.mauBusy ? '⏳ Đang ước tính… '", 1),
+    # 5.0.3 tm4-1645: xuất thân không có mục mua (mở sẵn) thì mk.get(...) là undefined → ném lỗi ×38 vào nhật ký lỗi mỗi lần vẽ.
+    ('luân hồi: xuất thân mở sẵn không ném lỗi', "const gia = safe(() => mk.get(muaK).nac[0].gia, null);",
+     "const q0 = mk && mk.get ? mk.get(muaK) : null; const gia = q0 && q0.nac && q0.nac[0] ? q0.nac[0].gia : null;", 1),
 
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
