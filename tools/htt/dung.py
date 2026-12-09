@@ -214,6 +214,19 @@ VA = [
     # — chỗ cắm phần thêm của Huy —
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
+    # 7.0.0 (test 2026-12-09): game.duKienTran có kết quả "địch tháo chạy" (thang = false, ketQua.enemyFled) = không thua:
+    # game cho tốc chiến, tốc chiến buông tha và nhặt nửa chiến lợi phẩm. Bản gốc coi là thua → bỏ chạy / dừng nhầm.
+    ('trận: địch tháo chạy không phải thua', "if (!d.thang) { for (const i of yen(",
+     "if (!d.thang && !(d.ketQua && d.ketQua.enemyFled)) { for (const i of yen(", 1),
+    ('trận: lời tốc chiến khi địch tháo chạy', "alog('⚔ Tốc chiến (game dự đoán thắng).'); g.tocChienTran(); return;",
+     "alog(d.thang ? '⚔ Tốc chiến (game dự đoán thắng).' : '⚔ Tốc chiến (game dự đoán địch tháo chạy sau ' + (d.nHiep || '?') + ' hiệp: buông tha, nhặt nửa chiến lợi phẩm).'); g.tocChienTran(); return;", 1),
+    # 7.0.0 (Huy: mod tự quyết): biến cố giữa đường ở Tự tông vụ / Tự cơ duyên mà không có lối rút sạch → tmAnToan chọn lựa chọn
+    # không hại (kể cả lựa chọn may rủi mà thất bại không hại, vd "Độn thổ mà đi"), ghi lý do.
+    ('biến cố: tự chọn an toàn', "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');",
+     "if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && CFG.tm.tuQuyet !== false) { const a = safe(() => tmAnToan(v, ch, true), null); const lk = 'bc|' + v.id + '|' + (a ? a.c.index : '');"
+     " AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + ' → tự chọn \"' + clean(a.c.text) + '\" (' + a.why.replace('rút lui (bỏ việc này)', 'rút lui') + ').'); g.choose(a.c.index); return 600; }"
+     " alog('✋ Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + '.'); }\n"
+     "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');", 1),
 ]
 
 
