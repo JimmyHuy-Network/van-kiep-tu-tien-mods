@@ -150,6 +150,13 @@ VA = [
      "if (giu) { if (sau(giu) !== t) { const k = giu.nextElementSibling && giu.nextElementSibling.classList.contains('htt-ban-khung') ? giu.nextElementSibling : null; t.parentNode.insertBefore(giu, t); if (k) t.parentNode.insertBefore(k, t); } BAN_NUT = giu; return; } }\n", 1),
     ('đánh dấu nút Bán nhanh của bản Huy', "b.type = 'button'; b.className = 'nut-phu htt-ban-tui';", "b.type = 'button'; b.className = 'nut-phu htt-ban-tui'; b.dataset.httHuy = '1';", 1),
 
+    # Khung "Bán nhanh (mod)" nằm trong Túi đồ của game, ngoài vùng có CSS .htt-ii của mod → svg biểu tượng (inkify) không có cỡ,
+    # phình theo bề rộng (238px), làm khung trống lớn và nút Bán/Xem lọc/Đóng lệch, đè nhau (Huy báo, đo trong game 2026-12-09).
+    ('khung Bán nhanh: cỡ biểu tượng', "safe(() => inkify(k)); b.parentNode.insertBefore(k, b.nextSibling); }",
+     "safe(() => inkify(k)); for (const s of k.querySelectorAll('svg')) { s.setAttribute('width', '1.15em'); s.setAttribute('height', '1.15em'); s.style.cssText = 'width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block'; }\n"
+     "for (const r of k.children) if (r.style.display === 'flex') { r.style.flexWrap = 'wrap'; r.style.alignItems = 'center'; for (const x of r.children) x.style.cssText += ';width:auto;height:auto;min-height:30px;flex:none;white-space:nowrap'; }\n"
+     "b.parentNode.insertBefore(k, b.nextSibling); }", 1),
+
     # — 🛒 Món nên kiếm (them/30-mon-nen-kiem.js): mục dưới nút Tự xếp, dùng chính hàm điểm của Tự xếp —
     ('món nên kiếm: móc vào Kinh mạch', "a.append(runBtn, say, tom, tuyChon);\n",
      "a.append(runBtn, say, tom, tuyChon);\nsafe(() => huyMonNenKiem(a, ctx, { K, ct, nv, mt, MT, diem, tinh, cs, DV, moc, ban, tranh: cheNghich === 'tranh' }));\n", 1),
