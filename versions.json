@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1435",
+      "version": "4.6.3-tm4-1545",
       "ngay": "2026-12-09",
-      "ghiChu": "Build mẫu theo mục tiêu tu (Chiến đấu / Bế quan / Đột phá) và theo từng bộ kinh mạch. Món trong build có viền tím hồng 📌 (cả trên kệ Tàng Kinh Các / tiệm) và được tự khóa. Build tà tính ma niệm nạp / đốt của món.",
+      "ghiChu": "Sửa 7 lỗi rà soát (giữ món build mọi bộ, không tự bỏ chạy việc tông ma, không nộp nhầm ở Tàng Kinh Các, trấn thủ/bế quan theo hạn việc, tông giao không chọn lựa chọn tốn đồ, không gắn build có đồ ma ở tông chính); Tông giao được vượt độ khó mặc định tắt; nút Đặt lại mọi cài đặt (Giao diện).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1435.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1435",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1545.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1545",
       "files": {
-        "main.js": "4610e41cf3e067558b03aefce89dd5267500b84f2a494c5670bb791f84bfa49e",
-        "mod.yaml": "6009be12ec05a78665bcb1e12de0be49cfa0eee20fea0f3b05240fca245de0f6"
+        "main.js": "8a8f4ceb64ac573ba92bcfb1a6cdd214aa5a43edd101c2c375a72b8c661b1a4c",
+        "mod.yaml": "09cb4b30011117dafd76b8a15a93fdf95ea327e2ab3302f227a417d6c132f2a0"
       }
     },
     "ma_tu_chi_nam": {
