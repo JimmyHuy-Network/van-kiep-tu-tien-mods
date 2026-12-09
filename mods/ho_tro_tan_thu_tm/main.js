@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1600';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1615';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -1715,7 +1715,8 @@
       alog('🧘 Bế quan ngắn lại còn ' + yrs(H.y) + ' cho kịp hạn ' + H.ten + '.'); y = H.y; } }   /* tm4-1315 (Huy) */
     let yy = Math.min(y, Number(cb.namToiDa) || y);
     { const moc = (Array.isArray(cb.moc) ? cb.moc : []).map(Number).filter((x) => x > 0).sort((a, b) => a - b); if (moc.length && !moc.some((x) => Math.abs(x - yy) < 1e-6)) {   /* rà soát 2026-12-09: nhapDinh nhận số năm trong cb.moc → lấy mốc lớn nhất không vượt số năm cần / hạn */
-      const m0 = moc.filter((x) => x <= yy + 1e-6).pop(); if (m0 === undefined) { alog('🧘 Không bế quan (' + why + '): mốc ngắn nhất game cho (' + yrs(moc[0]) + ') dài hơn ' + yrs(yy) + ' được phép.'); return false; } yy = m0; } }
+      let m0 = moc.filter((x) => x <= yy + 1e-6).pop(); if (m0 === undefined) { const H2 = safe(bqHan, null); const m2 = moc.find((x) => x >= yy - 1e-6); if (m2 !== undefined && m2 <= (Number(cb.namToiDa) || Infinity) && (!H2 || m2 <= H2.y) && !(max && max - nv.tuoi - m2 < Math.max(Number(CFG.san.thoMin) || 0, 1))) m0 = m2; }   /* rà soát 2: dưỡng thương ngắn hơn mốc nhỏ nhất thì bế quan mốc nhỏ nhất nếu vẫn kịp hạn và đủ thọ */
+      if (m0 === undefined) { alog('🧘 Không bế quan (' + why + '): mốc ngắn nhất game cho (' + yrs(moc[0]) + ') dài hơn ' + yrs(yy) + ' được phép.'); return false; } yy = m0; } }
     if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }
     const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') { safe(() => g.nhapDinh(null)); return false; } return true; }, false);   /* rà soát 2026-12-09: game không nhận thì không báo đã bế quan */
     if (!ok) { safe(() => { const a = runNow().active; if (a && (a.id === 'ev.be_quan' || a.waiting?.kind === 'be_quan')) g.closeEncounter(); }); return false; }
@@ -2915,7 +2916,8 @@
     let KM = CFG.khoaMod; if (!KM || KM.seed !== sk) { KM = CFG.khoaMod = { seed: sk, ids: [], bo: [] }; saveCfg(); } let doi = false;
     const dangKhoa = new Set(nv.lockedItems || []);
     /* Huy tự mở khóa món mod đã khóa → tôn trọng, không khóa lại */
-    for (const id of [...KM.ids]) if (!dangKhoa.has(id)) { KM.ids = KM.ids.filter((x) => x !== id); if (!KM.bo.includes(id)) KM.bo.push(id); doi = true; }
+    const co0 = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
+    for (const id of [...KM.ids]) if (!dangKhoa.has(id)) { KM.ids = KM.ids.filter((x) => x !== id); if (co0(id) && !KM.bo.includes(id)) KM.bo.push(id); doi = true; }   /* rà soát 2: món đã rời túi (dùng / bán / giao) thì chỉ quên; mua lại vẫn tự khóa */
     const B = CFG.kmBuild; const bat = CFG.khoaBuild !== false;
     const trong = new Set(bat && B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []);
     if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
@@ -6054,5 +6056,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1600", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1615", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
