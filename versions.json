@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1615",
+      "version": "4.6.3-tm4-1630",
       "ngay": "2026-12-09",
-      "ghiChu": "Rà soát lần 2: bế quan dưỡng thương ngắn hơn mốc game thì lấy mốc nhỏ nhất (nếu kịp hạn, đủ thọ); món mod khóa đã dùng/bán rồi mua lại vẫn tự khóa.",
+      "ghiChu": "Chọn nhanh theo đường tu: phái không có thể chất / hệ hợp riêng thì chọn loại mạnh chung (tu nhanh, bền) thay vì bỏ trống; hiện tỉ lệ gốc ra thể chất đã chọn.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1615.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1615",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1630.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1630",
       "files": {
-        "main.js": "8eb97aa10318cf7991fb57a0242ae5adfadee659cd2e982cbfce50c49fce4562",
-        "mod.yaml": "55f7b16ea46a2fdf1598dbe444d044bd15934e8f926cda0da9662c860b774934"
+        "main.js": "1c33ea0668c5cd8e6ab849afe09dafc47b28a67a690de1ced5e5830e509e2133",
+        "mod.yaml": "d5b0ba3a3b779efd3edde2b221381125680fcb5c0a85f5ef4a618183fb0e5378"
       }
     },
     "ma_tu_chi_nam": {
