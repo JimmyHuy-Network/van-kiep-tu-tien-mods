@@ -41,3 +41,10 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 - Thêm mod mới: tạo `mods/<id>/` (id trùng tên thư mục), thêm tùy chọn `kiem_ban_moi` vào `mod.yaml` (chép từ mod khác), khai trong `tools/mods.json`, rồi chạy tool.
 - Không đưa lên repo: tệp save `.vkt`, mã game (`index-*.js`), dữ liệu wiki thô, ảnh chụp màn hình có thông tin cá nhân. `.gitignore` đã chặn sẵn các tệp thường gặp.
 - Workflow lỗi bước "Kiểm" nghĩa là quên chạy tool sau khi sửa: chạy lại bước 3 rồi đẩy tiếp.
+
+## Build mẫu (không cần ra bản mod)
+
+Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mau.json` từ nhánh main mỗi 6 giờ, hoặc khi bấm "Tải lại build mẫu từ repo" ở mục Kinh mạch → Build mẫu. Sửa tệp này rồi đẩy lên main là người chơi nhận được, không cần tăng số bản mod. Tệp sai định dạng thì mod bỏ qua và dùng bản đã lưu hoặc bản nhúng.
+
+- Sinh lại từ wiki: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mau.json`
+- Định dạng: `{"schema":1,"ngay":"YYYY-MM-DD","mau":{"<phái>":{"1".."5":[["item.x","tl|atk|def|bo:<tên bộ>"],...]}},"src":{"item.x":"nguồn"}}`
