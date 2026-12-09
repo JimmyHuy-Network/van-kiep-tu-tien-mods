@@ -231,6 +231,12 @@ VA = [
     # chỉ dùng phân tích kết quả ẩn (chonHeLo) khi Hé lộ bật.
     ('biến cố: chonHeLo chỉ khi Hé lộ bật', "{ const k = chonHeLo(v, ch); if (k) {",
      "{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') && !CFG.heLo ? null : chonHeLo(v, ch); if (k) {", 1),
+    # 7.0.0 (test 2026-12-09): nạp save cũ rồi F5 thì mod tự chạy tiếp Tự tông vụ → bỏ chạy tiếp nếu save khác lúc mod chạy (them/80-nap-save.js).
+    ('chạy tiếp sau F5: bỏ nếu đã nạp save', "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } autoStart(true);",
+     "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } if (safe(() => huyNapSave(r), false)) return; autoStart(true);", 1),
+    # cùng lỗi: vòng 3s "chờ tay xong thì chạy tiếp" cũng bỏ nếu save đã đổi
+    ('chờ tay: bỏ nếu đã nạp save', "AUTO.choTay = false; autoStart(true); }), 3000);",
+     "AUTO.choTay = false; if (safe(() => huyNapSave(r), false)) return; autoStart(true); }), 3000);", 1),
 ]
 
 

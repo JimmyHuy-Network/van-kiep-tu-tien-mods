@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
       "version": "7.0.0",
       "ngay": "2026-12-09",
-      "ghiChu": "7.0.0: gốc Mèo 4.13.0 + Tự Tông Vụ, Tự cơ duyên, bảng đan, luân hồi (tu vi/năm, tông khởi đầu), đặt lại cài đặt, thống kê theo chế độ; lọc việc và chọn biến cố theo Hé lộ (tắt thì đi đường an toàn); sửa Bán nhanh ở Tàng Kinh Các",
+      "ghiChu": "7.0.0: gốc Mèo 4.13.0 + Tự Tông Vụ, Tự cơ duyên, bảng đan, luân hồi (tu vi/năm, tông khởi đầu), đặt lại cài đặt, thống kê theo chế độ; lọc việc và chọn biến cố theo Hé lộ (tắt thì đi đường an toàn); nạp save không tự chạy tiếp; sửa Bán nhanh ở Tàng Kinh Các",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-7.0.0.zip",
       "tag": "ho_tro_tan_thu_tm-v7.0.0",
       "files": {
-        "main.js": "8b7d81b507a653ac6659facde7acbc718b24ba26e3c3cb599e2d62a238433d7c",
+        "main.js": "f204136cbf8eaa0f066e7f399750fe82f77d446ad420854f9c721d27be025478",
         "mod.yaml": "413b1cc885e3db300bdf33dc19892ff100491249b39340323da5b3325baa2974"
       }
     },
