@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1200",
+      "version": "4.6.3-tm4-1215",
       "ngay": "2026-12-09",
-      "ghiChu": "Sắp xếp lại giao diện Kinh mạch và Túi đồ: nút Tự xếp lên đầu, tùy chọn gom theo việc (Cách xếp, Build mục tiêu, Build mẫu), công tắc viền gom một chỗ. Không đổi hành vi và cài đặt.",
+      "ghiChu": "Bộ kinh mạch: hiện đủ 3 bộ, nhận biết bộ đã mở / chưa mở, chọn trước hướng tu cho bộ chưa mở, nút mở khóa bằng linh thạch.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1200.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1200",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1215.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1215",
       "files": {
-        "main.js": "f2df7195fbe507e66c7b1c2c34dad1bc15bdd883694fc127e065b3144f4aae9a",
-        "mod.yaml": "a9018699a6ea7bb36bf07a03a17f73222012a54f8dc50a627752fb583d9ea501"
+        "main.js": "55a019ea394bc182ee8781e28f2781036b6ef592a84f94e6e9938035ab90de51",
+        "mod.yaml": "7ebefb455445773e43874e1ba1ec28010dab3b17fbe5c23c3756f49119c0667c"
       }
     },
     "ma_tu_chi_nam": {
