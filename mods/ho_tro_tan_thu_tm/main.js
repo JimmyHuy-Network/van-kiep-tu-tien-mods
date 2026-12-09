@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1615';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1630';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -2286,7 +2286,8 @@
     const ds = U ? Object.values(U).flat() : Object.values((BUILD_MAU.mau || {})[k] || {}).flat();
     for (const [id, vai] of ds) { if (vai !== 'tl' && vai !== 'atk' && !/^bo:/.test(vai)) continue; const hs = (IT[id] && IT[id][0]) || []; const hs2 = hs.filter((h) => h !== 'vo_sac'); if (!hs2.length) continue; for (const h of hs2) { dem[h] = (dem[h] || 0) + 1 / hs2.length; } n++; }
     const share = Object.fromEntries(Object.entries(dem).map(([h, v]) => [h, n ? v / n : 0]));
-    const heChon = Object.entries(share).filter(([h, s]) => s >= 0.25 && HE_TEN[h]).sort((a2, b2) => b2[1] - a2[1]).slice(0, 2).map(([h]) => h);
+    let heChon = Object.entries(share).filter(([h, s]) => s >= 0.25 && HE_TEN[h]).sort((a2, b2) => b2[1] - a2[1]).slice(0, 2).map(([h]) => h);
+    const heDp = !heChon.length; if (heDp) heChon = Object.entries(share).filter(([h]) => HE_TEN[h]).sort((a2, b2) => b2[1] - a2[1]).slice(0, 2).map(([h]) => h);   /* tm4-1630 (Huy: không bỏ trống): không hệ nào trội thì lấy 2 hệ nhiều nhất */
     const sc = safe(() => ctx.content.schools.get('school.' + k), null); const ta = sc ? sc.duong === 'ta' : ['ma', 'thi', 'quy', 'doc', 'hop_hoan'].includes(k);
     const goc = { loi: 'moc', phong: 'moc', bang: 'thuy', am: 'thuy' }; const sh = (h) => (share[h] || 0) + 0.5 * Object.entries(share).filter(([h2]) => h2 !== h && (goc[h2] || h2) === (goc[h] || h)).reduce((s, [, v]) => s + v, 0);
     const TC = [...ctx.content.theChat.values()].filter((x) => Number(x.ti_le) > 0); const diem = [];
@@ -2301,10 +2302,17 @@
       if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
       if (s >= 0.2) diem.push({ id: x.id, ten: x.ten, s, ly }); }
     diem.sort((a2, b2) => b2.s - a2.s);
+    /* tm4-1630 (Huy: không có thể chất hợp phái thì chọn cái mạnh nhất chung, đừng bỏ trống): chấm theo đặc tính dùng cho mọi đường tu:
+       tốc độ tu luyện ×1, hộ thể ×1, khí huyết ×0,3, kháng hiệu ứng ×0,3, trừ phản phệ tà công nếu là đường tà; lấy tối đa 3 thể chất điểm ≥ 0,1 (đạt khi ra một trong số đó). */
+    const tcDp = !diem.length; if (tcDp) { for (const x of TC) { const d = x.dac_tinh || {}; let s = (d.toc_do || 0) + (d.ho_the || 0) + 0.3 * (d.khi_huyet || 0) + 0.3 * (d.khang_hieu_ung || 0); const ly = [];
+        if (d.toc_do) ly.push('tu luyện ' + (d.toc_do > 0 ? '+' : '') + Math.round(d.toc_do * 100) + '%'); if (d.ho_the) ly.push('hộ thể +' + Math.round(d.ho_the * 100) + '%'); if (d.khi_huyet) ly.push('khí huyết ' + (d.khi_huyet > 0 ? '+' : '') + Math.round(d.khi_huyet * 100) + '%');
+        if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
+        if (s >= 0.1) diem.push({ id: x.id, ten: x.ten, s, ly }); }
+      diem.sort((a2, b2) => b2.s - a2.s); diem.splice(3); }
     R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id);
     if (kemTong) { R0.tmCo = 'co'; R0.tmPhai = RR_PHAI[k] ? [k] : []; R0.tmPhe = RR_PHAI[k] ? '' : (ta ? 'ma' : 'chinh'); R0.tmTen = []; }
     const ten = (sc && sc.ten) || (typeof MAU_TEN !== 'undefined' && MAU_TEN[k]) || k;
-    R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n };
+    R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
     saveCfg(); return R0.nhanh; }
   /* tm3 (Huy): số "Tu luyện … tu vi/năm" game hiện ở bảng Nhân vật = "Bế quan ở đây" (progress/be_quan.chuanBiBeQuan().tuViNam):
      gốc 5 × tốc độ (tocDoTuLuyen, sau nén) × phòng trọ × linh khí nơi đứng. Kiếp thử cùng bản đồ với kiếp đang chơi thì gọi đúng hàm game ở chỗ khởi đầu; khác bản đồ thì chỉ tính được gốc × tốc độ (chưa có hệ số nơi ở) */
@@ -3464,7 +3472,7 @@
         { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; let kem = !!(NH && NH.tong);
           const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { rrNhanh(ctx, v, kem); act('roll: chọn nhanh ' + v); again(); }),
             batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => { kem = v; R0.nhanh = NH ? { ...NH, tong: v } : NH; if (NH) rrNhanh(ctx, NH.k, v); if (!v) { R0.tmCo = ''; saveCfg(); } again(); }, 'Tắt (mặc định): chỉ điền hệ linh căn và thể chất. Bật: thêm điều kiện "Phải có tông khởi đầu" thuộc phái đó (hiếm, roll lâu hơn nhiều).'),
-            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'không rõ (giữ trống)') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'không có thể chất nào cộng rõ cho đường này (giữ trống)') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay bên dưới. Phẩm linh căn và tu vi/năm tối thiểu giữ nguyên.'
+            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'không rõ (giữ trống)') + (NH.heDp ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay bên dưới. Phẩm linh căn và tu vi/năm tối thiểu giữ nguyên.'
               : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Phẩm linh căn và tu vi/năm giữ nguyên.'));
           b.append(g); }
         b.append(nhom('Linh căn (chọn một hay nhiều)', chonNut(LC.map((x) => [x.id.slice(9), x.ten + ' ×' + x.toc_do + pc((m) => m.linhCan?.pham === x.id.slice(9))]), (v) => R0.pham.includes(v), (v) => togg(R0.pham, v)),
@@ -6056,5 +6064,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1615", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1630", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
