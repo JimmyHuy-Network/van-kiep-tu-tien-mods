@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
       "version": "6.0.4",
       "ngay": "2026-12-09",
-      "ghiChu": "Khung Bán nhanh: 3 nút cùng cỡ, chữ căn cạnh biểu tượng, dòng mô tả không ngắt lạ.",
+      "ghiChu": "Khung Bán nhanh: 3 nút cùng cỡ, chữ căn, bỏ biểu tượng trống, mô tả không ngắt lạ.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-6.0.4.zip",
       "tag": "ho_tro_tan_thu_tm-v6.0.4",
       "files": {
-        "main.js": "6ce9655da067160d94f6580c69271afdf3631836bd92d24ffa9a03cd0ce27005",
+        "main.js": "f2ff191affe25e4125d1e913f4bf783a4915fc68bb6d2c6a7627d3a03a1f9434",
         "mod.yaml": "c24867066d5d8b7ef8e2c9a0ca95460aa23b18a1775379f2af03a08419b7562d"
       }
     },
