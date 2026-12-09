@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1500';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1515';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -1707,8 +1707,11 @@
     const cb = safe(() => g.chuanBiBeQuan({ nam: y, dan: [] }).cb, null); if (!cb || cb.chan) { alog('🧘 Không bế quan được ở đây' + (cb && cb.chan ? ': ' + String(cb.chan).replace(/[-]/g, '') : '') + '.'); return false; }
     { const H = safe(bqHan, null); if (H && H.y < y) { if (H.y < 1 / 12) { if (AUTO.bqHanBao !== H.ten + '|' + Math.floor(runNow().nam * 12)) { AUTO.bqHanBao = H.ten + '|' + Math.floor(runNow().nam * 12); alog('🧘 Không bế quan (' + why + '): ' + H.ten + ' sắp hết hạn.'); } return false; }
       alog('🧘 Bế quan ngắn lại còn ' + yrs(H.y) + ' cho kịp hạn ' + H.ten + '.'); y = H.y; } }   /* tm4-1315 (Huy) */
-    const yy = Math.min(y, Number(cb.namToiDa) || y); if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }
-    const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') safe(() => g.nhapDinh(null)); return true; }, false);
+    let yy = Math.min(y, Number(cb.namToiDa) || y);
+    { const moc = (Array.isArray(cb.moc) ? cb.moc : []).map(Number).filter((x) => x > 0).sort((a, b) => a - b); if (moc.length && !moc.some((x) => Math.abs(x - yy) < 1e-6)) {   /* rà soát 2026-12-09: nhapDinh nhận số năm trong cb.moc → lấy mốc lớn nhất không vượt số năm cần / hạn */
+      const m0 = moc.filter((x) => x <= yy + 1e-6).pop(); if (m0 === undefined) { alog('🧘 Không bế quan (' + why + '): mốc ngắn nhất game cho (' + yrs(moc[0]) + ') dài hơn ' + yrs(yy) + ' được phép.'); return false; } yy = m0; } }
+    if (Number(cb.rentPerYear || 0) * yy > (Number(nv.linhThach) || 0)) { alog('🧘 Không đủ linh thạch thuê chỗ bế quan.'); return false; }
+    const ok = safe(() => { g.beQuan(); if (runNow().active?.id !== 'ev.be_quan') return false; g.choose(0); if (runNow().active?.waiting?.kind !== 'be_quan') return false; g.nhapDinh({ nam: yy, dan: [] }); if (runNow().active?.waiting?.kind === 'be_quan') { safe(() => g.nhapDinh(null)); return false; } return true; }, false);   /* rà soát 2026-12-09: game không nhận thì không báo đã bế quan */
     if (!ok) { safe(() => { const a = runNow().active; if (a && (a.id === 'ev.be_quan' || a.waiting?.kind === 'be_quan')) g.closeEncounter(); }); return false; }
     alog('🧘 Bế quan ' + yrs(yy) + ' (' + why + ').'); if (AUTO.st) AUTO.st.bq = (AUTO.st.bq || 0) + 1; return true; }
   let HOI_SAN = 0; const hoiSan = () => { if (!HOI_SAN) { HOI_SAN = 2; for (const m of Object.keys((TT && TT.core) || {})) { const v = safe(() => TT.core[m].HUNT_RECOVERY_YEARS, null); if (typeof v === 'number' && v > 0) { HOI_SAN = v; break; } } } return HOI_SAN; };   /* gốc 4.9: bãi hồi lượt theo game (2 năm), không khóa cứng 5 năm */
@@ -1993,7 +1996,7 @@
     const nm = (x) => tmClean(x).replace(/\{[^}]*\}/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); const all = [];
     (function walk(o, d) { if (!o || typeof o !== 'object' || d > 10) return; if (Array.isArray(o)) { for (const x of o) walk(x, d + 1); return; }
       if (typeof o.text === 'string') all.push(o); for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') walk(o[k], d + 1); })(enc, 0);
-    for (const c of ch) { if (c.thoat) continue; const t = nm(c.text); const top = (enc.choices || [])[c.index];
+    for (const c of ch) { if (c.thoat || c.xacNhan || c.canhBao || (c.vat || []).length) continue;   /* rà soát 2026-12-09 */ const t = nm(c.text); const top = (enc.choices || [])[c.index];
       let hit = top && nm(top.text) === t ? top : all.find((o) => nm(o.text) === t && t); if (!hit) hit = top;
       if (hit && safe(() => re.test(JSON.stringify(hit)), false)) return c; }
     return null; }
@@ -2050,7 +2053,9 @@
     if ((G0.bq = (G0.bq || 0) + 1) > 3) return tmDung('Trấn thủ: bấm nhập định ' + (G0.bq - 1) + ' lần mà chưa vào. Mời đạo hữu xem.', false, 'tmKet');
     const p = safe(() => g.chuanBiBeQuan({ nam: 1, dan: [] }), null); const cb = p && p.cb; if (cb && cb.chan) { T.giao = null; safe(() => g.nhapDinh(null)); return tmDung('Trấn thủ: ' + cb.chan + '.', false, 'tmKet'); }
     const con = Math.max(0, (Number(du.need) || 0) - (Number(du.done) || 0)); const moc = ((cb && cb.moc) || []).filter((x) => Number(x) > 0);
-    const nam = moc.find((x) => x >= con - 1e-9) ?? moc[moc.length - 1] ?? 1;
+    let nam = moc.find((x) => x >= con - 1e-9) ?? moc[moc.length - 1] ?? 1;
+    { const H = safe(bqHan, null); const mx = safe(() => fn('character/character', 'thoNguyenToiDa')(r.nhanVat), null); let cap = H ? H.y : Infinity; if (mx) cap = Math.min(cap, mx - (Number(r.nhanVat.tuoi) || 0) - Math.max(Number(CFG.san.thoMin) || 0, 1));   /* rà soát 2026-12-09: không bế quan quá hạn việc đang nhận / thọ */
+      if (nam > cap) { const m1 = moc.filter((x) => x <= cap + 1e-9).pop(); if (m1 === undefined) { T.giao = null; safe(() => g.nhapDinh(null)); return tmDung('Trấn thủ: mốc nhập định ngắn nhất dài hơn ' + yrs(Math.max(0, cap)) + ' còn lại (' + (H && H.y <= cap + 1e-9 ? H.ten + ' sắp hết hạn' : 'thọ') + '). Mời đạo hữu xem.', false, 'tmKet'); } alog('🛡 Trấn thủ: rút ngắn còn ' + yrs(m1) + ' cho kịp ' + (H && H.y <= cap + 1e-9 ? H.ten : 'thọ') + '.'); nam = m1; } }
     alog('🛡 Trấn thủ: nhập định ' + yrs(nam) + ' (tông giao còn thiếu ' + yrs(con) + ').'); g.nhapDinh({ nam, dan: [] }); return 800; }
   /* Điện nhiệm vụ trong danh sách việc của sơn môn: theo id / tên (dữ liệu game), không có thì tìm sự kiện có việc thường trực */
   const tmDien = (ctx) => { const hd = safe(() => htViecHere(ctx), []) || [];
@@ -3090,7 +3095,8 @@
      Build tốt hơn ≥ 0,5% thì gắn theo build, kể cả khi lúc đầu yếu hơn vì 50% lực (phải gắn mới lĩnh ngộ). Trả undefined khi không có build / chưa có món nào của build. */
   function kmTheoBuild(ctx) { const B = CFG.kmBuild; const nv = ctx.run.nhanVat; if (!B || B.seed !== seedKey() || (!CFG.kmChot && B.cg !== (nv.canhGioi || 0))) return undefined;
     const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]); if (!B.mua.some((id) => co.has(id))) return undefined;
-    const M = kmMay(ctx); if (!M) return undefined; const sub = B.plan.filter((q) => co.has(q.item)); const f = structuredClone(nv); f.kinhMach.mastery = {};
+    const M = kmMay(ctx); if (!M) return undefined; const sub = B.plan.filter((q) => co.has(q.item));
+    if (sub.some((q) => M.camMa(q.item))) { if (CFG.kmBuild === B && !CFG.kmChot) { CFG.kmBuild = null; KM_TD.bk = ''; saveCfg(); } KM_LOI = KM_LOI || 'build mục tiêu có đồ ma đạo mà "Dùng đồ ma đạo" đang tắt (tông chính): không gắn theo build, bấm Lập lại build'; return undefined; }   /* rà soát 2026-12-09: build cũ / chốt / của bộ khác lập khi còn cho dùng đồ ma */ const f = structuredClone(nv); f.kinhMach.mastery = {};
     const dCur = M.diem(M.tinh(f)); const dCurT = M.diemThat(M.tinh(f)); f.kinhMach.manh = sub.map((q) => ({ ...q })); const dSub = M.diem(M.tinh(f)); const dSubT = M.diemThat(M.tinh(f));
     if (!(dSub > dCur + Math.abs(dCur) * 0.005) || JSON.stringify(sub) === JSON.stringify(nv.kinhMach.manh)) return false;
     const cu = nv.kinhMach.manh.map((q) => ({ ...q })); const e = kmApDung(sub);
@@ -6006,5 +6012,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1500", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1515", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
