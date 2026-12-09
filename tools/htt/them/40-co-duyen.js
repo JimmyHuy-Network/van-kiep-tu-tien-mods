@@ -50,7 +50,7 @@ function cdStep(r, nv, g) { const ctx = ctxNow(); if (!ctx) return autoStop('Kh�
   CD.bo[M.k] = 1; CD.muc = null; alog('↷ Tới nơi nhưng không thấy "' + ten + '"' + (e.loai2 === 'db' ? ' (dị bảo chưa hiện lần ghé này)' : ' (có thể đã hết hoặc người khác lấy trước)') + '.'); return 300; }
 /* sự kiện của cơ duyên: lựa chọn có lợi (Hé lộ) > may rủi đủ ngưỡng > trận trong màu cho phép > dừng hỏi. Không bấm rút lui */
 function cdEncounter(v, ch, r, g) { if (!CD.dang) return undefined; const ten = (CD.muc && CD.muc.e.ten) || tmClean(v.ten || v.id);
-  const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'cd|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + ten + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
+  const k = CFG.heLo ? chonHeLo(v, ch.filter((c) => !c.thoat)) : null; if (k) { const lk = 'cd|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + ten + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
   if (!AUTO.tm) tongReset(r); const may = tmMayRui(v, ch, { ten }, g); if (may !== undefined) return may;
   const fight = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
   if (fight) { alog('⚔ ' + ten + ': ' + tmClean(fight.text) + ' (' + mucTen(fight.risk.level) + ').'); g.choose(fight.index); return 600; }

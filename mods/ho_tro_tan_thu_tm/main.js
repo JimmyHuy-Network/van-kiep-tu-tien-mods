@@ -1745,7 +1745,7 @@ if (lui) { alog('↩ Gặp "' + clean(v.ten || v.id) + '": chọn "' + clean(lui
 if (ch.length && ch.every((c) => c.risk)) { const best = ch.filter((c) => allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
 if (best) { alog('⚔ Gặp "' + clean(v.ten || v.id) + '": buộc giao chiến, chọn trận nhẹ nhất "' + clean(best.text) + '" (' + MUC_TEN[best.risk.level] + ').'); g.choose(best.index); return; } }
 }
-{ const k = chonHeLo(v, ch); if (k) { const lk = v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 "' + clean(v.ten || v.id) + '": chọn "' + clean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } } }
+{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') && !CFG.heLo ? null : chonHeLo(v, ch); if (k) { const lk = v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 "' + clean(v.ten || v.id) + '": chọn "' + clean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } } }
 if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && CFG.tm.tuQuyet !== false) { const a = safe(() => tmAnToan(v, ch, true), null); const lk = 'bc|' + v.id + '|' + (a ? a.c.index : ''); AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 Biến cố "' + clean(v.ten || v.id) + '": các lựa chọn ' + tmLietKe(ch) + ' → tự chọn "' + clean(a.c.text) + '" (' + a.why.replace('rút lui (bỏ việc này)', 'rút lui') + ').'); g.choose(a.c.index); return 600; } alog('✋ Biến cố "' + clean(v.ten || v.id) + '": các lựa chọn ' + tmLietKe(ch) + '.'); }
 return autoStop('Gặp biến cố "' + clean(v.ten || v.id) + '": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');
 }
@@ -4211,8 +4211,11 @@ function tmRuiViec(o, err) { if (!o) return null; const r0 = runNow(); const k =
     const def = cx && safe(() => cx.content.encounters.get(o.enc), null);
     if (def) { const effs = []; const seen = new WeakSet(); const walk = (x, d) => { if (!x || typeof x !== 'object' || d > 8 || seen.has(x) || effs.length >= 6) return; seen.add(x); if (x.combat !== undefined && !Array.isArray(x)) effs.push(x); for (const v of Array.isArray(x) ? x : Object.values(x)) walk(v, d + 1); };
       walk(def.choices, 0); walk(def.scenes, 0);
-      const BAC = { an_toan: 0, ngang_suc: 1, thua: 3 }; let n = 0;
-      for (const e of effs) { const dk = tmDuKien(cx, e); if (!dk) continue; n++; if (!kq || BAC[dk.lv] > BAC[kq.lv] || (BAC[dk.lv] === BAC[kq.lv] && dk.cgMax > kq.cgMax)) kq = { ...dk, cgMax: Math.max(dk.cgMax, kq ? kq.cgMax : -1) }; else kq.cgMax = Math.max(kq.cgMax, dk.cgMax); }
+      const BAC = { an_toan: 0, ngang_suc: 1, thua: 3 }; let n = 0; const hl = !!CFG.heLo; const CR = hl ? null : fn('encounter/choice_risk', 'combatRisk');
+      /* Hé lộ bật: trận đầy đủ (tmDuKien, như 🔮 Hé lộ trong trận). Hé lộ tắt: chỉ nhãn game cho thấy (combatRisk, địch ẩn = unknown), Đỏ/Tím/ẩn coi như thua. */
+      const doc = (e) => { if (hl) return tmDuKien(cx, e); const g0 = CR ? safe(() => CR(cx, e.combat, e), null) : null; if (!g0) return null;
+        const lv0 = g0.level === 'an_toan' || g0.level === 'ngang_suc' ? g0.level : 'thua'; return { lv: lv0, cgMax: -1, txt: 'nhãn game: ' + (g0.level === 'unknown' ? 'địch ẩn, không rõ sức' : mucTen(g0.level)) + (g0.enemy ? ' · ' + g0.enemy : '') + ' (Hé lộ tắt)' }; };
+      for (const e of effs) { const dk = doc(e); if (!dk) continue; n++; if (!kq || BAC[dk.lv] > BAC[kq.lv] || (BAC[dk.lv] === BAC[kq.lv] && dk.cgMax > kq.cgMax)) kq = { ...dk, cgMax: Math.max(dk.cgMax, kq ? kq.cgMax : -1) }; else kq.cgMax = Math.max(kq.cgMax, dk.cgMax); }
       if (kq && n > 1) kq.txt += ' (trận khó nhất trong ' + n + ' trận của việc)'; } }
   TM_RUI.set(k, kq); if (TM_RUI.size > 300) TM_RUI.delete(TM_RUI.keys().next().value); return kq; }
 /* 7.0.0: danh sách việc đã rút lui, lưu bền trong CFG.tm.boQua {id việc: hạn} (qua các lượt Chạy). Id việc có năm nhận nên không trùng việc mới. */
@@ -4315,7 +4318,9 @@ function tongEncounter(v, ch, r, g) {
    - không còn gì: rút lui nếu rút lui không hại (bỏ việc này, game có thể phạt như việc quá hạn). Theo mã game, tội "bỏ chạy khỏi việc tông" (flee_duty)
      chỉ tính khi bỏ chạy trong TRẬN (rh.fled), không tính lựa chọn rời đi trong sự kiện.
    Trả { c, why } hoặc null. CFG.tm.tuQuyet (mặc định bật). */
-function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null); if (!ct) return null; const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
+function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null); if (!ct) return null;
+  if (!CFG.heLo) { const lui = ch.find((c) => c.thoat && !c.risk && !c.check && !c.chance && !c.canhBao && !c.xacNhan && !(c.vat || []).length && c.available !== false);   /* Hé lộ tắt: không đọc kết quả ẩn, chỉ lối rút sạch */
+    return lui && choRut ? { c: lui, why: 'Hé lộ tắt nên không đoán được lựa chọn khác, chọn lối rút không trận, không tốn gì', rut: true } : null; } const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
   const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[-]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
   const L = []; let rut = null;
   for (const c of ch) { if ((c.vat || []).length || c.xacNhan || c.canhBao || c.available === false) continue;
@@ -4331,7 +4336,7 @@ function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null)
   return null; }
 /* các bước trong sự kiện của việc: ưu tiên giao chiến trong màu cho phép, không bấm rút lui (rút là hỏng việc) */
 /* 7.0.0: lựa chọn giao chiến game ghi ngoài màu cho phép: tính lại bằng tmDuKien (game ghi Đỏ cả khi địch sẽ tháo chạy). Trả { c, dk } hoặc null. */
-function tmTranLai(v, ch) { const cx = tmCxDoc(); if (!cx) return null; const def = safe(() => cx.content.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : []; if (!defs.length) return null;
+function tmTranLai(v, ch) { if (!CFG.heLo) return null; const cx = tmCxDoc(); if (!cx) return null; const def = safe(() => cx.content.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : []; if (!defs.length) return null;
   const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const L = [];
   for (const c of ch) { if (!c.risk || allowed(c.risk.level) || c.risk.level === 'tu_dia' || (c.vat || []).length || c.xacNhan || c.canhBao) continue;
     const d0 = defs.find((x) => x.re.test(sach(c.text))); const eff = d0 && d0.o && !d0.o.check && (d0.o.effects || []).find((e) => e && e.combat !== undefined); if (!eff) continue;
@@ -4343,7 +4348,7 @@ function tmBuoc(v, ch, job, g) { const T = AUTO.tm; {
     { const f2 = tmTranLai(v, ch); if (f2) { alog('⚔ ' + tmClean(job.ten) + ': ' + tmClean(f2.c.text) + ' (game ghi ' + mucTen(f2.c.risk.level) + ', nhưng ' + f2.dk.txt + ': không thua).'); g.choose(f2.c.index); return 600; } }
     if (ch.length && ch.every((c) => c.risk)) { const any = ch[0]; return tmDung('Việc "' + tmClean(job.ten) + '": địch ở mức ' + mucTen(any.risk.level) + ', ngoài màu cho phép. Mod không đánh.', false, 'tmManh'); }
     const may = tmMayRui(v, ch, job, g); if (may !== undefined) return may;   /* tm3: lựa chọn may rủi theo ngưỡng tỉ lệ thành */
-    const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
+    const k = CFG.heLo ? chonHeLo(v, ch.filter((c) => !c.thoat)) : null; if (k) { const lk = 'tm|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + tmClean(job.ten) + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
     if (CFG.tm.tuQuyet !== false) { const a = tmAnToan(v, ch, true); const lk = 'tq|' + v.id + '|' + (a ? a.c.index : '');
       AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 ' + tmClean(job.ten) + ': các lựa chọn ' + tmLietKe(ch) + ' → tự chọn "' + tmClean(a.c.text) + '" (' + a.why + ').');
         if (a.rut && job.id) { const B = tmBoDs(); B[job.id] = Number(job.hetHanNam) || 1; saveCfg(); alog('↷ Rút lui khỏi việc "' + tmClean(job.ten) + '": mod không vào lại việc này' + (job.duty ? ' (việc tông giao: không bỏ, để tự hết hạn)' : ', sẽ bỏ việc bằng nút Bỏ việc của game (phạt như quá hạn)') + '.'); }
@@ -4378,6 +4383,7 @@ function tongBang(v, ch, r, g, T, ctx) {
       if (tinh) d += 1e6;
       L.push({ o, err, gap, y, d }); }
     if (dg !== null && dg > lech && !T.baoGap) { T.baoGap = true; alog(CFG.tm.giaoVuotLech ? '📋 Tông giao cần việc địch cao hơn ' + dg + ' cảnh giới: chỉ riêng việc tính cho tông giao được nhận vượt "Việc khó nhất". Trận vẫn theo màu cho phép và dự đoán thắng.' : '⚠ Việc tông giao cần việc địch cao hơn ' + dg + ' cảnh giới, vượt "Việc khó nhất": bật "Tông giao được vượt độ khó" hoặc nâng độ khó nếu muốn mod lo phần này.'); }
+    if (T.hlBao !== !!CFG.heLo) { T.hlBao = !!CFG.heLo; alog(CFG.heLo ? '🔮 Lọc việc theo Hé lộ: dựng trận thật của mọi chặng (địch, quân kèm, cảnh giới, kết quả dự đoán) trước khi nhận.' : '🔮 Hé lộ đang TẮT: lọc việc chỉ theo nhãn trận game cho thấy, việc có địch ẩn hoặc Đỏ/Tím đều bỏ; biến cố chỉ chọn lối rút sạch. Bật Hé lộ (🔮 trên thanh tiêu đề mod) để mod đọc trận đầy đủ.'); }
     if ((T.boBang || []).length) { alog('⏭ Không nhận ' + T.boBang.length + ' việc vì trận không chắc thắng: ' + T.boBang.slice(0, 4).join(' · ') + (T.boBang.length > 4 ? ' …' : '') + '.'); T.boBang = []; }
     L.sort((a, b) => b.d - a.d); const best = L[0];
     if (best && typeof g.nhanViec === 'function') { const o = best.o; T.n++;
@@ -4747,7 +4753,7 @@ function cdStep(r, nv, g) { const ctx = ctxNow(); if (!ctx) return autoStop('Kh�
   CD.bo[M.k] = 1; CD.muc = null; alog('↷ Tới nơi nhưng không thấy "' + ten + '"' + (e.loai2 === 'db' ? ' (dị bảo chưa hiện lần ghé này)' : ' (có thể đã hết hoặc người khác lấy trước)') + '.'); return 300; }
 /* sự kiện của cơ duyên: lựa chọn có lợi (Hé lộ) > may rủi đủ ngưỡng > trận trong màu cho phép > dừng hỏi. Không bấm rút lui */
 function cdEncounter(v, ch, r, g) { if (!CD.dang) return undefined; const ten = (CD.muc && CD.muc.e.ten) || tmClean(v.ten || v.id);
-  const k = chonHeLo(v, ch.filter((c) => !c.thoat)); if (k) { const lk = 'cd|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + ten + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
+  const k = CFG.heLo ? chonHeLo(v, ch.filter((c) => !c.thoat)) : null; if (k) { const lk = 'cd|' + v.id + '|' + k.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 6) { alog('🔮 ' + ten + ': chọn "' + tmClean(k.c.text) + '" (' + k.why + ').'); g.choose(k.c.index); return 600; } }
   if (!AUTO.tm) tongReset(r); const may = tmMayRui(v, ch, { ten }, g); if (may !== undefined) return may;
   const fight = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
   if (fight) { alog('⚔ ' + ten + ': ' + tmClean(fight.text) + ' (' + mucTen(fight.risk.level) + ').'); g.choose(fight.index); return 600; }

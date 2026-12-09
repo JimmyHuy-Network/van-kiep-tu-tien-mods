@@ -227,6 +227,10 @@ VA = [
      " AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + ' → tự chọn \"' + clean(a.c.text) + '\" (' + a.why.replace('rút lui (bỏ việc này)', 'rút lui') + ').'); g.choose(a.c.index); return 600; }"
      " alog('✋ Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + '.'); }\n"
      "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');", 1),
+    # 7.0.0 (Huy 17:48Z: dùng Hé lộ làm dữ liệu chính; Hé lộ tắt thì đi đường an toàn): ở Tự tông vụ / Tự cơ duyên, biến cố giữa đường
+    # chỉ dùng phân tích kết quả ẩn (chonHeLo) khi Hé lộ bật.
+    ('biến cố: chonHeLo chỉ khi Hé lộ bật', "{ const k = chonHeLo(v, ch); if (k) {",
+     "{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') && !CFG.heLo ? null : chonHeLo(v, ch); if (k) {", 1),
 ]
 
 
