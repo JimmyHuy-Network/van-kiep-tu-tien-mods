@@ -4,14 +4,15 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
 ## Các bước
 
-1. **Sửa mã** trong `mods/<id>/main.js` (giữ kiểu xuống dòng sẵn có của tệp: Hỗ Trợ Tân Thủ, Điều Chỉnh Thu Hoạch, Tự Lưu Save dùng CRLF; Ma Tu Chỉ Nam dùng LF).
+1. **Sửa mã** trong `mods/<id>/main.js` (giữ kiểu xuống dòng sẵn có của tệp: Điều Chỉnh Thu Hoạch, Tự Lưu Save dùng CRLF; Ma Tu Chỉ Nam dùng LF).
+   **Hỗ Trợ Tân Thủ (từ 6.0.0) không sửa tay `main.js`**: sửa `tools/htt/dung.py` (số bản `VER`, danh sách vá) hoặc `tools/htt/them/*.js`, rồi chạy `python tools/htt/dung.py` trước bước 3. Tệp dựng ra dùng LF.
 2. **Tăng số bản** ở hai chỗ, phải khớp nhau (tool báo lỗi nếu lệch):
    - `mod.yaml` → `version:`
    - `main.js` → hằng số bản:
 
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
-     | Hỗ Trợ Tân Thủ (bản Huy) | `const VER = '5.0.0'` | `5.0.0` |
+     | Hỗ Trợ Tân Thủ (bản Huy) | `VER = '6.0.0'` trong `tools/htt/dung.py` | `6.0.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
      | Tự Lưu Save | `const BAN = '0.1.1'` | `0.1.1` |
@@ -48,3 +49,12 @@ Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mau.json` từ nhánh ma
 
 - Sinh lại từ wiki: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mau.json`
 - Định dạng: `{"schema":1,"ngay":"YYYY-MM-DD","mau":{"<phái>":{"1".."5":[["item.x","tl|atk|def|bo:<tên bộ>"],...]}},"src":{"item.x":"nguồn"}}`
+
+## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
+
+Từ 6.0.0, `mods/ho_tro_tan_thu_tm/main.js` được dựng từ bản gốc + phần vá của Huy:
+
+1. Tải gói gốc (`https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu`, là tệp zip không đuôi), lấy `main.js`, `mod.yaml` lưu vào `tools/htt/goc/meo-<bản>.js` / `.yaml`.
+2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt/dung.py`, chạy `python tools/htt/dung.py`.
+3. Vá nào báo "gặp 0 lần" là chỗ đó bản gốc đã đổi: mở tệp gốc, tìm đoạn tương ứng, sửa chuỗi cũ / mới của vá đó cho khớp.
+4. Phần thêm (`tools/htt/them/*.js`) được chèn trong lõi, ngay trước `return { id: ID, …`, nên dùng được mọi hàm của lõi.

@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "5.0.3",
+      "version": "6.0.0",
       "ngay": "2026-12-09",
-      "ghiChu": "Chọn nhanh đường tu luôn lấy tổ hợp tốt nhất, không giới hạn số lần thử (Thử tối đa 0 = không giới hạn); sắp lại mục Luân hồi: Chọn nhanh → Chạy roll → Yêu cầu chi tiết → Tỉ lệ & số lần thử → Kiếp mới → Nhật ký",
+      "ghiChu": "6.0.0: dựng lại trên bản gốc 4.11.0 của Mèo Lão Tổ (Tự xếp kinh mạch, bảng Bán, Bộ đồ, Xếp hạng mới của Mèo). Giữ 🏯 Tự Tông Vụ và 💊 Tự mua đan (mặc định tắt). Bỏ các phần riêng cũ (luân hồi nhanh, gợi ý mua, build mẫu, kinh mạch nâng cao, cơ duyên, đề xuất bán).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-5.0.3.zip",
-      "tag": "ho_tro_tan_thu_tm-v5.0.3",
+      "release": "Ho-Tro-Tan-Thu-6.0.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v6.0.0",
       "files": {
-        "main.js": "cf6a5acd0ecf699eca762dcc75b27f2628b739f0d7b13b46914adc5fd890818e",
-        "mod.yaml": "9294ba74973ca9014a93b5db78c1f7897d6ad84ffcb8e4a00e56505ab0d55f83"
+        "main.js": "903f33e5c35605a0dd5825c8b263361cdcf6006ba226b4346f9265c3c1aa9af8",
+        "mod.yaml": "2bad9a8d4d3ea5524ad0276dfd9bfd505013c93a7f94b90fdd5acca0b5713002"
       }
     },
     "ma_tu_chi_nam": {
