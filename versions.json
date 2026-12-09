@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (Tông vụ)",
-      "version": "4.6.3-tm4-1530",
+      "version": "4.6.3-tm4-1545",
       "ngay": "2026-12-09",
-      "ghiChu": "Sửa 7 lỗi rà soát (giữ món build mọi bộ, không tự bỏ chạy việc tông ma, không nộp nhầm ở Tàng Kinh Các, trấn thủ/bế quan theo hạn việc, tông giao không chọn lựa chọn tốn đồ, không gắn build có đồ ma ở tông chính); Tông giao được vượt độ khó mặc định tắt.",
+      "ghiChu": "Sửa 7 lỗi rà soát (giữ món build mọi bộ, không tự bỏ chạy việc tông ma, không nộp nhầm ở Tàng Kinh Các, trấn thủ/bế quan theo hạn việc, tông giao không chọn lựa chọn tốn đồ, không gắn build có đồ ma ở tông chính); Tông giao được vượt độ khó mặc định tắt; nút Đặt lại mọi cài đặt (Giao diện).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1530.zip",
-      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1530",
+      "release": "Ho-Tro-Tan-Thu-4.6.3-tm4-1545.zip",
+      "tag": "ho_tro_tan_thu_tm-v4.6.3-tm4-1545",
       "files": {
-        "main.js": "995f3afa8d7abf901582549f4abe38bd1b0c1d5f61c67b20fc98a75491660a13",
-        "mod.yaml": "233b0d61eb74395208a9c74273be9a69e973326b41bb9ac89fc5eeecc1164ce9"
+        "main.js": "8a8f4ceb64ac573ba92bcfb1a6cdd214aa5a43edd101c2c375a72b8c661b1a4c",
+        "mod.yaml": "09cb4b30011117dafd76b8a15a93fdf95ea327e2ab3302f227a417d6c132f2a0"
       }
     },
     "ma_tu_chi_nam": {

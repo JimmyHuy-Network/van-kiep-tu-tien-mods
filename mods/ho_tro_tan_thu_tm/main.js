@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const VA_ID = 'ho_tro_tan_thu_tm';
-  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1530';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
+  const VER_GOC = '4.6.3'; const BAN_TM = 'tm4-1545';   /* tm3: nhãn bản, hiện ở thanh trạng thái cửa hàng để biết đang chạy bản nào */
   const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
   const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
   // Chìa dự phòng (chỉ dùng để ký lệnh đổi chìa khi lộ / mất chìa chính). null = chưa đặt.
@@ -102,7 +102,12 @@
   if ((CFG.sanVer || 1) < 2) { CFG.san.dungDotPha = false; CFG.sanVer = 2; }
   if (!CFG.san.khongToc) CFG.san.khongToc = 'bo_qua';
   CFG.san.ht = Object.assign({ bat: true, hai: true, dao: false, thanThuc: true, amKhi: false }, CFG.san.ht || {});
-  const saveCfg = () => lsSet('cfg', CFG);
+  const saveCfg = () => { if (globalThis.__HTT_RESET) return; lsSet('cfg', CFG); };   /* đang reset cài đặt: không ghi đè */
+  /* Huy 2026-12-09: đưa MỌI cài đặt về mặc định. GIỮ dữ liệu (không phải cài đặt): build mục tiêu từng bộ + hướng tu từng bộ, giá / tiệm đã thấy, món mod đã khóa, cách xếp cũ để Hoàn tác, danh sách theo dõi, món bỏ chọn đề xuất bán, con "Không đánh", số linh thạch đã tự mua đan năm nay, vị trí cửa sổ / nút. Cache build mẫu và tiến trình Tự động (thống kê) không nằm trong cài đặt nên không mất. */
+  const CFG_GIU = ['kmBuild', 'kmBuildBo', 'kmBoHuong', 'kmBoAct', 'kmMuc', 'kmDuong', 'kmShops', 'kmGiaThay', 'kmGiaHs', 'khoaMod', 'kmCu', 'watch', 'donBo', 'winPos', 'fabPos', 'daChao', 'tabs', 'tabsVer', 'thuTu'];
+  function resetCfg() { const giu = {}; for (const k of CFG_GIU) if (CFG[k] !== undefined) giu[k] = CFG[k];
+    if (CFG.san && CFG.san.boQua) giu.san = { boQua: CFG.san.boQua }; if (CFG.dan && CFG.dan.chi) giu.dan = { chi: CFG.dan.chi };
+    globalThis.__HTT_RESET = true; try { localStorage.setItem(LS + 'cfg', JSON.stringify(giu)); } catch (_) { globalThis.__HTT_RESET = false; return false; } setTimeout(() => location.reload(), 300); return true; }
   // Bền với cập nhật: game dời hàm sang module khác thì tự dò lại theo tên (ưu tiên lối chung "index" của game), nhớ kết quả, ghi vào gói đối chiếu
   const FNMAP = {}; const CPX = {};
   const doLai = (k) => { if (typeof k !== 'string' || !TT || !TT.core) return undefined; const key = '*.' + k; if (key in FNMAP) return FNMAP[key] ? FNMAP[key].v : undefined;
@@ -3527,7 +3532,8 @@
           opt('Cỡ khung', 'size', [['s', 'Nhỏ'], ['m', 'Vừa'], ['l', 'Lớn']], 'Độ rộng khung: Nhỏ 360, Vừa 430, Lớn 600 điểm ảnh. Màn nhỏ hơn thì khung tự co cho vừa.'),
           opt('Ấn giữ để kéo xếp nhóm, mục', 'giuKeo', [[1, '1 giây'], [3, '3 giây'], [0, 'Tắt']], 'Ấn giữ (ngón tay hoặc chuột) vào tên nhóm ở dưới hay tên mục ở trên đủ thời gian này, khi viền đỏ nét đứt hiện ra thì kéo sang chỗ mới rồi thả tay. Mod nhớ thứ tự trên máy này.'),
           opt('Vị trí 5 nhóm', 'boCuc', [['duoi', 'Ở dưới'], ['trai', 'Bên trái']], 'Ở dưới: hợp cầm điện thoại một tay, ngón cái với tới dễ. Bên trái: hợp màn rộng (máy tính, iPad), nhóm xếp thành cột, nội dung bên phải.')),
-        row(btn('Về thứ tự mặc định', () => { CFG.thuTu = {}; saveCfg(); act('thứ tự mặc định'); rebuildAll(); }, 'nut-phu'), btn('Về mặc định', () => { Object.assign(CFG, { bieuTuong: 'theo', mauIcon: 'mau', coChu: 1, matDo: 'gon', nen: 'dac', size: 'm', boCuc: 'duoi' }); saveCfg(); act('giao diện mặc định'); rebuildAll(); }, 'nut-phu')));
+        row(btn('Về thứ tự mặc định', () => { CFG.thuTu = {}; saveCfg(); act('thứ tự mặc định'); rebuildAll(); }, 'nut-phu'), btn('Về mặc định', () => { Object.assign(CFG, { bieuTuong: 'theo', mauIcon: 'mau', coChu: 1, matDo: 'gon', nen: 'dac', size: 'm', boCuc: 'duoi' }); saveCfg(); act('giao diện mặc định'); rebuildAll(); }, 'nut-phu')),
+        row(btn('♻ Đặt lại MỌI cài đặt mod', async () => { if (!(await hoiChac('Đặt lại mọi cài đặt Hộ đạo về mặc định?', 'Mọi công tắc, tùy chọn Tự săn / Tự tông vụ / Kinh mạch / Túi đồ / Roll / Giao diện về như mới cài. Tự động đang chạy sẽ dừng, trang tải lại.\nGIỮ nguyên: build mục tiêu và hướng tu từng bộ kinh mạch, giá và tiệm đã thấy, món mod đã khóa (vẫn khóa), cách xếp cũ để Hoàn tác, danh sách theo dõi, con "Không đánh", món đã bỏ chọn khỏi đề xuất bán, vị trí cửa sổ, thứ tự mục. Save game không bị đụng.'))) return; safe(() => autoStop('Đã tắt để đặt lại cài đặt.', true)); act('đặt lại mọi cài đặt'); if (!resetCfg()) toast('Không ghi được bộ nhớ trình duyệt, chưa đặt lại.'); else toast('♻ Đã đặt lại cài đặt, đang tải lại trang…'); }, 'nut-phu')));
     },
     /*@HET v_gd*/
     /*@KHOI v_uh v1*/
@@ -6013,5 +6019,5 @@
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "4.6.3-tm4-1530", "Hỗ Trợ Tân Thủ (Tông vụ)");
+})("ho_tro_tan_thu_tm", "4.6.3-tm4-1545", "Hỗ Trợ Tân Thủ (Tông vụ)");
 /*@HET CAP_NHAT*/
