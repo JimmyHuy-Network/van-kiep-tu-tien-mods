@@ -20,12 +20,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
       "version": "6.1.0",
       "ngay": "2026-12-09",
-      "ghiChu": "6.1.0: thêm 🛒 Món nên kiếm trong Tu luyện → Kinh mạch: gợi ý mảnh kinh mạch đang bán nên mua (từng món, hoặc tổ hợp 2–3 món), chấm sức bằng hàm game. Gồm sửa nút Bán nhanh bị nhân của 6.0.2.",
+      "ghiChu": "6.1.0: thêm 🛒 Món nên kiếm trong Tu luyện → Kinh mạch: gợi ý mảnh kinh mạch đang bán nên mua (từng món, hoặc tổ hợp 2–3 món), chấm sức bằng hàm game. Gồm sửa nút Bán nhanh của 6.0.2.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
       "release": "Ho-Tro-Tan-Thu-6.1.0.zip",
       "tag": "ho_tro_tan_thu_tm-v6.1.0",
       "files": {
-        "main.js": "b6478c7dc0ae91caa1e33eb68d533b65d3d818657f989337baee6932cea647ed",
+        "main.js": "faf0cced870dd6202a57f04a8c4d0a58ca529f1c5f6f79940ea3e236fb2a126e",
         "mod.yaml": "d3e967daa0c136c6d166ba5a0c8b65ffc86cb0e334d314564dea2ae2b9f6597b"
       }
     },

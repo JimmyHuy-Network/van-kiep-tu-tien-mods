@@ -1544,8 +1544,12 @@ k.append(el('div', 'font-weight:700', 'Sẽ bán ' + n + ' món (' + L.length + 
 const ly = banKhong(); if (ly) k.append(el('div', 'color:#a8322a', 'Chưa bán được: ' + ly + '.'));
 const nb = btn('💰 Bán', () => { k.remove(); const l2 = banKhong(); if (l2) { toast('💰 Chưa bán được: ' + l2 + '.'); return; } act('bán nhanh từ túi game'); banStart('tay'); banNutVe(); }, 'nut-chinh'); nb.disabled = !n || !!ly;
 k.append(row(nb, btn('⚙ Xem lọc', () => { k.remove(); act('xem lọc bán'); moMuc(['tim', 'tui']); }, 'nut-phu'), btn('Đóng', () => k.remove(), 'nut-nho'))); safe(() => inkify(k)); b.parentNode.insertBefore(k, b.nextSibling); }
-function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return; if (BAN_NUT && BAN_NUT.isConnected && BAN_NUT.nextElementSibling === t) return;
-{ const cu = [...document.querySelectorAll('.htt-ban-tui[data-htt-huy]')]; const giu = BAN_NUT && cu.includes(BAN_NUT) ? BAN_NUT : cu[0]; for (const x of cu) if (x !== giu) x.remove(); if (giu) { if (giu.nextElementSibling !== t) t.parentNode.insertBefore(giu, t); BAN_NUT = giu; return; } }
+function ganNutBan() { const t = document.querySelector('.bnv-tui'); if (!t || !t.parentNode) return;
+const sau = (x) => { let n = x.nextElementSibling; if (n && n.classList.contains('htt-ban-khung')) n = n.nextElementSibling; return n; };
+if (BAN_NUT && BAN_NUT.isConnected && sau(BAN_NUT) === t) return;
+{ const cu = [...document.querySelectorAll('.htt-ban-tui[data-htt-huy]')]; const giu = BAN_NUT && cu.includes(BAN_NUT) ? BAN_NUT : cu[0];
+for (const x of cu) if (x !== giu) { const k = x.nextElementSibling; if (k && k.classList.contains('htt-ban-khung')) k.remove(); x.remove(); }
+if (giu) { if (sau(giu) !== t) { const k = giu.nextElementSibling && giu.nextElementSibling.classList.contains('htt-ban-khung') ? giu.nextElementSibling : null; t.parentNode.insertBefore(giu, t); if (k) t.parentNode.insertBefore(k, t); } BAN_NUT = giu; return; } }
 const b = el('button', 'display:block;margin:0 0 6px;min-height:30px;padding:2px 12px;border-radius:15px;font-weight:700;touch-action:manipulation;' + F(12.5)); b.type = 'button'; b.className = 'nut-phu htt-ban-tui'; b.dataset.httHuy = '1';
 b.title = 'Hỗ Trợ Tân Thủ: bán theo bộ lọc ở Tìm đồ › Túi đồ của mod, bằng đúng nút Bán nhanh của game.';
 b.onclick = (e) => { e.stopPropagation(); if (BAN.on && Date.now() - BAN.t0 > 180000) BAN.on = false; if (BAN.on) return; banKhungGame(b); };
