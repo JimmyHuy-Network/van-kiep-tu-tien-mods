@@ -1,11 +1,12 @@
 id: tu_luu_save
 name: Tự Lưu Save
-version: 0.1.6
+version: 0.1.7
 api_version: 1
 author: Huy
 description: |
   Cứ mỗi N năm trong game (mặc định mỗi năm) tự xuất một bản save .vkt (y như nút Lưu tiến trình) vào bộ nhớ trình duyệt.
   Giữ N bản tự động gần nhất, có bảng để Lưu ngay / Tải về / Khôi phục / Xóa (nút Mod góc dưới phải).
+  Check point: bấm Đặt check point để lưu điểm quay lại, làm sai thì bấm Về check point để nạp lại điểm mới nhất.
   Không ghi đè save chính, không đổi luật game (không khóa Tỉ thí).
 options:
   - key: kiem_ban_moi
