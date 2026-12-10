@@ -549,12 +549,12 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const B = CFG.kmBuild; const bat = CFG.khoaBuild !== false;
     const trong = new Set(bat && B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []);
     if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
-    if (CFG.khoaBo !== false) { const a = boAct(nv) + 1; for (const [id, l] of boMon(nv)) if (CFG.khoaBoKhac !== false || l.includes(a)) trong.add(id); }   /* 7.2.7 (Huy): công tắc CFG.khoaBoKhac (mặc định bật) — tắt thì món chỉ nằm trong bộ không dùng (bộ đã lưu) không khóa */
+    if (CFG.khoaBo !== false) for (const id of boMon(nv).keys()) trong.add(id);   /* 7.2.10 (Huy): bỏ công tắc 7.2.7, món chỉ còn trong bộ đã lưu luôn khóa (game không chặn Nộp / Bán nhanh món đó) */
     if (bat && CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctxNow()), []) || []) for (const x of M.ds) if (x.gd === M.gd) trong.add(x.id);   /* tm4-1400 (Huy): món build mẫu của cảnh giới hiện tại cũng khóa */   /* tm4-1115 (Huy): khóa mọi món đang nằm trong một bộ kinh mạch bất kỳ, rời mọi bộ thì mở (chỉ món mod khóa) */
     const co = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
     for (const id of [...KM.ids]) if (!trong.has(id)) { if (daoKhoa(id)) { KM.ids = KM.ids.filter((x) => x !== id); doi = true; } }   /* rời build / tắt công tắc: mở khóa món mod đã khóa */
     for (const id of trong) { if (dangKhoa.has(id) || KM.bo.includes(id) || !co(id)) continue; if (daoKhoa(id)) { KM.ids.push(id); doi = true; } else { KM.loi = 'game không nhận khóa ' + id; break; } }
-    KM.bo = KM.bo.filter((id) => trong.has(id));   /* món rời build thì quên lựa chọn mở khóa của Huy */
+    KM.bo = KM.bo.filter((id) => trong.has(id) && !nvKhoa().has(id));   /* 7.2.10 (test 7.2.8): bạn khóa lại tay thì bỏ khỏi danh sách tự mở */   /* món rời build thì quên lựa chọn mở khóa của Huy */
     if (doi) saveCfg(); }
   safe(() => setInterval(() => { safe(boDongBo); safe(khoaBuild); }, 3000));
   /* tm4-1400 (Huy): món nằm trong build có viền riêng: tím hồng #b83280 (khác 🧹 xám, 🧩 xanh lam, ⬆ xanh lá, 💊 cam, MTCN đỏ / vàng / tím / teal), nhãn 📌 góc dưới trái.

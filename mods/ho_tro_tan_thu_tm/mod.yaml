@@ -1,7 +1,7 @@
 # Bản riêng của Huy (số bản riêng, 7.x dựng trên bản gốc 4.13.0 của Mèo Lão Tổ bằng tools/htt/dung.py). Tắt mod gốc khi dùng bản này.
 id: ho_tro_tan_thu_tm
 name: Hỗ Trợ Tân Thủ (bản Huy)
-version: 7.2.9
+version: 7.2.10
 api_version: 1
 game_version: "0.3.2"
 author: Huy (bản riêng) · gốc của Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên

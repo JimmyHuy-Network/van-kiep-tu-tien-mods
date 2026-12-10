@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.9 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.10 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.9'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.10'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4609,7 +4609,7 @@ function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of docume
     const ly = h > 0 ? danLyThuong(ctx, it) : mm > 0 ? danLyMau(ctx, it) : 'x'; const v = !ly ? (h > 0 ? '💊' + h : '❤' + Math.round(mm * 100) + '%') : null;
     if (v) { n++; if (o.getAttribute('data-htt-dan') !== v) o.setAttribute('data-htt-dan', v); } else if (o.hasAttribute('data-htt-dan')) o.removeAttribute('data-htt-dan');
     if (it && (h > 0 || mm > 0)) { const of = offers.get(id); const co = (ctx.run.nhanVat.tuiDo || {})[id] || 0; const thg = Number(ctx.run.nhanVat.thuongThe) || 0;
-      const t = (h > 0 ? '💊 Đan chữa thương: ' + danTaThuong(h) : '❤ Đan hồi khí huyết: ' + danTaMau(mm)) + (ly ? '\n✗ Không đáng mua: ' + ly : '\n✓ Dùng được ở cảnh giới này') + (of && of.unitPrice !== undefined ? ' · giá ' + num(of.unitPrice) + ' ' + dv : '') + (co ? ' · trong túi đang có ' + co : '')
+      const t = (h > 0 ? '💊 Đan chữa thương: ' + danTaThuong(h) : '❤ Đan hồi khí huyết: ' + danTaMau(mm)) + (ly ? '\n✗ Không đáng mua: ' + ly : '\n✓ Dùng được ở cảnh giới này') + (of && of.unitPrice !== undefined ? ' · giá ' + num(of.unitPrice) + ' ' + dv : '') + ' · trong túi đang có ' + co
         + (h > 0 && !ly && thg > h ? '\n(đang thương mức ' + thg + ': một viên chưa lành hẳn)' : '') + (mm > 0 && !CFG.dan.tranDung ? '\nLưu ý: Tự Săn của Hộ đạo đang tắt dùng đan trong trận (bật ở 💊 Đan dược → ⚙ Cài đặt đan).' : '') + (mm > 0 && !ly && CFG.dan.tuMua && !CFG.dan.tranDung ? '\nTự mua chỉ mua đan hồi khí huyết khi bật dùng đan trong trận.' : '');
       moTa.set(id, { t, c: ly ? '#7a6a4a' : '#c05621' }); } }
   { const sel = d.querySelector('.ui-item-tile[aria-pressed="true"]'); const info = d.querySelector('.ui-trade-detail-info'); const x0 = sel && info ? moTa.get(danTileId(sel)) : null;
@@ -5193,12 +5193,12 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const B = CFG.kmBuild; const bat = CFG.khoaBuild !== false;
     const trong = new Set(bat && B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []);
     if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
-    if (CFG.khoaBo !== false) { const a = boAct(nv) + 1; for (const [id, l] of boMon(nv)) if (CFG.khoaBoKhac !== false || l.includes(a)) trong.add(id); }   /* 7.2.7 (Huy): công tắc CFG.khoaBoKhac (mặc định bật) — tắt thì món chỉ nằm trong bộ không dùng (bộ đã lưu) không khóa */
+    if (CFG.khoaBo !== false) for (const id of boMon(nv).keys()) trong.add(id);   /* 7.2.10 (Huy): bỏ công tắc 7.2.7, món chỉ còn trong bộ đã lưu luôn khóa (game không chặn Nộp / Bán nhanh món đó) */
     if (bat && CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctxNow()), []) || []) for (const x of M.ds) if (x.gd === M.gd) trong.add(x.id);   /* tm4-1400 (Huy): món build mẫu của cảnh giới hiện tại cũng khóa */   /* tm4-1115 (Huy): khóa mọi món đang nằm trong một bộ kinh mạch bất kỳ, rời mọi bộ thì mở (chỉ món mod khóa) */
     const co = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
     for (const id of [...KM.ids]) if (!trong.has(id)) { if (daoKhoa(id)) { KM.ids = KM.ids.filter((x) => x !== id); doi = true; } }   /* rời build / tắt công tắc: mở khóa món mod đã khóa */
     for (const id of trong) { if (dangKhoa.has(id) || KM.bo.includes(id) || !co(id)) continue; if (daoKhoa(id)) { KM.ids.push(id); doi = true; } else { KM.loi = 'game không nhận khóa ' + id; break; } }
-    KM.bo = KM.bo.filter((id) => trong.has(id));   /* món rời build thì quên lựa chọn mở khóa của Huy */
+    KM.bo = KM.bo.filter((id) => trong.has(id) && !nvKhoa().has(id));   /* 7.2.10 (test 7.2.8): bạn khóa lại tay thì bỏ khỏi danh sách tự mở */   /* món rời build thì quên lựa chọn mở khóa của Huy */
     if (doi) saveCfg(); }
   safe(() => setInterval(() => { safe(boDongBo); safe(khoaBuild); }, 3000));
   /* tm4-1400 (Huy): món nằm trong build có viền riêng: tím hồng #b83280 (khác 🧹 xám, 🧩 xanh lam, ⬆ xanh lá, 💊 cam, MTCN đỏ / vàng / tím / teal), nhãn 📌 góc dưới trái.
@@ -5615,7 +5615,6 @@ function huyKmView(a, ctx, again) {
         fBo = (fold('km_bo', '🗂 Bộ kinh mạch · đang dùng Bộ ' + (act0 + 1), (CFG.kmBoRieng !== false ? 'Hướng tu riêng từng bộ · ' : '') + slots.length + '/3 bộ đã mở · ' + BM.size + ' món đang trong bộ' + (CFG.khoaBo !== false ? ' (tự khóa)' : ''), (b) => {
           b.append(batTat('Hướng tu riêng cho từng bộ', () => CFG.kmBoRieng !== false, (v) => { CFG.kmBoRieng = v; CFG.kmBoAct = null; safe(() => { KM_TD.k = ''; KM_TD.bk = ''; }); }, 'Bật (mặc định): mỗi bộ kinh mạch của game có Mục tiêu (Chiến đấu / Bế quan / Đột phá), Đường tu và build mục tiêu riêng. Mod nhận ra bộ đang dùng (kể cả khi bạn đổi bộ ở bảng của game) và Tự xếp, lập build, gợi ý mua đều theo hướng của bộ đó; chỉ bộ đang dùng được tự xếp. Tắt: một hướng chung cho mọi bộ như bản cũ.', () => again()));
           b.append(batTat('Tự khóa món trong các bộ', () => CFG.khoaBo !== false, (v) => { CFG.khoaBo = v; safe(khoaBuild); }, 'Bật (mặc định): món nằm trong bất kỳ bộ kinh mạch nào được khóa bằng khóa của game để không bán / nộp / ném nhầm (kể cả Nộp nhanh của game). Món rời khỏi mọi bộ thì mod mở khóa, nhưng chỉ món do mod khóa; món bạn tự khóa giữ nguyên. Bạn tự mở khóa một món thì mod không khóa lại. Đề xuất nộp / bán của mod luôn bỏ qua món trong bộ, dù bật hay tắt.', () => again()));
-          if (CFG.khoaBo !== false) b.append(batTat('Khóa cả món chỉ còn trong bộ đã lưu (không gắn)', () => CFG.khoaBoKhac !== false, (v) => { CFG.khoaBoKhac = v; safe(khoaBuild); }, 'Bật (mặc định): món đã gỡ khỏi kinh mạch đang gắn nhưng vẫn nằm trong bộ khác đã lưu (ví dụ bộ 2 Bế quan) vẫn bị khóa, vì đổi sang bộ đó sẽ cần món này. Tắt: chỉ khóa món đang gắn ở bộ đang dùng; món chỉ còn trong bộ đã lưu được mod mở khóa (chỉ món mod khóa, món bạn tự khóa giữ nguyên) nên Nộp nhanh / Bán của game có thể lấy mất, đổi bộ sẽ thiếu món. Món thuộc build mục tiêu / build mẫu vẫn khóa theo công tắc riêng. Bán nhanh / Đề xuất bán / bỏ chạy của mod vẫn giữ món trong bộ.', () => again()));   /* 7.2.7 (Huy) */
           /* tm4-1215 (Huy): luôn hiện đủ 3 bộ; bộ chưa mở (game: kinhMach.loadouts.length) vẫn chọn trước được hướng tu, bộ mở kế tiếp có nút mở bằng linh thạch (TT.game.unlockLoadoutSlot) */
           const soBo = Number(safe(() => L.MERIDIAN_LOADOUT_SLOTS, 0)) || 3; const daMo = Math.max(1, slots.length); const giaMo = safe(() => L.nextLoadoutCost(nv), null);
           if (CFG.kmBoRieng !== false) for (let i = 0; i < soBo; i++) { const h = boHuong(i); const dang = i === act0; const khoa = i >= daMo;
@@ -5822,14 +5821,26 @@ function huyKhoaLy(ctx) { const nv = ctx.run.nhanVat; const sk = seedKey(); cons
   const bo = safe(() => boMon(nv), new Map()) || new Map(); const B = CFG.kmBuild; const bd = new Set(B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []); const bdG = new Set(safe(() => buildIdsGiu(), []) || []);
   const mau = new Set(); if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const x of M.ds) if (x.gd === M.gd) mau.add(x.id);
   return (nv.lockedItems || []).map((id) => { const ly = []; const l = bo.get(id) || [];
-    if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu' + (CFG.khoaBo === false || (CFG.khoaBoKhac === false && !l.includes(act + 1)) ? ' (công tắc tắt, không tính)' : ''));
+    if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu' + (CFG.khoaBo === false ? ' (Tự khóa món trong các bộ đang tắt, không tính)' : ''));
     if (bd.has(id)) ly.push('thuộc build mục tiêu'); else if (bdG.has(id)) ly.push('thuộc build của bộ khác'); if (mau.has(id)) ly.push('build mẫu cảnh giới này');
     return { id, ten: itemName(ctx, id), mod: mod.has(id), ly }; }); }
 function huyKhoaFold(ctx, again) { const L = safe(() => huyKhoaLy(ctx), null); if (!L || !L.length) return null; const nMod = L.filter((x) => x.mod).length; const ngoaiKm = L.filter((x) => x.mod && !x.ly.some((y) => /^đang gắn/.test(y)));
   return fold('km_khoa', '🔒 Món đang khóa (' + L.length + ')', nMod + ' món mod tự khóa' + (ngoaiKm.length ? ' · ' + ngoaiKm.length + ' món không gắn mà vẫn giữ khóa' : ''), (b) => {
-    b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn lý do khóa: không gắn ở bộ đang dùng, không nằm trong bộ đã lưu (nếu bật công tắc dưới), không thuộc build mục tiêu / build mẫu. Công tắc khác ở 🗂 Bộ kinh mạch và 🎯 Build mục tiêu. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
-    if (CFG.khoaBo !== false) b.append(batTat('Khóa cả món chỉ còn trong bộ đã lưu (không gắn)', () => CFG.khoaBoKhac !== false, (v) => { CFG.khoaBoKhac = v; safe(khoaBuild); }, 'Bật (mặc định): món đã gỡ khỏi kinh mạch đang gắn nhưng vẫn nằm trong bộ khác đã lưu (ví dụ bộ 2 Bế quan) vẫn bị khóa, vì đổi sang bộ đó sẽ cần món này. Tắt: chỉ khóa món đang gắn ở bộ đang dùng; món chỉ còn trong bộ đã lưu được mod mở khóa (chỉ món mod khóa, món bạn tự khóa giữ nguyên) nên Nộp nhanh / Bán của game có thể lấy mất, đổi bộ sẽ thiếu món. Món thuộc build mục tiêu / build mẫu vẫn khóa theo công tắc riêng. Bán nhanh / Đề xuất bán / bỏ chạy của mod vẫn giữ món trong bộ.', () => { if (typeof again === 'function') setTimeout(() => safe(again), 50); }));   /* 7.2.7 (Huy) */
+    b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn lý do khóa: không gắn ở bộ đang dùng, không nằm trong bộ đã lưu, không thuộc build mục tiêu / build mẫu. Công tắc ở 🗂 Bộ kinh mạch và 🎯 Build mục tiêu. Bấm vào một món đang khóa trong game cũng thấy lý do. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
     for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }
+/* 7.2.10 (Huy): bấm vào một món đang khóa (thẻ món của game: túi, kinh mạch, kho) → hiện lý do khóa ngay dưới nút Mở khóa.
+   Nút khóa của game: button[aria-pressed="true"] chữ "Mở khóa" (RQe). Món nhận theo tên: leo dần các khung cha tới khi gặp tên một món đang khóa (lấy tên dài nhất). */
+function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) => /Mở khóa/.test(b.textContent || '') && !b.closest('.htt-root,.htt-win,[data-htt-skip]') && (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
+  const cu = [...document.querySelectorAll('[data-htt-khoaly]')]; if (!nut.length) { for (const e of cu) e.remove(); return; }
+  const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.run.nhanVat) return; const L = safe(() => huyKhoaLy(ctx), []) || []; if (!L.length) return;
+  const ten = L.map((x) => ({ x, t: norm(x.ten) })).filter((y) => y.t.length > 1).sort((a, b) => b.t.length - a.t.length); const giu = new Set();
+  for (const b of nut) { let x = null; let p = b.parentElement; for (let i = 0; p && i < 8 && !x; i++, p = p.parentElement) { const tx = norm(p.textContent || ''); if (tx.length > 4000) break; const f = ten.find((y) => tx.includes(y.t)); if (f) x = f.x; }
+    if (!x) continue; const t = x.mod ? '🔒 Hộ đạo khóa vì: ' + (x.ly.length ? x.ly.join('; ') : 'không còn lý do, sẽ mở ở lần quét tới') + '. Món nào hết lý do thì mod tự mở.' : '🔒 Bạn hoặc game khóa món này, Hộ đạo không đụng' + (x.ly.length ? ' (món cũng đang: ' + x.ly.join('; ') + ')' : '') + '.';
+    const neo = b.closest('.hud-hanh-dong') || b.parentElement; let d = neo.nextElementSibling && neo.nextElementSibling.hasAttribute('data-htt-khoaly') ? neo.nextElementSibling : null;
+    if (!d) { d = document.createElement('div'); d.setAttribute('data-htt-khoaly', '1'); d.style.cssText = 'flex:1 1 100%;width:100%;box-sizing:border-box;margin:4px 0;padding:4px 8px;border-radius:6px;border:1px solid #7a6a4a;color:#5b4a2a;background:rgba(255,248,230,.9);font-size:12.5px;line-height:1.4;white-space:normal'; neo.after(d); }
+    if (d.textContent !== t) d.textContent = t; giu.add(d); }
+  for (const e of cu) if (!giu.has(e)) e.remove(); }
+HUY_KHOI.push(() => { setInterval(() => safe(huyKhoaNhan), 700); });
 /* ── them/32-tui-huy.js ── */
 /* ===== 7.1.0: mục của Huy trong Túi đồ (port 5.0.3 v_tui): 🧹 Đề xuất nộp / bán, 🖍 Viền ở cửa hàng.
    Nút "Bán ở tiệm gần nhất theo danh sách" của 5.0.3 bỏ: gốc 4.13 bán theo bộ lọc (bảng 💰 Bán), món bộ / build được giữ qua giuChac. ===== */
@@ -6654,5 +6665,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.9", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.10", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
