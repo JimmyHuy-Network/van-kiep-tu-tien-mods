@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.0",
+      "version": "7.2.2",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.0: ⚡ Chọn nhanh theo đường tu ở Luân hồi (điền hệ linh căn, thể chất, phẩm, tu vi/năm theo build mẫu), Tự mua đan chừa tiền cho build mục tiêu, bỏ chạy ném đồ giữ món bộ kinh mạch / build. Build mục tiêu, gợi ý mua, build mẫu đã có từ 7.1.",
+      "ghiChu": "7.2.2: Lập lại build mục tiêu tính ngay, không lập được thì giữ build cũ và báo lý do (trước bị xóa rồi kẹt Chưa lập khi không ở cửa hàng).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.0.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.0",
+      "release": "Ho-Tro-Tan-Thu-7.2.2.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.2",
       "files": {
-        "main.js": "20ff569cf6578b18f89fe496f5ace59a68bae5ad1a791bed6464eac6fd9b777e",
-        "mod.yaml": "0409a3d40a457f158a551fd9cac626dd4a7d3263e796f8270fddc9f78dd693fa"
+        "main.js": "154ab6636612becc73e77b663b4d5c87c3a61c8e2eca14fbfc50c6e021d1b846",
+        "mod.yaml": "6e764b918979e80d3073a989d7cd41b5d6e772c5d772e4e12b13c700a0a00e80"
       }
     },
     "ma_tu_chi_nam": {
