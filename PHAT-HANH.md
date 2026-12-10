@@ -51,7 +51,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 **Dữ liệu build tách theo phiên bản mod:** bản 7.x tiếp tục dùng `data/build-mau.json` (schema 1, giữ nguyên); bản 8.x dùng `data/build-mauV2.json` (schema 2, có trường phái và combo). Mỗi bản tải tệp riêng từ nhánh main, nên cập nhật build V8 không làm thay đổi build V7. V8 tải lại dữ liệu mỗi 6 giờ hoặc khi bấm "Tải lại build mẫu từ repo" ở mục Kinh mạch → Build mẫu; nếu tệp lỗi, mod dùng bản đã lưu hoặc bản nhúng.
 
 - Sinh lại dữ liệu cho V8 từ wiki: `python tools/htt_v8/gen_build_mau.py <thư mục wiki-data/json> data/build-mauV2.json` (không ghi vào `data/build-mau.json` của V7).
-- Định dạng mới: schema 2 giữ `mau` / `ung` / `it` tương thích và thêm `combos`; mỗi combo có phái chính, hướng tu, giai đoạn, món lõi và lựa chọn thay thế. Mod vẫn nhận JSON schema 1 cũ.
+- Định dạng V8: schema 2 giữ `mau` / `ung` / `it` và thêm `combos`, kèm danh sách `dauGia` theo cảnh giới. Combo vẫn phân biệt món lõi/thay thế với món đấu giá bổ trợ; món đấu giá chỉ hiển thị nguồn/trạng thái, không tự gắn hay mua. Mod vẫn nhận JSON schema 1 cũ.
 - Sinh từ thư mục JSON tách hoặc tệp wiki gộp: `python tools/htt_v8/gen_build_mau.py <nguồn wiki> data/build-mauV2.json`.
 - Để lấy đủ set chính thức từ workbook, cài `openpyxl` rồi thêm ngày và đường dẫn workbook ở tham số 3–4, ví dụ: `python tools/htt_v8/gen_build_mau.py <tệp wiki JSON> data/build-mauV2.json 2026-12-10 <cac_bo_do.xlsx>`. Set có dữ liệu trường phái trong wiki được xếp theo trường phái; set chưa rõ phái được đưa vào dưới dạng `Combo chung` để chọn tay.
 

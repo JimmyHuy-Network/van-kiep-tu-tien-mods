@@ -27,7 +27,8 @@ def src(i):
     s=sect_of(i)
     if s: out.append('Bảo khố '+s)
     for x in i.get('s',[]):
-        if x.startswith('Sự kiện'): ev+=1
+        if x.startswith('Sự kiện') and re.search(r'đấu giá|dau gia',x,re.I): out.append(x.replace('Sự kiện: ','Đấu giá: '))
+        elif x.startswith('Sự kiện'): ev+=1
         else: out.append(x.replace('Cửa hàng: ','Tiệm ').replace('Tông môn: ','Tông: '))
     if ev: out.append(f'sự kiện ({ev})')
     if 'rieng_bi_canh' in (i.get('tag') or []): out.append('chỉ trong bí cảnh')
@@ -191,10 +192,32 @@ if BO_DO_XLSX:
             if core: stages[str(cg)]={'core':core,'alternatives':[]}
         if stages: COMBOS[cid]={'id':cid,'ten':'Combo chung · '+name,'phai':'*','huong':'','giaiDoan':stages}
     wb.close()
+
+# Các món có nguồn đấu giá được gắn như vật phẩm bổ trợ theo cảnh giới,
+# không trộn vào core/alternatives vì phần lớn không phải đồ gắn kinh mạch.
+TEN_NHOM_DAU_GIA={'dan_duoc':'Đan dược / linh vật','don_phuong':'Đan phương / trận đồ','nguyen_lieu':'Nguyên liệu','phuong_tien':'Phương tiện'}
+DS_DAU_GIA=[i for i in items if i.get('l') in TEN_NHOM_DAU_GIA and any(re.search(r'đấu giá|dau gia',x,re.I) for x in (i.get('s') or []))]
+DAU_GIA={}
+for cg,cs in STAGES.items():
+    ds=[]
+    for i in DS_DAU_GIA:
+        if i.get('c') is not None and i['c']>max(cs): continue
+        phai=i.get('ph') or []
+        ds.append([i['id'],TEN_NHOM_DAU_GIA[i['l']],phai[0] if len(phai)==1 else '*'])
+        SRC[i['id']]=src(i)
+    if ds: DAU_GIA[str(cg)]=ds
+for combo in COMBOS.values():
+    for cg,ds in DAU_GIA.items():
+        phai=combo.get('phai') or '*'
+        extra=[[iid,nhom] for iid,nhom,ip in ds if ip=='*' or phai==ip]
+        if extra:
+            st=combo['giaiDoan'].setdefault(cg,{'core':[],'alternatives':[]})
+            st['dauGia']=extra
+
 import datetime
 ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
 ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
 nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/htt_v8/gen_build_mau.py; rà soát với code game 09/12/2026'
 if BO_DO_XLSX: nguon+='; bộ item từ '+BO_DO_XLSX.name
-json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS,'dauGia':DAU_GIA},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))
