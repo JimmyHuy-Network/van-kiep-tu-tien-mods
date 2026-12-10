@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.5';
+    const BAN = '0.1.6';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -251,6 +251,15 @@
         let wg = [];
         const kit = new Proxy(kit0, { get: (o, k) => (typeof o[k] === 'function' ? (...a) => { const w = o[k](...a); if (w && typeof w.destroy === 'function') wg.push(w); return w; } : o[k]) });
         const huyWg = () => { const c = wg; wg = []; for (const w of c) { try { w.destroy(); } catch { /* */ } } };
+        // Bảng mod nằm trong .hud-phai (z auto), cùng lớp với bảng giữa của game (.hud-giua-khung z 6, ví dụ bảng địa điểm).
+        // Cửa sổ hẹp thì bảng giữa đè lên bảng mod, bấm chuột trúng bảng game chứ không trúng nút. Nâng riêng khung bảng này lên 10:
+        // trên bảng giữa (6), dưới nút Mod (15), hộp xác nhận (.hud-man 20/60), menu chọn (.ui-popup 200) và toast của game.
+        const khung = el.closest('.mod-panel');
+        const khungCu = khung && { z: khung.style.zIndex, p: khung.style.position };
+        if (khung) {
+          khung.style.zIndex = '10';
+          if (getComputedStyle(khung).position === 'static') khung.style.position = 'relative';
+        }
         const hop = document.createElement('div');
         el.append(hop);
         let song = true;
@@ -328,7 +337,10 @@
         }
         veLai = () => { ve().catch((e) => mod.log('vẽ lỗi', e)); };
         veLai();
-        return () => { song = false; veLai = () => {}; huyWg(); };
+        return () => {
+          song = false; veLai = () => {}; huyWg();
+          if (khung) { khung.style.zIndex = khungCu.z; khung.style.position = khungCu.p; }
+        };
       },
     });
     void o;
@@ -502,5 +514,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.5", "Tự Lưu Save");
+})("tu_luu_save", "0.1.6", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

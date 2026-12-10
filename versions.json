@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "ngay": "2026-12-10",
-      "ghiChu": "Sửa nút Lưu ngay: không bỏ qua im lặng, không khóa nút theo lúc mở bảng, không kẹt khi IndexedDB treo; ghi kết quả ngay dưới nút.",
+      "ghiChu": "Sửa nút Lưu ngay bị bảng giữa của game (bảng địa điểm) che ở cửa sổ hẹp; kết quả lưu hiện ngay dưới nút; không kẹt khi IndexedDB treo.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.5.zip",
-      "tag": "tu_luu_save-v0.1.5",
+      "release": "Tu-Luu-Save-0.1.6.zip",
+      "tag": "tu_luu_save-v0.1.6",
       "files": {
-        "main.js": "3849489f98cf3387481bdc6f336f991723f7caebac708fc7d9f8309c09ebf5c2",
-        "mod.yaml": "be8ffaa7e1c0f68951c497723e6d73be5f49a8ab5b5af63e10cfa6050a09793f"
+        "main.js": "97d39da66481754af84890404afc00cf623be39f98a98c2ea82b5e833ecc6ee0",
+        "mod.yaml": "7f9a54bd6ab29c8df30337dfb4878a3a57ea2118239f163f6210e635b67ac495"
       }
     }
   }
