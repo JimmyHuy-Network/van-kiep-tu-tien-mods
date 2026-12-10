@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.6",
+      "version": "0.1.7",
       "ngay": "2026-12-10",
-      "ghiChu": "Sửa nút Lưu ngay bị bảng giữa của game (bảng địa điểm) che ở cửa sổ hẹp; kết quả lưu hiện ngay dưới nút; không kẹt khi IndexedDB treo.",
+      "ghiChu": "Thêm Check point: Đặt check point để lưu điểm quay lại, Về check point để nạp lại điểm mới nhất của kiếp.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.6.zip",
-      "tag": "tu_luu_save-v0.1.6",
+      "release": "Tu-Luu-Save-0.1.7.zip",
+      "tag": "tu_luu_save-v0.1.7",
       "files": {
-        "main.js": "97d39da66481754af84890404afc00cf623be39f98a98c2ea82b5e833ecc6ee0",
-        "mod.yaml": "7f9a54bd6ab29c8df30337dfb4878a3a57ea2118239f163f6210e635b67ac495"
+        "main.js": "bea43d12211ea489aef021676f6a040c94cb83085249430b0aa59aa277bf1239",
+        "mod.yaml": "41e2bff30827a014202f871c0357f66f3d85713a7fa6e3838dd7d9ea64c900c5"
       }
     }
   }
