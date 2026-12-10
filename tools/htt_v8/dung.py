@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Dựng mods/ho_tro_tan_thu_tm_v8/main.js = bản gốc của Mèo Lão Tổ (tools/htt/goc/) + phần vá của Huy.
+"""Dựng mods/ho_tro_tan_thu_tm_v8/main.js = bản gốc của Mèo Lão Tổ (tools/htt_v8/goc/) + phần vá của Huy.
 
-Chạy từ thư mục gốc repo:  python tools/htt/dung.py
-Sau đó chạy tools/phat_hanh.py như mọi lần (chép khối kiểm bản mới, đóng zip, ghi versions.json).
+Chạy từ thư mục gốc repo:  python tools/htt_v8/dung.py
+Sau đó chạy python tools/phat_hanh.py --mod ho_tro_tan_thu_tm_v8 (chỉ cập nhật gói và mục versions.json của V8).
 
 Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạy lại):
-  1. Đọc tools/htt/goc/meo-<GOC>.js (giữ nguyên, không sửa tay).
+  1. Đọc tools/htt_v8/goc/meo-<GOC>.js (giữ nguyên, không sửa tay).
   2. Áp lần lượt từng VÁ: (tên, chuỗi cũ, chuỗi mới, số lần phải gặp). Chuỗi cũ không khớp đúng số lần → dừng, báo tên vá.
      Bản Mèo mới đổi chỗ đó thì sửa lại vá ấy cho khớp.
-  3. Chèn các tệp tools/htt/them/*.js (theo thứ tự tên) vào trong HTT_CORE, ngay trước `return { id: ID, ...`:
+  3. Chèn các tệp tools/htt_v8/them/*.js (theo thứ tự tên) vào trong HTT_CORE, ngay trước `return { id: ID, ...`:
      chúng thấy mọi hàm của lõi (CFG, AUTO, safe, el, btn, VIEWS…). Mỗi tệp tự đăng ký việc chạy lúc khởi động
      bằng HUY_KHOI.push((tt, mod) => …).
 """
@@ -18,12 +18,12 @@ from pathlib import Path
 GOC_VER = '4.13.0'
 VER = '8.0.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
-HTT = ROOT / 'tools' / 'htt'
+HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
 ISSUES = 'github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues'
 
-DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
-       "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.\n")
+DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt_v8/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
+       "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.\n")
 
 # ───── VÁ ─────
 VA = [
@@ -281,7 +281,7 @@ def dung():
     if s.count(moc) != 1:
         loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
     else:
-        s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+        s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
     if loi:
         print('\n'.join('✗ ' + x for x in loi))
         sys.exit(1)

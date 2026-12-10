@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Chuẩn bị phát hành mod Vạn Kiếp Tu Tiên.
 
-Chạy từ thư mục gốc repo:  python tools/phat_hanh.py [--ghi-chu id="ghi chú"] [--kiem]
+Chạy từ thư mục gốc repo:  python tools/phat_hanh.py [--mod id] [--ghi-chu id="ghi chú"] [--kiem]
 
 Việc tool làm, cho từng thư mục mods/<id>/:
   1. Đọc id / name / version trong mod.yaml, đối chiếu số bản ghi trong main.js (VER, BAN hoặc VER_GOC + BAN_TM).
@@ -63,7 +63,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--ghi-chu', action='append', default=[], help='id="ghi chú cho bản mới" (lặp lại được)')
     ap.add_argument('--kiem', action='store_true', help='chỉ kiểm, không ghi')
+    ap.add_argument('--mod', action='append', default=[], help='chỉ đóng gói/kiểm các mod này; lặp lại được')
     a = ap.parse_args()
+    if not a.kiem and not a.mod:
+        ap.error('hãy chỉ định mod cần phát hành bằng --mod <id>; có thể lặp --mod nếu chủ ý phát hành nhiều mod')
     ghi_chu = {}
     for g in a.ghi_chu:
         k, _, v = g.partition('=')
@@ -71,9 +74,14 @@ def main():
 
     vp = GOC / 'versions.json'
     cu = json.loads(vp.read_text(encoding='utf-8')) if vp.exists() else {}
-    ds = {'schema': 1, 'repo': CAU_HINH['repo'], 'game': CAU_HINH.get('game', ''), 'mods': {}}
+    chon = set(a.mod)
+    id_hop_le = set(CAU_HINH['mods'])
+    if chon - id_hop_le:
+        ap.error('mod không có trong tools/mods.json: ' + ', '.join(sorted(chon - id_hop_le)))
+    ds = {'schema': 1, 'repo': CAU_HINH['repo'], 'game': CAU_HINH.get('game', ''),
+          'mods': dict(cu.get('mods') or {}) if chon else {}}
     loi = []
-    for tm in sorted(p for p in MODS.iterdir() if p.is_dir()):
+    for tm in sorted(p for p in MODS.iterdir() if p.is_dir() and (not chon or p.name in chon)):
         yaml = (tm / 'mod.yaml').read_text(encoding='utf-8')
         id_, ten, ver = doc_yaml(yaml)
         if id_ != tm.name:
@@ -92,7 +100,7 @@ def main():
         moi_js = gan_khoi(js, id_, ver, ten)
         if moi_js != js:
             if a.kiem:
-                loi.append(f'{id_}: khối kiểm bản mới trong main.js chưa đồng bộ (chạy tools/phat_hanh.py)')
+                loi.append(f'{id_}: khối kiểm bản mới trong main.js chưa đồng bộ (chạy tools/phat_hanh.py --mod {id_})')
             else:
                 js_p.write_bytes(moi_js.encode('utf-8'))
         files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(tm.iterdir()) if p.is_file()}
@@ -110,7 +118,7 @@ def main():
         }
         if a.kiem:
             if c_cu.get('files') != files or c_cu.get('version') != ver:
-                loi.append(f'{id_}: versions.json chưa khớp tệp trong mods/{id_} (chạy tools/phat_hanh.py)')
+                loi.append(f'{id_}: versions.json chưa khớp tệp trong mods/{id_} (chạy tools/phat_hanh.py --mod {id_})')
         else:
             dong_zip(tm, GOC / 'dist' / f'{id_}.zip')
             dong_zip(tm, GOC / 'release' / ds['mods'][id_]['release'])

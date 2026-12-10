@@ -5,7 +5,7 @@ Nhớ giữ: schema 2, giai đoạn 1..5, món dạng [id, vai]. Schema 1 vẫn 
 'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
 import json,re,sys,unicodedata
 from pathlib import Path
-# Dùng: python tools/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày] [cac_bo_do.xlsx]
+# Dùng: python tools/htt_v8/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày] [cac_bo_do.xlsx]
 W=Path(sys.argv[1])
 if W.is_file():
     DATA=json.loads(W.read_text(encoding='utf-8'))
@@ -194,7 +194,7 @@ if BO_DO_XLSX:
 import datetime
 ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
 ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026'
+nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/htt_v8/gen_build_mau.py; rà soát với code game 09/12/2026'
 if BO_DO_XLSX: nguon+='; bộ item từ '+BO_DO_XLSX.name
 json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))

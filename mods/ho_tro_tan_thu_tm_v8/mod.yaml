@@ -1,4 +1,4 @@
-# Bản riêng của Huy (số bản riêng, 8.x dựng trên bản gốc 4.13.0 của Mèo Lão Tổ bằng tools/htt/dung.py). Tắt mod gốc khi dùng bản này.
+# Bản riêng của Huy 8.x (ID riêng, mã nguồn và dữ liệu độc lập với bản Huy 7.x). Dựng từ bản gốc 4.13.0 của Mèo Lão Tổ bằng tools/htt_v8/dung.py.
 id: ho_tro_tan_thu_tm_v8
 name: Hỗ Trợ Tân Thủ (bản Huy V8)
 version: 8.0.0
@@ -7,7 +7,7 @@ game_version: "0.3.2"
 author: Huy (bản riêng) · gốc của Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên
 description: |
   Bản riêng của Huy (8.x), dựng trên Hỗ Trợ Tân Thủ 4.13.0 của Mèo Lão Tổ · cho game 0.3.2. Giữ gần như nguyên bản gốc, thêm vài tính năng riêng (mỗi cái có công tắc).
-  Không nhận cập nhật của bản gốc (để bản gốc không ghi đè); bản mới của bản riêng này lấy từ github.com/JimmyHuy-Network/van-kiep-tu-tien-mods. ID riêng, không tự cập nhật đè lên bản Huy 7.x. Chỉ bật một trong hai bản 7.x và 8.x cùng lúc.
+  Không nhận cập nhật của bản gốc (để bản gốc không ghi đè); bản mới của bản riêng này lấy từ github.com/JimmyHuy-Network/van-kiep-tu-tien-mods. Cài đặt, cập nhật và dữ liệu lưu riêng; thay đổi bản này không tác động đến bản Huy 7.x. Chỉ bật một trong hai bản 7.x và 8.x cùng lúc.
   Chỉ hỗ trợ: không sửa chỉ số, không thêm bớt đồ, không khóa Tỉ thí, chạy offline, không gửi dữ liệu đi (chỉ đọc danh sách bản mới trên GitHub, tắt được).
 options:
   - key: kiem_ban_moi

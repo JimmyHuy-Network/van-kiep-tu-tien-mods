@@ -31,7 +31,7 @@ Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) h
 
 Cách khác: tải tệp zip có số bản (ví dụ `Ma-Tu-Chi-Nam-0.9.1.zip`) ở trang [Releases](../../releases), rồi **Cài từ tệp**.
 
-**Bản 7.x và 8.x là hai mod riêng, không phải cập nhật thay thế nhau.** Bản 7.x tiếp tục dùng ID `ho_tro_tan_thu_tm`; bản 8.x dùng ID `ho_tro_tan_thu_tm_v8`, nên cài hoặc cập nhật bản 8.x sẽ không ghi đè bản 7.x. Có thể giữ cả hai bản đã cài, nhưng chỉ bật một bản tại một thời điểm để tránh trùng chức năng.
+**Bản 7.x và 8.x tách độc lập về mã nguồn, ID, dữ liệu build, cấu hình lưu và gói phát hành.** Bản 7.x dùng ID `ho_tro_tan_thu_tm` cùng `data/build-mau.json`; bản 8.x dùng ID `ho_tro_tan_thu_tm_v8` cùng `data/build-mauV2.json`. Cài, cập nhật hoặc chỉnh build của bản này không sửa bản kia. Có thể giữ cả hai bản đã cài; chỉ bật một bản tại một thời điểm để tránh trùng chức năng.
 
 ## Cập nhật
 
@@ -51,16 +51,17 @@ Bản game cho Windows (mod để trong thư mục mods của app) không nằm 
 ## Cấu trúc repo
 
 ```
-mods/<id>/main.js, mod.yaml   mã nguồn, cũng là nội dung gói zip
+mods/<id>/main.js, mod.yaml   mã nguồn riêng từng mod, cũng là nội dung gói zip
 dist/<id>.zip                 gói có link cố định (dùng cho "Cài từ link" / "Kiểm bản mới")
 versions.json                 số bản, ghi chú, sha256 từng tệp (mod đọc tệp này để biết có bản mới)
-shared/cap-nhat.js            khối kiểm bản mới dùng chung, tool chép vào cuối từng main.js
-tools/phat_hanh.py            tool chuẩn bị phát hành (đồng bộ khối, đóng zip, ghi versions.json)
+shared/cap-nhat.js            mẫu khối kiểm bản; mỗi mod nhận bản sao riêng trong main.js
+tools/phat_hanh.py            tool phát hành; bắt buộc --mod <id>, chỉ đóng gói/cập nhật mod đã chọn
+tools/htt_v8/                 mã nguồn và công cụ chỉ dành cho bản Hỗ Trợ Tân Thủ 8.x
 tools/mods.json               danh sách mod và tiền tố tên zip
 .github/workflows/            tự tạo GitHub Release (tag <id>-v<version>) khi đẩy bản mới lên main
 ```
 
-Hướng dẫn phát hành bản mới: [PHAT-HANH.md](PHAT-HANH.md).
+Hướng dẫn phát hành bản mới: [PHAT-HANH.md](PHAT-HANH.md). Nguồn V8 nằm riêng trong `tools/htt_v8/`; nguồn và gói V7 không được dựng từ cây này.
 
 ## Ghi công, bản quyền
 

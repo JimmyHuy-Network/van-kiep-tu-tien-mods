@@ -1,4 +1,4 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.0.0 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.0.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
@@ -4061,11 +4061,11 @@ r.append(btn('💾 Sao lưu', async () => { const ok = await saoLuu('tay'); if (
 }
 const modTuDongKhac = () => safe(() => (window.tuTienMods || []).filter((m) => m && m.id && !/^ho_tro_tan_thu_(hd|tm|tm_v8)/.test(m.id) && /tr(ợ|o) ?l(ý|y)|auto|t(ự|u) ?(săn|san)|reroll|kinh m(ạ|a)ch/i.test(String(m.name || '') + ' ' + m.id)).map((m) => m.name || m.id), []) || [];
 async function moLink(url, ten, them) { if (!(await hoiChac('Mở ' + ten + '?', (them ? them + ' ' : '') + 'Trang sẽ mở ở thẻ mới, game vẫn giữ nguyên.'))) return false; safe(() => window.open(url, '_blank', 'noopener')); return true; }
-/* ───── phần thêm của Huy (tools/htt/them) ───── */
+/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */
 const HUY_KHOI = [];
 /* ── them/10-tu-tong.js ── */
 // Tự Tông Vụ (bản Huy, port từ 5.0.3 lên gốc Mèo 4.11). Chạy chung bộ máy Tự săn: AUTO.mode = 'tong'.
-// Móc vào lõi bằng các vá "tông vụ: …" trong tools/htt/dung.py (autoStart/autoStop/autoStep/autoFlee/beQuanTho, mục Tự động).
+// Móc vào lõi bằng các vá "tông vụ: …" trong tools/htt_v8/dung.py (autoStart/autoStop/autoStep/autoFlee/beQuanTho, mục Tự động).
 const mucTen = (lv) => MUC_TEN[lv] || (lv && lv !== 'unknown' ? 'mức ' + lv : 'không rõ sức');
 CFG.tm = Object.assign({ bang: true, thuongTruc: true, uuTienTongGiao: true, giaoTaiNui: true, giaoVuotLech: false, lechMax: 0, diSu: true, hoTong: false, thuongTrucMax: 10, toiDa: 20, mayRui: true, nguongMay: 70, mayDanh: true, phatKho: 30 }, CFG.tm || {});
 if (CFG.tm.tuQuyet === undefined) CFG.tm.tuQuyet = true;   /* 7.0.0 (Huy): tự chọn an toàn khi gặp lựa chọn chưa rõ */
@@ -4546,7 +4546,7 @@ HUY_KHOI.push(() => { safe(() => { window.__HTT_DAN = () => huyDanXem(); }); });
 // Bảng đan + viền 💊 ở tiệm + báo hết đan + Tự Săn dùng đan trong trận (bản Huy, port từ 5.0.3 tm3-1340). Bổ sung them/20-mua-dan.js.
 // Đan chữa thương = healOf > 0 và dùng được (healTooWeak, itemUseBlockReason); đan hồi khí huyết = tran.khi_huyet (không bộc phát).
 // Chỗ kiếm: tiệm đã thấy giá trong kiếp này (CFG.danGia, ghi khi mở màn mua) + lời "nghe nói" của game (world/lookup.itemSources).
-// Móc: vá "đan: …" trong tools/htt/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
+// Móc: vá "đan: …" trong tools/htt_v8/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
 CFG.dan = Object.assign({ canhBao: true, min: 2, tranDung: false, vien: true }, CFG.dan || {});
 const danPick = () => khoHam('character/heal_item', 'pickHealItem');
 const danMauOf = (it) => { const t = it && it.tran; return it && t && it.loai === 'dan_duoc' && Number(t.khi_huyet) > 0 && !t.bao_phat && !t.thuong_the && !t.chieu && !t.khong_che && !t.bo_chay && !t.thuan ? Number(t.khi_huyet) : 0; };
@@ -5885,7 +5885,7 @@ function huyNemSau(c, id) { const vk = new Set(safe(() => TT.state().meta.vatThe
 // Đi làm cơ duyên đang có (sổ Hẹn của mod: cơ duyên đã biết, sắp tắt, dịp của game), tùy chọn cả dị bảo và bí cảnh.
 // Chỉ nhận cơ duyên: có chỗ, đi kịp trước khi hết (còn dư 10%), việc ở nơi đó game không khóa. Không bấm rút lui trong sự kiện của cơ duyên (rút là mất).
 // Trận, bỏ chạy, ăn đan, điều kiện dừng như Tự săn; lựa chọn may rủi theo ngưỡng của Tự Tông Vụ (them/10-tu-tong.js).
-// Móc vào lõi bằng các vá "cơ duyên: …" trong tools/htt/dung.py. Mục UI key 'td_cdh' (5.0.3 dùng 'td_cd' trùng mục 🛠 Nâng cao của gốc).
+// Móc vào lõi bằng các vá "cơ duyên: …" trong tools/htt_v8/dung.py. Mục UI key 'td_cdh' (5.0.3 dùng 'td_cd' trùng mục 🛠 Nâng cao của gốc).
 CFG.cd = Object.assign({ duongMax: 3, chuaBiet: false, luiKhiManh: false, diBao: false, biCanh: false }, CFG.cd || {});
 const CD = { xong: {}, muc: null, dang: null, vao: {}, bo: {} };
 function cdReset() { CD.xong = {}; CD.muc = null; CD.dang = null; CD.vao = {}; CD.bo = {}; }
@@ -5970,7 +5970,7 @@ a.append(section('td_cdh', '🌟 Tự Cơ Duyên', (b) => {
 }
 /* ── them/50-luan-hoi.js ── */
 // Luân hồi nâng cao (bản Huy, port từ 5.0.3 lên gốc Mèo 4.13): roll thêm điều kiện tu vi/năm tối thiểu và tông môn khởi đầu.
-// Móc vào lõi bằng các vá "luân hồi: …" trong tools/htt/dung.py (rrMatch, rrDesc, rrMake, rrNoi, rerollSample, mục Luân Hồi).
+// Móc vào lõi bằng các vá "luân hồi: …" trong tools/htt_v8/dung.py (rrMatch, rrDesc, rrMake, rrNoi, rerollSample, mục Luân Hồi).
 // ⚡ Chọn nhanh theo đường tu: them/51-chon-nhanh.js (7.2.0).
 /* tốc độ tu luyện lúc vào kiếp, đúng hàm game character/character.tocDoTuLuyen (linh căn, thể chất, ngộ tính…). Mẫu ước tính đã tính sẵn ở .td */
 var rrTd = (nv) => { if (nv && typeof nv.td === 'number') return nv.td; const f = fn('character/character', 'tocDoTuLuyen'); if (!f) return null; const ct = safe(() => TT.game.env.content, null) || safe(() => ctxNow().content, null); const v = safe(() => Number(f(nv, ct)), null); return Number.isFinite(v) ? v : null; };
@@ -6015,7 +6015,7 @@ b.append(g0); }
 /* ===== 7.2.0: ⚡ Chọn nhanh theo đường tu ở mục Luân hồi (port 5.0.3 rrNhanh). Cần BUILD_MAU (them/30-kinh-mach.js), RR_PHAI (50-luan-hoi.js).
    Chèn trước nhóm "Linh căn" của gốc bằng vá "luân hồi: chọn nhanh". ===== */
 /* tm4-1500 (Huy: roll có mục chọn nhanh theo đường tu). Chọn một đường tu → mod tự điền hệ linh căn + thể chất (và tùy chọn tông khởi đầu) hợp nhất, người chơi vẫn chỉnh tay sau đó.
-   - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mau.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
+   - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mauV2.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
      Theo code game: ô kinh mạch mang màu hệ linh căn; mảnh đúng màu ×1,30, cùng gốc biến dị (Lôi, Phong → Mộc; Băng, Ám → Thủy) ×1,075, lệch ×0,85.
    - Thể chất: chấm theo dac_tinh thật của game: uy_luc_he của hệ phái dùng, kiem_uy_luc (kiếm tu), the_uy_luc + khí huyết/hộ thể (thể tu), doc_uy_luc (độc tu), dan_tran (đan/trận/phù), ép ô Băng/Ám khi phái dùng hệ đó, tốc độ tu luyện, phản phệ tà công (đường tà). Lấy mọi thể chất điểm ≥ 0,2 (cộng uy hệ chỉ tính khi hệ đó chiếm ≥ 15% món của phái).
    - Phẩm linh căn, tu vi/năm tối thiểu: từ 5.0.2 (xem dưới). */
@@ -6110,7 +6110,7 @@ function huyResetNut(b) {
 /* ── them/70-thong-ke.js ── */
 // Thống kê riêng theo chế độ (bản Huy, port từ 5.0.3 tm3-0902): AUTO.stM.san / tong / cd, bấm Chạy lượt mới thì xóa bộ đếm của chế độ đó.
 // Thêm đếm cống hiến, việc xong; tách phần mod Điều Chỉnh Thu Hoạch cộng thêm (globalThis.__TLR_THEM, DCTH 0.3.1 trở lên).
-// Móc bằng các vá "thống kê: …" trong tools/htt/dung.py (newStat, trackStat, statBox, autoStart).
+// Móc bằng các vá "thống kê: …" trong tools/htt_v8/dung.py (newStat, trackStat, statBox, autoStart).
 function tlrThem() { const t = globalThis.__TLR_THEM; return t && typeof t === 'object' ? { lt: Number(t.lt) || 0, ch: Number(t.ch) || 0, tv: Number(t.tv) || 0 } : null; }
 /* phần thêm vào bảng thống kê của gốc: cống hiến, việc xong, phần DCTH cộng */
 function huyStatThem(box, o, s2) {
