@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.0.0",
+      "version": "7.1.0",
       "ngay": "2026-12-10",
-      "ghiChu": "7.0.0: gốc Mèo 4.13.0 + Tự Tông Vụ, Tự cơ duyên, bảng đan, luân hồi (tu vi/năm, tông khởi đầu), đặt lại cài đặt, thống kê theo chế độ; lọc việc và chọn biến cố theo Hé lộ (tắt thì đi đường an toàn); nạp save không tự chạy tiếp; sửa Bán nhanh ở Tàng Kinh Các",
+      "ghiChu": "7.1.0: Kinh mạch nâng cao của Huy (tự xếp, bộ kinh mạch, khóa món, áp từng bước), Đề xuất nộp / bán và công tắc viền trong Túi đồ, Bán nhanh giữ món bộ / build, công tắc Dùng đồ ma đạo.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.0.0.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.0.0",
+      "release": "Ho-Tro-Tan-Thu-7.1.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.1.0",
       "files": {
-        "main.js": "1f50852be631978a70d5bc4036aeda4dc40ccb65fb106f4d0ccc8eb98fed21fc",
-        "mod.yaml": "413b1cc885e3db300bdf33dc19892ff100491249b39340323da5b3325baa2974"
+        "main.js": "95343ea1e5c73edbb6839f8240567edbfe6424711787b2aa92f9dba13c836dfa",
+        "mod.yaml": "6e05948d585c69267bee8a8aa6a8a3e51dcfc83fd39387bbc9840e8b62ac91a4"
       }
     },
     "ma_tu_chi_nam": {

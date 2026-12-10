@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.0.0'
+VER = '7.1.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -237,6 +237,15 @@ VA = [
     # cùng lỗi: vòng 3s "chờ tay xong thì chạy tiếp" cũng bỏ nếu save đã đổi
     ('chờ tay: bỏ nếu đã nạp save', "AUTO.choTay = false; autoStart(true); }), 3000);",
      "AUTO.choTay = false; if (safe(() => huyNapSave(r), false)) return; autoStart(true); }), 3000);", 1),
+    # — 7.1.0: Kinh mạch nâng cao (them/30-kinh-mach.js, 31-km-view.js, port 5.0.3) —
+    ('Kinh mạch: màn của Huy', "km(a, ctx, again) {\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');",
+     "km(a, ctx, again) { if (CFG.kmHuy !== false) return huyKmView(a, ctx, again);\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');", 1),
+    ('Kinh mạch: hướng theo bộ + tự xếp trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));",
+     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nsafe(boDongBo); if (CFG.kmTuDong) safe(() => kmTuDong(ctx));", 1),
+    ('Túi đồ: Đề xuất nộp / bán + viền của Huy', "a.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));",
+     "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
+    ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
+     "if (vk && vk.has(id)) return 'vật theo kiếp'; { const hg = safe(() => huyGiu(ctx, id), ''); if (hg) return hg; } const d = it.dung;", 1),
 ]
 
 
