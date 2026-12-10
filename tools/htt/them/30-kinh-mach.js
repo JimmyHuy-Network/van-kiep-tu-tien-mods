@@ -528,6 +528,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   function khoaBuild() { const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
     let KM = CFG.khoaMod; if (!KM || KM.seed !== sk) { KM = CFG.khoaMod = { seed: sk, ids: [], bo: [] }; saveCfg(); } let doi = false;
     const dangKhoa = new Set(nv.lockedItems || []);
+    /* 7.2.6 (test 7.2.5: nạp save cũ → game mất 11 khóa do mod đặt, mod tưởng "bạn tự mở" nên không khóa lại). Năm lùi = nạp save: quên món mod đã khóa mà nay không còn khóa
+       (không ghi vào "bạn tự mở"), xóa danh sách tự mở của dòng thời gian cũ → mod khóa lại theo bộ / build. Lên 7.2.6 xóa danh sách tự mở một lần (11 món ghi nhầm). */
+    { const namNay = Number(r.nam) || 0; if (KM.v !== 2) { KM.v = 2; KM.bo = []; doi = true; }
+      if (typeof KM.nam === 'number' && namNay < KM.nam - 1e-6) { KM.ids = KM.ids.filter((id) => dangKhoa.has(id)); KM.bo = []; doi = true; safe(() => act('nạp save cũ: khóa lại món bộ / build')); }
+      if (KM.nam !== namNay) { KM.nam = namNay; doi = true; } }
     /* Huy tự mở khóa món mod đã khóa → tôn trọng, không khóa lại */
     const co0 = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
     for (const id of [...KM.ids]) if (!dangKhoa.has(id)) { KM.ids = KM.ids.filter((x) => x !== id); if (co0(id) && !KM.bo.includes(id)) KM.bo.push(id); doi = true; }   /* rà soát 2: món đã rời túi (dùng / bán / giao) thì chỉ quên; mua lại vẫn tự khóa */

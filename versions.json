@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.3",
+      "version": "7.2.6",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.3: Kinh mạch có dòng 🌱 Thuần thục (món đủ lực, đang lĩnh ngộ còn bao lâu, Viên mãn; chạm để xem từng món). Lập build ngoài cửa hàng tự thử từng món như trong tiệm, không còn báo khác nhau.",
+      "ghiChu": "7.2.6: nạp save cũ không còn làm mod bỏ khóa món bộ / build (tự khóa lại); hàm dò chỉ đọc __HTT_DAN cho Tự mua đan.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.3.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.3",
+      "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.6",
       "files": {
-        "main.js": "177eb7acf78f36bfb7d4bd69e3e3b821c48234cc004975d015b7483d493f1214",
-        "mod.yaml": "48221e4b9f43c8d4e8f9c541ee934a33460a7870a7dbb7158d485d57629595b7"
+        "main.js": "0d782528a2df72fb520fe58104a02d7076bba256a1d3436cdc7a35913eedfbd3",
+        "mod.yaml": "5f4eb6fa9d97b79bdc3974eccf3c0d0407122c726bdae43738a0e4c1b61e1ac1"
       }
     },
     "ma_tu_chi_nam": {

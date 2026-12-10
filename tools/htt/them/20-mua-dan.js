@@ -46,3 +46,18 @@ function huyDanMuc(a, ctx) {
     safe(() => huyDanBang(b, ctx));
   }, false, CFG.dan.tuMua ? 'Đang bật · giữ ' + (CFG.dan.giu || 0) + ' viên' : 'Đang tắt'));
 }
+/* 7.2.6: hàm dò CHỈ ĐỌC cho Tự mua đan: window.__HTT_DAN() → ở tiệm đang mở, theo cài đặt hiện tại mod SẼ mua gì (cùng bộ lọc / thứ tự / ngân sách với danTuMua), không gọi shopBuy.
+   Ngoài tiệm: chỉ báo đan đang có, số cần giữ. */
+function huyDanXem() { const ctx = ctxNow(); if (!ctx) return { loi: 'chưa vào kiếp' }; const ct = ctx.content; const r = ctx.run; const g = G(); const nam = Math.floor(r.nam || 0);
+  const C2 = CFG.dan.chi && CFG.dan.chi.seed === seedKey() && CFG.dan.chi.nam === nam ? CFG.dan.chi : { lt: 0 }; const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const co = danCo(ctx);
+  const out = { ban: VER, tu_mua: !!CFG.dan.tuMua, dang_co_dung_duoc: co, giu_du: giu, can_mua: Math.max(0, giu - co), nam_nay_da_chi: C2.lt, chi_toi_da_nam: Number(CFG.dan.namLT) || 0, luon_chua: Number(CFG.dan.giuLT) || 0, chua_build: CFG.dan.chuaBuild !== false ? huyDanCb() : 0 };
+  const sv = safe(() => g.shopView(), null); if (!sv || !document.querySelector('.ui-trade')) { out.o_tiem = false; out.ly = 'không đứng ở màn mua của tiệm'; return out; }
+  out.o_tiem = sv.title || true; out.tien_te = sv.currency; out.vi = Number(sv.wallet) || 0; if (sv.currency !== 'linh_thach') { out.ly = 'tiệm này không bán bằng linh thạch → không tự mua'; return out; }
+  let vi = out.vi, chiNam = C2.lt, con = out.can_mua; const ngan = () => Math.min(vi - out.luon_chua - out.chua_build, out.chi_toi_da_nam - chiNam); out.ngan_sach = ngan();
+  const L = (sv.offers || []).filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null; const v = danHealOf(it); if (!(v > 0)) return null; const ly = danLyThuong(ctx, it); return { o, it, v, ly, hq: v / o.unitPrice }; }).filter(Boolean)
+    .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice);
+  out.dan_o_tiem = L.map((x) => x.it.ten + ' · đỡ ' + x.v + ' · ' + x.o.unitPrice + ' LT' + (x.ly ? ' · ✗ ' + x.ly : ''));
+  const se = []; for (const x of L.filter((y) => !y.ly)) { let k = 0; while (con > 0 && ngan() >= x.o.unitPrice && (x.o.stock === undefined || k < x.o.stock)) { k++; con--; vi -= x.o.unitPrice; chiNam += x.o.unitPrice; } if (k) se.push(x.it.ten + ' ×' + k + ' (' + k * x.o.unitPrice + ' LT)'); if (!con || ngan() <= 0) break; }
+  out.se_mua = se; if (!se.length) out.ly = !out.tu_mua ? 'Tự mua đang tắt (nếu bật thì vẫn như trên)' : !out.can_mua ? 'đã đủ số viên cần giữ' : !L.some((y) => !y.ly) ? 'tiệm không có đan chữa thương dùng được' : 'không đủ ngân sách (ví − luôn chừa − chừa build, hoặc hết mức chi năm)';
+  return out; }
+HUY_KHOI.push(() => { safe(() => { window.__HTT_DAN = () => huyDanXem(); }); });
