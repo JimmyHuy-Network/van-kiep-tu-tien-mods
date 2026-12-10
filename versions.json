@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.3",
+      "version": "7.2.4",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.3: Kinh mạch có dòng 🌱 Thuần thục (món đủ lực, đang lĩnh ngộ còn bao lâu, Viên mãn; chạm để xem từng món). Lập build ngoài cửa hàng tự thử từng món như trong tiệm, không còn báo khác nhau.",
+      "ghiChu": "7.2.4: hàm dò chỉ đọc __HTT_NEM (bỏ chạy ném đồ sẽ ném món nào, giữ món bộ / build); chữ báo thời gian lập build 5–12 giây.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.3.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.3",
+      "release": "Ho-Tro-Tan-Thu-7.2.4.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.4",
       "files": {
-        "main.js": "177eb7acf78f36bfb7d4bd69e3e3b821c48234cc004975d015b7483d493f1214",
-        "mod.yaml": "48221e4b9f43c8d4e8f9c541ee934a33460a7870a7dbb7158d485d57629595b7"
+        "main.js": "63b570e8c1426fa6727e47b93159d447836d79050da0895ea1e4e27d572984db",
+        "mod.yaml": "0135cfb52a217ffc855016ad45d9993b22817f269bb6513e3b23327f2e3e55ab"
       }
     },
     "ma_tu_chi_nam": {

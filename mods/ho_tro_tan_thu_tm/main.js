@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.3 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.4 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.3'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.4'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -5744,7 +5744,7 @@ function huyKmView(a, ctx, again) {
    Giờ tính build mới NGAY (hàng tiệm đang mở nếu có, không thì cửa hàng đã thấy + dự đoán), chỉ thay khi lập được; không lập được thì giữ build cũ và báo lý do. */
 async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('🎯 Mod đang tính kinh mạch, đợi vài giây rồi bấm lại.'); return; } const ctx = ctxNow(); if (!ctx) return;
   const cu = CFG.kmBuild; const oTiem = !!document.querySelector('.ui-trade') && MUA.sv; const sv = oTiem ? MUA.sv : { offers: [], wallet: 0, currency: 'cong_hien' };
-  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (tối đa ~5 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
+  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (thường 5–12 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
   try { kq = await muaCombo(ctx, sv); } catch (e) { note(e); } finally { KM_TD.dang = false; MUA.comboDang = false; }
   const B = CFG.kmBuild; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; KM_TD.t = Date.now();
   if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
@@ -5815,6 +5815,21 @@ function huyBanKhoVe(nb) { if (!nb || !nb.isConnected) return; const ly = huyBan
   if (ly) { nb.disabled = true; nb.title = ly; if (cu) { if (cu.textContent !== '🔒 ' + ly) cu.textContent = '🔒 ' + ly; } else if (hang) { const d = el('div', S.sub + ';color:#a8322a', '🔒 ' + ly); d.className = 'htt-ban-kho'; hang.after(d); } return; }
   if (cu) cu.remove(); if (nb.title && /NỘP/.test(nb.title)) nb.removeAttribute('title'); nb.disabled = nb.dataset.httBanTat === '1' || BAN.on; }
 HUY_KHOI.push(() => { setInterval(() => safe(() => { for (const nb of document.querySelectorAll('[data-htt-ban-tat]')) safe(() => huyBanKhoVe(nb)); }), 1500); });
+/* ── them/33-do-nem.js ── */
+/* 7.2.4: hàm dò CHỈ ĐỌC cho luật bỏ chạy ném đồ (autoFlee của gốc + vá 'bỏ chạy: giữ món bộ / build').
+   window.__HTT_NEM(gia) → nếu phải ném đồ trị giá `gia` linh thạch (mặc định: cả túi) thì mod ném những món nào, món nào được giữ và vì sao.
+   Cùng bộ lọc với autoFlee: bỏ món khóa / bộ kinh mạch / build, giá ≤ 0, phẩm ≥ 5, thuốc, lệnh bài; ném món rẻ trước. Không gọi hành động nào của game. */
+function huyNemXem(gia) { const c = safe(() => G().readCtx(), null) || ctxNow(); if (!c) return { loi: 'chưa vào kiếp' }; const nv = c.run.nhanVat; const t = c.run.tran;
+  const tui = (t && t.ta && t.ta.tui) || nv.tuiDo || {}; const khoa = new Set(nv.lockedItems || []); const bo = new Set(safe(() => [...boMon(nv).keys()], []) || []); const bd = new Set(safe(() => buildIdsGiu(), []) || []);
+  const locked = new Set([...khoa, ...bo, ...bd]); const giu = []; const L = [];
+  for (const [id, n0] of Object.entries(tui)) { const n = Math.floor(Number(n0) || 0); if (n <= 0) continue; const it = c.content.items.get(id); if (!it) continue;
+    const ly = khoa.has(id) ? 'đã khóa' : bo.has(id) ? 'thuộc bộ kinh mạch' : bd.has(id) ? 'thuộc build' : null; if (ly) { giu.push(it.ten + ' (' + ly + ')'); continue; }
+    if (it.gia > 0 && (it.pham_cap ?? 2) < 5 && !it.thuoc && it.loai !== 'lenh_bai') L.push({ id, n, it }); }
+  L.sort((p, q) => p.it.gia - q.it.gia); const can = Number(gia) > 0 ? Number(gia) : L.reduce((s, x) => s + x.n * x.it.gia, 0); let val = 0; const nem = [];
+  for (const x of L) { if (val >= can) break; const k = Math.min(x.n, Math.ceil((can - val) / x.it.gia)); val += k * x.it.gia; nem.push(x.it.ten + ' ×' + k); }
+  const lo = nem.filter((s) => [...bo, ...bd].some((id) => s.startsWith((c.content.items.get(id) || {}).ten + ' ×')));
+  return { ban: VER, trong_tran: !!t, gia_gia_dinh: can, se_nem: nem, du_tien: val >= can, giu_lai: giu, so_mon_bo: bo.size, so_mon_build: bd.size, LOI_nem_mon_bo_build: lo }; }
+HUY_KHOI.push(() => { safe(() => { window.__HTT_NEM = (gia) => huyNemXem(gia); }); });
 /* ── them/40-co-duyen.js ── */
 // Tự Cơ Duyên (bản Huy, port từ 5.0.3 lên gốc Mèo 4.13). Chạy chung bộ máy Tự săn: AUTO.mode = 'cd' (CFG.sanDang 3).
 // Đi làm cơ duyên đang có (sổ Hẹn của mod: cơ duyên đã biết, sắp tắt, dịp của game), tùy chọn cả dị bảo và bí cảnh.
@@ -6577,5 +6592,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.3", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.4", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

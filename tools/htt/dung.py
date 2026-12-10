@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.2.3'
+VER = '7.2.4'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
