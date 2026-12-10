@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.0.0'
+VER = '7.1.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -148,7 +148,7 @@ VA = [
     # phình theo bề rộng (238px), làm khung trống lớn và nút Bán/Xem lọc/Đóng lệch, đè nhau (Huy báo, đo trong game 2026-12-09).
     # 6.0.4: biểu tượng trỏ tới symbol không có trong trang (sprite của mod chỉ nạp trong cửa sổ mod) thì bỏ hẳn; nút cùng cỡ 32px, chữ cạnh icon (inline-flex); dòng mô tả display:block để chữ và icon 🔒 chảy liền.
     ('khung Bán nhanh: cỡ biểu tượng', "safe(() => inkify(k)); b.parentNode.insertBefore(k, b.nextSibling); }",
-     "safe(() => inkify(k)); for (const s of k.querySelectorAll('svg')) { const u = s.querySelector('use'); const id = u && (u.getAttribute('href') || '').replace(/^#/, ''); if (u && !document.getElementById(id)) { s.remove(); continue; } s.setAttribute('width', '1.15em'); s.setAttribute('height', '1.15em'); s.style.cssText = 'width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block'; }\n"
+     "safe(() => inkify(k)); for (const s of k.querySelectorAll('svg')) { const u = s.querySelector('use'); const id = u && (u.getAttribute('href') || '').replace(/^#/, ''); if (u && !document.getElementById(id)) { const em = Object.keys(EMO).find((q) => 'htt-i-' + EMO[q] === id); s.replaceWith(em || ''); continue; } s.setAttribute('width', '1.15em'); s.setAttribute('height', '1.15em'); s.style.cssText = 'width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;display:inline-block'; }\n"
      "for (const r of k.children) { if (r.style.display === 'flex') { r.style.flexWrap = 'wrap'; r.style.alignItems = 'center'; for (const x of r.children) x.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:auto;height:32px;min-height:32px;margin:0;padding:0 10px;line-height:1;flex:none;white-space:nowrap'; } else r.style.cssText += ';display:block;white-space:normal;line-height:1.45'; }\n"
      "b.parentNode.insertBefore(k, b.nextSibling); }", 1),
 
@@ -236,7 +236,22 @@ VA = [
      "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } if (safe(() => huyNapSave(r), false)) return; autoStart(true);", 1),
     # cùng lỗi: vòng 3s "chờ tay xong thì chạy tiếp" cũng bỏ nếu save đã đổi
     ('chờ tay: bỏ nếu đã nạp save', "AUTO.choTay = false; autoStart(true); }), 3000);",
-     "AUTO.choTay = false; if (safe(() => huyNapSave(r), false)) return; autoStart(true); }), 3000);", 1),
+     "AUTO.choTay = false; if (safe(() => huyNapSave(r), false)) return; if (CFG.san.choTayTiep === false) { const w = 'Bạn đã xử xong. Bấm Chạy để mod làm tiếp.'; AUTO.why = w; alog('⏸ ' + w); if (CFG.sanDang) { CFG.sanDang = 0; saveCfg(); } safe(autoBadge); return; } autoStart(true); }), 3000);", 1),
+    # 7.1.0 (thread test báo 2026-12-10): sau "⏸ Chờ bạn" gốc luôn tự chạy tiếp → thêm công tắc CFG.san.choTayTiep (mặc định như gốc: chạy tiếp)
+    ('Chờ bạn: công tắc chạy tiếp', "batTat('Dừng khi túi đầy', () => !!CFG.san.dungTuiDay,",
+     "batTat('Xử xong sự kiện \"Chờ bạn\" thì mod tự chạy tiếp', () => CFG.san.choTayTiep !== false, (v) => { CFG.san.choTayTiep = v; }, 'Mặc định Bật (như gốc): khi mod dừng vì sự kiện / trận cần bạn tự xử (nút hiện ⏸ Chờ bạn), bạn xử xong thì mod tự chạy tiếp. Tắt: mod đứng yên, bấm Chạy mới làm tiếp.'),\nbatTat('Dừng khi túi đầy', () => !!CFG.san.dungTuiDay,", 1),
+    # 7.1.0 (thread test báo): nút "Bán nhanh N món" ở Túi đồ mod vẫn bật khi đang ở Tàng Kinh Các (chỉ chặn lúc bấm) → đánh dấu, huyBanKhoVe tắt sẵn + ghi lý do
+    ("Bán nhanh: tắt sẵn ở kho tông môn", "nb.classList.add('htt-ban-muc'); nb.disabled = !tN || BAN.on || !b.loai.length;",
+     "nb.classList.add('htt-ban-muc'); nb.disabled = !tN || BAN.on || !b.loai.length; nb.dataset.httBanTat = nb.disabled ? '1' : ''; safe(() => huyBanKhoVe(nb));", 1),
+    # — 7.1.0: Kinh mạch nâng cao (them/30-kinh-mach.js, 31-km-view.js, port 5.0.3) —
+    ('Kinh mạch: màn của Huy', "km(a, ctx, again) {\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');",
+     "km(a, ctx, again) { if (CFG.kmHuy !== false) return huyKmView(a, ctx, again);\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');", 1),
+    ('Kinh mạch: hướng theo bộ + tự xếp trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));",
+     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nsafe(boDongBo); if (CFG.kmTuDong) safe(() => kmTuDong(ctx));", 1),
+    ('Túi đồ: Đề xuất nộp / bán + viền của Huy', "a.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));",
+     "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
+    ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
+     "if (vk && vk.has(id)) return 'vật theo kiếp'; { const hg = safe(() => huyGiu(ctx, id), ''); if (hg) return hg; } const d = it.dung;", 1),
 ]
 
 
