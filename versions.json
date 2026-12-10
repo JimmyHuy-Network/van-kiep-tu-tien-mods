@@ -29,6 +29,19 @@
         "mod.yaml": "5f4eb6fa9d97b79bdc3974eccf3c0d0407122c726bdae43738a0e4c1b61e1ac1"
       }
     },
+    "ho_tro_tan_thu_tm_v8": {
+      "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
+      "version": "8.0.0",
+      "ngay": "2026-12-10",
+      "ghiChu": "8.0.0: ID riêng, không cập nhật đè lên bản 7.x; build theo trường phái và combo vật phẩm",
+      "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
+      "release": "Ho-Tro-Tan-Thu-V8-8.0.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.0.0",
+      "files": {
+        "main.js": "feace649cd51091be0e57cf7632d7cbe3475bcd6c148e0fa240a6485a6de82ab",
+        "mod.yaml": "65838a04c6d5d8a973e41381771566c01ca90f6f7b83031ad4342aa2006fcb26"
+      }
+    },
     "ma_tu_chi_nam": {
       "ten": "Ma Tu Chỉ Nam",
       "version": "0.9.1",

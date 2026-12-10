@@ -1,11 +1,16 @@
-"""Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki. Mod tải tệp này từ repo (data/build-mau.json), không cần ra bản mod mới.
+"""Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki. Mod tải tệp này từ repo (data/build-mauV2.json), không cần ra bản mod mới.
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
-Nhớ giữ: schema 1, giai đoạn 1..5, món dạng [id, vai].
+Nhớ giữ: schema 2, giai đoạn 1..5, món dạng [id, vai]. Schema 1 vẫn được mod nhận để tương thích dữ liệu cũ.
 'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
-import json,re,sys
-# Dùng: python tools/gen_build_mau.py <thư mục wiki-data/json> [data/build-mau.json] [ngày]
-W=sys.argv[1]
-L=lambda n: json.load(open(f'{W}/{n}.json'))
+import json,re,sys,unicodedata
+from pathlib import Path
+# Dùng: python tools/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày]
+W=Path(sys.argv[1])
+if W.is_file():
+    DATA=json.loads(W.read_text(encoding='utf-8'))
+    L=lambda n: DATA[n]
+else:
+    L=lambda n: json.load(open(W/f'{n}.json',encoding='utf-8'))
 items=L('items'); tm=L('tm'); sets=L('sets')
 byname={i['t']:i for i in items}
 sects=tm['list']
@@ -97,8 +102,51 @@ for k in PH:
             i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
             IT[x[0]]=[i['h'],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok),dpv(i)]
         UNG.setdefault(k,{})[cg]=u2
+
+# Build tổ hợp được biên soạn theo tag phái của dữ liệu game. Phần lõi lấy từ gợi ý
+# chọn sẵn của cả hai nhánh; ứng viên còn lại là phương án thay thế theo đúng vai.
+# Các set chính thức giữ nguyên nhãn bo:<tên bộ> để game/mod áp bonus set như bình thường.
+COMBO_RULES=[{'id':'ma_hop_hoan','ten':'Ma + Hợp Hoan','phai':'ma','huong':'hop_hoan'}]
+COMBOS={}
+for rule in COMBO_RULES:
+    k,h=rule['phai'],rule['huong']
+    if k not in OUT or h not in OUT: continue
+    stages={}
+    for cg in STAGES:
+        core=[]; alt=[]; seen=set()
+        for src_k in (k,h):
+            for x in OUT.get(src_k,{}).get(cg,[]):
+                key=tuple(x)
+                if key not in seen: seen.add(key); core.append(x)
+        for src_k in (k,h):
+            for x in UNG.get(src_k,{}).get(cg,[]):
+                key=tuple(x)
+                if key not in seen: seen.add(key); alt.append(x)
+        if core or alt: stages[str(cg)]={'core':core,'alternatives':alt}
+    COMBOS[rule['id']]={'id':rule['id'],'ten':rule['ten'],'phai':k,'huong':h,'giaiDoan':stages}
+
+# Mỗi bộ trang bị chính thức cũng là một lựa chọn build riêng trong mod.
+TEN_PHAI={'dan':'Đan tu','am':'Nhạc tu','kiem':'Kiếm tu','khi':'Khí tu','phu':'Phù tu','tran':'Trận tu','phat':'Phật tu','ngu_thu':'Ngự thú sư','khoi_loi':'Khôi lỗi sư','the':'Thể tu','ma':'Ma tu','thi':'Thi tu','doc':'Độc tu','hop_hoan':'Hợp Hoan','quy':'Quỷ tu','hoa_phap':'Hỏa tu','am_sat':'Thích khách'}
+for k in OUT:
+    for s in sets:
+        ms=[byname[m] for m in s['mon'] if m in byname]
+        if not any(k in (m.get('ph') or []) for m in ms): continue
+        slug=unicodedata.normalize('NFKD',s['t']).encode('ascii','ignore').decode('ascii').lower()
+        cid='set_'+k+'_'+re.sub(r'[^a-z0-9]+','_',slug).strip('_')
+        stages={}
+        for cg,cs in STAGES.items():
+            core=[x for x in OUT.get(k,{}).get(cg,[]) if not x[1].startswith('bo:')]
+            for m in ms:
+                if m['c']<=max(cs): core.append([m['id'],'bo:'+s['t']])
+            seen=set(); core2=[]
+            for x in core:
+                key=tuple(x)
+                if key not in seen: seen.add(key); core2.append(x)
+            alt=[x for x in UNG.get(k,{}).get(cg,[]) if tuple(x) not in seen]
+            if core2 or alt: stages[str(cg)]={'core':core2,'alternatives':alt}
+        if stages: COMBOS[cid]={'id':cid,'ten':TEN_PHAI.get(k,k)+' · '+s['t'],'phai':k,'huong':'','giaiDoan':stages}
 import datetime
-ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mau.json'
+ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
 ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-json.dump({'schema':1,'game':'0.3.2','ngay':ngay,'nguon':'Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026','mau':OUT,'src':SRC,'ung':UNG,'it':IT},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-print(ra, {k:len(v) for k,v in OUT.items()})
+json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':'Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026','mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))

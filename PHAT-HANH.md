@@ -45,14 +45,15 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
 ## Build mẫu (không cần ra bản mod)
 
-Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mau.json` từ nhánh main mỗi 6 giờ, hoặc khi bấm "Tải lại build mẫu từ repo" ở mục Kinh mạch → Build mẫu. Sửa tệp này rồi đẩy lên main là người chơi nhận được, không cần tăng số bản mod. Tệp sai định dạng thì mod bỏ qua và dùng bản đã lưu hoặc bản nhúng.
+Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mauV2.json` từ nhánh main mỗi 6 giờ, hoặc khi bấm "Tải lại build mẫu từ repo" ở mục Kinh mạch → Build mẫu. Sửa tệp này rồi đẩy lên main là người chơi nhận được, không cần tăng số bản mod. Tệp sai định dạng thì mod bỏ qua và dùng bản đã lưu hoặc bản nhúng.
 
-- Sinh lại từ wiki: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mau.json`
-- Định dạng: `{"schema":1,"ngay":"YYYY-MM-DD","mau":{"<phái>":{"1".."5":[["item.x","tl|atk|def|bo:<tên bộ>"],...]}},"src":{"item.x":"nguồn"}}`
+- Sinh lại từ wiki: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mauV2.json`
+- Định dạng mới: schema 2 giữ `mau` / `ung` / `it` tương thích và thêm `combos`; mỗi combo có phái chính, hướng tu, giai đoạn, món lõi và lựa chọn thay thế. Mod vẫn nhận JSON schema 1 cũ.
+- Sinh từ thư mục JSON tách: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mauV2.json`; hoặc từ một tệp wiki gộp: `python tools/gen_build_mau.py <tệp wiki JSON> data/build-mauV2.json`.
 
 ## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
 
-Từ 6.0.0, `mods/ho_tro_tan_thu_tm/main.js` được dựng từ bản gốc + phần vá của Huy:
+Từ 6.0.0, `mods/ho_tro_tan_thu_tm_v8/main.js` được dựng từ bản gốc + phần vá của Huy:
 
 1. Tải gói gốc (`https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu`, là tệp zip không đuôi), lấy `main.js`, `mod.yaml` lưu vào `tools/htt/goc/meo-<bản>.js` / `.yaml`.
 2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt/dung.py`, chạy `python tools/htt/dung.py`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dựng mods/ho_tro_tan_thu_tm/main.js = bản gốc của Mèo Lão Tổ (tools/htt/goc/) + phần vá của Huy.
+"""Dựng mods/ho_tro_tan_thu_tm_v8/main.js = bản gốc của Mèo Lão Tổ (tools/htt/goc/) + phần vá của Huy.
 
 Chạy từ thư mục gốc repo:  python tools/htt/dung.py
 Sau đó chạy tools/phat_hanh.py như mọi lần (chép khối kiểm bản mới, đóng zip, ghi versions.json).
@@ -16,10 +16,10 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.2.6'
+VER = '8.0.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
-DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
+DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
 ISSUES = 'github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues'
 
 DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
@@ -29,10 +29,10 @@ DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/
 VA = [
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
     ('id ngoài', "const VA_ID = 'ho_tro_tan_thu_hd';\nconst VER_GOC = '" + GOC_VER + "';",
-     "const VA_ID = 'ho_tro_tan_thu_tm';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
+     "const VA_ID = 'ho_tro_tan_thu_tm_v8';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
     ('id lõi', "const ID = 'ho_tro_tan_thu_hd';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ 4.8';",
-     "const ID = 'ho_tro_tan_thu_tm';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy) ' + ((INFO && INFO.goc) || '');", 1),
-    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm:*';
+     "const ID = 'ho_tro_tan_thu_tm_v8';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy V8) ' + ((INFO && INFO.goc) || '');", 1),
+    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm_v8:*';
     # không đụng mod khác, save game, sao lưu save, tùy chọn mod trong màn Mods của game). Cờ 'xoa6' ghi sau khi xóa nên bản sau không xóa lại.
     ('xóa cài đặt cũ khi lên 6.x', "const KHOA_DP = null;\n",
      "const KHOA_DP = null;\n"
@@ -42,8 +42,8 @@ VA = [
      " if (ds.length) console.info('[Hỗ Trợ Tân Thủ ' + VER + '] đã xóa ' + ds.length + ' mục cài đặt cũ'); } catch (e) { /* bỏ qua */ } })();\n", 1),
     ('tên trong danh sách mod', "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ', version: VER_GOC",
      "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ (bản Huy)', version: VER_GOC", 1),
-    ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm)$/.test(m.id)", 2),
-    ('không coi chính mình là mod trợ lý khác', "!/^ho_tro_tan_thu_hd/.test(m.id", "!/^ho_tro_tan_thu_(hd|tm)/.test(m.id", 2),
+    ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm|tm_v8)$/.test(m.id)", 2),
+    ('không coi chính mình là mod trợ lý khác', "!/^ho_tro_tan_thu_hd/.test(m.id", "!/^ho_tro_tan_thu_(hd|tm|tm_v8)/.test(m.id", 2),
 
     # — cập nhật: tắt kênh có chữ ký của Mèo (sẽ ghi đè bằng bản gốc); bản mới lấy từ repo của Huy (khối CAP_NHAT cuối tệp) —
     ('tắt URL cập nhật của Mèo', "const CN_URL = 'https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu';",
