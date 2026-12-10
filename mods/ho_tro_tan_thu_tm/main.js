@@ -4191,9 +4191,12 @@ const tmDien = (ctx) => { const hd = safe(() => htViecHere(ctx), []) || [];
 /* 7.0.0: dự đoán trận bằng đúng hàm game, tính cả quân kèm (combat/combat.taoRequest + combat/autoCombat.moPhongTran = cách game.duKienTran tính).
    Mức của lựa chọn mà game ghi (choice_risk) coi "địch tháo chạy" là Đỏ; ở đây địch tháo chạy = không thua (tốc chiến buông tha, nhặt nửa chiến lợi phẩm).
    cx phải là bản đọc (readOnly) có cx.enc. Trả { lv: an_toan|ngang_suc|thua, fled, txt } hoặc null. */
-function tmDuKien(cx, eff) { const tao = fn('combat/combat', 'taoRequest'); const mp = fn('combat/autoCombat', 'moPhongTran'); if (!tao || !mp || !cx || !eff || eff.combat === undefined) return null;
-  const req = safe(() => tao(cx, eff.combat, eff), null); if (!req) return null;
-  const d = safe(() => mp(cx, req), null); if (!d) return null; const kq = d.ketQua || {}; const fled = !d.thang && !!kq.enemyFled;
+const TM_LOI = { n: 0, cuoi: null };   /* 7.0.0: ghi bước hỏng gần nhất của tmDuKien (cho __HTT_LOC) */
+const tmLoi = (buoc, e, x) => { TM_LOI.n++; TM_LOI.cuoi = { buoc, loi: e ? String((e && e.message) || e).slice(0, 200) : null, combat: x && x.combat, enc: safe(() => x && x.__enc, null) }; return null; };
+function tmDuKien(cx, eff) { const tao = fn('combat/combat', 'taoRequest'); const mp = fn('combat/autoCombat', 'moPhongTran');
+  if (!tao || !mp) return tmLoi(!tao ? 'không có hàm combat/combat.taoRequest' : 'không có hàm combat/autoCombat.moPhongTran'); if (!cx || !eff || eff.combat === undefined) return null;
+  let req = null; try { req = tao(cx, eff.combat, eff); } catch (e) { return tmLoi('taoRequest ném lỗi', e, eff); } if (!req) return tmLoi('taoRequest trả rỗng (biến ' + String(eff.combat) + ' = ' + String(safe(() => cx.enc.vars[String(eff.combat).replace(/[{}]/g, '')], '')) + ')', null, eff);
+  let d = null; try { d = mp(cx, req); } catch (e) { return tmLoi('moPhongTran ném lỗi', e, eff); } if (!d) return tmLoi('moPhongTran trả rỗng', null, eff); const kq = d.ketQua || {}; const fled = !d.thang && !!kq.enemyFled;
   const lv = !(d.thang || fled) ? 'thua' : kq.thuongThe ? 'ngang_suc' : 'an_toan';
   const ds = safe(() => [req.enemyId, ...(req.kem || []).map((k) => k.enemyId)].map((id) => cx.content.enemies.get(id)).filter(Boolean), []) || [];
   const cgMax = ds.reduce((m, e) => Math.max(m, Number(e.canh_gioi) || 0), -1); const dich = ds.slice(0, 4).map((e) => e.ten + (e.canh_gioi !== undefined ? ' (' + realmName(e.canh_gioi, 0).replace(/ Sơ kỳ$/, '') + ')' : ''));
@@ -4414,9 +4417,9 @@ function tongBang(v, ch, r, g, T, ctx) {
 // 7.0.0: dò lọc việc: gõ __HTT_LOC() khi đứng ở sơn môn (bảng việc của nơi đang đứng) → mỗi việc: mod thấy trận gì, có nhận không
 safe(() => { window.__HTT_LOC = () => { const r = runNow(); const cx = ctxNow(); if (!r || !cx) return 'chưa vào kiếp'; TM_RUI.clear(); const me = Number(r.nhanVat.canhGioi) || 0; const lech = Number(CFG.tm.lechMax) || 0;
   const offers = (safe(() => r.noiChon[r.viTri].treoThuong.viec, null) || []).filter(Boolean); const BR = fn('world/bounty', 'bountyRealm');
-  return { heLo: !!CFG.heLo, mau: CFG.san.mau, lechMax: lech, viec: offers.map((o) => { const err = tmLaNgoaiVu(o); const dk = tmRuiViec(o, err); const cg = err ? null : safe(() => BR(cx, r, o), null);
+  TM_LOI.n = 0; TM_LOI.cuoi = null; const kq = { heLo: !!CFG.heLo, mau: CFG.san.mau, lechMax: lech, viec: offers.map((o) => { const err = tmLaNgoaiVu(o); const dk = tmRuiViec(o, err); const cg = err ? null : safe(() => BR(cx, r, o), null);
     return { ten: tmClean(o.ten), id: o.id, enc: o.enc, kind: o.kind, ngoaiVu: !!err, dichGame: cg === null ? null : cg - me, du_kien: dk, nhan: !dk || (allowed(dk.lv) && !(dk.cgMax >= 0 && dk.cgMax - me > lech)) }; }),
-    dangNhan: (r.viecNhan || []).map((o) => ({ ten: tmClean(o.ten), enc: o.enc, kind: o.kind, du_kien: tmRuiViec(o, tmLaNgoaiVu(o)) })) }; }; });
+    dangNhan: (r.viecNhan || []).map((o) => ({ ten: tmClean(o.ten), enc: o.enc, kind: o.kind, du_kien: tmRuiViec(o, tmLaNgoaiVu(o)) })) }; kq.loiDungTran = { lan: TM_LOI.n, cuoi: TM_LOI.cuoi }; return kq; }; });
 // Dò cho bản sửa: gõ __HTT_TM() trong F12 → Console, chép kết quả gửi người sửa mod
 safe(() => { window.__HTT_THU_MAY = (on) => { AUTO.mayThu = !!on; AUTO.mayTran = null; return AUTO.mayThu; }; });   /* tm3: công cụ thử, mặc định tắt */
 safe(() => { window.__HTT_TM = () => { const r = runNow(); const cx = ctxNow(); const g = G(); if (!r) return 'chưa vào kiếp';
