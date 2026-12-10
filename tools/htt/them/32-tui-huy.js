@@ -34,3 +34,11 @@ function huyTuiMuc(a, ctx) {
 }
 /* giữ món thuộc bộ kinh mạch / build khi bán nhanh (gốc giuChac) */
 function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch'; return ''; }
+/* 7.1.0: nút "💰 Bán nhanh" trong Túi đồ mod: ở kho tông môn (Tàng Kinh Các, tiền cống hiến) bán = NỘP → tắt sẵn, ghi lý do dưới nút.
+   Gốc chỉ chặn trong banKhong() lúc bấm nên nút bật mà không làm gì. Quét lại mỗi 1,5s vì người chơi có thể ra / vào kho khi bảng đang mở. */
+function huyBanKho() { const r = runNow(); if (!r || !r.active) return ''; const sv = safe(() => G().shopView(), null);
+  return sv && (sv.offering || (sv.currency && sv.currency !== 'linh_thach')) ? 'Đang ở ' + (sv.title || 'kho tông môn') + ': bán ở đây là NỘP lấy cống hiến. Ra tiệm thường rồi bán.' : ''; }
+function huyBanKhoVe(nb) { if (!nb || !nb.isConnected) return; const ly = huyBanKho(); const hang = nb.parentElement; const cu = hang && hang.nextElementSibling && hang.nextElementSibling.classList.contains('htt-ban-kho') ? hang.nextElementSibling : null;
+  if (ly) { nb.disabled = true; nb.title = ly; if (cu) { if (cu.textContent !== '🔒 ' + ly) cu.textContent = '🔒 ' + ly; } else if (hang) { const d = el('div', S.sub + ';color:#a8322a', '🔒 ' + ly); d.className = 'htt-ban-kho'; hang.after(d); } return; }
+  if (cu) cu.remove(); if (nb.title && /NỘP/.test(nb.title)) nb.removeAttribute('title'); nb.disabled = nb.dataset.httBanTat === '1' || BAN.on; }
+HUY_KHOI.push(() => { setInterval(() => safe(() => { for (const nb of document.querySelectorAll('[data-htt-ban-tat]')) safe(() => huyBanKhoVe(nb)); }), 1500); });
