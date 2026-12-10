@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.4",
+      "version": "7.2.5",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.4: hàm dò chỉ đọc __HTT_NEM (bỏ chạy ném đồ sẽ ném món nào, giữ món bộ / build); chữ báo thời gian lập build 5–12 giây.",
+      "ghiChu": "7.2.5: Kinh mạch có mục 🔒 Món đang khóa (vì sao mod giữ khóa: bộ đang dùng / bộ khác đã lưu / build / build mẫu); bỏ chạy ném đồ thì đan chữa thương, đan đột phá, vật theo kiếp ném sau cùng; hàm dò __HTT_NEM.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.4.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.4",
+      "release": "Ho-Tro-Tan-Thu-7.2.5.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.5",
       "files": {
-        "main.js": "63b570e8c1426fa6727e47b93159d447836d79050da0895ea1e4e27d572984db",
-        "mod.yaml": "0135cfb52a217ffc855016ad45d9993b22817f269bb6513e3b23327f2e3e55ab"
+        "main.js": "06d8df4d064a413061712801927c978d1f77c94b2b4e98f5904d369d85cb9090",
+        "mod.yaml": "343a7d967096c19eb6a61c288cca98b86964a2201cdbb2f8c984f5d1f7983b9a"
       }
     },
     "ma_tu_chi_nam": {
