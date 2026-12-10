@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.1 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.2 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.1'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.2'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -5614,7 +5614,7 @@ function huyKmView(a, ctx, again) {
         CFG.kmLap ? hang('Số vòng tối đa', 'Mỗi vòng = 1 lần tính (Nhanh / Kỹ như trên) + áp. Mặc định 8.', soO(() => Math.round(Number(CFG.kmLapMax) || 8), (v) => { CFG.kmLapMax = Math.round(v); }, 1, 30, 1)) : el('div', 'display:none'))));
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (CFG.kmBuild ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
         (MUA.combo && MUA.combo.ds && MUA.combo.ds.length) ? (() => { const c0 = ctxNow(); const nvP = safe(() => c0.run.nhanVat, null); const coP = (id2) => !!nvP && (((nvP.tuiDo || {})[id2] > 0) || (nvP.kinhMach.manh || []).some((q) => q.item === id2)); const sb = muaSoBuoc(MUA.combo, coP); const box = el('div', S.txt); box.append(el('div', 'font-weight:600', '🎯 Build mục tiêu (cả build mạnh hơn đang gắn ~' + Math.round(MUA.combo.gain * 100) + '% khi đủ lực):')); for (const x of MUA.combo.ds) { const so = (sb.get(x.id) || { so: -1 }).so; const n = so < 0 || x.oDay ? null : nguonMon(c0, x.id); const d = el('div', 'margin:3px 0 3px 6px;line-height:1.4'); d.append(el('div', 'font-weight:600', (so < 0 ? '✓ ' : 'Mua' + SO_TRON[so] + ' ') + x.ten + (so < 0 ? ' (đã có)' : ' (góp ~' + Math.round(x.dong * 1000) / 10 + '%)'))); if (so >= 0) d.append(el('div', 'font-size:11.5px;opacity:.8;padding-left:14px', x.oDay ? 'ở tiệm đang mở' + (x.gia ? ' · ' + num(x.gia) : '') : 'ở ' + nguonTxt(n))); if (n && n.slot && n.slot !== c0.run.viTri) { const b = safe(() => goBtn(c0, n.slot), null); if (b) { b.style.marginLeft = '6px'; d.append(b); } } box.append(d); } box.append(el('div', S.sub, 'Build chỉ đổi khi có build mới mạnh hơn > 10%, lên đại cảnh giới, đổi mục tiêu, hoặc khi món còn thiếu không còn mua được ở đâu.')); box.append(el('div', S.sub, 'Chú giải ở cửa hàng: Mua①②… = thứ tự nên mua (① trước), % = lũy kế so với đang gắn khi đủ lực · "(cần món sau)" = mua riêng chưa tăng, chỉ phát huy khi có món ở bước sau · ✓ = đã có · ⬆x% = món lẻ mạnh hơn (chỉ hiện khi chưa có build; có build thì món ngoài build không viền) · 🔒 = build đã chốt · giá có ~ là ước · 💊 viền cam = đan dùng được, "thương" = đan chữa thương, "máu" = đan hồi khí huyết · không bắt buộc mua.')); return box; })() : el('div', 'display:none'),
-        row(btn(CFG.kmBuild ? '🔄 Lập lại build mục tiêu' : '🎯 Lập build mục tiêu', () => { CFG.kmBuild = null; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; saveCfg(); act('lập lại build'); const tu = !!CFG.kmBuildTuDong; if (tu) safe(() => kmTuDong(ctxNow())); toast(tu ? '🎯 Đang lập lại build mục tiêu từ đồ đang có + cửa hàng đã mở (vài giây). Đang bận việc thì mod lập lúc rảnh.' : 'Đã xoá build mục tiêu. "Tự lập lại build" đang tắt: mở một cửa hàng để mod lập build mới.'); again(); }, 'nut-nho')),
+        row(btn(CFG.kmBuild ? '🔄 Lập lại build mục tiêu' : '🎯 Lập build mục tiêu', () => { safe(() => huyLapBuild(again)); }, 'nut-nho')),
         batTat('Giữ chốt build mục tiêu', () => !!CFG.kmChot, (v) => { CFG.kmChot = v; MUA.combo = null; KM_TD.bk = ''; }, 'Tắt (mặc định): build tự lập lại khi có build mới mạnh hơn > 10%, lên đại cảnh giới, đổi mục tiêu hoặc khi món còn thiếu hết nguồn. Bật: build đứng yên, mod chỉ cập nhật thông tin (món đã có ✓, nơi bán, giá, đường đi, thứ tự Mua①②…, khóa món). Món hết nguồn chỉ ghi "không còn tiệm nào tới kịp", không bị thay. Muốn đổi build thì tự bấm "Lập lại build mục tiêu". Tự xếp vẫn chạy như cũ (gắn theo build; món ngoài build mạnh hơn thì gắn tạm).'),
         batTat('Tự lập lại build khi có đồ mới', () => !!CFG.kmBuildTuDong, (v) => { CFG.kmBuildTuDong = v; KM_TD.bk = ''; KM_TD.k = ''; }, 'Bật (mặc định): khi túi có món kinh mạch mới (nhặt, mua, nhận thưởng), lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự lập lại build mục tiêu từ đồ đang có + món còn thiếu + hàng ở các cửa hàng đã mở, không cần bấm "Lập lại build". Chống vòng lặp: build mới chỉ thay build cũ khi mạnh hơn > 10% (lên đại cảnh giới / đổi mục tiêu thì lập mới). Sau đó "Tự xếp" gắn theo build. Chỉ chạy lúc rảnh, mỗi lần tối đa ~5 giây.'),
         batTat('Tự khóa món trong build mục tiêu', () => CFG.khoaBuild !== false, (v) => { CFG.khoaBuild = v; safe(khoaBuild); }, 'Bật (mặc định): món thuộc build mục tiêu mà bạn đang có sẽ được khóa bằng khóa của game (biểu tượng khóa), nên không bị bán / nộp nhầm, kể cả nút Nộp nhanh của game. Món rời build thì mod mở khóa lại, nhưng chỉ những món do mod khóa; món bạn tự khóa giữ nguyên. Bạn tự mở khóa một món thì mod không khóa lại món đó. Tắt: mở khóa mọi món mod đã khóa.' + (CFG.khoaMod && CFG.khoaMod.ids && CFG.khoaMod.ids.length ? ' Đang khóa ' + CFG.khoaMod.ids.length + ' món.' : '') + (CFG.khoaMod && CFG.khoaMod.loi ? ' (Lỗi: ' + CFG.khoaMod.loi + ')' : '')),
@@ -5733,6 +5733,17 @@ function huyKmView(a, ctx, again) {
       a.append(fCach, fBuild, fMau, fBo, fBq, fBang);   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
       a.append(giaiThich('Mod chỉ dùng mảnh đang có (túi + đang gắn), trừ món bản mệnh. Tính trên bản sao, bấm Áp mới đổi, đổi bằng đúng nút tháo / gắn mảnh của game.'));
     }
+
+/* 7.2.2 (test 7.2.0 / 7.2.1: bấm Lập lại build ngoài cửa hàng → xóa build rồi kẹt "Chưa lập" vì không có hàng để ghép).
+   Giờ tính build mới NGAY (hàng tiệm đang mở nếu có, không thì cửa hàng đã thấy + dự đoán), chỉ thay khi lập được; không lập được thì giữ build cũ và báo lý do. */
+async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('🎯 Mod đang tính kinh mạch, đợi vài giây rồi bấm lại.'); return; } const ctx = ctxNow(); if (!ctx) return;
+  const cu = CFG.kmBuild; const oTiem = !!document.querySelector('.ui-trade') && MUA.sv; const sv = oTiem ? MUA.sv : { offers: [], wallet: 0, currency: 'cong_hien' };
+  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (tối đa ~5 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
+  try { kq = await muaCombo(ctx, sv); } catch (e) { note(e); } finally { KM_TD.dang = false; MUA.comboDang = false; }
+  const B = CFG.kmBuild; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; KM_TD.t = Date.now();
+  if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
+  else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : '. Mở một cửa hàng (kể cả Tàng Kinh Các) để mod có hàng mà ghép.')); safe(() => feed('🎯 Lập lại build: ' + ly)); }
+  saveCfg(); DATA_VER++; safe(again); }
 /* ── them/32-tui-huy.js ── */
 /* ===== 7.1.0: mục của Huy trong Túi đồ (port 5.0.3 v_tui): 🧹 Đề xuất nộp / bán, 🖍 Viền ở cửa hàng.
    Nút "Bán ở tiệm gần nhất theo danh sách" của 5.0.3 bỏ: gốc 4.13 bán theo bộ lọc (bảng 💰 Bán), món bộ / build được giữ qua giuChac. ===== */
@@ -6540,5 +6551,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.1", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.2", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

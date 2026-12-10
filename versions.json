@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.1",
+      "version": "7.2.2",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.1: Lập lại build mục tiêu lập ngay (không còn về Chưa lập), thanh cửa hàng ghi rõ món mạnh hơn nếu mua lẻ khi có build, Chọn nhanh báo rõ Thử tối đa = 0.",
+      "ghiChu": "7.2.2: Lập lại build mục tiêu tính ngay, không lập được thì giữ build cũ và báo lý do (trước bị xóa rồi kẹt Chưa lập khi không ở cửa hàng).",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.1.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.1",
+      "release": "Ho-Tro-Tan-Thu-7.2.2.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.2",
       "files": {
-        "main.js": "81c0d9dc9922f574e6c712ee70183a99ec003556d25e9ae913455a2f908aa35f",
-        "mod.yaml": "e98ceff2db2c637facee9969f8b5967d91b4b6726d8bca5e46609408f6e3d693"
+        "main.js": "154ab6636612becc73e77b663b4d5c87c3a61c8e2eca14fbfc50c6e021d1b846",
+        "mod.yaml": "6e764b918979e80d3073a989d7cd41b5d6e772c5d772e4e12b13c700a0a00e80"
       }
     },
     "ma_tu_chi_nam": {
