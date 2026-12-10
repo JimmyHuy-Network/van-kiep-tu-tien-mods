@@ -20,7 +20,7 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
   DMUA.t = Date.now(); const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const nam = Math.floor(r.nam || 0);
   let C2 = CFG.dan.chi; if (!C2 || C2.seed !== seedKey() || C2.nam !== nam) C2 = CFG.dan.chi = { seed: seedKey(), nam, lt: 0 };
   const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); let con = Math.max(0, giu - danCo(ctx)); if (!con) return;
-  const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
+  const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0) - (CFG.dan.chuaBuild !== false ? huyDanCb() : 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
   const L = sv.offers.filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null; const v = danHealOf(it); if (!(v > 0) || danLyThuong(ctx, it)) return null; return { o, it, v, hq: v / o.unitPrice }; }).filter(Boolean)
     .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice);
   let doi = false;
@@ -31,12 +31,15 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
     if (mua) { const tin = 'Tự mua ' + mua + ' viên ' + (x.it.ten || x.o.itemId) + ' (' + num(chi) + ' linh thạch) ở ' + (sv.title || 'tiệm'); act(tin); safe(() => feed('💊 ' + tin + ' · năm nay đã chi ' + num(C2.lt) + '/' + num(Number(CFG.dan.namLT) || 0))); toast('💊 ' + tin); }
     if (!con || ngan() <= 0) break; }
   if (doi) saveCfg(); }
+/* 7.2.0 (như 5.0.3): chừa tiền cho món build mục tiêu bán ở chính tiệm này (MUA.combo của tiệm đang mở, tính bằng linh thạch) */
+function huyDanCb() { return safe(() => (MUA.combo && MUA.combo.key === comboKhoa() && MUA.combo.dv === 'linh thạch' ? Number(MUA.combo.tong) || 0 : 0), 0) || 0; }
 HUY_KHOI.push(() => { setInterval(() => safe(danTuMua), 2500); });
 /* mục 💊 Tự mua đan trong tab Tự động (gọi từ VIEWS.td, sau mục Tự Tông Vụ) */
 function huyDanMuc(a, ctx) {
   a.append(section('td_dan', '💊 Đan dược', (b) => {
     b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
     const so = (k, ten, max) => { const r = el('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;' + F(13)); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(CFG.dan[k] ?? 0); i.style.cssText = 'width:84px;font-size:16px'; i.onchange = () => { CFG.dan[k] = Math.max(0, Math.min(max, Math.floor(Number(i.value) || 0))); saveCfg(); }; r.append(el('span', 'flex:1', ten), i); b.append(r); };
+    b.append(batTat('Chừa tiền cho build mục tiêu', () => CFG.dan.chuaBuild !== false, (v) => { CFG.dan.chuaBuild = v; }, 'Mặc định: Bật. Không tiêu vào số linh thạch cần để mua các món build mục tiêu bán ở chính tiệm đó.'));
     so('giu', 'Giữ đủ (viên) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
     const c2 = CFG.dan.chi; const r = ctx && ctx.run;
     b.append(el('div', S.sub, 'Đang có ' + (r ? safe(() => danCo(ctx), 0) : 0) + ' viên dùng được · năm nay đã tự mua ' + num(c2 && r && c2.seed === seedKey() && c2.nam === Math.floor(r.nam || 0) ? c2.lt : 0) + ' linh thạch.' + (CFG.dan.loi ? ' Lỗi lần trước: ' + CFG.dan.loi : '')));

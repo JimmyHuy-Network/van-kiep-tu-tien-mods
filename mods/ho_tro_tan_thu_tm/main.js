@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.1.0 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.0 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.1.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -1843,7 +1843,7 @@ const chance = (nem) => safe(() => A.tiLeThoatNem(t, nem, c.content), 0);
 const go = (nem, msg) => { if (AUTO.st) AUTO.st.chay++; alog('🏃 ' + msg); feed('🏃 ' + msg); g.hanhDongTran({ loai: 'bo_chay', gia: 'nem_do', nem }); return 500; };
 if (greed === 'all' && lt >= cost.linhThach && chance({ linhThach: cost.linhThach }) >= 1) return go({ linhThach: cost.linhThach }, ld + ': ném ' + num(cost.linhThach) + ' linh thạch để thoát (chắc thoát 100%).');
 if (greed !== 'none') {
-const locked = new Set(nv.lockedItems || []); const items = Object.entries(t.ta.tui || {}).map(([id, n]) => ({ id, n: Math.floor(n), it: c.content.items.get(id) }))
+const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || [])]); const items = Object.entries(t.ta.tui || {}).map(([id, n]) => ({ id, n: Math.floor(n), it: c.content.items.get(id) }))
 .filter((x) => x.n > 0 && x.it && x.it.gia > 0 && !locked.has(x.id) && (x.it.pham_cap ?? 2) < 5 && !x.it.thuoc && x.it.loai !== 'lenh_bai').sort((p, q) => p.it.gia - q.it.gia);
 const nem = { items: {} }; let val = 0; if (greed === 'all' && lt > 0) { nem.linhThach = Math.min(lt, cost.linhThach); val = nem.linhThach; }
 for (const x of items) { if (val >= cost.linhThach) break; const need = Math.ceil((cost.linhThach - val) / x.it.gia); const k = Math.min(x.n, need); nem.items[x.id] = k; val += k * x.it.gia; }
@@ -2113,6 +2113,7 @@ const rateBox = el('div', S.txt + ';font-weight:700');
 const rate = () => { if (!ML) { rateBox.textContent = ''; return; } const n = ML.filter((x) => rrMatch(x)).length; const p = n / ML.length;
 rateBox.textContent = '≈ ' + (n ? (p * 100 < 1 ? (p * 100).toFixed(1) : Math.round(p * 100)) + '% kiếp đạt yêu cầu → trung bình ~' + num(Math.ceil(1 / p)) + ' lần thử' : 'Chưa thấy kiếp nào đạt trong ' + ML.length + ' lần thử mẫu: yêu cầu rất hiếm, nên nới bớt.'); };
 const xoa = (k) => btn('Bỏ chọn', () => { R0[k] = []; saveCfg(); again(); }, 'nut-phu');
+safe(() => huyRrNhanh(b, ctx, R0, again));
 b.append(nhom('Linh căn (chọn một hay nhiều)', chonNut(LC.map((x) => [x.id.slice(9), x.ten + ' ×' + x.toc_do + pc((m) => m.linhCan?.pham === x.id.slice(9))]), (v) => R0.pham.includes(v), (v) => togg(R0.pham, v)),
 el('div', S.sub, (R0.pham.length ? 'Đạt khi ra một trong các phẩm đã chọn.' : 'Chưa chọn: phẩm nào cũng được.') + ' ×số là tốc độ tu luyện theo game.'), R0.pham.length ? row(xoa('pham')) : null));
 b.append(nhom('Hệ linh căn', chonNut(Object.entries(HE_TEN).map(([k, t]) => [k, t + pc((m) => (m.linhCan?.he || []).includes(k))]), (v) => R0.he.includes(v), (v) => togg(R0.he, v)),
@@ -4500,7 +4501,7 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
   DMUA.t = Date.now(); const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const nam = Math.floor(r.nam || 0);
   let C2 = CFG.dan.chi; if (!C2 || C2.seed !== seedKey() || C2.nam !== nam) C2 = CFG.dan.chi = { seed: seedKey(), nam, lt: 0 };
   const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); let con = Math.max(0, giu - danCo(ctx)); if (!con) return;
-  const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
+  const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0) - (CFG.dan.chuaBuild !== false ? huyDanCb() : 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
   const L = sv.offers.filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null; const v = danHealOf(it); if (!(v > 0) || danLyThuong(ctx, it)) return null; return { o, it, v, hq: v / o.unitPrice }; }).filter(Boolean)
     .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice);
   let doi = false;
@@ -4511,12 +4512,15 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
     if (mua) { const tin = 'Tự mua ' + mua + ' viên ' + (x.it.ten || x.o.itemId) + ' (' + num(chi) + ' linh thạch) ở ' + (sv.title || 'tiệm'); act(tin); safe(() => feed('💊 ' + tin + ' · năm nay đã chi ' + num(C2.lt) + '/' + num(Number(CFG.dan.namLT) || 0))); toast('💊 ' + tin); }
     if (!con || ngan() <= 0) break; }
   if (doi) saveCfg(); }
+/* 7.2.0 (như 5.0.3): chừa tiền cho món build mục tiêu bán ở chính tiệm này (MUA.combo của tiệm đang mở, tính bằng linh thạch) */
+function huyDanCb() { return safe(() => (MUA.combo && MUA.combo.key === comboKhoa() && MUA.combo.dv === 'linh thạch' ? Number(MUA.combo.tong) || 0 : 0), 0) || 0; }
 HUY_KHOI.push(() => { setInterval(() => safe(danTuMua), 2500); });
 /* mục 💊 Tự mua đan trong tab Tự động (gọi từ VIEWS.td, sau mục Tự Tông Vụ) */
 function huyDanMuc(a, ctx) {
   a.append(section('td_dan', '💊 Đan dược', (b) => {
     b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
     const so = (k, ten, max) => { const r = el('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;' + F(13)); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(CFG.dan[k] ?? 0); i.style.cssText = 'width:84px;font-size:16px'; i.onchange = () => { CFG.dan[k] = Math.max(0, Math.min(max, Math.floor(Number(i.value) || 0))); saveCfg(); }; r.append(el('span', 'flex:1', ten), i); b.append(r); };
+    b.append(batTat('Chừa tiền cho build mục tiêu', () => CFG.dan.chuaBuild !== false, (v) => { CFG.dan.chuaBuild = v; }, 'Mặc định: Bật. Không tiêu vào số linh thạch cần để mua các món build mục tiêu bán ở chính tiệm đó.'));
     so('giu', 'Giữ đủ (viên) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
     const c2 = CFG.dan.chi; const r = ctx && ctx.run;
     b.append(el('div', S.sub, 'Đang có ' + (r ? safe(() => danCo(ctx), 0) : 0) + ' viên dùng được · năm nay đã tự mua ' + num(c2 && r && c2.seed === seedKey() && c2.nam === Math.floor(r.nam || 0) ? c2.lt : 0) + ' linh thạch.' + (CFG.dan.loi ? ' Lỗi lần trước: ' + CFG.dan.loi : '')));
@@ -5865,7 +5869,7 @@ a.append(section('td_cdh', '🌟 Tự Cơ Duyên', (b) => {
 /* ── them/50-luan-hoi.js ── */
 // Luân hồi nâng cao (bản Huy, port từ 5.0.3 lên gốc Mèo 4.13): roll thêm điều kiện tu vi/năm tối thiểu và tông môn khởi đầu.
 // Móc vào lõi bằng các vá "luân hồi: …" trong tools/htt/dung.py (rrMatch, rrDesc, rrMake, rrNoi, rerollSample, mục Luân Hồi).
-// ⚡ Chọn nhanh theo đường tu cần dữ liệu build mẫu → để đợt 7.2 (cùng Build mẫu).
+// ⚡ Chọn nhanh theo đường tu: them/51-chon-nhanh.js (7.2.0).
 /* tốc độ tu luyện lúc vào kiếp, đúng hàm game character/character.tocDoTuLuyen (linh căn, thể chất, ngộ tính…). Mẫu ước tính đã tính sẵn ở .td */
 var rrTd = (nv) => { if (nv && typeof nv.td === 'number') return nv.td; const f = fn('character/character', 'tocDoTuLuyen'); if (!f) return null; const ct = safe(() => TT.game.env.content, null) || safe(() => ctxNow().content, null); const v = safe(() => Number(f(nv, ct)), null); return Number.isFinite(v) ? v : null; };
 /* tông môn lúc vào kiếp: theo mã game, kiếp mới vào tông thì ghi run.flags.mon_phai = slot sơn môn (run.tongMon chưa có lúc tạo kiếp).
@@ -5904,6 +5908,85 @@ R0.tmPhai = R0.tmPhai || []; g0.append(nhom('Phái của tông (chọn một hay
 if (tenThay.length) { R0.tmTen = R0.tmTen || []; g0.append(nhom('Tên tông (từ mẫu ước tính)', chonNut(tenThay.map((t) => [t, t + pc((m) => m.tm && m.tm.ten === t)]), (v) => R0.tmTen.includes(v), (v) => togg(R0.tmTen, v)))); } }
 g0.append(el('div', S.sub, !ML ? 'Bấm Ước tính tỉ lệ để xem bao nhiêu kiếp có tông lúc vào và tông nào.' : 'Mẫu ' + tms.length + ' kiếp: ' + coTm.length + ' có tông lúc vào' + (coTm.length ? ', đọc được chính/ma hoặc phái ở ' + biet.length + '.' + (biet.length < coTm.length ? ' Kiếp thử khác bản đồ với kiếp đang chơi thì mod không đọc được tên, phái, chính/ma của tông: điều kiện phái / phe khi đó sẽ không đạt.' : '') : '.')));
 b.append(g0); }
+}
+/* ── them/51-chon-nhanh.js ── */
+/* ===== 7.2.0: ⚡ Chọn nhanh theo đường tu ở mục Luân hồi (port 5.0.3 rrNhanh). Cần BUILD_MAU (them/30-kinh-mach.js), RR_PHAI (50-luan-hoi.js).
+   Chèn trước nhóm "Linh căn" của gốc bằng vá "luân hồi: chọn nhanh". ===== */
+/* tm4-1500 (Huy: roll có mục chọn nhanh theo đường tu). Chọn một đường tu → mod tự điền hệ linh căn + thể chất (và tùy chọn tông khởi đầu) hợp nhất, người chơi vẫn chỉnh tay sau đó.
+   - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mau.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
+     Theo code game: ô kinh mạch mang màu hệ linh căn; mảnh đúng màu ×1,30, cùng gốc biến dị (Lôi, Phong → Mộc; Băng, Ám → Thủy) ×1,075, lệch ×0,85.
+   - Thể chất: chấm theo dac_tinh thật của game: uy_luc_he của hệ phái dùng, kiem_uy_luc (kiếm tu), the_uy_luc + khí huyết/hộ thể (thể tu), doc_uy_luc (độc tu), dan_tran (đan/trận/phù), ép ô Băng/Ám khi phái dùng hệ đó, tốc độ tu luyện, phản phệ tà công (đường tà). Lấy mọi thể chất điểm ≥ 0,2 (cộng uy hệ chỉ tính khi hệ đó chiếm ≥ 15% món của phái).
+   - Phẩm linh căn, tu vi/năm tối thiểu: từ 5.0.2 (xem dưới). */
+function rrNhanh(ctx, k, kemTong) { const R0 = CFG.reroll; const U = (BUILD_MAU.ung && BUILD_MAU.ung[k]) || null; const IT = BUILD_MAU.it || {}; const dem = {}; let n = 0;
+  const ds = U ? Object.values(U).flat() : Object.values((BUILD_MAU.mau || {})[k] || {}).flat();
+  for (const [id, vai] of ds) { if (vai !== 'tl' && vai !== 'atk' && !/^bo:/.test(vai)) continue; const hs = (IT[id] && IT[id][0]) || []; const hs2 = hs.filter((h) => h !== 'vo_sac'); if (!hs2.length) continue; for (const h of hs2) { dem[h] = (dem[h] || 0) + 1 / hs2.length; } n++; }
+  const share = Object.fromEntries(Object.entries(dem).map(([h, v]) => [h, n ? v / n : 0]));
+  let heChon = Object.entries(share).filter(([h, s]) => s >= 0.25 && HE_TEN[h]).sort((a2, b2) => b2[1] - a2[1]).slice(0, 2).map(([h]) => h);
+  const heDp = !heChon.length; if (heDp) heChon = Object.entries(share).filter(([h]) => HE_TEN[h]).sort((a2, b2) => b2[1] - a2[1]).slice(0, 2).map(([h]) => h);   /* tm4-1630 (Huy: không bỏ trống): không hệ nào trội thì lấy 2 hệ nhiều nhất */
+  const sc = safe(() => ctx.content.schools.get('school.' + k), null); const ta = sc ? sc.duong === 'ta' : ['ma', 'thi', 'quy', 'doc', 'hop_hoan'].includes(k);
+  const goc = { loi: 'moc', phong: 'moc', bang: 'thuy', am: 'thuy' }; const sh = (h) => (share[h] || 0) + 0.5 * Object.entries(share).filter(([h2]) => h2 !== h && (goc[h2] || h2) === (goc[h] || h)).reduce((s, [, v]) => s + v, 0);
+  const TC = [...ctx.content.theChat.values()].filter((x) => Number(x.ti_le) > 0); const diem = [];
+  for (const x of TC) { const d = x.dac_tinh || {}; let s = 0; const ly = [];
+    for (const [h, v] of Object.entries(d.uy_luc_he || {})) { const a = (share[h] || 0) >= 0.15 ? share[h] * v * 4 : 0; if (a > 0.01) { s += a; ly.push('chiêu ' + (HE_TEN[h] || h) + ' +' + Math.round(v * 100) + '%'); } }
+    if (k === 'kiem' && d.kiem_uy_luc) { s += d.kiem_uy_luc * 4; ly.push('chiêu kiếm +' + Math.round(d.kiem_uy_luc * 100) + '%'); }
+    if (k === 'the') { const a = (d.the_uy_luc || 0) * 4 + (d.khi_huyet || 0) + (d.ho_the || 0) * 2; if (a > 0) { s += a; ly.push('hợp thể tu'); } }
+    if (k === 'doc' && d.doc_uy_luc) { s += d.doc_uy_luc * 3; ly.push('độc +' + Math.round(d.doc_uy_luc * 100) + '%'); }
+    if (['dan', 'tran', 'phu'].includes(k) && d.dan_tran) { s += d.dan_tran * 0.6; ly.push('đan / trận +' + Math.round(d.dan_tran * 100) + '%'); }
+    for (const [e, h] of [['ep_bang', 'bang'], ['ep_am', 'am']]) if (d[e] && sh(h) >= 0.15) { s += d[e] * sh(h) * 2; ly.push('ép ô ' + HE_TEN[h]); }
+    if (d.toc_do) { s += d.toc_do * 0.5; ly.push('tu luyện ' + (d.toc_do > 0 ? '+' : '') + Math.round(d.toc_do * 100) + '%'); }
+    if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
+    if (s >= 0.2) diem.push({ id: x.id, ten: x.ten, s, ly }); }
+  diem.sort((a2, b2) => b2.s - a2.s);
+  /* tm4-1630 (Huy: không có thể chất hợp phái thì chọn cái mạnh nhất chung, đừng bỏ trống): chấm theo đặc tính dùng cho mọi đường tu:
+     tốc độ tu luyện ×1, hộ thể ×1, khí huyết ×0,3, kháng hiệu ứng ×0,3, trừ phản phệ tà công nếu là đường tà; lấy tối đa 3 thể chất điểm ≥ 0,1 (đạt khi ra một trong số đó). */
+  const tcDp = !diem.length; if (tcDp) { for (const x of TC) { const d = x.dac_tinh || {}; let s = (d.toc_do || 0) + (d.ho_the || 0) + 0.3 * (d.khi_huyet || 0) + 0.3 * (d.khang_hieu_ung || 0); const ly = [];
+      if (d.toc_do) ly.push('tu luyện ' + (d.toc_do > 0 ? '+' : '') + Math.round(d.toc_do * 100) + '%'); if (d.ho_the) ly.push('hộ thể +' + Math.round(d.ho_the * 100) + '%'); if (d.khi_huyet) ly.push('khí huyết ' + (d.khi_huyet > 0 ? '+' : '') + Math.round(d.khi_huyet * 100) + '%');
+      if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
+      if (s >= 0.1) diem.push({ id: x.id, ten: x.ten, s, ly }); }
+    diem.sort((a2, b2) => b2.s - a2.s); diem.splice(3); }
+  /* 5.0.2 (Huy: chọn cả phẩm linh căn, "cứ lấy tốt nhất, không cần quan tâm bao lâu, kể cả tu vi/năm", "kiểm ràng buộc tránh tổ hợp không thể có").
+     Ràng buộc theo code game (character/linh_can.rollElements, thể chất YZ):
+     - Linh căn có so_he [a,b] hệ ngũ hành; phẩm có he_bien_di thì thêm 1 hệ biến dị. Thiên (so_he [1,1], không biến dị) chỉ ra ĐÚNG 1 hệ ngũ hành → không bao giờ có Lôi/Băng/Phong/Ám.
+       Biến dị (không so_he, có he_bien_di) chỉ ra 1 hệ biến dị → không bao giờ có hệ ngũ hành. Nên phẩm chỉ được chọn khi ra được ít nhất 1 hệ đã chọn (cách xét "Có ít nhất 1").
+     - Phẩm có ti_le_nac bằng 0 ở mọi nấc thì không bao giờ ra → bỏ.
+     - Thể chất bốc độc lập với linh căn (trọng số ti_le, xuất thân làm lệch) → không ràng buộc với hệ; thể chất ti_le = 0 không chọn.
+     - Tu vi/năm tối thiểu: tính bằng hàm game (5 × tocDoTuLuyen) trên bản sao nhân vật, cho MỌI cặp phẩm × thể chất đã chọn, lấy cặp thấp nhất × 95% → luôn đạt được.
+     5.0.3 (Huy): luôn lấy tổ hợp tốt nhất khả thi, không hạ mức, không giới hạn số lần thử (Thử tối đa = 0). */
+  const LCd = lcList(ctx).filter((x) => (x.ti_le_nac || []).some((v) => Number(v) > 0) || Number(x.ti_le) > 0); const NGU0 = ['kim', 'moc', 'thuy', 'hoa', 'tho'];
+  const soHe = (x) => Array.isArray(x.so_he) ? x.so_he : Array.isArray(x.so) ? x.so : [0, 0]; const bdOf = (x) => x.he_bien_di || [];
+  const raDuoc = (x) => !heChon.length || heChon.some((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h));
+  const kN = heChon.filter((h) => NGU0.includes(h)).length;
+  const tlNac = (x) => Number((x.ti_le_nac || [])[0] ?? x.ti_le ?? 0) || 0; const tongNac = LCd.reduce((t, x) => t + tlNac(x), 0) || 1;
+  const pHe = (x) => { if (!heChon.length) return 1; const [r0, r1] = soHe(x); const so = Math.round((r0 + r1) / 2); const bd = bdOf(x);
+    const pN = so <= 0 || !kN ? 0 : so >= 5 ? 1 : 1 - [...Array(so).keys()].reduce((t, q) => t * Math.max(0, 5 - kN - q) / (5 - q), 1);
+    const kB = heChon.filter((h) => bd.includes(h)).length; const pB = bd.length ? kB / bd.length : 0; return 1 - (1 - pN) * (1 - pB); };
+  const tocLc = (x) => Number(x.toc_do) || 0; const hopLc = LCd.filter(raDuoc).sort((p2, q2) => tocLc(q2) - tocLc(p2));
+  const tot1 = hopLc.length ? tocLc(hopLc[0]) : 0;
+  const lcTot = hopLc.filter((x) => tocLc(x) >= tot1 - 0.15 && tocLc(x) > 1);   /* Thiên ×1,3 và Biến dị ×1,2 (nếu hợp hệ) */
+  const lcSong = hopLc.filter((x) => tocLc(x) >= 1);
+  const tongTc = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; const tlTcOf = (ds) => ds.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tongTc;
+  const pLcOf = (ds) => ds.reduce((t, x) => t + tlNac(x) / tongNac * pHe(x), 0);
+  const lsTot = hopLc.filter((x) => tocLc(x) >= tot1 - 0.15); const tsTot = diem.slice(0, 1);
+  let chon = lsTot.length ? { ls: lsTot, ts: tsTot, ten: 'tốt nhất', p: pLcOf(lsTot) * (tsTot.length ? tlTcOf(tsTot) : 1) } : null;
+  if (!chon) chon = { ls: [], ts: [], ten: 'không có phẩm nào ra được hệ đã chọn', p: 0 };
+  const phamChon = chon.ls.map((x) => x.id.slice(9)); diem.length = 0; diem.push(...chon.ts); const tlLc = pLcOf(chon.ls); const pTong = chon.p;
+  let tuMin = 0; { const nv0 = safe(() => ctxNow().run.nhanVat, null) || safe(() => RR.mau.list[0], null); const vals = [];
+    if (nv0) for (const x of chon.ls) for (const t of (chon.ts.length ? chon.ts : [null])) { const sao = safe(() => structuredClone(nv0), null); if (!sao) continue; delete sao.td; delete sao.__tvn; delete sao.tvn;
+      const he0 = heChon.find((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h)); sao.linhCan = { ...(sao.linhCan || {}), pham: x.id.slice(9), he: he0 ? [he0] : ((sao.linhCan || {}).he || []) }; if (t) sao.theChat = t.id;
+      const td = rrTd(sao); if (td) vals.push(5 * td); }
+    if (vals.length) tuMin = Math.floor(Math.min(...vals) * 0.95 * 10) / 10; }
+  R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 0; if (tuMin > 0) R0.tuMin = tuMin;
+  if (kemTong) { R0.tmCo = 'co'; R0.tmPhai = RR_PHAI[k] ? [k] : []; R0.tmPhe = RR_PHAI[k] ? '' : (ta ? 'ma' : 'chinh'); R0.tmTen = []; }
+  const ten = (sc && sc.ten) || (typeof MAU_TEN !== 'undefined' && MAU_TEN[k]) || k;
+  R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, pham: chon.ls.map((x) => x.ten + ' ×' + x.toc_do), tlLc, pTong, tuMin, muc: chon.ten, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
+  saveCfg(); return R0.nhanh; }
+function huyRrNhanh(b, ctx, R0, again) {
+        { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; let kem = !!(NH && NH.tong);
+          const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { rrNhanh(ctx, v, kem); act('roll: chọn nhanh ' + v); again(); }),
+            batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => { kem = v; R0.nhanh = NH ? { ...NH, tong: v } : NH; if (NH) rrNhanh(ctx, NH.k, v); if (!v) { R0.tmCo = ''; saveCfg(); } again(); }, 'Tắt (mặc định): chỉ điền hệ linh căn và thể chất. Bật: thêm điều kiện "Phải có tông khởi đầu" thuộc phái đó (hiếm, roll lâu hơn nhiều).'),
+            el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 0.01 ? (p * 100).toFixed(4).replace('.', ',') : p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa = 0 (không giới hạn, bấm CHẠY ROLL lần nữa để dừng)'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay ở Yêu cầu chi tiết để nới.'
+              : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó. Không giới hạn số lần thử, roll có thể rất lâu.'));
+          b.append(g); }
 }
 /* ── them/60-dat-lai.js ── */
 // ♻ Đặt lại MỌI cài đặt mod (bản Huy, port từ 5.0.3 tm4-1545). Nút ở Cài đặt → 🔁 Mã cài đặt · chuyển máy.
@@ -6456,5 +6539,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.1.0", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.0", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
