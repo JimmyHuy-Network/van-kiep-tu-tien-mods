@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.0.0",
+      "version": "8.0.1",
       "ngay": "2026-12-10",
-      "ghiChu": "8.0.0: ID riêng, không cập nhật đè lên bản 7.x; build theo trường phái, đủ 33 bộ item và 12 combo chung",
+      "ghiChu": "8.0.1: thêm gợi ý vật phẩm đấu giá cho các combo build V8",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.0.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.0.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.0.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.0.1",
       "files": {
-        "main.js": "9123459cb7d0431c1c3ca733dd6d79e2a4c11cc795085b6151aa821cfe40f409",
-        "mod.yaml": "d412a5315a6f5c65e29320b4ea80ee0879907eff338cc5b8bde754a906d1dfd3"
+        "main.js": "e91894cd2b1ee87ab0a95c7092fbc6784b82b60aee418b2f05d3e685789ae2f5",
+        "mod.yaml": "463c2aae1a7756f456c45b3fa2d574bccd7fea56d961518d02aae940747dfeb4"
       }
     },
     "ma_tu_chi_nam": {
