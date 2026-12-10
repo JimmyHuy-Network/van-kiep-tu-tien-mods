@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.7",
+      "version": "7.2.8",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.7: công tắc 'Khóa cả món chỉ còn trong bộ đã lưu (không gắn)' (mặc định bật), mục 🔒 ghi rõ lý do khi tắt.",
+      "ghiChu": "7.2.8: khôi phục save cùng năm không còn làm mod tưởng bạn tự mở khóa (nhận 'tự mở' theo nút khóa của game); xóa danh sách tự mở ghi nhầm một lần. Kèm 7.2.7: công tắc khóa món chỉ còn trong bộ đã lưu.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.7.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.7",
+      "release": "Ho-Tro-Tan-Thu-7.2.8.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.8",
       "files": {
-        "main.js": "01f5474efc979530efc344f6c6cf17388655e679671ad01b3b768e87e4bb4a5e",
-        "mod.yaml": "c506ff958becce5c8e2378c1582d9d3070c77b180455128f2c3cb557c5293e99"
+        "main.js": "cb0a74d37c25d90a18ceea5f7d7193523182f2e58eada0eadff5a90e09a3a48e",
+        "mod.yaml": "304637d42c891d724c1990a91ff40cf2a1405771db38caec8e645c388d1e4f85"
       }
     },
     "ma_tu_chi_nam": {

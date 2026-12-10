@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.7 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.8 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.7'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.8'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -5155,18 +5155,28 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
      Chỉ khóa món đang có (túi / kinh mạch). Ghi nhớ món do mod khóa (CFG.khoaMod {seed, ids}); món rời build thì chỉ mở khóa món mod đã khóa, không đụng món Huy tự khóa.
      Huy tự mở khóa một món mod đã khóa → ghi CFG.khoaMod.bo, mod không khóa lại món đó. Tắt công tắc → mở khóa mọi món mod đã khóa. */
   const nvKhoa = () => { const r = runNow(); return new Set((r && r.nhanVat && r.nhanVat.lockedItems) || []); };
-  const daoKhoa = (id) => { const t = safe(() => G().toggleItemLock, null); if (typeof t !== 'function') return false; const a = nvKhoa().has(id); safe(() => t.call(G(), id)); return nvKhoa().has(id) !== a; };
+  /* 7.2.8 (test 7.2.7: khôi phục save CÙNG năm → năm không lùi, 9 khóa mất bị ghi nhầm "bạn tự mở"). Nhận "bạn tự mở" theo đúng nút của game:
+     bọc TT.game.toggleItemLock / setLoadoutItemsLocked (nút khóa trên ô món và "Mở khóa hết" ở kinh mạch đều gọi 2 hàm này); món mất khóa mà không qua đó (nạp save, game dọn) thì mod khóa lại. */
+  const KHOA_TAY = new Set(); let KHOA_MOD = false;
+  function khoaBoc() { const g = safe(() => G(), null); const P = g && Object.getPrototypeOf(g); if (!P) return false; if (P.__httKhoaBoc) return true;
+    const boc = (ten) => { const f = P[ten]; if (typeof f !== 'function') return false; P[ten] = function (...a) { if (KHOA_MOD) return f.apply(this, a); const truoc = nvKhoa();
+      try { return f.apply(this, a); } finally { safe(() => { const sau = nvKhoa(); for (const id of truoc) if (!sau.has(id)) KHOA_TAY.add(id); }); } }; return true; };
+    const ok = safe(() => boc('toggleItemLock'), false); safe(() => boc('setLoadoutItemsLocked')); if (ok) safe(() => { P.__httKhoaBoc = 1; }); return !!ok; }
+  const daoKhoa = (id) => { const t = safe(() => G().toggleItemLock, null); if (typeof t !== 'function') return false; const a = nvKhoa().has(id); KHOA_MOD = true; try { safe(() => t.call(G(), id)); } finally { KHOA_MOD = false; } return nvKhoa().has(id) !== a; };
   function khoaBuild() { const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
     let KM = CFG.khoaMod; if (!KM || KM.seed !== sk) { KM = CFG.khoaMod = { seed: sk, ids: [], bo: [] }; saveCfg(); } let doi = false;
     const dangKhoa = new Set(nv.lockedItems || []);
     /* 7.2.6 (test 7.2.5: nạp save cũ → game mất 11 khóa do mod đặt, mod tưởng "bạn tự mở" nên không khóa lại). Năm lùi = nạp save: quên món mod đã khóa mà nay không còn khóa
        (không ghi vào "bạn tự mở"), xóa danh sách tự mở của dòng thời gian cũ → mod khóa lại theo bộ / build. Lên 7.2.6 xóa danh sách tự mở một lần (11 món ghi nhầm). */
-    { const namNay = Number(r.nam) || 0; if (KM.v !== 2) { KM.v = 2; KM.bo = []; doi = true; }
+    const bocOk = khoaBoc();
+    { const namNay = Number(r.nam) || 0; if (KM.v !== 3) { KM.v = 3; KM.bo = []; doi = true; }   /* 7.2.8: xóa một lần danh sách tự mở ghi nhầm do khôi phục save cùng năm */
       if (typeof KM.nam === 'number' && namNay < KM.nam - 1e-6) { KM.ids = KM.ids.filter((id) => dangKhoa.has(id)); KM.bo = []; doi = true; safe(() => act('nạp save cũ: khóa lại món bộ / build')); }
       if (KM.nam !== namNay) { KM.nam = namNay; doi = true; } }
     /* Huy tự mở khóa món mod đã khóa → tôn trọng, không khóa lại */
     const co0 = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
-    for (const id of [...KM.ids]) if (!dangKhoa.has(id)) { KM.ids = KM.ids.filter((x) => x !== id); if (co0(id) && !KM.bo.includes(id)) KM.bo.push(id); doi = true; }   /* rà soát 2: món đã rời túi (dùng / bán / giao) thì chỉ quên; mua lại vẫn tự khóa */
+    { const mat = KM.ids.filter((id) => !dangKhoa.has(id));   /* không bọc được nút của game thì đoán: mất ≥2 khóa cùng lúc = nạp save */
+      for (const id of mat) { KM.ids = KM.ids.filter((x) => x !== id); if ((bocOk ? KHOA_TAY.has(id) : mat.length < 2) && co0(id) && !KM.bo.includes(id)) KM.bo.push(id); doi = true; }
+      KHOA_TAY.clear(); }   /* rà soát 2: món đã rời túi (dùng / bán / giao) thì chỉ quên; mua lại vẫn tự khóa */
     const B = CFG.kmBuild; const bat = CFG.khoaBuild !== false;
     const trong = new Set(bat && B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []);
     if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
@@ -6631,5 +6641,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.7", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.8", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/
