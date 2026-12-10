@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.6",
+      "version": "7.2.7",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.6: nạp save cũ không còn làm mod bỏ khóa món bộ / build (tự khóa lại); hàm dò chỉ đọc __HTT_DAN cho Tự mua đan.",
+      "ghiChu": "7.2.7: công tắc 'Khóa cả món chỉ còn trong bộ đã lưu (không gắn)' (mặc định bật), mục 🔒 ghi rõ lý do khi tắt.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.6",
+      "release": "Ho-Tro-Tan-Thu-7.2.7.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.7",
       "files": {
-        "main.js": "0d782528a2df72fb520fe58104a02d7076bba256a1d3436cdc7a35913eedfbd3",
-        "mod.yaml": "5f4eb6fa9d97b79bdc3974eccf3c0d0407122c726bdae43738a0e4c1b61e1ac1"
+        "main.js": "01f5474efc979530efc344f6c6cf17388655e679671ad01b3b768e87e4bb4a5e",
+        "mod.yaml": "c506ff958becce5c8e2378c1582d9d3070c77b180455128f2c3cb557c5293e99"
       }
     },
     "ma_tu_chi_nam": {
