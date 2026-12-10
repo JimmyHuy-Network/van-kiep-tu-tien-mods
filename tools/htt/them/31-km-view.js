@@ -207,7 +207,8 @@ function huyKmView(a, ctx, again) {
       runBtn.style.cssText += ';display:block;width:100%;min-height:48px;font-weight:700;' + F(16);
       a.append(runBtn, say, tom);
       if (Array.isArray(CFG.kmCu) && CFG.kmCu.length) a.append(row(btn('↶ Hoàn tác lần xếp trước', () => { const cuL = CFG.kmCu; CFG.kmCu = null; apDung(cuL, nv.kinhMach.manh.map((p) => ({ ...p }))); CFG.kmCu = null; saveCfg(); }, 'nut-phu')));
-      a.append(fCach, fBuild, fMau, fBo, fBq, fBang);   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
+      a.append(fCach, fBuild, fMau, fBo, fBq, fBang);
+      safe(() => { const fk = huyKhoaFold(ctx); if (fk) a.append(fk); });   /* 7.2.5: món mod đang khóa và vì sao */   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
       a.append(giaiThich('Mod chỉ dùng mảnh đang có (túi + đang gắn), trừ món bản mệnh. Tính trên bản sao, bấm Áp mới đổi, đổi bằng đúng nút tháo / gắn mảnh của game.'));
     }
 
@@ -215,7 +216,7 @@ function huyKmView(a, ctx, again) {
    Giờ tính build mới NGAY (hàng tiệm đang mở nếu có, không thì cửa hàng đã thấy + dự đoán), chỉ thay khi lập được; không lập được thì giữ build cũ và báo lý do. */
 async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('🎯 Mod đang tính kinh mạch, đợi vài giây rồi bấm lại.'); return; } const ctx = ctxNow(); if (!ctx) return;
   const cu = CFG.kmBuild; const oTiem = !!document.querySelector('.ui-trade') && MUA.sv; const sv = oTiem ? MUA.sv : { offers: [], wallet: 0, currency: 'cong_hien' };
-  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (tối đa ~5 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
+  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (thường 5–12 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
   try { kq = await muaCombo(ctx, sv); } catch (e) { note(e); } finally { KM_TD.dang = false; MUA.comboDang = false; }
   const B = CFG.kmBuild; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; KM_TD.t = Date.now();
   if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
@@ -241,3 +242,17 @@ function huyThuanThuc(ctx) { const K = C('character/kinh_mach'); if (!K || typeo
   d.append(el('div', S.sub + ';padding-left:12px', 'Chỉ tăng khi món đang gắn kinh mạch' + (ngo === null ? ' · chưa đọc được ngộ tính, số năm có thể dài hơn thật' : ' · đã tính ngộ tính ' + num(ngo, 1)) + '.'));
   return d; }
 var HUY_TT_MO = false;
+
+/* 7.2.5 (Huy: "món bị loại khỏi xếp kinh mạch sao vẫn khóa"; dò trong game: 4 món gỡ ra đều còn trong bộ 2 đã lưu, 3 món thuộc build mục tiêu).
+   Liệt kê món đang khóa kèm lý do mod giữ khóa, theo đúng các nguồn của khoaBuild: bộ đang dùng / bộ khác, build mục tiêu, build bộ khác, build mẫu. Chỉ đọc. */
+function huyKhoaLy(ctx) { const nv = ctx.run.nhanVat; const sk = seedKey(); const act = safe(() => boAct(nv), 0) || 0; const KMk = CFG.khoaMod && CFG.khoaMod.seed === sk ? CFG.khoaMod : { ids: [] }; const mod = new Set(KMk.ids || []);
+  const bo = safe(() => boMon(nv), new Map()) || new Map(); const B = CFG.kmBuild; const bd = new Set(B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []); const bdG = new Set(safe(() => buildIdsGiu(), []) || []);
+  const mau = new Set(); if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const x of M.ds) if (x.gd === M.gd) mau.add(x.id);
+  return (nv.lockedItems || []).map((id) => { const ly = []; const l = bo.get(id) || [];
+    if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu');
+    if (bd.has(id)) ly.push('thuộc build mục tiêu'); else if (bdG.has(id)) ly.push('thuộc build của bộ khác'); if (mau.has(id)) ly.push('build mẫu cảnh giới này');
+    return { id, ten: itemName(ctx, id), mod: mod.has(id), ly }; }); }
+function huyKhoaFold(ctx) { const L = safe(() => huyKhoaLy(ctx), null); if (!L || !L.length) return null; const nMod = L.filter((x) => x.mod).length; const ngoaiKm = L.filter((x) => x.mod && !x.ly.some((y) => /^đang gắn/.test(y)));
+  return fold('km_khoa', '🔒 Món đang khóa (' + L.length + ')', nMod + ' món mod tự khóa' + (ngoaiKm.length ? ' · ' + ngoaiKm.length + ' món không gắn mà vẫn giữ khóa' : ''), (b) => {
+    b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn ở bộ kinh mạch nào (kể cả bộ 2, 3 đã lưu), không thuộc build mục tiêu / build mẫu. Công tắc: Tự khóa món trong các bộ, Tự khóa món trong build mục tiêu, Tự khóa cả món build mẫu. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
+    for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }

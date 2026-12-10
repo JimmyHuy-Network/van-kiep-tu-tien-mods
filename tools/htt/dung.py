@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.2.3'
+VER = '7.2.5'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
@@ -177,6 +177,9 @@ VA = [
     # 7.2.0 (như 5.0.3): bỏ chạy ném đồ không ném món thuộc bộ kinh mạch / build, kể cả khi tắt tự khóa
     ('bỏ chạy: giữ món bộ / build', "const locked = new Set(nv.lockedItems || []); const items = Object.entries(t.ta.tui || {})",
      "const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || [])]); const items = Object.entries(t.ta.tui || {})", 1),
+    # 7.2.5 (test 7.2.4: ném cả Sinh Cơ Đan, Hoàn Hồn Đan, Toái Bích Đan): món "đồ đang cần" (giuChac: chữa thương, vật theo kiếp, đan đột phá…) ném SAU CÙNG
+    ('bỏ chạy: ném đồ cần giữ sau cùng', "x.it.loai !== 'lenh_bai').sort((p, q) => p.it.gia - q.it.gia);",
+     "x.it.loai !== 'lenh_bai').sort((p, q) => (huyNemSau(c, p.id) - huyNemSau(c, q.id)) || p.it.gia - q.it.gia);", 1),
     # 7.2.0: ⚡ Chọn nhanh theo đường tu (them/51-chon-nhanh.js) trước nhóm Linh căn
     ('luân hồi: chọn nhanh', "b.append(nhom('Linh căn (chọn một hay nhiều)',", "safe(() => huyRrNhanh(b, ctx, R0, again));\nb.append(nhom('Linh căn (chọn một hay nhiều)',", 1),
     ('luân hồi: mục thêm sau Thể chất', "const est = btn(RR.mauBusy ? '⏳ Đang ước tính… '",
