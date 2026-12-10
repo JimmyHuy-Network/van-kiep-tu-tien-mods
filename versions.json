@@ -44,15 +44,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.4",
-      "ngay": "2026-12-09",
-      "ghiChu": "Bản ghim lên đầu danh sách; mỗi bản lưu ghi thêm cảnh giới nhân vật (bản cũ tự điền).",
+      "version": "0.1.5",
+      "ngay": "2026-12-10",
+      "ghiChu": "Sửa nút Lưu ngay: không bỏ qua im lặng, không khóa nút theo lúc mở bảng, không kẹt khi IndexedDB treo; ghi kết quả ngay dưới nút.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.4.zip",
-      "tag": "tu_luu_save-v0.1.4",
+      "release": "Tu-Luu-Save-0.1.5.zip",
+      "tag": "tu_luu_save-v0.1.5",
       "files": {
-        "main.js": "5ce0fb51d7c8d830ed854e62613027f4733158d5df4ca6ebcc7cd4b7468a4490",
-        "mod.yaml": "31f245e17a46a77ef237a70233b415df560760b2d21d5d9fbd6c0041b98b506b"
+        "main.js": "3849489f98cf3387481bdc6f336f991723f7caebac708fc7d9f8309c09ebf5c2",
+        "mod.yaml": "be8ffaa7e1c0f68951c497723e6d73be5f49a8ab5b5af63e10cfa6050a09793f"
       }
     }
   }

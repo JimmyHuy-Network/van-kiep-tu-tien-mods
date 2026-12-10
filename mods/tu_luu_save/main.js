@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.4';
+    const BAN = '0.1.5';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -19,24 +19,39 @@
     const MOC = docJ(KMOC, {}); // seed → mốc (floor(năm / chu kỳ)) đã lưu gần nhất
 
     // ---------- IndexedDB: 'meta' (danh sách nhẹ) + 'data' (chuỗi save) ----------
+    // Kết nối hỏng (trình duyệt đóng, bị chặn, mở lỗi) thì bỏ để lần sau mở lại, không giữ một promise hỏng mãi.
     let dbP;
-    const db = () => dbP ??= new Promise((ok, loi) => {
+    const HAN_DB = 20000; // ms: IndexedDB không trả lời quá lâu thì coi là lỗi, để nút Lưu ngay không kẹt
+    const coHan = (p, ms, ten) => {
+      let h;
+      return Promise.race([p, new Promise((_, loi) => { h = setTimeout(() => loi(new Error(ten + ' quá ' + Math.round(ms / 1000) + ' giây không xong')), ms); })])
+        .finally(() => clearTimeout(h));
+    };
+    const db = () => dbP ??= coHan(new Promise((ok, loi) => {
       const r = indexedDB.open('mod:' + ID, 1);
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('data')) d.createObjectStore('data');
       };
-      r.onsuccess = () => ok(r.result);
+      r.onsuccess = () => {
+        const d = r.result;
+        d.onclose = () => { dbP = undefined; };
+        d.onversionchange = () => { try { d.close(); } catch { /* */ } dbP = undefined; };
+        ok(d);
+      };
       r.onerror = () => loi(r.error);
-    });
+      r.onblocked = () => mod.log('mở IndexedDB đang bị chặn, đợi…');
+    }), HAN_DB, 'Mở IndexedDB').catch((e) => { dbP = undefined; throw e; });
     const yc = (r) => new Promise((ok, loi) => { r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error); });
     const tx = async (stores, mode, fn) => {
       const d = await db();
-      const t = d.transaction(stores, mode);
-      const xong = new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = () => loi(t.error); t.onabort = () => loi(t.error); });
+      let t;
+      try { t = d.transaction(stores, mode); } catch (e) { dbP = undefined; throw e; } // kết nối đã đóng: lần sau mở lại
+      const xong = new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = () => loi(t.error); t.onabort = () => loi(t.error || new Error('giao dịch bị hủy')); });
+      xong.catch(() => {}); // lỗi được ném ở dưới, tránh báo "unhandled"
       const kq = await fn(t);
-      await xong;
+      await coHan(xong, HAN_DB, 'Ghi IndexedDB');
       return kq;
     };
     const dsBan = () => tx(['meta'], 'readonly', (t) => yc(t.objectStore('meta').getAll()))
@@ -113,14 +128,24 @@
     };
     const dangBan = () => { const r = S()?.run; return !!(r && r.tran); }; // đang đánh: đợi đánh xong mới lưu
 
-    let dangGhi = false;
+    let dangGhi = 0; // 0 = rảnh, khác 0 = lúc bắt đầu ghi (ms)
     let veLai = () => {};
+    // Kết quả lần lưu gần nhất, hiện ngay dưới nút Lưu ngay (toast của game xếp hàng tối đa 10 cái, mod khác báo nhiều thì toast này có thể bị đẩy mất)
+    let trangThai = null; // { luc, loai, ok, chu }
+    const datTT = (loai, ok, chu) => { trangThai = { luc: Date.now(), loai, ok, chu }; mod.log('[' + loai + '] ' + chu); veLai(); };
 
     async function luu(loai) {
       const ly = lyDoKhongLuu();
-      if (ly) { if (loai !== 'tu') toast('Tự Lưu Save: không lưu được, ' + ly); return null; }
-      if (dangGhi) return null;
-      dangGhi = true;
+      if (ly) {
+        if (loai !== 'tu') { toast('Tự Lưu Save: không lưu được, ' + ly); datTT(loai, false, 'Không lưu được: ' + ly); }
+        return null;
+      }
+      if (dangGhi && Date.now() - dangGhi < 2 * HAN_DB + 5000) {
+        if (loai !== 'tu') { toast('Tự Lưu Save: đang lưu bản trước, bấm lại sau vài giây'); datTT(loai, false, 'Đang lưu bản trước, bấm lại sau vài giây'); }
+        return null;
+      }
+      dangGhi = Date.now();
+      if (loai !== 'tu') datTT(loai, null, 'Đang lưu…');
       try {
         const s = S(); const r = s.run;
         const text = G().exportSave();
@@ -142,13 +167,15 @@
         await xoayVong();
         if (CFG.taiVe && loai === 'tu') taiTep(m, text);
         if (CFG.bao || loai !== 'tu') toast(`Tự Lưu Save: đã lưu năm ${m.nam} (${kb(m.size)})`);
-        veLai();
+        datTT(loai, true, `Đã lưu năm ${m.nam} (${kb(m.size)}, ${loai === 'tay' ? 'bấm tay' : 'tự động'})`);
         return m;
       } catch (e) {
+        const chu = (e?.name === 'QuotaExceededError' ? 'trình duyệt hết chỗ, xóa bớt bản cũ — ' : '') + (e?.message || e);
         mod.log('lưu lỗi', e);
-        toast('Tự Lưu Save: lưu lỗi — ' + (e?.message || e));
+        toast('Tự Lưu Save: lưu lỗi — ' + chu);
+        datTT(loai, false, 'Lưu lỗi: ' + chu);
         return null;
-      } finally { dangGhi = false; }
+      } finally { dangGhi = 0; }
     }
 
     // Chỉ xoay vòng bản tự động chưa ghim; bản ghim, bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
@@ -219,15 +246,22 @@
       id: 'bang',
       title: 'Tự Lưu Save ' + BAN,
       mount(el) {
-        const kit = tt.ui.kit;
+        // Mỗi widget của kit là một cổng React của game; xóa khỏi DOM mà không destroy() thì nó vẫn sống (rò rỉ, càng vẽ lại càng nặng).
+        const kit0 = tt.ui.kit;
+        let wg = [];
+        const kit = new Proxy(kit0, { get: (o, k) => (typeof o[k] === 'function' ? (...a) => { const w = o[k](...a); if (w && typeof w.destroy === 'function') wg.push(w); return w; } : o[k]) });
+        const huyWg = () => { const c = wg; wg = []; for (const w of c) { try { w.destroy(); } catch { /* */ } } };
         const hop = document.createElement('div');
         el.append(hop);
         let song = true;
+        let luot = 0; // lần vẽ mới nhất; lần cũ đang đợi IndexedDB thì dừng, không vẽ chồng
         const hang = (...kids) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0'; d.append(...kids); return d; };
         const chu = (s, css) => { const d = document.createElement('div'); d.textContent = s; if (css) d.style.cssText = css; return d; };
 
         async function ve() {
           if (!song) return;
+          const toi = ++luot;
+          huyWg();
           hop.replaceChildren();
           hop.append(kit.section({ title: 'Cài đặt' }));
           hop.append(hang(kit.checkbox({ label: 'Bật tự lưu', checked: CFG.bat, onChange: (v) => { CFG.bat = v; luuCfg(); xet(); } })));
@@ -243,7 +277,12 @@
           hop.append(hang(kit.checkbox({ label: 'Báo khi tự lưu', checked: CFG.bao, onChange: (v) => { CFG.bao = v; luuCfg(); } })));
           hop.append(hang(kit.checkbox({ label: 'Đồng thời tải tệp .vkt về máy', hint: 'mỗi lần tự lưu, trình duyệt có thể hỏi cho phép tải nhiều tệp', checked: CFG.taiVe, onChange: (v) => { CFG.taiVe = v; luuCfg(); } })));
           const ly = lyDoKhongLuu();
-          hop.append(hang(kit.button({ text: 'Lưu ngay', kind: 'chinh', disabled: !!ly, onClick: () => luu('tay') })));
+          // Không khóa nút theo lúc vẽ bảng (bảng không vẽ lại khi kiếp đổi): bấm thì xét lại, không lưu được thì ghi lý do ngay dưới
+          hop.append(hang(kit.button({ text: 'Lưu ngay', kind: 'chinh', onClick: () => { luu('tay').catch((e) => mod.log('Lưu ngay lỗi', e)); } })));
+          if (trangThai && Date.now() - trangThai.luc < 10 * 60000) {
+            const mau = trangThai.ok === true ? '#2f855a' : trangThai.ok === false ? '#c53030' : 'inherit';
+            hop.append(chu(`${gio(trangThai.luc)} · ${trangThai.chu}`, `color:${mau};font-size:.9em;font-weight:600`));
+          }
           const r = S()?.run;
           if (ly) hop.append(chu('Không lưu được lúc này: ' + ly, 'opacity:.7;font-size:.9em'));
           else if (r) {
@@ -253,8 +292,8 @@
           }
 
           let ds = [];
-          try { ds = await dsBan(); } catch (e) { hop.append(chu('Không mở được IndexedDB: ' + (e?.message || e), 'color:#c53030')); return; }
-          if (!song) return;
+          try { ds = await dsBan(); } catch (e) { if (song && toi === luot) hop.append(chu('Không mở được IndexedDB: ' + (e?.message || e), 'color:#c53030')); return; }
+          if (!song || toi !== luot) return;
           const tong = ds.reduce((a, m) => a + (m.size || 0), 0);
           hop.append(kit.section({ title: `Bản đã lưu (${ds.length}, ${kb(tong)})` }));
           if (navigator.storage?.estimate) {
@@ -289,12 +328,12 @@
         }
         veLai = () => { ve().catch((e) => mod.log('vẽ lỗi', e)); };
         veLai();
-        return () => { song = false; veLai = () => {}; };
+        return () => { song = false; veLai = () => {}; huyWg(); };
       },
     });
     void o;
 
-    globalThis.__TLS_DO = async () => ({ ban: BAN, cfg: CFG, moc: MOC, ly: lyDoKhongLuu(), ds: await dsBan() });
+    globalThis.__TLS_DO = async () => ({ ban: BAN, cfg: CFG, moc: MOC, ly: lyDoKhongLuu(), dangGhi, trangThai, ds: await dsBan() });
     mod.log('Tự Lưu Save ' + BAN + ' sẵn sàng');
   },
 });
@@ -463,5 +502,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.4", "Tự Lưu Save");
+})("tu_luu_save", "0.1.5", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
