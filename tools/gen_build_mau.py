@@ -1,10 +1,11 @@
-"""Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki. Mod tải tệp này từ repo (data/build-mauV2.json), không cần ra bản mod mới.
+"""Sinh build mẫu cho mod Hỗ Trợ Tân Thủ từ dữ liệu wiki và tùy chọn cac_bo_do.xlsx.
+Mod tải tệp này từ repo (data/build-mauV2.json), không cần ra bản mod mới.
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
 Nhớ giữ: schema 2, giai đoạn 1..5, món dạng [id, vai]. Schema 1 vẫn được mod nhận để tương thích dữ liệu cũ.
 'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
 import json,re,sys,unicodedata
 from pathlib import Path
-# Dùng: python tools/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày]
+# Dùng: python tools/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày] [cac_bo_do.xlsx]
 W=Path(sys.argv[1])
 if W.is_file():
     DATA=json.loads(W.read_text(encoding='utf-8'))
@@ -145,8 +146,55 @@ for k in OUT:
             alt=[x for x in UNG.get(k,{}).get(cg,[]) if tuple(x) not in seen]
             if core2 or alt: stages[str(cg)]={'core':core2,'alternatives':alt}
         if stages: COMBOS[cid]={'id':cid,'ten':TEN_PHAI.get(k,k)+' · '+s['t'],'phai':k,'huong':'','giaiDoan':stages}
+
+# Bổ sung đủ set chính thức từ cac_bo_do.xlsx. Set đã có nhãn phái trong wiki giữ
+# combo theo phái ở trên; set không có nhãn được thêm như combo chung để chọn tay.
+BO_DO_XLSX=Path(sys.argv[4]) if len(sys.argv)>4 else None
+if BO_DO_XLSX:
+    try:
+        from openpyxl import load_workbook
+    except ImportError as e:
+        raise SystemExit('Cần openpyxl để đọc cac_bo_do.xlsx') from e
+    wb=load_workbook(BO_DO_XLSX,read_only=True,data_only=True)
+    if 'Chi tiết món' not in wb.sheetnames:
+        raise SystemExit(f'{BO_DO_XLSX}: thiếu sheet "Chi tiết món"')
+    ws=wb['Chi tiết món']
+    headers=[c.value for c in next(ws.iter_rows(min_row=1,max_row=1))]
+    col={name:i for i,name in enumerate(headers)}
+    required=('Bộ','Món số','ID vật phẩm')
+    if any(name not in col for name in required):
+        raise SystemExit(f'{BO_DO_XLSX}: sheet "Chi tiết món" thiếu cột {required}')
+    set_rows={}
+    for row in ws.iter_rows(min_row=2,values_only=True):
+        name=row[col['Bộ']]
+        if not name: continue
+        iid=row[col['ID vật phẩm']]
+        if iid not in {i['id'] for i in items}:
+            raise SystemExit(f'{BO_DO_XLSX}: món {iid} trong bộ {name} không có trong wiki item catalog')
+        order=row[col['Món số']]
+        set_rows.setdefault(str(name),[]).append((int(order or 0),iid))
+    have={c['ten'].split(' · ',1)[-1] for c in COMBOS.values() if c['id'].startswith('set_')}
+    byid={i['id']:i for i in items}
+    for name,rows in set_rows.items():
+        if name in have: continue
+        slug=unicodedata.normalize('NFKD',name).encode('ascii','ignore').decode('ascii').lower()
+        cid='set_chung_'+re.sub(r'[^a-z0-9]+','_',slug).strip('_')
+        stages={}
+        for cg,cs in STAGES.items():
+            core=[]
+            for _,iid in sorted(rows):
+                item=byid[iid]
+                if item.get('c',99)<=max(cs):
+                    core.append([iid,'bo:'+name])
+                    SRC[iid]=src(item)
+                    IT[iid]=[item['h'],round(score(item),3),tl(item),defv(item),''.join(f for f,ok in (('k','kiem' in (item.get('tag') or [])),('b','the' in (item.get('tag') or []) or 'the' in (item.get('ph') or [])),('t',bool(set(item.get('tag') or [])&TA))) if ok),dpv(item)]
+            if core: stages[str(cg)]={'core':core,'alternatives':[]}
+        if stages: COMBOS[cid]={'id':cid,'ten':'Combo chung · '+name,'phai':'*','huong':'','giaiDoan':stages}
+    wb.close()
 import datetime
 ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
 ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':'Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026','mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/gen_build_mau.py; rà soát với code game 09/12/2026'
+if BO_DO_XLSX: nguon+='; bộ item từ '+BO_DO_XLSX.name
+json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))

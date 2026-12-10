@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.0.0",
       "ngay": "2026-12-10",
-      "ghiChu": "8.0.0: ID riêng, không cập nhật đè lên bản 7.x; build theo trường phái và combo vật phẩm",
+      "ghiChu": "8.0.0: ID riêng, không cập nhật đè lên bản 7.x; build theo trường phái, đủ 33 bộ item và 12 combo chung",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.0.0.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.0.0",
       "files": {
-        "main.js": "feace649cd51091be0e57cf7632d7cbe3475bcd6c148e0fa240a6485a6de82ab",
+        "main.js": "0941a71710c798fa1708da68b662a8db69df3c3bdfe805434b0f7d7677361f19",
         "mod.yaml": "65838a04c6d5d8a973e41381771566c01ca90f6f7b83031ad4342aa2006fcb26"
       }
     },

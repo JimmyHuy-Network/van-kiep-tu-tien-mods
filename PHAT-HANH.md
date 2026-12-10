@@ -50,6 +50,7 @@ Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mauV2.json` từ nhánh 
 - Sinh lại từ wiki: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mauV2.json`
 - Định dạng mới: schema 2 giữ `mau` / `ung` / `it` tương thích và thêm `combos`; mỗi combo có phái chính, hướng tu, giai đoạn, món lõi và lựa chọn thay thế. Mod vẫn nhận JSON schema 1 cũ.
 - Sinh từ thư mục JSON tách: `python tools/gen_build_mau.py <thư mục wiki-data/json> data/build-mauV2.json`; hoặc từ một tệp wiki gộp: `python tools/gen_build_mau.py <tệp wiki JSON> data/build-mauV2.json`.
+- Để lấy đủ set chính thức từ workbook, cài `openpyxl` rồi thêm ngày và đường dẫn workbook ở tham số 3–4, ví dụ: `python tools/gen_build_mau.py <tệp wiki JSON> data/build-mauV2.json 2026-12-10 <cac_bo_do.xlsx>`. Set có dữ liệu trường phái trong wiki được xếp theo trường phái; set chưa rõ phái được đưa vào dưới dạng `Combo chung` để chọn tay.
 
 ## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
 
