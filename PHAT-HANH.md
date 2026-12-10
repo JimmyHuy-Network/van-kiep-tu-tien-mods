@@ -1,18 +1,21 @@
 # Phát hành bản mới
 
+**Hai nhánh Hỗ Trợ Tân Thủ phát hành độc lập.** Khi phát hành 8.x, chỉ sửa và đóng gói `ho_tro_tan_thu_tm_v8`; không đổi version, ID, thư mục hay gói `ho_tro_tan_thu_tm` của 7.x. Khi phát hành 7.x, chỉ sửa đúng mod 7.x. Hai mod có thể cùng được cài mà không ghi đè lẫn nhau.
+
 Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
 ## Các bước
 
 1. **Sửa mã** trong `mods/<id>/main.js` (giữ kiểu xuống dòng sẵn có của tệp: Điều Chỉnh Thu Hoạch, Tự Lưu Save dùng CRLF; Ma Tu Chỉ Nam dùng LF).
-   **Hỗ Trợ Tân Thủ (từ 6.0.0) không sửa tay `main.js`**: sửa `tools/htt/dung.py` (số bản `VER`, danh sách vá) hoặc `tools/htt/them/*.js`, rồi chạy `python tools/htt/dung.py` trước bước 3. Tệp dựng ra dùng LF.
+   **Hỗ Trợ Tân Thủ 8.x không sửa tay `main.js`**: sửa `tools/htt/dung.py` (số bản `VER`, danh sách vá) hoặc `tools/htt/them/*.js`, rồi chạy `python tools/htt/dung.py` trước bước 3. Tệp dựng ra là `mods/ho_tro_tan_thu_tm_v8/main.js` và dùng LF. Đây là nhánh riêng với ID `ho_tro_tan_thu_tm_v8`; không đổi ID/thư mục bản 7.x `mods/ho_tro_tan_thu_tm` và không dùng quy trình này để thay bản 7.x.
 2. **Tăng số bản** ở hai chỗ, phải khớp nhau (tool báo lỗi nếu lệch):
    - `mod.yaml` → `version:`
    - `main.js` → hằng số bản:
 
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
-     | Hỗ Trợ Tân Thủ (bản Huy) | `VER = '6.0.0'` trong `tools/htt/dung.py` | `6.0.0` |
+     | Hỗ Trợ Tân Thủ 7.x | `VER` trong mã nguồn thuộc nhánh 7.x | Ví dụ `7.2.6` |
+     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt/dung.py` | Ví dụ `8.0.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
      | Tự Lưu Save | `const BAN = '0.1.1'` | `0.1.1` |
@@ -54,7 +57,7 @@ Hỗ Trợ Tân Thủ (từ tm4-1030) tải `data/build-mauV2.json` từ nhánh 
 
 ## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
 
-Từ 6.0.0, `mods/ho_tro_tan_thu_tm_v8/main.js` được dựng từ bản gốc + phần vá của Huy:
+Nhánh 8.x (hiện 8.0.0) dùng `mods/ho_tro_tan_thu_tm_v8/main.js`, được dựng từ bản gốc + phần vá của Huy. Quy trình này chỉ cập nhật nhánh 8.x; bản 7.x (`mods/ho_tro_tan_thu_tm`) có ID, version và gói riêng:
 
 1. Tải gói gốc (`https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu`, là tệp zip không đuôi), lấy `main.js`, `mod.yaml` lưu vào `tools/htt/goc/meo-<bản>.js` / `.yaml`.
 2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt/dung.py`, chạy `python tools/htt/dung.py`.
