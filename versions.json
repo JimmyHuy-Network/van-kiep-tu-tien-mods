@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.1.0",
+      "version": "7.2.0",
       "ngay": "2026-12-10",
-      "ghiChu": "7.1.0: Kinh mạch nâng cao của Huy (tự xếp, bộ kinh mạch, khóa món, áp từng bước), Đề xuất nộp / bán và công tắc viền trong Túi đồ, Bán nhanh giữ món bộ / build và tắt sẵn ở kho tông môn, công tắc Dùng đồ ma đạo, công tắc chạy tiếp sau Chờ bạn, khung Bán nhanh giữ biểu tượng 🔒.",
+      "ghiChu": "7.2.0: ⚡ Chọn nhanh theo đường tu ở Luân hồi (điền hệ linh căn, thể chất, phẩm, tu vi/năm theo build mẫu), Tự mua đan chừa tiền cho build mục tiêu, bỏ chạy ném đồ giữ món bộ kinh mạch / build. Build mục tiêu, gợi ý mua, build mẫu đã có từ 7.1.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.1.0.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.1.0",
+      "release": "Ho-Tro-Tan-Thu-7.2.0.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.0",
       "files": {
-        "main.js": "9c764e02697461dd2011910e0c323dd4d0f9eaca341a390bd12c330618768a7a",
-        "mod.yaml": "6e05948d585c69267bee8a8aa6a8a3e51dcfc83fd39387bbc9840e8b62ac91a4"
+        "main.js": "20ff569cf6578b18f89fe496f5ace59a68bae5ad1a791bed6464eac6fd9b777e",
+        "mod.yaml": "0409a3d40a457f158a551fd9cac626dd4a7d3263e796f8270fddc9f78dd693fa"
       }
     },
     "ma_tu_chi_nam": {

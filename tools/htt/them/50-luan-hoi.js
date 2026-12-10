@@ -1,6 +1,6 @@
 // Luân hồi nâng cao (bản Huy, port từ 5.0.3 lên gốc Mèo 4.13): roll thêm điều kiện tu vi/năm tối thiểu và tông môn khởi đầu.
 // Móc vào lõi bằng các vá "luân hồi: …" trong tools/htt/dung.py (rrMatch, rrDesc, rrMake, rrNoi, rerollSample, mục Luân Hồi).
-// ⚡ Chọn nhanh theo đường tu cần dữ liệu build mẫu → để đợt 7.2 (cùng Build mẫu).
+// ⚡ Chọn nhanh theo đường tu: them/51-chon-nhanh.js (7.2.0).
 /* tốc độ tu luyện lúc vào kiếp, đúng hàm game character/character.tocDoTuLuyen (linh căn, thể chất, ngộ tính…). Mẫu ước tính đã tính sẵn ở .td */
 var rrTd = (nv) => { if (nv && typeof nv.td === 'number') return nv.td; const f = fn('character/character', 'tocDoTuLuyen'); if (!f) return null; const ct = safe(() => TT.game.env.content, null) || safe(() => ctxNow().content, null); const v = safe(() => Number(f(nv, ct)), null); return Number.isFinite(v) ? v : null; };
 /* tông môn lúc vào kiếp: theo mã game, kiếp mới vào tông thì ghi run.flags.mon_phai = slot sơn môn (run.tongMon chưa có lúc tạo kiếp).
