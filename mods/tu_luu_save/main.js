@@ -4,11 +4,11 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.4';
+    const BAN = '0.1.7';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
-    const MAC_DINH = { bat: true, chuKy: 1, giu: 20, bao: true, taiVe: false };
+    const MAC_DINH = { bat: true, chuKy: 1, giu: 20, giuCp: 5, bao: true, taiVe: false };
     const CHU_KY = [1, 2, 5, 10, 20, 50, 100];
 
     // ---------- cấu hình (localStorage) ----------
@@ -19,24 +19,39 @@
     const MOC = docJ(KMOC, {}); // seed → mốc (floor(năm / chu kỳ)) đã lưu gần nhất
 
     // ---------- IndexedDB: 'meta' (danh sách nhẹ) + 'data' (chuỗi save) ----------
+    // Kết nối hỏng (trình duyệt đóng, bị chặn, mở lỗi) thì bỏ để lần sau mở lại, không giữ một promise hỏng mãi.
     let dbP;
-    const db = () => dbP ??= new Promise((ok, loi) => {
+    const HAN_DB = 20000; // ms: IndexedDB không trả lời quá lâu thì coi là lỗi, để nút Lưu ngay không kẹt
+    const coHan = (p, ms, ten) => {
+      let h;
+      return Promise.race([p, new Promise((_, loi) => { h = setTimeout(() => loi(new Error(ten + ' quá ' + Math.round(ms / 1000) + ' giây không xong')), ms); })])
+        .finally(() => clearTimeout(h));
+    };
+    const db = () => dbP ??= coHan(new Promise((ok, loi) => {
       const r = indexedDB.open('mod:' + ID, 1);
       r.onupgradeneeded = () => {
         const d = r.result;
         if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('data')) d.createObjectStore('data');
       };
-      r.onsuccess = () => ok(r.result);
+      r.onsuccess = () => {
+        const d = r.result;
+        d.onclose = () => { dbP = undefined; };
+        d.onversionchange = () => { try { d.close(); } catch { /* */ } dbP = undefined; };
+        ok(d);
+      };
       r.onerror = () => loi(r.error);
-    });
+      r.onblocked = () => mod.log('mở IndexedDB đang bị chặn, đợi…');
+    }), HAN_DB, 'Mở IndexedDB').catch((e) => { dbP = undefined; throw e; });
     const yc = (r) => new Promise((ok, loi) => { r.onsuccess = () => ok(r.result); r.onerror = () => loi(r.error); });
     const tx = async (stores, mode, fn) => {
       const d = await db();
-      const t = d.transaction(stores, mode);
-      const xong = new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = () => loi(t.error); t.onabort = () => loi(t.error); });
+      let t;
+      try { t = d.transaction(stores, mode); } catch (e) { dbP = undefined; throw e; } // kết nối đã đóng: lần sau mở lại
+      const xong = new Promise((ok, loi) => { t.oncomplete = ok; t.onerror = () => loi(t.error); t.onabort = () => loi(t.error || new Error('giao dịch bị hủy')); });
+      xong.catch(() => {}); // lỗi được ném ở dưới, tránh báo "unhandled"
       const kq = await fn(t);
-      await xong;
+      await coHan(xong, HAN_DB, 'Ghi IndexedDB');
       return kq;
     };
     const dsBan = () => tx(['meta'], 'readonly', (t) => yc(t.objectStore('meta').getAll()))
@@ -101,7 +116,9 @@
       return true;
     }
     const toast = (s) => { try { tt.ui.toast(s); } catch { /* */ } };
-    const tenTep = (m) => `van-kiep-tu-tien-kiep${m.kiep}-nam${m.nam}${m.loai === 'tay' ? '-tay' : m.loai === 'truoc' ? '-truoc-khoi-phuc' : '-tuluu'}.vkt`;
+    const DUOI = { tay: '-tay', truoc: '-truoc-khoi-phuc', cp: '-checkpoint' };
+    const tenTep = (m) => `van-kiep-tu-tien-kiep${m.kiep}-nam${m.nam}${DUOI[m.loai] ?? '-tuluu'}.vkt`;
+    const TEN_LOAI = { tu: 'tự động', tay: 'bấm tay', truoc: 'trước khôi phục', cp: 'check point' };
 
     // Kiếp đang chơi lưu được không (giống điều kiện exportSave có gói run)
     const lyDoKhongLuu = () => {
@@ -113,14 +130,24 @@
     };
     const dangBan = () => { const r = S()?.run; return !!(r && r.tran); }; // đang đánh: đợi đánh xong mới lưu
 
-    let dangGhi = false;
+    let dangGhi = 0; // 0 = rảnh, khác 0 = lúc bắt đầu ghi (ms)
     let veLai = () => {};
+    // Kết quả lần lưu gần nhất, hiện ngay dưới nút Lưu ngay (toast của game xếp hàng tối đa 10 cái, mod khác báo nhiều thì toast này có thể bị đẩy mất)
+    let trangThai = null; // { luc, loai, ok, chu }
+    const datTT = (loai, ok, chu) => { trangThai = { luc: Date.now(), loai, ok, chu }; mod.log('[' + loai + '] ' + chu); veLai(); };
 
     async function luu(loai) {
       const ly = lyDoKhongLuu();
-      if (ly) { if (loai !== 'tu') toast('Tự Lưu Save: không lưu được, ' + ly); return null; }
-      if (dangGhi) return null;
-      dangGhi = true;
+      if (ly) {
+        if (loai !== 'tu') { toast('Tự Lưu Save: không lưu được, ' + ly); datTT(loai, false, 'Không lưu được: ' + ly); }
+        return null;
+      }
+      if (dangGhi && Date.now() - dangGhi < 2 * HAN_DB + 5000) {
+        if (loai !== 'tu') { toast('Tự Lưu Save: đang lưu bản trước, bấm lại sau vài giây'); datTT(loai, false, 'Đang lưu bản trước, bấm lại sau vài giây'); }
+        return null;
+      }
+      dangGhi = Date.now();
+      if (loai !== 'tu') datTT(loai, null, 'Đang lưu…');
       try {
         const s = S(); const r = s.run;
         const text = G().exportSave();
@@ -128,7 +155,7 @@
         const m = {
           id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
           luc: Date.now(),
-          loai, // 'tu' tự động · 'tay' bấm Lưu ngay · 'truoc' bản chụp trước khi khôi phục (chỉ bản ≤0.1.1 tạo)
+          loai, // 'tu' tự động · 'tay' bấm Lưu ngay · 'cp' check point · 'truoc' bản chụp trước khi khôi phục (chỉ bản ≤0.1.1 tạo)
           seed: r.seed,
           kiep: (s.meta?.kiep ?? 0) + 1,
           nam: Math.floor(r.nam),
@@ -141,21 +168,33 @@
         await tx(['meta', 'data'], 'readwrite', (t) => { t.objectStore('meta').put(m); t.objectStore('data').put(text, m.id); });
         await xoayVong();
         if (CFG.taiVe && loai === 'tu') taiTep(m, text);
-        if (CFG.bao || loai !== 'tu') toast(`Tự Lưu Save: đã lưu năm ${m.nam} (${kb(m.size)})`);
-        veLai();
+        if (loai === 'cp') {
+          toast(`Tự Lưu Save: đã đặt check point năm ${m.nam}`);
+          datTT(loai, true, `Đã đặt check point năm ${m.nam} (${kb(m.size)})`);
+        } else {
+          if (CFG.bao || loai !== 'tu') toast(`Tự Lưu Save: đã lưu năm ${m.nam} (${kb(m.size)})`);
+          datTT(loai, true, `Đã lưu năm ${m.nam} (${kb(m.size)}, ${TEN_LOAI[loai] || loai})`);
+        }
         return m;
       } catch (e) {
+        const chu = (e?.name === 'QuotaExceededError' ? 'trình duyệt hết chỗ, xóa bớt bản cũ — ' : '') + (e?.message || e);
         mod.log('lưu lỗi', e);
-        toast('Tự Lưu Save: lưu lỗi — ' + (e?.message || e));
+        toast('Tự Lưu Save: lưu lỗi — ' + chu);
+        datTT(loai, false, 'Lưu lỗi: ' + chu);
         return null;
-      } finally { dangGhi = false; }
+      } finally { dangGhi = 0; }
     }
 
-    // Chỉ xoay vòng bản tự động chưa ghim; bản ghim, bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
+    // Xoay vòng bản tự động và check point (mỗi loại một hạn mức), không đụng bản ghim; bản bấm tay và bản "trước khi khôi phục" giữ tới khi xóa tay
     async function xoayVong() {
-      const ds = (await dsBan()).filter((m) => m.loai === 'tu' && !m.ghim);
-      const giu = Math.max(1, Number(CFG.giu) || 1);
-      if (ds.length > giu) await xoaBan(ds.slice(giu).map((m) => m.id));
+      const tat = await dsBan();
+      const bo = [];
+      for (const [loai, n] of [['tu', CFG.giu], ['cp', CFG.giuCp]]) {
+        const ds = tat.filter((m) => m.loai === loai && !m.ghim);
+        const giu = Math.max(1, Number(n) || 1);
+        if (ds.length > giu) bo.push(...ds.slice(giu).map((m) => m.id));
+      }
+      if (bo.length) await xoaBan(bo);
     }
 
     function taiTep(m, text) {
@@ -195,23 +234,45 @@
     xet();
 
     // ---------- khôi phục ----------
-    async function khoiPhuc(m) {
-      const ok = await tt.ui.confirm({
+    async function khoiPhuc(m, hoi) {
+      const ok = await tt.ui.confirm(hoi || {
         title: 'Khôi phục bản lưu',
         text: `Nạp bản kiếp ${m.kiep}, năm ${m.nam}${m.ten ? ' (' + m.ten + ')' : ''}, lưu lúc ${gio(m.luc)}?\n` +
           'Toàn bộ tiến trình hiện tại (kể cả điểm luân hồi, ký ức xuyên kiếp) sẽ bị thay bằng bản này. ' +
           'Mod không lưu lại tiến trình hiện tại: muốn giữ thì bấm Lưu ngay trước.',
         ok: 'Khôi phục',
       });
-      if (!ok) return;
+      if (!ok) return false;
       const text = await layData(m.id);
-      if (!text) { toast('Tự Lưu Save: bản này mất dữ liệu'); return; }
+      if (!text) { toast('Tự Lưu Save: bản này mất dữ liệu'); return false; }
       const loi = G().importSave(text);
-      if (loi) { toast('Tự Lưu Save: ' + loi); return; }
+      if (loi) { toast('Tự Lưu Save: ' + loi); return false; }
       const r = S()?.run;
       if (r) { MOC[r.seed] = Math.floor(Math.floor(r.nam) / Math.max(1, Number(CFG.chuKy) || 1)); ghiJ(KMOC, MOC); }
       toast(`Tự Lưu Save: đã nạp năm ${m.nam}`);
       veLai();
+      return true;
+    }
+
+    // ---------- check point ----------
+    // Check point = một bản lưu loại 'cp' (giữ CFG.giuCp bản gần nhất). "Về check point" nạp bản check point MỚI NHẤT của kiếp đang chơi (cùng seed).
+    const cpGanNhat = async () => {
+      const seed = S()?.run?.seed; // không có kiếp (vd đã về màn chính) thì lấy check point mới nhất bất kỳ
+      return (await dsBan()).find((m) => m.loai === 'cp' && (seed === undefined || m.seed === seed)) || null; // dsBan đã xếp mới nhất trước
+    };
+    async function veCheckPoint() {
+      let m;
+      try { m = await cpGanNhat(); } catch (e) { datTT('vecp', false, 'Không đọc được check point: ' + (e?.message || e)); return; }
+      if (!m) { toast('Tự Lưu Save: kiếp này chưa có check point'); datTT('vecp', false, 'Kiếp này chưa có check point: bấm Đặt check point trước'); return; }
+      const nam = Math.floor(S()?.run?.nam ?? m.nam);
+      const ok = await khoiPhuc(m, {
+        title: 'Về check point',
+        text: `Nạp lại check point năm ${m.nam}${m.ten ? ' (' + m.ten + ')' : ''}, đặt lúc ${gio(m.luc)}?\n` +
+          `Mọi thứ từ lúc đó tới giờ (đang năm ${nam}) sẽ mất, kể cả điểm luân hồi, ký ức xuyên kiếp. ` +
+          'Muốn giữ tiến trình hiện tại thì bấm Lưu ngay hoặc Đặt check point trước.',
+        ok: 'Về check point',
+      });
+      if (ok) datTT('vecp', true, `Đã về check point năm ${m.nam} (đặt lúc ${gio(m.luc)})`);
     }
 
     // ---------- bảng ----------
@@ -219,16 +280,50 @@
       id: 'bang',
       title: 'Tự Lưu Save ' + BAN,
       mount(el) {
-        const kit = tt.ui.kit;
+        // Mỗi widget của kit là một cổng React của game; xóa khỏi DOM mà không destroy() thì nó vẫn sống (rò rỉ, càng vẽ lại càng nặng).
+        const kit0 = tt.ui.kit;
+        let wg = [];
+        const kit = new Proxy(kit0, { get: (o, k) => (typeof o[k] === 'function' ? (...a) => { const w = o[k](...a); if (w && typeof w.destroy === 'function') wg.push(w); return w; } : o[k]) });
+        const huyWg = () => { const c = wg; wg = []; for (const w of c) { try { w.destroy(); } catch { /* */ } } };
+        // Bảng mod nằm trong .hud-phai (z auto), cùng lớp với bảng giữa của game (.hud-giua-khung z 6, ví dụ bảng địa điểm).
+        // Cửa sổ hẹp thì bảng giữa đè lên bảng mod, bấm chuột trúng bảng game chứ không trúng nút. Nâng riêng khung bảng này lên 10:
+        // trên bảng giữa (6), dưới nút Mod (15), hộp xác nhận (.hud-man 20/60), menu chọn (.ui-popup 200) và toast của game.
+        const khung = el.closest('.mod-panel');
+        const khungCu = khung && { z: khung.style.zIndex, p: khung.style.position };
+        if (khung) {
+          khung.style.zIndex = '10';
+          if (getComputedStyle(khung).position === 'static') khung.style.position = 'relative';
+        }
         const hop = document.createElement('div');
         el.append(hop);
         let song = true;
+        let luot = 0; // lần vẽ mới nhất; lần cũ đang đợi IndexedDB thì dừng, không vẽ chồng
         const hang = (...kids) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0'; d.append(...kids); return d; };
         const chu = (s, css) => { const d = document.createElement('div'); d.textContent = s; if (css) d.style.cssText = css; return d; };
 
         async function ve() {
           if (!song) return;
+          const toi = ++luot;
+          huyWg();
           hop.replaceChildren();
+          const dongTT = (cac) => { // kết quả lần bấm gần nhất, chỉ hiện dưới đúng cụm nút đã bấm
+            if (!trangThai || !cac.includes(trangThai.loai) || Date.now() - trangThai.luc >= 10 * 60000) return;
+            const mau = trangThai.ok === true ? '#2f855a' : trangThai.ok === false ? '#c53030' : 'inherit';
+            hop.append(chu(`${gio(trangThai.luc)} · ${trangThai.chu}`, `color:${mau};font-size:.9em;font-weight:600`));
+          };
+          hop.append(kit.section({ title: 'Check point' }));
+          hop.append(hang(
+            kit.button({ text: '📍 Đặt check point', kind: 'chinh', tip: 'Lưu trạng thái hiện tại làm điểm quay lại', onClick: () => { luu('cp').catch((e) => mod.log('Đặt check point lỗi', e)); } }),
+            kit.button({ text: '↩ Về check point', tip: 'Nạp lại check point mới nhất của kiếp đang chơi', onClick: () => { veCheckPoint().catch((e) => mod.log('Về check point lỗi', e)); } }),
+          ));
+          dongTT(['cp', 'vecp']);
+          const cpDong = chu('', 'opacity:.75;font-size:.9em');
+          hop.append(cpDong);
+          hop.append(hang(chu('Giữ check point gần nhất (không tính bản ghim)'), kit.input({
+            type: 'number', value: CFG.giuCp, min: 1, max: 50,
+            onChange: (v) => { CFG.giuCp = Math.max(1, Math.min(50, Math.floor(Number(v) || 1))); luuCfg(); },
+            onEnter: () => xoayVong().then(ve),
+          })));
           hop.append(kit.section({ title: 'Cài đặt' }));
           hop.append(hang(kit.checkbox({ label: 'Bật tự lưu', checked: CFG.bat, onChange: (v) => { CFG.bat = v; luuCfg(); xet(); } })));
           hop.append(hang(chu('Lưu mỗi'), kit.select({
@@ -243,7 +338,9 @@
           hop.append(hang(kit.checkbox({ label: 'Báo khi tự lưu', checked: CFG.bao, onChange: (v) => { CFG.bao = v; luuCfg(); } })));
           hop.append(hang(kit.checkbox({ label: 'Đồng thời tải tệp .vkt về máy', hint: 'mỗi lần tự lưu, trình duyệt có thể hỏi cho phép tải nhiều tệp', checked: CFG.taiVe, onChange: (v) => { CFG.taiVe = v; luuCfg(); } })));
           const ly = lyDoKhongLuu();
-          hop.append(hang(kit.button({ text: 'Lưu ngay', kind: 'chinh', disabled: !!ly, onClick: () => luu('tay') })));
+          // Không khóa nút theo lúc vẽ bảng (bảng không vẽ lại khi kiếp đổi): bấm thì xét lại, không lưu được thì ghi lý do ngay dưới
+          hop.append(hang(kit.button({ text: 'Lưu ngay', kind: 'chinh', onClick: () => { luu('tay').catch((e) => mod.log('Lưu ngay lỗi', e)); } })));
+          dongTT(['tay', 'tu']);
           const r = S()?.run;
           if (ly) hop.append(chu('Không lưu được lúc này: ' + ly, 'opacity:.7;font-size:.9em'));
           else if (r) {
@@ -253,8 +350,10 @@
           }
 
           let ds = [];
-          try { ds = await dsBan(); } catch (e) { hop.append(chu('Không mở được IndexedDB: ' + (e?.message || e), 'color:#c53030')); return; }
-          if (!song) return;
+          try { ds = await dsBan(); } catch (e) { if (song && toi === luot) hop.append(chu('Không mở được IndexedDB: ' + (e?.message || e), 'color:#c53030')); return; }
+          if (!song || toi !== luot) return;
+          const cpMoi = ds.find((m) => m.loai === 'cp' && m.seed === S()?.run?.seed);
+          cpDong.textContent = cpMoi ? `Check point gần nhất của kiếp này: năm ${cpMoi.nam} · ${gio(cpMoi.luc)}${cpMoi.ghim ? ' · 📌' : ''}` : 'Kiếp này chưa có check point.';
           const tong = ds.reduce((a, m) => a + (m.size || 0), 0);
           hop.append(kit.section({ title: `Bản đã lưu (${ds.length}, ${kb(tong)})` }));
           if (navigator.storage?.estimate) {
@@ -263,14 +362,13 @@
           const dung = chu('', 'opacity:.7;font-size:.85em');
           hop.append(dung);
           if (!ds.length) { hop.append(kit.empty ? kit.empty({ text: 'Chưa có bản nào' }) : chu('Chưa có bản nào')); }
-          const NHAN = { tu: 'tự động', tay: 'bấm tay', truoc: 'trước khôi phục' };
           const seedNay = r?.seed;
           ds.sort((a, b) => (b.ghim ? 1 : 0) - (a.ghim ? 1 : 0) || b.luc - a.luc); // bản ghim lên đầu
           dienCanhGioi(ds).then((co) => { if (co && song) ve(); }).catch((e) => mod.log('điền cảnh giới lỗi', e));
           for (const m of ds) {
             const cgTxt = tenCG(m.cg, m.tcg);
             const tt1 = `${m.ghim ? '📌 ' : ''}Kiếp ${m.kiep} · năm ${m.nam} · ${m.tuoi} tuổi${cgTxt ? ' · ' + cgTxt : ''}${m.ten ? ' · ' + m.ten : ''}`;
-            const tt2 = `${NHAN[m.loai] || m.loai} · ${gio(m.luc)} · ${kb(m.size)}${m.seed !== seedNay ? ' · kiếp khác' : ''}`;
+            const tt2 = `${TEN_LOAI[m.loai] || m.loai} · ${gio(m.luc)} · ${kb(m.size)}${m.seed !== seedNay ? ' · kiếp khác' : ''}`;
             const k = document.createElement('div');
             k.style.cssText = 'border-top:1px solid rgba(127,127,127,.25);padding:4px 0';
             k.append(chu(tt1, 'font-weight:600'), chu(tt2, 'opacity:.75;font-size:.85em'));
@@ -289,12 +387,15 @@
         }
         veLai = () => { ve().catch((e) => mod.log('vẽ lỗi', e)); };
         veLai();
-        return () => { song = false; veLai = () => {}; };
+        return () => {
+          song = false; veLai = () => {}; huyWg();
+          if (khung) { khung.style.zIndex = khungCu.z; khung.style.position = khungCu.p; }
+        };
       },
     });
     void o;
 
-    globalThis.__TLS_DO = async () => ({ ban: BAN, cfg: CFG, moc: MOC, ly: lyDoKhongLuu(), ds: await dsBan() });
+    globalThis.__TLS_DO = async () => ({ ban: BAN, cfg: CFG, moc: MOC, ly: lyDoKhongLuu(), dangGhi, trangThai, cp: await cpGanNhat(), ds: await dsBan() });
     mod.log('Tự Lưu Save ' + BAN + ' sẵn sàng');
   },
 });
@@ -463,5 +564,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.4", "Tự Lưu Save");
+})("tu_luu_save", "0.1.7", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
