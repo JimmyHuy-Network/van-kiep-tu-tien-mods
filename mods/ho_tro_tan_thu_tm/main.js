@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.2 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.3 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.2'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.3'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4947,6 +4947,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     box.append(el('div', S.sub, '🎯 = đang nằm trong build mục tiêu · 🛒 = tiệm tới được trong năm · 🏯 = bảo khố tông (kiểm cấp bậc thật khi mở Tàng Kinh Các).'));
     return box; }
   const gopMon = (x) => (x.dong > 0.0005 ? x.dong : (x.gop || 0));   /* tm3-2000: % góp của 1 bước mua = bước biên (như lũy kế); bước biên ≈ 0 (món chỉ phát huy khi đủ bộ) thì lấy phần góp vào cả build */
+  const muaKhoaOk = (ctx) => safe(() => muaKhoa(ctx) === MUA.k, false);
   async function muaCombo(ctx, sv0) { const sv = sv0 || MUA.sv; if (!sv) return null; const K = C('character/kinh_mach'); const ct = ctx.content; const nv = ctx.run.nhanVat; const M0 = kmMay(ctx, { kieu: 'ky' }); if (!M0) return null;
     const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]);
     const B0c = CFG.kmBuild; let B0 = B0c && B0c.seed === seedKey() && (CFG.kmChot || (B0c.cg === (nv.canhGioi || 0) && B0c.mt === M0.mt)) ? B0c : null;   /* tm3-1700 (Huy): Giữ chốt build → giữ build dù đổi cảnh giới / mục tiêu */
@@ -4964,7 +4965,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (!B0 || dNew - dB > 0.10 * Math.max(1, Math.abs(dB))) { const mua = [...new Set(R.plan.map((q) => q.item).filter((id) => allC.includes(id)))];
         if (mua.length && dNew > d0 + 0.01 * den) { B = { seed: seedKey(), cg: nv.canhGioi || 0, mt: M0.mt, plan: R.plan.map((q) => ({ ...q })), mua, t: Date.now() }; if (B0) doi = 'Đổi build: build mới mạnh hơn build cũ ~' + Math.round((dNew - dB) / Math.max(1, Math.abs(dB)) * 100) + '% (vượt ngưỡng 10%).'; CFG.kmBuild = B; saveCfg(); } } }
     if (B && B !== B0 && !B.le && B.mua.length > 1) { const dF = gop(B.plan); const bo = B.mua.filter((id) => !co.has(id) && dF - gop(B.plan.filter((q) => q.item !== id)) < 0.005 * den); if (bo.length && bo.length < B.mua.length) { const pl = B.plan.filter((q) => !bo.includes(q.item)); if (gop(pl) >= dF - 0.005 * den) { B.plan = pl; B.mua = B.mua.filter((id) => !bo.includes(id)); CFG.kmBuild = B; saveCfg(); } } }   /* tm3-1915: bỏ món build gần như không góp (< 0,5%) */
-    if (!B) { const le = [...MUA.kq].filter(([i2, v2]) => v2 && v2.tot && Array.isArray(v2.cfg) && allC.includes(i2) && !co.has(i2)).sort((p2, q2) => (q2[1].full || 0) - (p2[1].full || 0))[0];   /* tm3-1845: bộ giải ghép (5 giây, xếp từ đầu) có khi không vượt được cách đang gắn dù có món lẻ +≥1% → lấy món lẻ tốt nhất làm build */
+    /* 7.2.3 (test 7.2.2: ngoài tiệm báo "không món nào mạnh hơn" còn trong Tàng Kinh Các cùng món +3,9–5%): bộ giải ghép 5 giây xếp lại từ đầu nên có khi không vượt cách đang gắn;
+       trong tiệm có điểm từng món (muaThu, gắn thử vào cách đang gắn) làm phương án dự phòng, ngoài tiệm sau F5 thì chưa có. Giờ thiếu thì tự thử ≤ 10 món, tối đa ~6 giây. */
+    const KQ2 = new Map(); if (!B && allC.length) { const muaK = safe(() => muaKhoa(ctx), null); const t1 = Date.now(); let nThu = 0;
+      for (const id of allC) { if (Date.now() - t1 > 6000 || nThu >= 10) break; if (MUA.kq.has(id) && muaK === MUA.k) continue; nThu++; let x = null; try { x = await muaThu(ctx, id); } catch (e3) { x = null; } if (x && muaK === MUA.k) MUA.kq.set(id, x); if (x) KQ2.set(id, x); await new Promise((ok) => setTimeout(ok, 0)); } }
+    if (!B) { const le = [...(muaKhoaOk(ctx) ? MUA.kq : new Map()), ...KQ2].filter(([i2, v2]) => v2 && v2.tot && Array.isArray(v2.cfg) && allC.includes(i2) && !co.has(i2)).sort((p2, q2) => (q2[1].full || 0) - (p2[1].full || 0))[0];   /* tm3-1845: bộ giải ghép (5 giây, xếp từ đầu) có khi không vượt được cách đang gắn dù có món lẻ +≥1% → lấy món lẻ tốt nhất làm build */
       if (le) { B = { seed: seedKey(), cg: nv.canhGioi || 0, mt: M0.mt, plan: le[1].cfg.map((q) => ({ ...q })), mua: [le[0]], t: Date.now(), le: true }; CFG.kmBuild = B; saveCfg(); } }
     const nODay = cands.filter((i2) => (sv.offers || []).some((o) => o.itemId === i2)).length, nXa = allC.length - nODay; const MAUx = safe(() => mauCua(ctx), null); const nMau = MAUx ? allC.filter((i2) => MAUx.map.has(i2)).length : 0;
     const lyKhong = 'đã xét ' + allC.length + ' món kinh mạch chưa có (' + nODay + ' ở tiệm này, ' + nXa + ' ở tiệm khác tới kịp' + (MAUx ? ', ' + nMau + ' món build mẫu' : '') + '): không món nào, kể cả khi ghép, mạnh hơn cách đang gắn từ 1% trở lên (mục tiêu ' + (MUA_MT[M0.mt] || M0.mt) + ', tính khi đủ lực)';
@@ -5533,6 +5538,7 @@ function huyKmView(a, ctx, again) {
       const slots = safe(() => L.loadoutsOf(nv), []) || []; const act0 = safe(() => L.activeLoadout(nv), 0) || 0;
       const TEN_BO = CFG.kmBoRieng !== false ? [0, 1, 2].map((i) => 'Bộ ' + (i + 1) + ' · ' + MT_TEN[boHuong(i).muc]) : ['Bộ 1 · Chiến đấu', 'Bộ 2 · Bế quan, đột phá', 'Bộ 3 · tự do'];
       const tinh = (n0) => safe(() => K.tinhKinhMach(n0, ct), null);
+      safe(() => { const tt = huyThuanThuc(ctx); if (tt) a.append(tt); });   /* 7.2.2 (Huy): 1 dòng trạng thái thuần thục */
       // ── 🧘 Bế quan: thẻ đầu mục ──
       const bq = el('div', S.card + ';border-left:5px solid ' + MUC.xanh + ';display:grid;gap:4px');
       bq.append(el('div', 'font-weight:700;' + F(14), '🧘 Bế quan'));
@@ -5744,6 +5750,26 @@ async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('�
   if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
   else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : '. Mở một cửa hàng (kể cả Tàng Kinh Các) để mod có hàng mà ghép.')); safe(() => feed('🎯 Lập lại build: ' + ly)); }
   saveCfg(); DATA_VER++; safe(again); }
+
+/* 7.2.2 (Huy: "1 dòng nhỏ báo trạng thái thuần thục của các item"). Chỉ đọc, theo đúng hàm game (character/kinh_mach):
+   masteryOf (chưa có = 1 = đủ lực), masteryTier (Sơ khuy / Nhập môn / Tiểu thành / Đại thành), isPerfectMastery (đủ lực + gắn ≥ 500 năm = Viên mãn ×1,1),
+   namLinhNgo(món, ngộ tính) = số năm từ 0 tới đủ lực; mỗi năm đang gắn tăng 1/namLinhNgo. Ngộ tính = effectiveStat(nv, 'ngo_tinh'). Chạm dòng để xem từng món. */
+function huyNgoTinh(nv, ct) { for (const m of Object.keys(TT.core || {})) { const f = safe(() => TT.core[m].effectiveStat, null); if (typeof f === 'function') { const v = safe(() => Number(f(nv, 'ngo_tinh', ct)), NaN); if (Number.isFinite(v)) return v; } } return null; }
+function huyThuanThuc(ctx) { const K = C('character/kinh_mach'); if (!K || typeof K.masteryOf !== 'function') return null; const nv = ctx.run.nhanVat; const ct = ctx.content;
+  const ids = [...new Set((nv.kinhMach.manh || []).map((q) => q.item))]; if (!ids.length) return null; const ngo = huyNgoTinh(nv, ct); const worn = nv.kinhMach.wornYears || {};
+  const L = ids.map((id) => { const it = ct.items.get(id); const m = Math.min(1, Number(safe(() => K.masteryOf(nv, id), 1)) || 0); const vm = !!safe(() => K.isPerfectMastery(nv, id), false);
+    const tier = safe(() => K.masteryTier(m), '') || ''; const nam = it ? Number(safe(() => K.namLinhNgo(it, ngo || 0), 0)) || 0 : 0; const con = m < 1 && nam > 0 ? (1 - m) * nam : 0;
+    return { id, ten: (it && it.ten) || id, m, vm, tier, con, vmCon: m >= 1 && !vm ? Math.max(0, 500 - (Number(worn[id]) || 0)) : 0 }; });
+  const dang = L.filter((x) => x.m < 1).sort((p, q) => q.con - p.con); const du = L.length - dang.length; const nVm = L.filter((x) => x.vm).length;
+  const nam = (y) => (y < 10 ? num(y, 1) : num(Math.round(y))) + ' năm';
+  const tom = '🌱 Thuần thục: ' + du + '/' + L.length + ' món đủ lực' + (dang.length ? ' · ' + dang.length + ' đang lĩnh ngộ, lâu nhất còn ~' + nam(dang[0].con) : '') + (nVm ? ' · ' + nVm + ' Viên mãn' : '');
+  const d = document.createElement('details'); d.style.cssText = 'margin:0 0 6px;' + F(12.5); const sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;color:var(--muc-nhat,#6b5e4a)'; sm.textContent = tom; d.append(sm);
+  if (HUY_TT_MO) d.open = true; d.addEventListener('toggle', () => { HUY_TT_MO = d.open; });
+  const ds = [...dang, ...L.filter((x) => x.m >= 1).sort((p, q) => (p.vm - q.vm) || (p.vmCon - q.vmCon))];
+  for (const x of ds) d.append(el('div', S.sub + ';padding-left:12px', x.ten + ' · ' + (x.m < 1 ? x.tier + ' ' + Math.floor(x.m * 100) + '% · lực ' + Math.round((0.5 + 0.5 * x.m) * 100) + '% · còn ~' + nam(x.con) + ' tới đủ lực' : x.vm ? 'Viên mãn (×1,1)' : 'đủ lực · Viên mãn sau ~' + nam(x.vmCon) + ' đang gắn')));
+  d.append(el('div', S.sub + ';padding-left:12px', 'Chỉ tăng khi món đang gắn kinh mạch' + (ngo === null ? ' · chưa đọc được ngộ tính, số năm có thể dài hơn thật' : ' · đã tính ngộ tính ' + num(ngo, 1)) + '.'));
+  return d; }
+var HUY_TT_MO = false;
 /* ── them/32-tui-huy.js ── */
 /* ===== 7.1.0: mục của Huy trong Túi đồ (port 5.0.3 v_tui): 🧹 Đề xuất nộp / bán, 🖍 Viền ở cửa hàng.
    Nút "Bán ở tiệm gần nhất theo danh sách" của 5.0.3 bỏ: gốc 4.13 bán theo bộ lọc (bảng 💰 Bán), món bộ / build được giữ qua giuChac. ===== */
@@ -6551,5 +6577,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.2", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.3", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

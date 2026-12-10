@@ -9,6 +9,7 @@ function huyKmView(a, ctx, again) {
       const slots = safe(() => L.loadoutsOf(nv), []) || []; const act0 = safe(() => L.activeLoadout(nv), 0) || 0;
       const TEN_BO = CFG.kmBoRieng !== false ? [0, 1, 2].map((i) => 'Bộ ' + (i + 1) + ' · ' + MT_TEN[boHuong(i).muc]) : ['Bộ 1 · Chiến đấu', 'Bộ 2 · Bế quan, đột phá', 'Bộ 3 · tự do'];
       const tinh = (n0) => safe(() => K.tinhKinhMach(n0, ct), null);
+      safe(() => { const tt = huyThuanThuc(ctx); if (tt) a.append(tt); });   /* 7.2.2 (Huy): 1 dòng trạng thái thuần thục */
       // ── 🧘 Bế quan: thẻ đầu mục ──
       const bq = el('div', S.card + ';border-left:5px solid ' + MUC.xanh + ';display:grid;gap:4px');
       bq.append(el('div', 'font-weight:700;' + F(14), '🧘 Bế quan'));
@@ -220,3 +221,23 @@ async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('�
   if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
   else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : '. Mở một cửa hàng (kể cả Tàng Kinh Các) để mod có hàng mà ghép.')); safe(() => feed('🎯 Lập lại build: ' + ly)); }
   saveCfg(); DATA_VER++; safe(again); }
+
+/* 7.2.2 (Huy: "1 dòng nhỏ báo trạng thái thuần thục của các item"). Chỉ đọc, theo đúng hàm game (character/kinh_mach):
+   masteryOf (chưa có = 1 = đủ lực), masteryTier (Sơ khuy / Nhập môn / Tiểu thành / Đại thành), isPerfectMastery (đủ lực + gắn ≥ 500 năm = Viên mãn ×1,1),
+   namLinhNgo(món, ngộ tính) = số năm từ 0 tới đủ lực; mỗi năm đang gắn tăng 1/namLinhNgo. Ngộ tính = effectiveStat(nv, 'ngo_tinh'). Chạm dòng để xem từng món. */
+function huyNgoTinh(nv, ct) { for (const m of Object.keys(TT.core || {})) { const f = safe(() => TT.core[m].effectiveStat, null); if (typeof f === 'function') { const v = safe(() => Number(f(nv, 'ngo_tinh', ct)), NaN); if (Number.isFinite(v)) return v; } } return null; }
+function huyThuanThuc(ctx) { const K = C('character/kinh_mach'); if (!K || typeof K.masteryOf !== 'function') return null; const nv = ctx.run.nhanVat; const ct = ctx.content;
+  const ids = [...new Set((nv.kinhMach.manh || []).map((q) => q.item))]; if (!ids.length) return null; const ngo = huyNgoTinh(nv, ct); const worn = nv.kinhMach.wornYears || {};
+  const L = ids.map((id) => { const it = ct.items.get(id); const m = Math.min(1, Number(safe(() => K.masteryOf(nv, id), 1)) || 0); const vm = !!safe(() => K.isPerfectMastery(nv, id), false);
+    const tier = safe(() => K.masteryTier(m), '') || ''; const nam = it ? Number(safe(() => K.namLinhNgo(it, ngo || 0), 0)) || 0 : 0; const con = m < 1 && nam > 0 ? (1 - m) * nam : 0;
+    return { id, ten: (it && it.ten) || id, m, vm, tier, con, vmCon: m >= 1 && !vm ? Math.max(0, 500 - (Number(worn[id]) || 0)) : 0 }; });
+  const dang = L.filter((x) => x.m < 1).sort((p, q) => q.con - p.con); const du = L.length - dang.length; const nVm = L.filter((x) => x.vm).length;
+  const nam = (y) => (y < 10 ? num(y, 1) : num(Math.round(y))) + ' năm';
+  const tom = '🌱 Thuần thục: ' + du + '/' + L.length + ' món đủ lực' + (dang.length ? ' · ' + dang.length + ' đang lĩnh ngộ, lâu nhất còn ~' + nam(dang[0].con) : '') + (nVm ? ' · ' + nVm + ' Viên mãn' : '');
+  const d = document.createElement('details'); d.style.cssText = 'margin:0 0 6px;' + F(12.5); const sm = document.createElement('summary'); sm.style.cssText = 'cursor:pointer;color:var(--muc-nhat,#6b5e4a)'; sm.textContent = tom; d.append(sm);
+  if (HUY_TT_MO) d.open = true; d.addEventListener('toggle', () => { HUY_TT_MO = d.open; });
+  const ds = [...dang, ...L.filter((x) => x.m >= 1).sort((p, q) => (p.vm - q.vm) || (p.vmCon - q.vmCon))];
+  for (const x of ds) d.append(el('div', S.sub + ';padding-left:12px', x.ten + ' · ' + (x.m < 1 ? x.tier + ' ' + Math.floor(x.m * 100) + '% · lực ' + Math.round((0.5 + 0.5 * x.m) * 100) + '% · còn ~' + nam(x.con) + ' tới đủ lực' : x.vm ? 'Viên mãn (×1,1)' : 'đủ lực · Viên mãn sau ~' + nam(x.vmCon) + ' đang gắn')));
+  d.append(el('div', S.sub + ';padding-left:12px', 'Chỉ tăng khi món đang gắn kinh mạch' + (ngo === null ? ' · chưa đọc được ngộ tính, số năm có thể dài hơn thật' : ' · đã tính ngộ tính ' + num(ngo, 1)) + '.'));
+  return d; }
+var HUY_TT_MO = false;
