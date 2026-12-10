@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.5",
+      "version": "7.2.6",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.5: Kinh mạch có mục 🔒 Món đang khóa (vì sao mod giữ khóa: bộ đang dùng / bộ khác đã lưu / build / build mẫu); bỏ chạy ném đồ thì đan chữa thương, đan đột phá, vật theo kiếp ném sau cùng; hàm dò __HTT_NEM.",
+      "ghiChu": "7.2.6: nạp save cũ không còn làm mod bỏ khóa món bộ / build (tự khóa lại); hàm dò chỉ đọc __HTT_DAN cho Tự mua đan.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.5.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.5",
+      "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.6",
       "files": {
-        "main.js": "06d8df4d064a413061712801927c978d1f77c94b2b4e98f5904d369d85cb9090",
-        "mod.yaml": "343a7d967096c19eb6a61c288cca98b86964a2201cdbb2f8c984f5d1f7983b9a"
+        "main.js": "0d782528a2df72fb520fe58104a02d7076bba256a1d3436cdc7a35913eedfbd3",
+        "mod.yaml": "5f4eb6fa9d97b79bdc3974eccf3c0d0407122c726bdae43738a0e4c1b61e1ac1"
       }
     },
     "ma_tu_chi_nam": {
