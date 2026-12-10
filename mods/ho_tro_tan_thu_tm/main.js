@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 7.2.8 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 7.2.9 · dựng bằng tools/htt/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm';
-const VER = '7.2.8'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '7.2.9'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4482,7 +4482,7 @@ a.append(section('td_tm', '🏯 Tự Tông Vụ', (b) => {
 // Tự mua đan chữa thương (bản Huy, port từ 5.0.3; đã thử thật ở tm3-1800). Mặc định TẮT.
 // Khi đang mở màn mua của một tiệm bán bằng linh thạch: mua đan chữa thương dùng được ở cảnh giới này (hiệu quả trên giá cao nhất)
 // tới khi đủ số viên cần giữ. Có trần: chừa lại ít nhất giuLT linh thạch, chi tối đa namLT linh thạch mỗi năm. Mua là mất tiền, không hoàn lại.
-// Bỏ so với 5.0.3: đan hồi khí huyết trong trận, chừa tiền cho build mục tiêu, viền/chip ở tiệm.
+// 7.2.x: đủ như 5.0.3 (đan hồi khí huyết khi bật dùng đan trong trận, chừa tiền build; viền/chip ở 25-bang-dan.js).
 CFG.dan = Object.assign({ tuMua: false, giu: 3, giuLT: 200, namLT: 300 }, CFG.dan || {});
 /* hàm game: core/character/heal_item.healOf (lượng đỡ thương), kernel/effects.healTooWeak (đan quá yếu với cảnh giới), itemUseBlockReason (kháng đan, luật đường tu…) */
 let DAN_H = null; const danHam = () => { if (DAN_H && DAN_H.healOf) return DAN_H; DAN_H = { healOf: khoHam('character/heal_item', 'healOf'), chan: khoHam('kernel/effects', 'itemUseBlockReason'), yeu: khoHam('kernel/effects', 'healTooWeak') }; return DAN_H; };
@@ -4500,25 +4500,30 @@ function danTuMua() { if (!CFG.dan.tuMua) return; if (!document.querySelector('.
   if (Date.now() - DMUA.t < 2000) return; const g = G(); if (typeof g.shopBuy !== 'function' || typeof g.shopView !== 'function') return; const sv = safe(() => g.shopView(), null); if (!sv || !Array.isArray(sv.offers) || sv.currency !== 'linh_thach') return;
   DMUA.t = Date.now(); const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const nam = Math.floor(r.nam || 0);
   let C2 = CFG.dan.chi; if (!C2 || C2.seed !== seedKey() || C2.nam !== nam) C2 = CFG.dan.chi = { seed: seedKey(), nam, lt: 0 };
-  const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); let con = Math.max(0, giu - danCo(ctx)); if (!con) return;
+  const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const T = danTui(ctx); const can = { thuong: Math.max(0, giu - T.nThuong), mau: CFG.dan.tranDung ? Math.max(0, giu - T.nMau) : 0 };   /* 7.2.8: như 5.0.3, bật dùng đan trong trận thì mua cả đan hồi khí huyết */
+  if (!can.thuong && !can.mau) return;
   const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0) - (CFG.dan.chuaBuild !== false ? huyDanCb() : 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
-  const L = sv.offers.filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null; const v = danHealOf(it); if (!(v > 0) || danLyThuong(ctx, it)) return null; return { o, it, v, hq: v / o.unitPrice }; }).filter(Boolean)
-    .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice);
   let doi = false;
+  for (const loai of ['thuong', 'mau']) { let con = can[loai]; if (!con) continue; const L = danLoc(ctx, sv, loai).filter((x) => !x.ly);
   for (const x of L) { let mua = 0, chi = 0; while (con > 0) { if (ngan() < x.o.unitPrice) break; const truoc = (runNow().nhanVat.tuiDo || {})[x.o.itemId] || 0; const vt = Number(safe(() => g.shopView().wallet, 0)) || 0;
       const e = safe(() => g.shopBuy(x.o.index, 1), 'loi'); const sau = (runNow().nhanVat.tuiDo || {})[x.o.itemId] || 0; const vs = Number(safe(() => g.shopView().wallet, 0)) || 0;
       if (sau <= truoc) { CFG.dan.loi = typeof e === 'string' && e ? e : (safe(() => TT.game.state.error, '') || 'mua không thành'); doi = true; break; }
       const d = sau - truoc; mua += d; con -= d; const tien = Math.max(0, vt - vs) || x.o.unitPrice; chi += tien; C2.lt += tien; doi = true; }
     if (mua) { const tin = 'Tự mua ' + mua + ' viên ' + (x.it.ten || x.o.itemId) + ' (' + num(chi) + ' linh thạch) ở ' + (sv.title || 'tiệm'); act(tin); safe(() => feed('💊 ' + tin + ' · năm nay đã chi ' + num(C2.lt) + '/' + num(Number(CFG.dan.namLT) || 0))); toast('💊 ' + tin); }
     if (!con || ngan() <= 0) break; }
+  if (ngan() <= 0) break; }
   if (doi) saveCfg(); }
+/* đan bán ở tiệm theo loại: thuong = chữa thương (healOf), mau = hồi khí huyết trong trận; xếp theo hiệu quả / giá */
+function danLoc(ctx, sv, loai) { const ct = ctx.content; return (sv.offers || []).filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null;
+    const v = loai === 'thuong' ? danHealOf(it) : (danHealOf(it) > 0 ? 0 : danMauOf(it)); if (!(v > 0)) return null; const ly = loai === 'thuong' ? danLyThuong(ctx, it) : danLyMau(ctx, it); return { o, it, v, ly, hq: v / o.unitPrice }; }).filter(Boolean)
+    .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice); }
 /* 7.2.0 (như 5.0.3): chừa tiền cho món build mục tiêu bán ở chính tiệm này (MUA.combo của tiệm đang mở, tính bằng linh thạch) */
 function huyDanCb() { return safe(() => (MUA.combo && MUA.combo.key === comboKhoa() && MUA.combo.dv === 'linh thạch' ? Number(MUA.combo.tong) || 0 : 0), 0) || 0; }
 HUY_KHOI.push(() => { setInterval(() => safe(danTuMua), 2500); });
 /* mục 💊 Tự mua đan trong tab Tự động (gọi từ VIEWS.td, sau mục Tự Tông Vụ) */
 function huyDanMuc(a, ctx) {
   a.append(section('td_dan', '💊 Đan dược', (b) => {
-    b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
+    b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ; nếu bật dùng đan trong trận thì mua cả đan hồi khí huyết tới cùng số đó. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
     const so = (k, ten, max) => { const r = el('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;' + F(13)); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(CFG.dan[k] ?? 0); i.style.cssText = 'width:84px;font-size:16px'; i.onchange = () => { CFG.dan[k] = Math.max(0, Math.min(max, Math.floor(Number(i.value) || 0))); saveCfg(); }; r.append(el('span', 'flex:1', ten), i); b.append(r); };
     b.append(batTat('Chừa tiền cho build mục tiêu', () => CFG.dan.chuaBuild !== false, (v) => { CFG.dan.chuaBuild = v; }, 'Mặc định: Bật. Không tiêu vào số linh thạch cần để mua các món build mục tiêu bán ở chính tiệm đó.'));
     so('giu', 'Giữ đủ (viên) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
@@ -4534,12 +4539,12 @@ function huyDanXem() { const ctx = ctxNow(); if (!ctx) return { loi: 'chưa vào
   const out = { ban: VER, tu_mua: !!CFG.dan.tuMua, dang_co_dung_duoc: co, giu_du: giu, can_mua: Math.max(0, giu - co), nam_nay_da_chi: C2.lt, chi_toi_da_nam: Number(CFG.dan.namLT) || 0, luon_chua: Number(CFG.dan.giuLT) || 0, chua_build: CFG.dan.chuaBuild !== false ? huyDanCb() : 0 };
   const sv = safe(() => g.shopView(), null); if (!sv || !document.querySelector('.ui-trade')) { out.o_tiem = false; out.ly = 'không đứng ở màn mua của tiệm'; return out; }
   out.o_tiem = sv.title || true; out.tien_te = sv.currency; out.vi = Number(sv.wallet) || 0; if (sv.currency !== 'linh_thach') { out.ly = 'tiệm này không bán bằng linh thạch → không tự mua'; return out; }
-  let vi = out.vi, chiNam = C2.lt, con = out.can_mua; const ngan = () => Math.min(vi - out.luon_chua - out.chua_build, out.chi_toi_da_nam - chiNam); out.ngan_sach = ngan();
-  const L = (sv.offers || []).filter((o) => o && !o.lockedReason && (o.stock === undefined || o.stock > 0) && o.unitPrice > 0).map((o) => { const it = ct.items.get(o.itemId); if (!it) return null; const v = danHealOf(it); if (!(v > 0)) return null; const ly = danLyThuong(ctx, it); return { o, it, v, ly, hq: v / o.unitPrice }; }).filter(Boolean)
-    .sort((a, b) => b.hq - a.hq || a.o.unitPrice - b.o.unitPrice);
-  out.dan_o_tiem = L.map((x) => x.it.ten + ' · đỡ ' + x.v + ' · ' + x.o.unitPrice + ' LT' + (x.ly ? ' · ✗ ' + x.ly : ''));
-  const se = []; for (const x of L.filter((y) => !y.ly)) { let k = 0; while (con > 0 && ngan() >= x.o.unitPrice && (x.o.stock === undefined || k < x.o.stock)) { k++; con--; vi -= x.o.unitPrice; chiNam += x.o.unitPrice; } if (k) se.push(x.it.ten + ' ×' + k + ' (' + k * x.o.unitPrice + ' LT)'); if (!con || ngan() <= 0) break; }
-  out.se_mua = se; if (!se.length) out.ly = !out.tu_mua ? 'Tự mua đang tắt (nếu bật thì vẫn như trên)' : !out.can_mua ? 'đã đủ số viên cần giữ' : !L.some((y) => !y.ly) ? 'tiệm không có đan chữa thương dùng được' : 'không đủ ngân sách (ví − luôn chừa − chừa build, hoặc hết mức chi năm)';
+  const T = danTui(ctx); const can = { thuong: out.can_mua, mau: CFG.dan.tranDung ? Math.max(0, giu - T.nMau) : 0 }; out.dang_co_mau = T.nMau; out.can_mua_mau = can.mau; out.mua_ca_mau = !!CFG.dan.tranDung;
+  let vi = out.vi, chiNam = C2.lt; const ngan = () => Math.min(vi - out.luon_chua - out.chua_build, out.chi_toi_da_nam - chiNam); out.ngan_sach = ngan();
+  const LT = danLoc(ctx, sv, 'thuong'), LM = danLoc(ctx, sv, 'mau'); const ghi = (x, dv) => x.it.ten + ' · ' + dv + ' · ' + x.o.unitPrice + ' LT' + (x.ly ? ' · ✗ ' + x.ly : '');
+  out.dan_o_tiem = LT.map((x) => ghi(x, 'đỡ ' + x.v)); out.dan_mau_o_tiem = LM.map((x) => ghi(x, 'hồi ' + Math.round(x.v * 100) + '% khí huyết') + (CFG.dan.tranDung ? '' : ' · không tự mua (tắt dùng đan trong trận)'));
+  const se = []; for (const [loai, L] of [['thuong', LT], ['mau', LM]]) { let con = can[loai]; if (!con) continue; for (const x of L.filter((y) => !y.ly)) { let k = 0; while (con > 0 && ngan() >= x.o.unitPrice && (x.o.stock === undefined || k < x.o.stock)) { k++; con--; vi -= x.o.unitPrice; chiNam += x.o.unitPrice; } if (k) se.push(x.it.ten + ' ×' + k + ' (' + k * x.o.unitPrice + ' LT)'); if (!con || ngan() <= 0) break; } }
+  out.se_mua = se; if (!se.length) out.ly = !out.tu_mua ? 'Tự mua đang tắt (nếu bật thì vẫn như trên)' : !can.thuong && !can.mau ? 'đã đủ số viên cần giữ' : !LT.some((y) => !y.ly) && !(can.mau && LM.some((y) => !y.ly)) ? 'tiệm không có đan cần mua dùng được' : 'không đủ ngân sách (ví − luôn chừa − chừa build, hoặc hết mức chi năm)';
   return out; }
 HUY_KHOI.push(() => { safe(() => { window.__HTT_DAN = () => huyDanXem(); }); });
 /* ── them/25-bang-dan.js ── */
@@ -4595,13 +4600,21 @@ function danTileId(o) { const t = norm(o.getAttribute('aria-label') || ''); for 
   for (let i = 0; f && i < 6; i++, f = f.return) { const it = f.memoizedProps && f.memoizedProps.it; if (it && typeof it === 'object' && typeof it.id === 'string') { if (!t || norm(it.ten || '') === t || norm(safe(() => ctxNow().content.items.get(it.id).ten, '') || '') === t) return it.id; break; } } } return null; }
 function danCss() { if (document.getElementById('htt-dan-css')) return; const st = document.createElement('style'); st.id = 'htt-dan-css';
   st.textContent = '[data-htt-dan]{box-shadow:inset 0 0 0 3px #c05621 !important;position:relative}[data-htt-dan]::before{content:attr(data-htt-dan);position:absolute;bottom:1px;left:1px;font-size:10px;line-height:1.1;padding:0 3px;border-radius:4px;background:#c05621;color:#fff;z-index:2;pointer-events:none}'; document.head.append(st); }
-function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip]')) c.remove(); };
+function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
   const d = document.querySelector('.ui-trade'); if (!d || CFG.dan.vien === false) { xoa(); return; } const ctx = ctxNow(); if (!ctx) return;
   const tab = d.querySelector('[role="tab"][aria-selected="true"]'); const lb = tab ? norm(tab.textContent || '') : ''; if (!/^(doi|mua)/.test(lb)) { xoa(); return; }
-  danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0;
+  danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0; const moTa = new Map();   /* 7.2.8 (test 7.2.7): lời mod khi chạm ô đan, như 5.0.3 */
+  const sv = safe(() => G().shopView(), null); const offers = new Map(((sv && sv.offers) || []).map((x) => [x.itemId, x])); const dv = sv && sv.currency === 'cong_hien' ? 'CH' : 'LT';
   for (const o of d.querySelectorAll('.ui-item-tile')) { const id = danTileId(o); const it = id && ct.items.get(id); const h = it ? danHealOf(it) : 0; const mm = it && !(h > 0) ? danMauOf(it) : 0;
     const ly = h > 0 ? danLyThuong(ctx, it) : mm > 0 ? danLyMau(ctx, it) : 'x'; const v = !ly ? (h > 0 ? '💊' + h : '❤' + Math.round(mm * 100) + '%') : null;
-    if (v) { n++; if (o.getAttribute('data-htt-dan') !== v) o.setAttribute('data-htt-dan', v); } else if (o.hasAttribute('data-htt-dan')) o.removeAttribute('data-htt-dan'); }
+    if (v) { n++; if (o.getAttribute('data-htt-dan') !== v) o.setAttribute('data-htt-dan', v); } else if (o.hasAttribute('data-htt-dan')) o.removeAttribute('data-htt-dan');
+    if (it && (h > 0 || mm > 0)) { const of = offers.get(id); const co = (ctx.run.nhanVat.tuiDo || {})[id] || 0; const thg = Number(ctx.run.nhanVat.thuongThe) || 0;
+      const t = (h > 0 ? '💊 Đan chữa thương: ' + danTaThuong(h) : '❤ Đan hồi khí huyết: ' + danTaMau(mm)) + (ly ? '\n✗ Không đáng mua: ' + ly : '\n✓ Dùng được ở cảnh giới này') + (of && of.unitPrice !== undefined ? ' · giá ' + num(of.unitPrice) + ' ' + dv : '') + (co ? ' · trong túi đang có ' + co : '')
+        + (h > 0 && !ly && thg > h ? '\n(đang thương mức ' + thg + ': một viên chưa lành hẳn)' : '') + (mm > 0 && !CFG.dan.tranDung ? '\nLưu ý: Tự Săn của Hộ đạo đang tắt dùng đan trong trận (bật ở 💊 Đan dược → ⚙ Cài đặt đan).' : '') + (mm > 0 && !ly && CFG.dan.tuMua && !CFG.dan.tranDung ? '\nTự mua chỉ mua đan hồi khí huyết khi bật dùng đan trong trận.' : '');
+      moTa.set(id, { t, c: ly ? '#7a6a4a' : '#c05621' }); } }
+  { const sel = d.querySelector('.ui-item-tile[aria-pressed="true"]'); const info = d.querySelector('.ui-trade-detail-info'); const x0 = sel && info ? moTa.get(danTileId(sel)) : null;
+    const cu = d.querySelector('[data-htt-dly]'); if (cu && (!x0 || cu.textContent !== x0.t || cu.parentElement !== info)) cu.remove();
+    if (x0 && !d.querySelector('[data-htt-dly]')) { const e = el('div', 'white-space:pre-line;margin-top:6px;padding:6px 8px;border-radius:6px;border:1px solid ' + x0.c + ';color:' + x0.c + ';font-size:12.5px;line-height:1.4', x0.t); e.setAttribute('data-htt-dly', '1'); info.append(e); } }
   const loc = d.querySelector('.ui-trade-filters'); let chip = d.querySelector('[data-htt-danchip]');
   if (!loc || !n) { if (chip) chip.remove(); return; }
   if (!chip) { chip = el('div', 'flex:1 1 100%;width:100%;font-size:12px;line-height:1.35;color:#9c4215;padding:2px 2px 0'); chip.setAttribute('data-htt-danchip', '1'); loc.append(chip); }
@@ -6641,5 +6654,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm", "7.2.8", "Hỗ Trợ Tân Thủ (bản Huy)");
+})("ho_tro_tan_thu_tm", "7.2.9", "Hỗ Trợ Tân Thủ (bản Huy)");
 /*@HET CAP_NHAT*/

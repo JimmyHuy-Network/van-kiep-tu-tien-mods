@@ -18,15 +18,15 @@
     },
     "ho_tro_tan_thu_tm": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy)",
-      "version": "7.2.8",
+      "version": "7.2.9",
       "ngay": "2026-12-10",
-      "ghiChu": "7.2.8: khôi phục save cùng năm không còn làm mod tưởng bạn tự mở khóa (nhận 'tự mở' theo nút khóa của game); xóa danh sách tự mở ghi nhầm một lần. Kèm 7.2.7: công tắc khóa món chỉ còn trong bộ đã lưu.",
+      "ghiChu": "7.2.9: chạm ô đan ở tiệm hiện lời mod; Tự mua mua cả đan hồi khí huyết khi bật dùng đan trong trận (như 5.0.3); __HTT_DAN có dan_mau_o_tiem. Kèm 7.2.8: khôi phục save cùng năm không còn làm mod tưởng bạn tự mở khóa.",
       "zip": "dist/ho_tro_tan_thu_tm.zip",
-      "release": "Ho-Tro-Tan-Thu-7.2.8.zip",
-      "tag": "ho_tro_tan_thu_tm-v7.2.8",
+      "release": "Ho-Tro-Tan-Thu-7.2.9.zip",
+      "tag": "ho_tro_tan_thu_tm-v7.2.9",
       "files": {
-        "main.js": "cb0a74d37c25d90a18ceea5f7d7193523182f2e58eada0eadff5a90e09a3a48e",
-        "mod.yaml": "304637d42c891d724c1990a91ff40cf2a1405771db38caec8e645c388d1e4f85"
+        "main.js": "168247c3b9e541485c0b88847c3a7d594e3826df00cf5ba1e78f627e76618368",
+        "mod.yaml": "2ff49b195f1c2106b9f6b3a6295e5c9e2c11146b3dc91d31dbe75ececfd930c2"
       }
     },
     "ma_tu_chi_nam": {

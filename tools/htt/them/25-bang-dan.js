@@ -50,13 +50,21 @@ function danTileId(o) { const t = norm(o.getAttribute('aria-label') || ''); for 
   for (let i = 0; f && i < 6; i++, f = f.return) { const it = f.memoizedProps && f.memoizedProps.it; if (it && typeof it === 'object' && typeof it.id === 'string') { if (!t || norm(it.ten || '') === t || norm(safe(() => ctxNow().content.items.get(it.id).ten, '') || '') === t) return it.id; break; } } } return null; }
 function danCss() { if (document.getElementById('htt-dan-css')) return; const st = document.createElement('style'); st.id = 'htt-dan-css';
   st.textContent = '[data-htt-dan]{box-shadow:inset 0 0 0 3px #c05621 !important;position:relative}[data-htt-dan]::before{content:attr(data-htt-dan);position:absolute;bottom:1px;left:1px;font-size:10px;line-height:1.1;padding:0 3px;border-radius:4px;background:#c05621;color:#fff;z-index:2;pointer-events:none}'; document.head.append(st); }
-function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip]')) c.remove(); };
+function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
   const d = document.querySelector('.ui-trade'); if (!d || CFG.dan.vien === false) { xoa(); return; } const ctx = ctxNow(); if (!ctx) return;
   const tab = d.querySelector('[role="tab"][aria-selected="true"]'); const lb = tab ? norm(tab.textContent || '') : ''; if (!/^(doi|mua)/.test(lb)) { xoa(); return; }
-  danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0;
+  danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0; const moTa = new Map();   /* 7.2.8 (test 7.2.7): lời mod khi chạm ô đan, như 5.0.3 */
+  const sv = safe(() => G().shopView(), null); const offers = new Map(((sv && sv.offers) || []).map((x) => [x.itemId, x])); const dv = sv && sv.currency === 'cong_hien' ? 'CH' : 'LT';
   for (const o of d.querySelectorAll('.ui-item-tile')) { const id = danTileId(o); const it = id && ct.items.get(id); const h = it ? danHealOf(it) : 0; const mm = it && !(h > 0) ? danMauOf(it) : 0;
     const ly = h > 0 ? danLyThuong(ctx, it) : mm > 0 ? danLyMau(ctx, it) : 'x'; const v = !ly ? (h > 0 ? '💊' + h : '❤' + Math.round(mm * 100) + '%') : null;
-    if (v) { n++; if (o.getAttribute('data-htt-dan') !== v) o.setAttribute('data-htt-dan', v); } else if (o.hasAttribute('data-htt-dan')) o.removeAttribute('data-htt-dan'); }
+    if (v) { n++; if (o.getAttribute('data-htt-dan') !== v) o.setAttribute('data-htt-dan', v); } else if (o.hasAttribute('data-htt-dan')) o.removeAttribute('data-htt-dan');
+    if (it && (h > 0 || mm > 0)) { const of = offers.get(id); const co = (ctx.run.nhanVat.tuiDo || {})[id] || 0; const thg = Number(ctx.run.nhanVat.thuongThe) || 0;
+      const t = (h > 0 ? '💊 Đan chữa thương: ' + danTaThuong(h) : '❤ Đan hồi khí huyết: ' + danTaMau(mm)) + (ly ? '\n✗ Không đáng mua: ' + ly : '\n✓ Dùng được ở cảnh giới này') + (of && of.unitPrice !== undefined ? ' · giá ' + num(of.unitPrice) + ' ' + dv : '') + (co ? ' · trong túi đang có ' + co : '')
+        + (h > 0 && !ly && thg > h ? '\n(đang thương mức ' + thg + ': một viên chưa lành hẳn)' : '') + (mm > 0 && !CFG.dan.tranDung ? '\nLưu ý: Tự Săn của Hộ đạo đang tắt dùng đan trong trận (bật ở 💊 Đan dược → ⚙ Cài đặt đan).' : '') + (mm > 0 && !ly && CFG.dan.tuMua && !CFG.dan.tranDung ? '\nTự mua chỉ mua đan hồi khí huyết khi bật dùng đan trong trận.' : '');
+      moTa.set(id, { t, c: ly ? '#7a6a4a' : '#c05621' }); } }
+  { const sel = d.querySelector('.ui-item-tile[aria-pressed="true"]'); const info = d.querySelector('.ui-trade-detail-info'); const x0 = sel && info ? moTa.get(danTileId(sel)) : null;
+    const cu = d.querySelector('[data-htt-dly]'); if (cu && (!x0 || cu.textContent !== x0.t || cu.parentElement !== info)) cu.remove();
+    if (x0 && !d.querySelector('[data-htt-dly]')) { const e = el('div', 'white-space:pre-line;margin-top:6px;padding:6px 8px;border-radius:6px;border:1px solid ' + x0.c + ';color:' + x0.c + ';font-size:12.5px;line-height:1.4', x0.t); e.setAttribute('data-htt-dly', '1'); info.append(e); } }
   const loc = d.querySelector('.ui-trade-filters'); let chip = d.querySelector('[data-htt-danchip]');
   if (!loc || !n) { if (chip) chip.remove(); return; }
   if (!chip) { chip = el('div', 'flex:1 1 100%;width:100%;font-size:12px;line-height:1.35;color:#9c4215;padding:2px 2px 0'); chip.setAttribute('data-htt-danchip', '1'); loc.append(chip); }
