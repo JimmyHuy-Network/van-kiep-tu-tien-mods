@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.1.0",
       "ngay": "2026-12-10",
-      "ghiChu": "8.1.0: tự xếp ghim món build đã có, chỉ lấp ô trống bằng món khác",
+      "ghiChu": "8.1.0: Bổ sung dị bảo làm lựa chọn combo build theo trường phái và hướng tu.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.1.0.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.1.0",
       "files": {
-        "main.js": "fde39049ef727dbb484462c59a5259c223963d6b4c641d60d28bda759c0cae68",
+        "main.js": "9a434472d819bcbe9a9c39c987c154f399d51ab9499d28669d6673be94321c82",
         "mod.yaml": "06444130c4d76b1eac83777d0ad7ee7cadce63c83af58667c05a42b896869abc"
       }
     },

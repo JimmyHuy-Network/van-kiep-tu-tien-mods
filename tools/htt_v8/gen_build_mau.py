@@ -193,6 +193,33 @@ if BO_DO_XLSX:
         if stages: COMBOS[cid]={'id':cid,'ten':'Combo chung · '+name,'phai':'*','huong':'','giaiDoan':stages}
     wb.close()
 
+# Dị bảo dùng được trong kinh mạch được gắn vào combo tương ứng. Chỉ chọn
+# công pháp / pháp khí; đan dược, trữ vật, phương tiện, dị hỏa và đồ dùng khác
+# không phải mảnh kinh mạch nên không đưa vào core của build.
+def vai_di_bao(i):
+    roles=[]
+    if dpv(i)>0: roles.append('dp')
+    if tl(i)>0: roles.append('tl')
+    if score(i)>0: roles.append('atk')
+    if defv(i)>0: roles.append('def')
+    return roles
+
+DI_BAO=[i for i in items if 'di_bao' in (i.get('tag') or []) and i.get('l') in ('cong_phap','phap_khi') and vai_di_bao(i)]
+for combo in COMBOS.values():
+    phai_combo={x for x in (combo.get('phai'),combo.get('huong')) if x and x!='*'}
+    for cg,cs in STAGES.items():
+        for i in DI_BAO:
+            if i.get('c') is not None and i['c']>max(cs): continue
+            phai_item=set(i.get('ph') or [])
+            if phai_item and (combo.get('phai')=='*' or not (phai_item & phai_combo)): continue
+            st=combo['giaiDoan'].setdefault(str(cg),{'core':[],'alternatives':[]})
+            db=st.setdefault('diBao',[])
+            for vai in vai_di_bao(i):
+                pair=[i['id'],vai]
+                if pair not in db: db.append(pair)
+            SRC[i['id']]=src(i)
+            IT[i['id']]=[i.get('h') or [],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok),dpv(i)]
+
 # Các món có nguồn đấu giá được gắn như vật phẩm bổ trợ theo cảnh giới,
 # không trộn vào core/alternatives vì phần lớn không phải đồ gắn kinh mạch.
 TEN_NHOM_DAU_GIA={'dan_duoc':'Đan dược / linh vật','don_phuong':'Đan phương / trận đồ','nguyen_lieu':'Nguyên liệu','phuong_tien':'Phương tiện'}
