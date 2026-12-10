@@ -25,8 +25,21 @@
       "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
       "tag": "ho_tro_tan_thu_tm-v7.2.6",
       "files": {
-        "main.js": "0d782528a2df72fb520fe58104a02d7076bba256a1d3436cdc7a35913eedfbd3",
-        "mod.yaml": "5f4eb6fa9d97b79bdc3974eccf3c0d0407122c726bdae43738a0e4c1b61e1ac1"
+        "main.js": "77c07db9bfc80fafb895d314e010b4c72aa3060d94980c8939b49c45a10be949",
+        "mod.yaml": "04db56f166ff9dfa13456bf29f1f2744c6afde9c8acc60d84ffa181a528634a3"
+      }
+    },
+    "ho_tro_tan_thu_tm_v8": {
+      "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
+      "version": "8.0.0",
+      "ngay": "2026-12-10",
+      "ghiChu": "8.0.0: ID riêng, không cập nhật đè lên bản 7.x; build theo trường phái, đủ 33 bộ item và 12 combo chung",
+      "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
+      "release": "Ho-Tro-Tan-Thu-V8-8.0.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.0.0",
+      "files": {
+        "main.js": "13276ec216716073dafc3e171009450f5e17a874223065c3564a795962db9ea5",
+        "mod.yaml": "d412a5315a6f5c65e29320b4ea80ee0879907eff338cc5b8bde754a906d1dfd3"
       }
     },
     "ma_tu_chi_nam": {

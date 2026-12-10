@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Dựng mods/ho_tro_tan_thu_tm/main.js = bản gốc của Mèo Lão Tổ (tools/htt/goc/) + phần vá của Huy.
+"""Dựng mods/ho_tro_tan_thu_tm_v8/main.js = bản gốc của Mèo Lão Tổ (tools/htt_v8/goc/) + phần vá của Huy.
 
-Chạy từ thư mục gốc repo:  python tools/htt/dung.py
-Sau đó chạy tools/phat_hanh.py như mọi lần (chép khối kiểm bản mới, đóng zip, ghi versions.json).
+Chạy từ thư mục gốc repo:  python tools/htt_v8/dung.py
+Sau đó chạy python tools/phat_hanh.py --mod ho_tro_tan_thu_tm_v8 (chỉ cập nhật gói và mục versions.json của V8).
 
 Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạy lại):
-  1. Đọc tools/htt/goc/meo-<GOC>.js (giữ nguyên, không sửa tay).
+  1. Đọc tools/htt_v8/goc/meo-<GOC>.js (giữ nguyên, không sửa tay).
   2. Áp lần lượt từng VÁ: (tên, chuỗi cũ, chuỗi mới, số lần phải gặp). Chuỗi cũ không khớp đúng số lần → dừng, báo tên vá.
      Bản Mèo mới đổi chỗ đó thì sửa lại vá ấy cho khớp.
-  3. Chèn các tệp tools/htt/them/*.js (theo thứ tự tên) vào trong HTT_CORE, ngay trước `return { id: ID, ...`:
+  3. Chèn các tệp tools/htt_v8/them/*.js (theo thứ tự tên) vào trong HTT_CORE, ngay trước `return { id: ID, ...`:
      chúng thấy mọi hàm của lõi (CFG, AUTO, safe, el, btn, VIEWS…). Mỗi tệp tự đăng ký việc chạy lúc khởi động
      bằng HUY_KHOI.push((tt, mod) => …).
 """
@@ -16,23 +16,23 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '7.2.6'
+VER = '8.0.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
-HTT = ROOT / 'tools' / 'htt'
-DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm' / 'main.js'
+HTT = ROOT / 'tools' / 'htt_v8'
+DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
 ISSUES = 'github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues'
 
-DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
-       "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt/ rồi dựng lại.\n")
+DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt_v8/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
+       "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.\n")
 
 # ───── VÁ ─────
 VA = [
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
     ('id ngoài', "const VA_ID = 'ho_tro_tan_thu_hd';\nconst VER_GOC = '" + GOC_VER + "';",
-     "const VA_ID = 'ho_tro_tan_thu_tm';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
+     "const VA_ID = 'ho_tro_tan_thu_tm_v8';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),
     ('id lõi', "const ID = 'ho_tro_tan_thu_hd';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ 4.8';",
-     "const ID = 'ho_tro_tan_thu_tm';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy) ' + ((INFO && INFO.goc) || '');", 1),
-    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm:*';
+     "const ID = 'ho_tro_tan_thu_tm_v8';\nconst NAME = 'Hỗ Trợ Tân Thủ';\nconst NAME_FULL = 'Hỗ Trợ Tân Thủ (bản Huy V8) ' + ((INFO && INFO.goc) || '');", 1),
+    # Huy 2026-12-09: lên 6.x thì xóa sạch cài đặt cũ của mod này MỘT lần (chỉ khóa localStorage 'mod:ho_tro_tan_thu_tm_v8:*';
     # không đụng mod khác, save game, sao lưu save, tùy chọn mod trong màn Mods của game). Cờ 'xoa6' ghi sau khi xóa nên bản sau không xóa lại.
     ('xóa cài đặt cũ khi lên 6.x', "const KHOA_DP = null;\n",
      "const KHOA_DP = null;\n"
@@ -42,8 +42,8 @@ VA = [
      " if (ds.length) console.info('[Hỗ Trợ Tân Thủ ' + VER + '] đã xóa ' + ds.length + ' mục cài đặt cũ'); } catch (e) { /* bỏ qua */ } })();\n", 1),
     ('tên trong danh sách mod', "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ', version: VER_GOC",
      "push({\nid: VA_ID, name: 'Hỗ Trợ Tân Thủ (bản Huy)', version: VER_GOC", 1),
-    ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm)$/.test(m.id)", 2),
-    ('không coi chính mình là mod trợ lý khác', "!/^ho_tro_tan_thu_hd/.test(m.id", "!/^ho_tro_tan_thu_(hd|tm)/.test(m.id", 2),
+    ('không coi chính mình là mod khác', "m.id !== 'ho_tro_tan_thu_hd'", "!/^ho_tro_tan_thu_(hd|tm|tm_v8)$/.test(m.id)", 2),
+    ('không coi chính mình là mod trợ lý khác', "!/^ho_tro_tan_thu_hd/.test(m.id", "!/^ho_tro_tan_thu_(hd|tm|tm_v8)/.test(m.id", 2),
 
     # — cập nhật: tắt kênh có chữ ký của Mèo (sẽ ghi đè bằng bản gốc); bản mới lấy từ repo của Huy (khối CAP_NHAT cuối tệp) —
     ('tắt URL cập nhật của Mèo', "const CN_URL = 'https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu';",
@@ -281,7 +281,7 @@ def dung():
     if s.count(moc) != 1:
         loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
     else:
-        s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+        s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
     if loi:
         print('\n'.join('✗ ' + x for x in loi))
         sys.exit(1)

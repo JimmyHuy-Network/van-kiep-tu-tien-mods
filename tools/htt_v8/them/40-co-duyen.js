@@ -2,7 +2,7 @@
 // Đi làm cơ duyên đang có (sổ Hẹn của mod: cơ duyên đã biết, sắp tắt, dịp của game), tùy chọn cả dị bảo và bí cảnh.
 // Chỉ nhận cơ duyên: có chỗ, đi kịp trước khi hết (còn dư 10%), việc ở nơi đó game không khóa. Không bấm rút lui trong sự kiện của cơ duyên (rút là mất).
 // Trận, bỏ chạy, ăn đan, điều kiện dừng như Tự săn; lựa chọn may rủi theo ngưỡng của Tự Tông Vụ (them/10-tu-tong.js).
-// Móc vào lõi bằng các vá "cơ duyên: …" trong tools/htt/dung.py. Mục UI key 'td_cdh' (5.0.3 dùng 'td_cd' trùng mục 🛠 Nâng cao của gốc).
+// Móc vào lõi bằng các vá "cơ duyên: …" trong tools/htt_v8/dung.py. Mục UI key 'td_cdh' (5.0.3 dùng 'td_cd' trùng mục 🛠 Nâng cao của gốc).
 CFG.cd = Object.assign({ duongMax: 3, chuaBiet: false, luiKhiManh: false, diBao: false, biCanh: false }, CFG.cd || {});
 const CD = { xong: {}, muc: null, dang: null, vao: {}, bo: {} };
 function cdReset() { CD.xong = {}; CD.muc = null; CD.dang = null; CD.vao = {}; CD.bo = {}; }

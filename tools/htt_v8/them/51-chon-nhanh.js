@@ -1,7 +1,7 @@
 /* ===== 7.2.0: ⚡ Chọn nhanh theo đường tu ở mục Luân hồi (port 5.0.3 rrNhanh). Cần BUILD_MAU (them/30-kinh-mach.js), RR_PHAI (50-luan-hoi.js).
    Chèn trước nhóm "Linh căn" của gốc bằng vá "luân hồi: chọn nhanh". ===== */
 /* tm4-1500 (Huy: roll có mục chọn nhanh theo đường tu). Chọn một đường tu → mod tự điền hệ linh căn + thể chất (và tùy chọn tông khởi đầu) hợp nhất, người chơi vẫn chỉnh tay sau đó.
-   - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mau.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
+   - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mauV2.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
      Theo code game: ô kinh mạch mang màu hệ linh căn; mảnh đúng màu ×1,30, cùng gốc biến dị (Lôi, Phong → Mộc; Băng, Ám → Thủy) ×1,075, lệch ×0,85.
    - Thể chất: chấm theo dac_tinh thật của game: uy_luc_he của hệ phái dùng, kiem_uy_luc (kiếm tu), the_uy_luc + khí huyết/hộ thể (thể tu), doc_uy_luc (độc tu), dan_tran (đan/trận/phù), ép ô Băng/Ám khi phái dùng hệ đó, tốc độ tu luyện, phản phệ tà công (đường tà). Lấy mọi thể chất điểm ≥ 0,2 (cộng uy hệ chỉ tính khi hệ đó chiếm ≥ 15% món của phái).
    - Phẩm linh căn, tu vi/năm tối thiểu: từ 5.0.2 (xem dưới). */

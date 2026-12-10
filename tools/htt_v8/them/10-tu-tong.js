@@ -1,5 +1,5 @@
 // Tự Tông Vụ (bản Huy, port từ 5.0.3 lên gốc Mèo 4.11). Chạy chung bộ máy Tự săn: AUTO.mode = 'tong'.
-// Móc vào lõi bằng các vá "tông vụ: …" trong tools/htt/dung.py (autoStart/autoStop/autoStep/autoFlee/beQuanTho, mục Tự động).
+// Móc vào lõi bằng các vá "tông vụ: …" trong tools/htt_v8/dung.py (autoStart/autoStop/autoStep/autoFlee/beQuanTho, mục Tự động).
 const mucTen = (lv) => MUC_TEN[lv] || (lv && lv !== 'unknown' ? 'mức ' + lv : 'không rõ sức');
 CFG.tm = Object.assign({ bang: true, thuongTruc: true, uuTienTongGiao: true, giaoTaiNui: true, giaoVuotLech: false, lechMax: 0, diSu: true, hoTong: false, thuongTrucMax: 10, toiDa: 20, mayRui: true, nguongMay: 70, mayDanh: true, phatKho: 30 }, CFG.tm || {});
 if (CFG.tm.tuQuyet === undefined) CFG.tm.tuQuyet = true;   /* 7.0.0 (Huy): tự chọn an toàn khi gặp lựa chọn chưa rõ */

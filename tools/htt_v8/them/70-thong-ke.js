@@ -1,6 +1,6 @@
 // Thống kê riêng theo chế độ (bản Huy, port từ 5.0.3 tm3-0902): AUTO.stM.san / tong / cd, bấm Chạy lượt mới thì xóa bộ đếm của chế độ đó.
 // Thêm đếm cống hiến, việc xong; tách phần mod Điều Chỉnh Thu Hoạch cộng thêm (globalThis.__TLR_THEM, DCTH 0.3.1 trở lên).
-// Móc bằng các vá "thống kê: …" trong tools/htt/dung.py (newStat, trackStat, statBox, autoStart).
+// Móc bằng các vá "thống kê: …" trong tools/htt_v8/dung.py (newStat, trackStat, statBox, autoStart).
 function tlrThem() { const t = globalThis.__TLR_THEM; return t && typeof t === 'object' ? { lt: Number(t.lt) || 0, ch: Number(t.ch) || 0, tv: Number(t.tv) || 0 } : null; }
 /* phần thêm vào bảng thống kê của gốc: cống hiến, việc xong, phần DCTH cộng */
 function huyStatThem(box, o, s2) {

@@ -1,7 +1,7 @@
 // Bảng đan + viền 💊 ở tiệm + báo hết đan + Tự Săn dùng đan trong trận (bản Huy, port từ 5.0.3 tm3-1340). Bổ sung them/20-mua-dan.js.
 // Đan chữa thương = healOf > 0 và dùng được (healTooWeak, itemUseBlockReason); đan hồi khí huyết = tran.khi_huyet (không bộc phát).
 // Chỗ kiếm: tiệm đã thấy giá trong kiếp này (CFG.danGia, ghi khi mở màn mua) + lời "nghe nói" của game (world/lookup.itemSources).
-// Móc: vá "đan: …" trong tools/htt/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
+// Móc: vá "đan: …" trong tools/htt_v8/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
 CFG.dan = Object.assign({ canhBao: true, min: 2, tranDung: false, vien: true }, CFG.dan || {});
 const danPick = () => khoHam('character/heal_item', 'pickHealItem');
 const danMauOf = (it) => { const t = it && it.tran; return it && t && it.loai === 'dan_duoc' && Number(t.khi_huyet) > 0 && !t.bao_phat && !t.thuong_the && !t.chieu && !t.khong_che && !t.bo_chay && !t.thuan ? Number(t.khi_huyet) : 0; };

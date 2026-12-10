@@ -2,9 +2,20 @@
   "repo": "JimmyHuy-Network/van-kiep-tu-tien-mods",
   "game": "0.3.2",
   "mods": {
-    "ho_tro_tan_thu_tm": { "zip": "Ho-Tro-Tan-Thu" },
-    "ma_tu_chi_nam": { "zip": "Ma-Tu-Chi-Nam" },
-    "dieu_chinh_thu_hoach": { "zip": "Dieu-Chinh-Thu-Hoach" },
-    "tu_luu_save": { "zip": "Tu-Luu-Save" }
+    "ho_tro_tan_thu_tm": {
+      "zip": "Ho-Tro-Tan-Thu"
+    },
+    "ma_tu_chi_nam": {
+      "zip": "Ma-Tu-Chi-Nam"
+    },
+    "dieu_chinh_thu_hoach": {
+      "zip": "Dieu-Chinh-Thu-Hoach"
+    },
+    "tu_luu_save": {
+      "zip": "Tu-Luu-Save"
+    },
+    "ho_tro_tan_thu_tm_v8": {
+      "zip": "Ho-Tro-Tan-Thu-V8"
+    }
   }
 }
