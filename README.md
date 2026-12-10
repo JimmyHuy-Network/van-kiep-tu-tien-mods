@@ -5,7 +5,7 @@ Năm mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2).
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
 | Hỗ Trợ Tân Thủ (bản Huy, 7.x — hiện 7.2.6) | `ho_tro_tan_thu_tm` | Nhánh 7.x riêng; bản gốc 4.11.0 của Mèo Lão Tổ gần như nguyên vẹn, thêm 🏯 Tự Tông Vụ và 💊 Tự mua đan chữa thương (mặc định tắt) | Không |
-| Hỗ Trợ Tân Thủ (bản Huy, 8.x — hiện 8.0.0) | `ho_tro_tan_thu_tm_v8` | Nhánh 8.x riêng, có build theo trường phái/combo, gợi ý món đấu giá bổ trợ và ID riêng | Không |
+| Hỗ Trợ Tân Thủ (bản Huy, 8.x — hiện 8.1.0) | `ho_tro_tan_thu_tm_v8` | Nhánh 8.x riêng, có build theo trường phái/combo, gợi ý món đấu giá bổ trợ và ID riêng | Không |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt, có Khôi phục / Tải về | Không |

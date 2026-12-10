@@ -1,7 +1,7 @@
 # Bản riêng của Huy 8.x (ID riêng, mã nguồn và dữ liệu độc lập với bản Huy 7.x). Dựng từ bản gốc 4.13.0 của Mèo Lão Tổ bằng tools/htt_v8/dung.py.
 id: ho_tro_tan_thu_tm_v8
 name: Hỗ Trợ Tân Thủ (bản Huy V8)
-version: 8.0.0
+version: 8.1.0
 api_version: 1
 game_version: "0.3.2"
 author: Huy (bản riêng) · gốc của Mèo Lão Tổ · Group Vạn Kiếp Tu Tiên

@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.0.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.1.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.0.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.1.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4633,7 +4633,7 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
    khóa món, Đề xuất nộp / bán, viền ở cửa hàng, build mục tiêu / mẫu / gợi ý mua (7.2 test). maSchool, maRui, tongLaMa, maTrenNguoi,
    maChanSonMon, maPct dùng bản của 7.0.0 (10-tu-tong.js). ===== */
 /* mặc định như 5.0.3 (khối cau_hinh) */
-if (CFG.kmTuDong === undefined) CFG.kmTuDong = true; if (CFG.kmBuildTuDong === undefined) CFG.kmBuildTuDong = true; if (CFG.kmThaoMax === undefined) CFG.kmThaoMax = 2;
+if (CFG.kmTuDong === undefined) CFG.kmTuDong = true; if (CFG.kmTuDongBamBuild === undefined) CFG.kmTuDongBamBuild = true; if (CFG.kmBuildTuDong === undefined) CFG.kmBuildTuDong = true; if (CFG.kmThaoMax === undefined) CFG.kmThaoMax = 2;
 if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === undefined) CFG.kmDuDoanXa = 0; if (CFG.kmMau === undefined) CFG.kmMau = true; if (CFG.kmBamMau === undefined) CFG.kmBamMau = false;
 
   // tm3 (Huy): bộ giải kinh mạch dùng chung (nút ✨ Tự xếp và Tự xếp tự động) + nhận đồ ma đạo.
@@ -5255,7 +5255,10 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const soMau = (km) => MAUk ? new Set((km && km.manh || []).map((m) => m && m.item).filter((id) => id && MAUk.map.has(id))).size : 0;
     const diemB = MAUk ? (km) => { const d = diemThat(km); return km ? d + Math.abs(d) * hsMau * soMau(km) : d; } : diemThat;
     const choMaNay = CFG.choMa || tongLaMa(ctx); const camMa = (id) => !choMaNay && laDoMa(ct, id);   /* ở tông ma đạo thì được dùng */
-    const giai = (tranhX, baoTien, ms) => new Promise((xongP) => { const han = performance.now() + (ms || 2000);
+    const buildPlan = () => { const B = CFG.kmBuild; if (CFG.kmTuDongBamBuild === false || !B || B.seed !== seedKey() || (!CFG.kmChot && B.cg !== (nv.canhGioi || 0)) || !Array.isArray(B.plan)) return [];
+      const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]); const da = new Set();
+      return B.plan.filter((q) => { if (!q || !q.item || q.item === nv.natal?.item || !co.has(q.item) || camMa(q.item) || da.has(q.item)) return false; da.add(q.item); return true; }).map((q) => ({ ...q })); };
+    const giai = (tranhX, baoTien, ms, pin = []) => new Promise((xongP) => { const han = performance.now() + (ms || 2000);
       const boNghich = new Set();
       const sim = structuredClone(nv); const daDat = sim.kinhMach.manh.map((p) => p.item);
       for (const id of daDat) sim.tuiDo[id] = Math.max(1, sim.tuiDo[id] || 0);   // mảnh đang gắn coi như về túi
@@ -5266,38 +5269,41 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       const ung = [...new Set([...Object.keys(sim.tuiDo).filter((id) => (sim.tuiDo[id] || 0) > 0 && safe(() => K.laManh(ct.items.get(id)), false)), ...daDat])]
         .filter((id) => id !== nv.natal?.item && !camMa(id))   /* tm3 (Huy): không gắn đồ ma đạo */
         .sort((x, y) => { const X = ct.items.get(x), Y = ct.items.get(y); return ((Y.loai === 'cong_phap') - (X.loai === 'cong_phap')) || ((Y.pham_cap || 0) - (X.pham_cap || 0)); });
-      let best = diemB(tinh(sim)); const ROT = [0, 1, 2, 3]; let i = 0, vong = 0; const conLai = new Set(ung);
+      let best = diemB(tinh(sim)); const ROT = [0, 1, 2, 3]; let i = 0, vong = 0; const conLai = new Set(ung); const pinIds = new Set(pin.map((q) => q.item));
       const tryPiece = (id) => { let top = null; for (const p of safe(() => K.validPlacements(sim, ct, id, ROT), []) || []) { sim.kinhMach.manh.push(p); const km = tinh(sim); sim.kinhMach.manh.pop();
         const m0 = km && km.manh[km.manh.length - 1]; if (!(m0 && m0.thong)) continue;   // như game: mảnh mới phải thông
         if (tranhX && (km.diemNghich || 0) > 0) { boNghich.add(id); continue; }
         const s0 = diemB(km); if (!top || s0 > top.s) top = { p, s: s0 }; } return top; };
       const xong = () => { const sau = tinh(sim); const plan = sim.kinhMach.manh.map((p) => ({ ...p })); for (const p of plan) boNghich.delete(p.item); xongP({ plan, sau, moi, boNghich, d: diemB(sau) }); };
       // Nhanh: mỗi mảnh 1 lượt theo thứ tự ưu tiên · Kỹ: bắt đầu từ cách đang xếp (hoặc trống nếu tránh nghịch), thêm rồi thay từng mảnh
-      const VONG = kieu === 'nhanh' ? 1 : 3;
+      const VONG = kieu === 'nhanh' && !pin.length ? 1 : 3;   // bám build: cho thêm vòng để món build chưa nối được có thể vào sau món lấp chỗ
       const buoc = () => { const t0 = performance.now();
         while (performance.now() - t0 < 25) {
           {
-            if (!sim._ky) { sim._ky = 1; sim.kinhMach.manh = nv.kinhMach.manh.filter((p) => !camMa(p.item)).map((p) => ({ ...p }));   /* tm3: tháo đồ ma đạo đang gắn */
+            if (!sim._ky) { sim._ky = 1; sim._giuBuild = new Set(); sim.kinhMach.manh = pin.length ? [] : nv.kinhMach.manh.filter((p) => !camMa(p.item)).map((p) => ({ ...p }));   /* khi bám build, dựng trước các món build đang có */
+              if (pin.length) { const choDat = pin.slice(); let tien = true; while (choDat.length && tien) { tien = false; for (let j = 0; j < choDat.length; j++) { const q = choDat[j]; const ps = safe(() => K.validPlacements(sim, ct, q.item, ROT), []) || []; const exact = ps.find((p) => p.x === q.x && p.y === q.y && p.xoay === q.xoay); const cand = exact ? [exact, ...ps.filter((p) => p !== exact)] : ps;
+                    for (const p of cand) { sim.kinhMach.manh.push(p); const km = tinh(sim); const m0 = km && km.manh[km.manh.length - 1]; if (m0 && m0.thong && !(tranhX && (km.diemNghich || 0) > 0)) { sim._giuBuild.add(q.item); conLai.delete(q.item); tien = true; break; } sim.kinhMach.manh.pop(); }
+                    if (sim._giuBuild.has(q.item)) choDat.splice(j--, 1); } } }
               if (tranhX) { let km0 = tinh(sim); let lan = 0; while (km0 && (km0.diemNghich || 0) > 0 && sim.kinhMach.manh.length && lan++ < 30) {   // tháo đúng món gây nghịch
-                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
+                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
                 if (tot < 0) break; boNghich.add(sim.kinhMach.manh[tot].item); sim.kinhMach.manh.splice(tot, 1); km0 = tinh(sim); } }
               best = diemB(tinh(sim)); for (const p of sim.kinhMach.manh) conLai.delete(p.item); vong = 0; return setTimeout(buoc, 0); }
             if (vong >= VONG || performance.now() > han) return xong();   // 4.2: tối đa ~2 giây, chia lát ≤ 50 ms để màn hình không đơ
             const het = () => performance.now() - t0 > 50 || performance.now() > han;
             /* tm4-1115 (Huy: "Luôn tránh nghịch" để trống nhiều ô): trước chỉ thử 30 món phẩm cao nhất mỗi lượt; khi tránh nghịch, phần lớn món đó bị loại nên ô trống mãi dù túi còn món phẩm thấp hơn hợp ô.
                Giờ thử lần lượt MỌI món còn lại theo phẩm (mỗi đợt 30, tới khi hết giờ), món đã thử trong lượt không thử lại. */
-            const dot30 = () => [...conLai].filter((id) => !sim._thu.has(id)).sort((x, y) => (ct.items.get(y)?.pham_cap || 0) - (ct.items.get(x)?.pham_cap || 0)).slice(0, 30);
+            const dot30 = () => [...conLai].filter((id) => !sim._thu.has(id)).sort((x, y) => ((pinIds.has(y) - pinIds.has(x)) || (ct.items.get(y)?.pham_cap || 0) - (ct.items.get(x)?.pham_cap || 0))).slice(0, 30);
             if (!sim._st) { sim._doi = false; sim._thu = new Set(); sim._ds = dot30(); sim._st = 1; }
-            if (sim._st === 1) { while (true) { while (sim._ds.length) { if (het()) break; const id = sim._ds.shift(); if (!conLai.has(id)) continue; sim._thu.add(id); const top = tryPiece(id); if (top && top.s > best + 1e-6) { sim.kinhMach.manh.push(top.p); best = top.s; conLai.delete(id); sim._doi = true; } }
+            if (sim._st === 1) { while (true) { while (sim._ds.length) { if (het()) break; const id = sim._ds.shift(); if (!conLai.has(id)) continue; sim._thu.add(id); const top = tryPiece(id); if (top && top.s > best + 1e-6) { sim.kinhMach.manh.push(top.p); if (pinIds.has(id)) sim._giuBuild.add(id); best = top.s; conLai.delete(id); sim._doi = true; } }
                 if (sim._ds.length || het()) break; sim._ds = dot30(); if (!sim._ds.length) break; }
               if (sim._ds.length || (het() && performance.now() <= han && dot30().length)) break; sim._st = 2; sim._k = sim.kinhMach.manh.length - 1; }
-            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemB(tinh(sim)); let tot = null;
+            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemB(tinh(sim)); let tot = null;
                 for (const id of [bo.item, ...[...conLai].slice(0, 14)]) { const top = tryPiece(id); if (top && (!tot || top.s > tot.s)) tot = { ...top, id }; }
                 if (tot && tot.s > best + 1e-6 && tot.id !== bo.item) { sim.kinhMach.manh.push(tot.p); best = tot.s; conLai.delete(tot.id); conLai.add(bo.item); sim._doi = true; }
                 else if (goc > best + 1e-6) { best = goc; conLai.add(bo.item); sim._doi = true; }
                 else sim.kinhMach.manh.splice(k, 0, bo); }
               if (sim._k >= 0 && performance.now() <= han) break; }
-            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, dA = diemB(tinh(sim)); const gp = L0.map((_, k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); const v = dA - diemB(tinh(sim)); return v; }); sim.kinhMach.manh = L0; sim._tt = L0.map((_, k) => k).sort((a1, b1) => gp[a1] - gp[b1]); } sim._g = toHop(sim.kinhMach.manh.length, 2, thaoMax()); }   /* món góp ít xét trước */
+            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, ids = L0.map((p, k) => ({ p, k })).filter((x) => !sim._giuBuild.has(x.p.item)).map((x) => x.k), dA = diemB(tinh(sim)); const gp = ids.map((k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); const v = dA - diemB(tinh(sim)); return { k, v }; }); sim.kinhMach.manh = L0; sim._tt = gp.sort((a, b) => a.v - b.v).map((x) => x.k); } sim._g = toHop(sim._tt.length, 2, thaoMax()); }   /* món góp ít xét trước; món build được ghim */
             /* tm3 (Huy: tháo nhiều món cùng lúc): cách Kỹ thêm pha tháo 2 món một lúc rồi lấp lại tham lam (2 món đó + mảnh còn lại phẩm cao), nhận nếu tổng tăng.
                Cách cũ chỉ đổi từng món một nên kẹt khi phải bỏ 2 món nhỏ mới đặt được 1 món lớn. */
             if (sim._st === 3) { const L = sim.kinhMach.manh; let nhan = false, conTH = true;
@@ -5313,21 +5319,25 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     });
     const nvMoc = structuredClone(nv); nvMoc.kinhMach.mastery = {}; const moc = tinh(nvMoc); const maGan = [...new Set((nv.kinhMach.manh || []).filter((p) => camMa(p.item)).map((p) => p.item))];
     /* chọn cách xếp như nút ✨ (Tự cân nhắc nghịch…). Đang gắn đồ ma đạo thì cách đang xếp không được giữ. ms: thời gian mỗi lần giải */
-    const chon = async (tien, ms) => { let R; let giuNghich = null;
-      if (cheNghich === 'cho') R = await giai(false, tien(''), ms ? ms * 2 : undefined);
-      else if (cheNghich === 'tranh') R = await giai(true, tien(''), ms ? ms * 2 : undefined);
-      else { const A = await giai(true, tien(' (1/2)'), ms || 1000); const B = await giai(false, tien(' (2/2)'), ms || 1000);
+    const chon = async (tien, ms, pin = []) => { let R; let giuNghich = null;
+      if (cheNghich === 'cho') R = await giai(false, tien(''), ms ? ms * 2 : undefined, pin);
+      else if (cheNghich === 'tranh') R = await giai(true, tien(''), ms ? ms * 2 : undefined, pin);
+      else { const A = await giai(true, tien(' (1/2)'), ms || 1000, pin); const B = await giai(false, tien(' (2/2)'), ms || 1000, pin);
         const dMoc = maGan.length ? -1e9 : diemB(moc); const tot2 = B.d > dMoc + 1e-6 ? B : { plan: [], sau: moc, moi: new Set(), boNghich: new Set(), d: dMoc, giu: true };
         const nB = tot2.sau?.diemNghich || 0; const nA = A.sau?.diemNghich || 0;
-        if (!nB) R = tot2.giu ? tot2 : (A.d >= tot2.d ? A : tot2);
+        if (pin.length && !nB) R = B;
+        else if (pin.length && !nA && A.d >= B.d - Math.abs(B.d) * 0.03) R = A;
+        else if (pin.length) { R = B; giuNghich = { n: nB, mat: chenh(A.sau, B.sau) }; }
+        else if (!nB) R = tot2.giu ? tot2 : (A.d >= tot2.d ? A : tot2);
         else if (!nA && A.d >= tot2.d - Math.abs(tot2.d) * 0.03) R = A;
         else { R = tot2; giuNghich = { n: nB, mat: chenh(A.sau, tot2.sau) }; } }
       const tranhR = !giuNghich && cheNghich !== 'cho'; const dM = diemB(moc);
       const hetNghich = tranhR && (moc?.diemNghich || 0) > 0 && (R.sau?.diemNghich || 0) === 0 && R.plan.length > 0;
-      const tot = !R.giu && (maGan.length > 0 || R.d > dM + 1e-6 || (hetNghich && (cheNghich === 'tranh' || R.d >= dM - Math.abs(dM) * 0.03)));
-      return { R, giuNghich, tranhR, hetNghich, tot, boMa: maGan.filter((id) => !R.plan.some((p) => p.item === id)) }; };
+      const bamBuild = pin.length > 0 && pin.some((q) => R.plan.some((p) => p.item === q.item)) && JSON.stringify(R.plan) !== JSON.stringify(nv.kinhMach.manh);
+      const tot = !R.giu && (bamBuild || maGan.length > 0 || R.d > dM + 1e-6 || (hetNghich && (cheNghich === 'tranh' || R.d >= dM - Math.abs(dM) * 0.03)));
+      return { R, giuNghich, tranhR, hetNghich, tot, bamBuild, boMa: maGan.filter((id) => !R.plan.some((p) => p.item === id)) }; };
     const khacDuong = (id) => { if (!tagDuong.size) return null; const tg = safe(() => ct.items.get(id)?.tag, []) || []; if (tg.some((t) => tagDuong.has(t))) return null; const p = PHAI.find((x) => x !== phaiDuong && ((x.loc && x.loc.tag) || []).some((t) => tg.includes(t))); return p ? (p.ten || p.id) : null; };
-    return { K, ct, nv, act0, mt, kieu, cheNghich, tinh, cs, DV, diem: diemB, diemThat, soMau, bamMau: !!MAUk, giai, moc, maGan, camMa, chon, khacDuong, tenDuong: phaiDuong && (phaiDuong.ten || phaiDuong.id) };
+    return { K, ct, nv, act0, mt, kieu, cheNghich, tinh, cs, DV, diem: diemB, diemThat, soMau, bamMau: !!MAUk, giai, moc, maGan, camMa, chon, buildPlan, khacDuong, tenDuong: phaiDuong && (phaiDuong.ten || phaiDuong.id) };
   }
   /* Gắn đúng plan bằng nút tháo / gắn mảnh của game. Lỗi: trả chuỗi. Có mảnh không gắn được: trả { loi } */
   /* tm3-2000: áp cách xếp kinh mạch theo đúng hàm game (mã 0.3.2): datManh(piece) đặt (không được chồng), goManh(index) tháo 1 mảnh (chỉ báo "Túi đầy" khi món đó
@@ -5407,7 +5417,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     if (!CFG.kmTuDong || KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;
     const K = C('character/kinh_mach'); if (!K.laManh || safe(() => K.banViec(ctx), 'x')) return;
     const nv = ctx.run.nhanVat; const tui = Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0 && safe(() => K.laManh(ctx.content.items.get(id)), false)).sort().join(',');
-    const kh = seedKey() + '|' + safe(() => C('character/meridianLoadout').activeLoadout(nv), 0) + '|' + JSON.stringify(nv.kinhMach.manh) + '|' + tui + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmKieu, CFG.kmNghich, CFG.kmNghichCD, CFG.choMa, (CFG.kmCam || []).join('+'), CFG.kmThaoMax, CFG.kmBamMau, CFG.kmBamMauHs].join(',');
+    const kh = seedKey() + '|' + safe(() => C('character/meridianLoadout').activeLoadout(nv), 0) + '|' + JSON.stringify(nv.kinhMach.manh) + '|' + tui + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmKieu, CFG.kmNghich, CFG.kmNghichCD, CFG.choMa, (CFG.kmCam || []).join('+'), CFG.kmThaoMax, CFG.kmBamMau, CFG.kmBamMauHs, CFG.kmTuDongBamBuild].join(',');
     if (kh === KM_TD.k) return;
     /* tm3 (Huy: "Auto build lại đồ"): túi có món kinh mạch mới / lên cảnh giới / đổi mục tiêu → tự lập lại build mục tiêu ngoài cửa hàng
        (đồ đang có + món còn thiếu của build + món ở các cửa hàng đã mở). Vẫn giữ ngưỡng: build mới chỉ thay build cũ khi mạnh hơn > 10% (trừ khi lên đại cảnh giới / đổi mục tiêu). Xong rồi mới xếp theo build. */
@@ -5415,15 +5425,14 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (bk !== KM_TD.bk) { KM_TD.bk = bk; const cu = JSON.stringify(CFG.kmBuild || null); KM_TD.dang = true; KM_TD.t = Date.now();
         muaCombo(ctx, { offers: [], wallet: 0, currency: 'cong_hien' }).then(() => { const moi = JSON.stringify(CFG.kmBuild || null); if (moi !== cu) { MUA.combo = null; const B = CFG.kmBuild; const tin = 'Tự lập lại build mục tiêu' + (B ? ': ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', ') : ''); act(tin); safe(() => feed('🎯 ' + tin)); DATA_VER++; } })
           .catch((er) => note(er)).finally(() => { KM_TD.dang = false; KM_TD.k = ''; KM_TD.t = 0; }); return; } }
-    { const kb = safe(() => kmTheoBuild(ctx), undefined); if (kb === true) { KM_TD.k = kh; KM_TD.t = Date.now(); return; } }   /* tm3: có build và gắn theo build tốt hơn → gắn theo build. Không thì (Huy chọn) chạy bộ giải chung với đồ đang có: món rơi ngoài build mà tốt hơn đồ đang gắn ≥ 1% thì gắn tạm.
-       Không vòng lặp: mỗi lần đổi đều phải tăng điểm (tính như đủ lực), mua thêm món build làm cách gắn theo build vượt lên thì lần sau tự chuyển về build. Build mục tiêu / gợi ý mua không đổi. */
+    if (CFG.kmTuDongBamBuild === false) { const kb = safe(() => kmTheoBuild(ctx), undefined); if (kb === true) { KM_TD.k = kh; KM_TD.t = Date.now(); return; } }   /* Tắt bám build: giữ nguyên cách cũ — chỉ gắn theo build nếu phần build đang có mạnh hơn rõ, nếu không thì bộ giải tự chọn theo chỉ số. */
     const M = safe(() => kmMay(ctx), null); if (!M) return; KM_TD.dang = true; KM_TD.t = Date.now(); const truoc = JSON.stringify(nv.kinhMach.manh);
-    M.chon(() => () => {}, 700).then((C0) => { KM_TD.dang = false;
+    const pinBuild = CFG.kmTuDongBamBuild !== false ? M.buildPlan() : []; M.chon(() => () => {}, 700, pinBuild).then((C0) => { KM_TD.dang = false;
       const c2 = ctxNow(); if (!c2 || !ranhViec(c2) || inTrip() || safe(() => K.banViec(c2), 'x')) return;   // đang bận: lần sau tính lại
       if (JSON.stringify(c2.run.nhanVat.kinhMach.manh) !== truoc) return;
       KM_TD.k = kh; if (!C0) return; if (!C0.tot) { safe(() => kmGhiLoai(M, C0, false)); return; }
       const R = C0.R; const dM = M.diem(M.moc);
-      if (!C0.boMa.length && !C0.hetNghich && R.d < dM + Math.max(1e-6, Math.abs(dM) * 0.01)) { safe(() => kmGhiLoai(M, C0, false)); return; }   // chỉ đổi khi tốt hơn rõ
+      if (!C0.bamBuild && !C0.boMa.length && !C0.hetNghich && R.d < dM + Math.max(1e-6, Math.abs(dM) * 0.01)) { safe(() => kmGhiLoai(M, C0, false)); return; }   // chỉ đổi khi tốt hơn rõ; chế độ bám build luôn giữ các món mục tiêu đang có
       const cuList = nv.kinhMach.manh.map((p) => ({ ...p })); const e = kmApDung(R.plan);
       if (typeof e === 'string') { act('tự xếp kinh mạch: ' + e); KM_TD.k = ''; return; }
       if (e && e.loi) { const lo = KM_LOI; safe(() => kmApDung(cuList)); KM_LOI = 'tự xếp hỏng ' + e.loi + ' mảnh' + (lo ? ' (' + lo + ')' : '') + ', đã trả lại như cũ'; act('tự xếp kinh mạch: ' + KM_LOI); return; }
@@ -5650,7 +5659,8 @@ function huyKmView(a, ctx, again) {
         batTat('Dùng đồ ma đạo (ma khí)', () => !!CFG.choMa, (v) => { CFG.choMa = v; KM_TD.k = ''; saveCfg(); }, 'Mặc định: Tắt. ' + MA_TIP),
         ...(() => { const r = safe(() => uyMa(MA_T, K.tinhKinhMach(nv, ct)), null); const t = r && (r.N || r.D || MA_T && MA_T.ta) ? maTxt(r) : ''; return t ? [el('div', S.sub, '🩸 ' + t + '. Điểm build tà đã tính các hệ số này.')] : []; })(),
         nhom('Tự động', 
-        batTat('Tự xếp khi có cách tốt hơn', () => !!CFG.kmTuDong, (v) => { CFG.kmTuDong = v; KM_TD.k = ''; }, 'Bật (mặc định): mỗi khi túi có mảnh mới, lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự tính (cách Nhanh / Kỹ, mục tiêu, món nghịch như trên) và tự áp nếu tốt hơn rõ (≥ 1%) cho bộ đang dùng, tính như mọi món đã đủ lực (món mới gắn cần thời gian lĩnh ngộ). Có build mục tiêu thì ưu tiên gắn theo build; món ngoài build mà tốt hơn đồ đang gắn thì gắn tạm tới khi build vượt lên. Chỉ chạy lúc rảnh (không trận, không sự kiện, không bí cảnh). Có báo ở Tin và nút Hoàn tác.'),
+        batTat('Tự xếp khi có cách tốt hơn', () => !!CFG.kmTuDong, (v) => { CFG.kmTuDong = v; KM_TD.k = ''; }, 'Bật (mặc định): mỗi khi túi có mảnh mới, lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự tính (cách Nhanh / Kỹ, mục tiêu, món nghịch như trên) và tự áp nếu tốt hơn rõ (≥ 1%) cho bộ đang dùng, tính như mọi món đã đủ lực (món mới gắn cần thời gian lĩnh ngộ). Chỉ chạy lúc rảnh (không trận, không sự kiện, không bí cảnh). Có báo ở Tin và nút Hoàn tác.'),
+        batTat('Tự xếp tự động bám theo build mục tiêu', () => CFG.kmTuDongBamBuild !== false, (v) => { CFG.kmTuDongBamBuild = v; KM_TD.k = ''; }, 'BẬT (mặc định): khi tự xếp tự động chạy, mod giữ các món thuộc build mục tiêu mà bạn đang có. Chỉ thêm món ngoài build vào ô còn trống — chẳng hạn do bạn chưa có đủ món build hoặc build chưa kín ô; món ngoài build không thay món build đã giữ chỉ vì có chỉ số cao hơn. Luật đặt mảnh trong game và lựa chọn Món nghịch vẫn được tôn trọng. TẮT: chạy cách cũ — nếu phần build đang có mạnh hơn bộ hiện tại thì gắn theo build; nếu không, mod tự chọn cách mạnh nhất từ đồ đang có, nên có thể dùng món ngoài build thay cho món build. Build mục tiêu, gợi ý mua và khóa món vẫn được giữ. Tùy chọn này không ảnh hưởng nút ✨ Tự xếp tốt nhất.'),
         batTat('Nút Tự xếp: tự áp và tìm lại tới khi hết cách tốt hơn', () => !!CFG.kmLap, (v) => { CFG.kmLap = v; }, 'Tắt (mặc định): bấm ✨ Tự xếp tốt nhất thì mod tính 1 lần rồi chờ bạn bấm Áp dụng. Bật: mod tự áp, rồi tính lại từ cách mới, lặp tới khi không còn cách nào tốt hơn ≥ 0,1% (hoặc đủ số vòng bên dưới). Mỗi vòng chỉ áp khi tốt hơn nên không lặp mãi. Hoàn tác trả về cách xếp trước vòng đầu. Áp hỏng (vd túi đầy) thì trả lại và dừng.', () => again()),
         CFG.kmLap ? hang('Số vòng tối đa', 'Mỗi vòng = 1 lần tính (Nhanh / Kỹ như trên) + áp. Mặc định 8.', soO(() => Math.round(Number(CFG.kmLapMax) || 8), (v) => { CFG.kmLapMax = Math.round(v); }, 1, 30, 1)) : el('div', 'display:none'))));
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (CFG.kmBuild ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
@@ -6644,5 +6654,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.0.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.1.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
