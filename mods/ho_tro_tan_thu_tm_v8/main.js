@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.1.3 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.1.4 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.1.3'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.1.4'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -5425,7 +5425,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (bk !== KM_TD.bk) { KM_TD.bk = bk; const cu = JSON.stringify(CFG.kmBuild || null); KM_TD.dang = true; KM_TD.t = Date.now();
         muaCombo(ctx, { offers: [], wallet: 0, currency: 'cong_hien' }).then(() => { const moi = JSON.stringify(CFG.kmBuild || null); if (moi !== cu) { MUA.combo = null; const B = CFG.kmBuild; const tin = 'Tự lập lại build mục tiêu' + (B ? ': ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', ') : ''); act(tin); safe(() => feed('🎯 ' + tin)); DATA_VER++; } })
           .catch((er) => note(er)).finally(() => { KM_TD.dang = false; KM_TD.k = ''; KM_TD.t = 0; }); return; } }
-    if (CFG.kmTuDongBamBuild === false) { const kb = safe(() => kmTheoBuild(ctx), undefined); if (kb === true) { KM_TD.k = kh; KM_TD.t = Date.now(); return; } }   /* Tắt bám build: giữ nguyên cách cũ — chỉ gắn theo build nếu phần build đang có mạnh hơn rõ, nếu không thì bộ giải tự chọn theo chỉ số. */
+    /* Khi tắt bám build mục tiêu, bỏ hẳn nhánh gắn build cũ; để bộ giải so mọi tổ hợp đồ đang có theo mục tiêu/chế độ đã chọn. */
     const M = safe(() => kmMay(ctx), null); if (!M) return; KM_TD.dang = true; KM_TD.t = Date.now(); const truoc = JSON.stringify(nv.kinhMach.manh);
     const pinBuild = CFG.kmTuDongBamBuild !== false ? M.buildPlan() : []; M.chon(() => () => {}, 700, pinBuild).then((C0) => { KM_TD.dang = false;
       const c2 = ctxNow(); if (!c2 || !ranhViec(c2) || inTrip() || safe(() => K.banViec(c2), 'x')) return;   // đang bận: lần sau tính lại
@@ -5660,7 +5660,7 @@ function huyKmView(a, ctx, again) {
         ...(() => { const r = safe(() => uyMa(MA_T, K.tinhKinhMach(nv, ct)), null); const t = r && (r.N || r.D || MA_T && MA_T.ta) ? maTxt(r) : ''; return t ? [el('div', S.sub, '🩸 ' + t + '. Điểm build tà đã tính các hệ số này.')] : []; })(),
         nhom('Tự động', 
         batTat('Tự xếp khi có cách tốt hơn', () => !!CFG.kmTuDong, (v) => { CFG.kmTuDong = v; KM_TD.k = ''; }, 'Bật (mặc định): mỗi khi túi có mảnh mới, lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự tính (cách Nhanh / Kỹ, mục tiêu, món nghịch như trên) và tự áp nếu tốt hơn rõ (≥ 1%) cho bộ đang dùng, tính như mọi món đã đủ lực (món mới gắn cần thời gian lĩnh ngộ). Chỉ chạy lúc rảnh (không trận, không sự kiện, không bí cảnh). Có báo ở Tin và nút Hoàn tác.'),
-        batTat('Tự xếp tự động bám theo build mục tiêu', () => CFG.kmTuDongBamBuild !== false, (v) => { CFG.kmTuDongBamBuild = v; KM_TD.k = ''; }, 'BẬT (mặc định): khi tự xếp tự động chạy, mod giữ các món thuộc build mục tiêu mà bạn đang có. Chỉ thêm món ngoài build vào ô còn trống — chẳng hạn do bạn chưa có đủ món build hoặc build chưa kín ô; món ngoài build không thay món build đã giữ chỉ vì có chỉ số cao hơn. Luật đặt mảnh trong game và lựa chọn Món nghịch vẫn được tôn trọng. TẮT: chạy cách cũ — nếu phần build đang có mạnh hơn bộ hiện tại thì gắn theo build; nếu không, mod tự chọn cách mạnh nhất từ đồ đang có, nên có thể dùng món ngoài build thay cho món build. Build mục tiêu, gợi ý mua và khóa món vẫn được giữ. Tùy chọn này không ảnh hưởng nút ✨ Tự xếp tốt nhất.'),
+        batTat('Tự xếp tự động bám theo build mục tiêu', () => CFG.kmTuDongBamBuild !== false, (v) => { CFG.kmTuDongBamBuild = v; KM_TD.k = ''; }, 'BẬT (mặc định): khi tự xếp tự động chạy, mod giữ các món thuộc build mục tiêu mà bạn đang có. Chỉ thêm món ngoài build vào ô còn trống; món ngoài build không thay món build đã giữ chỉ vì có chỉ số cao hơn. Luật đặt mảnh trong game và lựa chọn Món nghịch vẫn được tôn trọng. TẮT: bỏ ưu tiên build mục tiêu, mod so các tổ hợp đồ đang có theo chỉ số của mục tiêu đã chọn. Build mục tiêu, gợi ý mua và khóa món vẫn được giữ. Tùy chọn này không ảnh hưởng nút ✨ Tự xếp tốt nhất.'),
         batTat('Nút Tự xếp: tự áp và tìm lại tới khi hết cách tốt hơn', () => !!CFG.kmLap, (v) => { CFG.kmLap = v; }, 'Tắt (mặc định): bấm ✨ Tự xếp tốt nhất thì mod tính 1 lần rồi chờ bạn bấm Áp dụng. Bật: mod tự áp, rồi tính lại từ cách mới, lặp tới khi không còn cách nào tốt hơn ≥ 0,1% (hoặc đủ số vòng bên dưới). Mỗi vòng chỉ áp khi tốt hơn nên không lặp mãi. Hoàn tác trả về cách xếp trước vòng đầu. Áp hỏng (vd túi đầy) thì trả lại và dừng.', () => again()),
         CFG.kmLap ? hang('Số vòng tối đa', 'Mỗi vòng = 1 lần tính (Nhanh / Kỹ như trên) + áp. Mặc định 8.', soO(() => Math.round(Number(CFG.kmLapMax) || 8), (v) => { CFG.kmLapMax = Math.round(v); }, 1, 30, 1)) : el('div', 'display:none'))));
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (CFG.kmBuild ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
@@ -6654,5 +6654,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.1.3", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.1.4", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/

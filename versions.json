@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.1.3",
+      "version": "8.1.4",
       "ngay": "2026-12-11",
-      "ghiChu": "Sửa tự xếp giữ món build mục tiêu qua các bước thay thế; báo rõ khi có bám build mẫu.",
+      "ghiChu": "Tắt bám build mục tiêu thì auto xếp tối ưu toàn bộ tổ hợp đồ có; giữ các món build khi bật.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.1.3.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.1.3",
+      "release": "Ho-Tro-Tan-Thu-V8-8.1.4.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.1.4",
       "files": {
-        "main.js": "90d30fa5bca5a64ecd4878c9b19e14a7fd25e11cedacaf247bbf59da121c1200",
-        "mod.yaml": "a459c7bbf312edd0feef5b87dd30124e3de550aface5eb4869cfa180b754aa9b"
+        "main.js": "dea2a1d0cbe2377e3d052a491d3d6f4b1d607e516743f41237bd5852cd3ea7e2",
+        "mod.yaml": "6edf90611fbe0508666e865e0effbe6fe2234ca8c524ced2ecaa33acc20181c4"
       }
     },
     "ma_tu_chi_nam": {
