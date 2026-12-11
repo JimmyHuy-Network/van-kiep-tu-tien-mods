@@ -152,7 +152,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const A0 = M.cs(tinh(nvF) || {}), B1 = M.cs(kmFull || {}); const ds = Object.keys(B1).map((k2) => [k2, (B1[k2] || 0) - (A0[k2] || 0)]).filter(([, d]) => Math.abs(d) >= 0.05).sort((p2, q2) => Math.abs(q2[1]) / (Math.abs(A0[q2[0]]) + 1) - Math.abs(p2[1]) / (Math.abs(A0[p2[0]]) + 1)).slice(0, 3).map(([k2, d]) => k2.toLowerCase() + ' ' + (d >= 0 ? '+' : '') + num(d, 1) + (M.DV[k2] || ''));
     const conGan = new Set(tot.cfg.map((q) => q.item)); const thay = [...new Set(base.map((q) => q.item).filter((x) => !conGan.has(x)))].map((x) => itemName(ctx, x)); const ng0 = (tinh(nv) || {}).diemNghich || 0;
     const r0 = { gain: gNow, full: gFull, ds, thay, mt: MTT, moi, nghich: tot.ng > ng0, cfg: cauHinh.map((q) => ({ ...q })) };
-    if (gFull >= 0.01) return { ...r0, tot: true };   /* xét theo lúc đủ lực, như build */   /* mạnh hơn khi đủ lực, lúc đầu yếu hơn */
+    if (gFull > 1e-6) return { ...r0, tot: true };   /* xét theo lúc đủ lực, như build; không bỏ cải thiện chỉ vì nhỏ */
     return { ...r0, tot: false, ly: 'không mạnh hơn cho mục tiêu ' + MTT + ' (' + (gFull >= 0 ? '+' : '') + Math.round(gFull * 1000) / 10 + '%' + (moi ? ' kể cả khi đủ lực' : '') + ')' + (tot.ng > ng0 ? '; còn gây nghịch kinh mạch' : '') + (ds.length ? ' · ' + ds.join(', ') : '') };
   }
   /* tm3 (Huy): combo = xếp kinh mạch lý tưởng với túi giả gồm đồ đang có + các món cửa hàng (tối đa 16 món đáng xét, tính khi đủ lực),
@@ -162,7 +162,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   const chanMua = (of) => !!(of && of.lockedReason && of.lockCode !== 'short_funds' && of.lockCode !== 'bag_full');
   const comboKhoa = () => MUA.k + '|' + ((MUA.sv && MUA.sv.offers) || []).map((o) => o.itemId).sort().join(',');
   /* tm3 (Huy, chống vòng lặp mua): chốt một BUILD MỤC TIÊU (CFG.kmBuild: cách gắn lý tưởng + danh sách món cần mua), lưu theo kiếp / cảnh giới / mục tiêu.
-     Mỗi lần tính lại, túi giả gồm đồ đang có + món cửa hàng này + món còn thiếu của build (kể cả ở cửa hàng khác). Build mới chỉ thay build cũ khi mạnh hơn > 10%.
+     Mỗi lần tính lại, túi giả gồm đồ đang có + món cửa hàng này + món còn thiếu của build (kể cả ở cửa hàng khác). Build mục tiêu tự đổi khi tìm được build có điểm cao hơn build hiện tại.
      Mọi gợi ý chỉ hướng về build: món không nằm trong build thì không viền, kể cả khi lẻ nó mạnh hơn. Lên đại cảnh giới / đổi mục tiêu thì lập build mới. */
   /* tm3: nhớ hàng mua được ở mọi cửa hàng đã mở trong kiếp này (CFG.kmShops), để build mục tiêu xét cả món ở nơi khác */
   /* tm3 (Huy: không tính gánh hàng rong): tiệm dạng sự kiện ngẫu nhiên (mã ev.*, biến cố, treo thưởng, không phải tiện ích cố định của nơi) không đến theo ý được → bỏ khỏi dự đoán, nhớ tiệm, build */
@@ -361,17 +361,17 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const nvF = structuredClone(nv); nvF.kinhMach.mastery = {}; const d0 = M.diem(M.tinh(nvF)); const den = Math.max(1, Math.abs(d0)); const d0T = M.diemThat(M.tinh(nvF)); const denT = Math.max(1, Math.abs(d0T));
     let B = B0, doi = null;
     if (allC.length && !(CFG.kmChot && B0)) { const R = await M.giai(M.cheNghich === 'tranh', () => {}, 5000); const dNew = gop(R.plan); const dB = B0 ? gop(B0.plan) : -1e12;
-      if (!B0 || dNew - dB > 0.10 * Math.max(1, Math.abs(dB))) { const mua = [...new Set(R.plan.map((q) => q.item).filter((id) => allC.includes(id)))];
-        if (mua.length && dNew > d0 + 0.01 * den) { B = { seed: seedKey(), cg: nv.canhGioi || 0, mt: M0.mt, plan: R.plan.map((q) => ({ ...q })), mua, t: Date.now() }; if (B0) doi = 'Đổi build: build mới mạnh hơn build cũ ~' + Math.round((dNew - dB) / Math.max(1, Math.abs(dB)) * 100) + '% (vượt ngưỡng 10%).'; CFG.kmBuild = B; saveCfg(); } } }
-    if (B && B !== B0 && !B.le && B.mua.length > 1) { const dF = gop(B.plan); const bo = B.mua.filter((id) => !co.has(id) && dF - gop(B.plan.filter((q) => q.item !== id)) < 0.005 * den); if (bo.length && bo.length < B.mua.length) { const pl = B.plan.filter((q) => !bo.includes(q.item)); if (gop(pl) >= dF - 0.005 * den) { B.plan = pl; B.mua = B.mua.filter((id) => !bo.includes(id)); CFG.kmBuild = B; saveCfg(); } } }   /* tm3-1915: bỏ món build gần như không góp (< 0,5%) */
+      if (!B0 || dNew > dB + 1e-6) { const mua = [...new Set(R.plan.map((q) => q.item).filter((id) => allC.includes(id)))];
+        if (mua.length && dNew > d0 + 1e-6) { B = { seed: seedKey(), cg: nv.canhGioi || 0, mt: M0.mt, plan: R.plan.map((q) => ({ ...q })), mua, t: Date.now() }; if (B0) doi = 'Đổi build: build mới có điểm cao hơn build cũ ~' + Math.round((dNew - dB) / Math.max(1, Math.abs(dB)) * 1000) / 10 + '%.'; CFG.kmBuild = B; saveCfg(); } } }
+    /* Giữ nguyên mọi món trong plan được solver chọn: món đóng góp điểm nhỏ vẫn có thể cần để khép hình / tạo tổ hợp. */
     /* 7.2.3 (test 7.2.2: ngoài tiệm báo "không món nào mạnh hơn" còn trong Tàng Kinh Các cùng món +3,9–5%): bộ giải ghép 5 giây xếp lại từ đầu nên có khi không vượt cách đang gắn;
        trong tiệm có điểm từng món (muaThu, gắn thử vào cách đang gắn) làm phương án dự phòng, ngoài tiệm sau F5 thì chưa có. Giờ thiếu thì tự thử ≤ 10 món, tối đa ~6 giây. */
     const KQ2 = new Map(); if (!B && allC.length) { const muaK = safe(() => muaKhoa(ctx), null); const t1 = Date.now(); let nThu = 0;
       for (const id of allC) { if (Date.now() - t1 > 6000 || nThu >= 10) break; if (MUA.kq.has(id) && muaK === MUA.k) continue; nThu++; let x = null; try { x = await muaThu(ctx, id); } catch (e3) { x = null; } if (x && muaK === MUA.k) MUA.kq.set(id, x); if (x) KQ2.set(id, x); await new Promise((ok) => setTimeout(ok, 0)); } }
-    if (!B) { const le = [...(muaKhoaOk(ctx) ? MUA.kq : new Map()), ...KQ2].filter(([i2, v2]) => v2 && v2.tot && Array.isArray(v2.cfg) && allC.includes(i2) && !co.has(i2)).sort((p2, q2) => (q2[1].full || 0) - (p2[1].full || 0))[0];   /* tm3-1845: bộ giải ghép (5 giây, xếp từ đầu) có khi không vượt được cách đang gắn dù có món lẻ +≥1% → lấy món lẻ tốt nhất làm build */
+    if (!B) { const le = [...(muaKhoaOk(ctx) ? MUA.kq : new Map()), ...KQ2].filter(([i2, v2]) => v2 && v2.tot && Array.isArray(v2.cfg) && allC.includes(i2) && !co.has(i2)).sort((p2, q2) => (q2[1].full || 0) - (p2[1].full || 0))[0];   /* tm3-1845: bộ giải ghép (5 giây, xếp từ đầu) có khi không vượt được cách đang gắn dù có món lẻ tốt hơn → lấy món lẻ đó làm build */
       if (le) { B = { seed: seedKey(), cg: nv.canhGioi || 0, mt: M0.mt, plan: le[1].cfg.map((q) => ({ ...q })), mua: [le[0]], t: Date.now(), le: true }; CFG.kmBuild = B; saveCfg(); } }
     const nODay = cands.filter((i2) => (sv.offers || []).some((o) => o.itemId === i2)).length, nXa = allC.length - nODay; const MAUx = safe(() => mauCua(ctx), null); const nMau = MAUx ? allC.filter((i2) => MAUx.map.has(i2)).length : 0;
-    const lyKhong = 'đã xét ' + allC.length + ' món kinh mạch chưa có (' + nODay + ' ở tiệm này, ' + nXa + ' ở tiệm khác tới kịp' + (MAUx ? ', ' + nMau + ' món build mẫu' : '') + '): không món nào, kể cả khi ghép, mạnh hơn cách đang gắn từ 1% trở lên (mục tiêu ' + (MUA_MT[M0.mt] || M0.mt) + ', tính khi đủ lực)';
+    const lyKhong = 'đã xét ' + allC.length + ' món kinh mạch chưa có (' + nODay + ' ở tiệm này, ' + nXa + ' ở tiệm khác tới kịp' + (MAUx ? ', ' + nMau + ' món build mẫu' : '') + '): không tìm được cách ghép nào có điểm cao hơn cách đang gắn (mục tiêu ' + (MUA_MT[M0.mt] || M0.mt) + ', tính khi đủ lực)';
     if (!B) return { ds: [], tong: 0, gain: 0, ly: allC.length ? lyKhong : 'không có món kinh mạch nào mua được để ghép (chưa có, không bị chặn điều kiện, gắn được ở cảnh giới này)', mt: MUA_MT[M0.mt] || M0.mt };
     const gia = new Map((sv.offers || []).filter((o) => !chanMua(o)).map((o) => [o.itemId, o.unitPrice || 0])); const dB = gop(B.plan);
     const giaMon = (id) => gia.has(id) ? gia.get(id) : ((ngMon(id) || {}).gia ?? 1e9); const NG = new Map(); const ngMon = (id) => { if (!NG.has(id)) NG.set(id, nguonMon(ctx, id)); return NG.get(id); }; const noiMon = (id) => gia.has(id) ? null : nguonTxt(ngMon(id));
@@ -695,15 +695,15 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         const dMoc = maGan.length ? -1e9 : diemB(moc); const tot2 = B.d > dMoc + 1e-6 ? B : { plan: [], sau: moc, moi: new Set(), boNghich: new Set(), d: dMoc, giu: true };
         const nB = tot2.sau?.diemNghich || 0; const nA = A.sau?.diemNghich || 0;
         if (pin.length && !nB) R = B;
-        else if (pin.length && !nA && A.d >= B.d - Math.abs(B.d) * 0.03) R = A;
+        else if (pin.length && !nA && A.d >= B.d - Math.abs(B.d) * 0.15) R = A;
         else if (pin.length) { R = B; giuNghich = { n: nB, mat: chenh(A.sau, B.sau) }; }
         else if (!nB) R = tot2.giu ? tot2 : (A.d >= tot2.d ? A : tot2);
-        else if (!nA && A.d >= tot2.d - Math.abs(tot2.d) * 0.03) R = A;
+        else if (!nA && A.d >= tot2.d - Math.abs(tot2.d) * 0.15) R = A;
         else { R = tot2; giuNghich = { n: nB, mat: chenh(A.sau, tot2.sau) }; } }
       const tranhR = !giuNghich && cheNghich !== 'cho'; const dM = diemB(moc);
       const hetNghich = tranhR && (moc?.diemNghich || 0) > 0 && (R.sau?.diemNghich || 0) === 0 && R.plan.length > 0;
       const bamBuild = pin.length > 0 && pin.some((q) => R.plan.some((p) => p.item === q.item)) && JSON.stringify(R.plan) !== JSON.stringify(nv.kinhMach.manh);
-      const tot = !R.giu && (bamBuild || maGan.length > 0 || R.d > dM + 1e-6 || (hetNghich && (cheNghich === 'tranh' || R.d >= dM - Math.abs(dM) * 0.03)));
+      const tot = !R.giu && (bamBuild || maGan.length > 0 || R.d > dM + 1e-6 || (hetNghich && (cheNghich === 'tranh' || R.d >= dM - Math.abs(dM) * 0.15)));
       return { R, giuNghich, tranhR, hetNghich, tot, bamBuild, boMa: maGan.filter((id) => !R.plan.some((p) => p.item === id)) }; };
     const khacDuong = (id) => { if (!tagDuong.size) return null; const tg = safe(() => ct.items.get(id)?.tag, []) || []; if (tg.some((t) => tagDuong.has(t))) return null; const p = PHAI.find((x) => x !== phaiDuong && ((x.loc && x.loc.tag) || []).some((t) => tg.includes(t))); return p ? (p.ten || p.id) : null; };
     return { K, ct, nv, act0, mt, kieu, cheNghich, tinh, cs, DV, diem: diemB, diemThat, soMau, bamMau: !!MAUk, giai, moc, maGan, camMa, chon, buildPlan, khacDuong, tenDuong: phaiDuong && (phaiDuong.ten || phaiDuong.id) };
@@ -755,7 +755,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const thieu = [...muon.values()].filter((t) => !st().some((q) => kmKhoaManh(q) === kmKhoaManh(t))).length; const thua = st().filter((q) => !muon.has(q.item)).length;
     KM_LOI = 'còn ' + thieu + ' mảnh chưa đặt đúng' + (thua ? ', ' + thua + ' mảnh cũ chưa tháo được' : '') + (tuiDay ? ' vì TÚI ĐẦY: cần trống khoảng ' + Math.max(1, thua) + ' ô trong túi (kinh mạch cũng không còn chỗ để dời tạm)' + (() => { const sv0 = safe(() => G().shopView(), null); const ban = new Set(((sv0 && sv0.sells) || []).filter((y) => y && !y.lockedReason && (y.unitPrice || 0) > 0).map((y) => y.itemId)); const L = (safe(() => donTuiDeXuat(ctxNow()), []) || []).map((x) => ({ x, b: ban.has(x.id) })).sort((a, b) => b.b - a.b).slice(0, 5).map(({ x, b }) => x.it.ten + (x.n > 1 ? ' ×' + x.n : '') + (sv0 && sv0.sells ? (b ? ' (bán được ở đây)' : ' (tiệm này không thu)') : ''));   /* tm3-2130: ưu tiên món bán được ngay ở tiệm đang đứng */ return L.length ? '. Gợi ý bán / nộp: ' + L.join(', ') + ' (Túi đồ → 🧹)' : '. Bán / nộp bớt vài món'; })() + ', rồi mod xếp lại.' : (loiCuoi ? ' (game báo: ' + loiCuoi + ')' : '')) + (LOG.length ? ' · nhật ký: ' + LOG.slice(-6).join('; ') : '');   /* tm3-2045: lỗi gốc (túi đầy) trước, kèm món rác cụ thể */
     return { loi: Math.max(1, thieu) }; }
-  /* Tự xếp kinh mạch tự động (CFG.kmTuDong): túi / kinh mạch / cảnh giới / tùy chọn đổi thì tính lại lúc rảnh, tốt hơn rõ (≥ 1%) hoặc cần tháo đồ ma đạo thì tự áp */
+  /* Tự xếp kinh mạch tự động (CFG.kmTuDong): túi / kinh mạch / cảnh giới / tùy chọn đổi thì tính lại lúc rảnh; có cải thiện theo điểm đã chọn thì tự áp */
   const KM_TD = { k: '', dang: false, t: 0 };
   /* tm3 (Huy): món kinh mạch (túi + vừa tháo) không nằm trong cách xếp đang dùng sau lần tự xếp gần nhất, kèm lý do → viền xanh lam chấm (vdQuet) */
   const KM_LOAI = new Map();
@@ -771,37 +771,26 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (cu.includes(id) && apDung) ly = 'bị tháo khỏi kinh mạch' + (moi.length ? ', thay bằng ' + moi.map((x) => itemName({ content: ct }, x)).join(', ') : '') + ' · ' + ly;
       KM_LOAI.set(id, ly); }
     VD.t = 0; safe(vdQuet); }
-  /* tm3 (Huy chọn "lâu dài thuần"): so cách đang gắn với cách gắn của build (chỉ phần đồ đã có), cả hai tính như mọi món đã đủ lực.
-     Build tốt hơn ≥ 0,5% thì gắn theo build, kể cả khi lúc đầu yếu hơn vì 50% lực (phải gắn mới lĩnh ngộ). Trả undefined khi không có build / chưa có món nào của build. */
-  function kmTheoBuild(ctx) { const B = CFG.kmBuild; const nv = ctx.run.nhanVat; if (!B || B.seed !== seedKey() || (!CFG.kmChot && B.cg !== (nv.canhGioi || 0))) return undefined;
-    const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]); if (!B.mua.some((id) => co.has(id))) return undefined;
-    const M = kmMay(ctx); if (!M) return undefined; const sub = B.plan.filter((q) => co.has(q.item));
-    if (sub.some((q) => M.camMa(q.item))) { if (CFG.kmBuild === B && !CFG.kmChot) { CFG.kmBuild = null; KM_TD.bk = ''; saveCfg(); } KM_LOI = KM_LOI || 'build mục tiêu có đồ ma đạo mà "Dùng đồ ma đạo" đang tắt (tông chính): không gắn theo build, bấm Lập lại build'; return undefined; }   /* rà soát 2026-12-09: build cũ / chốt / của bộ khác lập khi còn cho dùng đồ ma */ const f = structuredClone(nv); f.kinhMach.mastery = {};
-    const dCur = M.diem(M.tinh(f)); const dCurT = M.diemThat(M.tinh(f)); f.kinhMach.manh = sub.map((q) => ({ ...q })); const dSub = M.diem(M.tinh(f)); const dSubT = M.diemThat(M.tinh(f));
-    if (!(dSub > dCur + Math.abs(dCur) * 0.005) || JSON.stringify(sub) === JSON.stringify(nv.kinhMach.manh)) return false;
-    const cu = nv.kinhMach.manh.map((q) => ({ ...q })); const e = kmApDung(sub);
-    if (typeof e === 'string') { KM_LOI = KM_LOI || e; act('xếp theo build: ' + e); return false; } if (e && e.loi) { const lo = KM_LOI; safe(() => kmApDung(cu)); KM_LOI = 'gắn theo build hỏng ' + e.loi + ' mảnh' + (lo ? ' (' + lo + ')' : (safe(() => TT.game.state.error, '') ? ' (game báo: ' + TT.game.state.error + ')' : '')) + ', đã trả lại như cũ'; act('xếp theo build: ' + KM_LOI); return false; }
-    CFG.kmCu = cu; saveCfg(); const tin = 'Gắn kinh mạch theo build mục tiêu (khi đủ lực ' + (dSubT >= dCurT ? 'mạnh hơn ~' : 'yếu hơn ~') + Math.round(Math.abs(dSubT - dCurT) / Math.max(1, Math.abs(dCurT)) * 100) + '%' + (M.bamMau ? ', bám build mẫu' : '') + '; món mới gắn cần thời gian lĩnh ngộ)'; act(tin); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin + ' (Hoàn tác ở mục Kinh mạch)')); DATA_VER++; return true; }
   function kmTuDong(ctx) {
-    if (!CFG.kmTuDong || KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;
+    if (KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;
     const K = C('character/kinh_mach'); if (!K.laManh || safe(() => K.banViec(ctx), 'x')) return;
-    const nv = ctx.run.nhanVat; const tui = Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0 && safe(() => K.laManh(ctx.content.items.get(id)), false)).sort().join(',');
-    const kh = seedKey() + '|' + safe(() => C('character/meridianLoadout').activeLoadout(nv), 0) + '|' + JSON.stringify(nv.kinhMach.manh) + '|' + tui + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmKieu, CFG.kmNghich, CFG.kmNghichCD, CFG.choMa, (CFG.kmCam || []).join('+'), CFG.kmThaoMax, CFG.kmBamMau, CFG.kmBamMauHs, CFG.kmTuDongBamBuild].join(',');
-    if (kh === KM_TD.k) return;
+    const khCua = (c) => { const v = c.run.nhanVat; const t = Object.keys(v.tuiDo || {}).filter((id) => v.tuiDo[id] > 0 && safe(() => K.laManh(c.content.items.get(id)), false)).sort().join(',');
+      return seedKey() + '|' + safe(() => C('character/meridianLoadout').activeLoadout(v), 0) + '|' + JSON.stringify(v.kinhMach.manh) + '|' + t + '|' + v.canhGioi + '.' + v.tieuCanhGioi + '|' + JSON.stringify(CFG.kmBuild || null) + '|' + [CFG.kmTuDong, CFG.kmBuildTuDong, CFG.kmChot, CFG.kmMau, CFG.kmMuc, CFG.kmDuong, CFG.kmKieu, CFG.kmNghich, CFG.kmNghichCD, CFG.choMa, (CFG.kmCam || []).join('+'), CFG.kmThaoMax, CFG.kmBamMau, CFG.kmBamMauHs, CFG.kmTuDongBamBuild].join(','); };
+    const nv = ctx.run.nhanVat; const tui = Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0 && safe(() => K.laManh(ctx.content.items.get(id)), false)).sort().join(','); const kh = khCua(ctx);
     /* tm3 (Huy: "Auto build lại đồ"): túi có món kinh mạch mới / lên cảnh giới / đổi mục tiêu → tự lập lại build mục tiêu ngoài cửa hàng
-       (đồ đang có + món còn thiếu của build + món ở các cửa hàng đã mở). Vẫn giữ ngưỡng: build mới chỉ thay build cũ khi mạnh hơn > 10% (trừ khi lên đại cảnh giới / đổi mục tiêu). Xong rồi mới xếp theo build. */
+       (đồ đang có + món còn thiếu của build + món ở các cửa hàng đã mở). Build mục tiêu tự đổi khi tìm được phương án có điểm cao hơn; sau đó mới xếp theo build. */
     if (CFG.kmBuildTuDong) { const bk = seedKey() + '|' + [...new Set([...tui.split(','), ...(nv.kinhMach.manh || []).map((q) => q.item)])].filter(Boolean).sort().join(',') + '|' + nv.canhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmNghich, CFG.kmNghichCD, CFG.choMa, CFG.kmBamMau, CFG.kmBamMauHs].join(',');
       if (bk !== KM_TD.bk) { KM_TD.bk = bk; const cu = JSON.stringify(CFG.kmBuild || null); KM_TD.dang = true; KM_TD.t = Date.now();
         muaCombo(ctx, { offers: [], wallet: 0, currency: 'cong_hien' }).then(() => { const moi = JSON.stringify(CFG.kmBuild || null); if (moi !== cu) { MUA.combo = null; const B = CFG.kmBuild; const tin = 'Tự lập lại build mục tiêu' + (B ? ': ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', ') : ''); act(tin); safe(() => feed('🎯 ' + tin)); DATA_VER++; } })
           .catch((er) => note(er)).finally(() => { KM_TD.dang = false; KM_TD.k = ''; KM_TD.t = 0; }); return; } }
+    if (!CFG.kmTuDong || kh === KM_TD.k) return;
     /* Khi tắt bám build mục tiêu, bỏ hẳn nhánh gắn build cũ; để bộ giải so mọi tổ hợp đồ đang có theo mục tiêu/chế độ đã chọn. */
     const M = safe(() => kmMay(ctx), null); if (!M) return; KM_TD.dang = true; KM_TD.t = Date.now(); const truoc = JSON.stringify(nv.kinhMach.manh);
     const pinBuild = CFG.kmTuDongBamBuild !== false ? M.buildPlan() : []; M.chon(() => () => {}, 700, pinBuild).then((C0) => { KM_TD.dang = false;
-      const c2 = ctxNow(); if (!c2 || !ranhViec(c2) || inTrip() || safe(() => K.banViec(c2), 'x')) return;   // đang bận: lần sau tính lại
-      if (JSON.stringify(c2.run.nhanVat.kinhMach.manh) !== truoc) return;
+      const c2 = ctxNow(); if (!CFG.kmTuDong || !c2 || !ranhViec(c2) || inTrip() || safe(() => K.banViec(c2), 'x')) return;   // đang bận / đã tắt: bỏ kết quả cũ
+      if (khCua(c2) !== kh || JSON.stringify(c2.run.nhanVat.kinhMach.manh) !== truoc) return;   // túi / mục tiêu / tùy chọn đổi trong lúc tính: bỏ kết quả cũ
       KM_TD.k = kh; if (!C0) return; if (!C0.tot) { safe(() => kmGhiLoai(M, C0, false)); return; }
       const R = C0.R; const dM = M.diem(M.moc);
-      if (!C0.bamBuild && !C0.boMa.length && !C0.hetNghich && R.d < dM + Math.max(1e-6, Math.abs(dM) * 0.01)) { safe(() => kmGhiLoai(M, C0, false)); return; }   // chỉ đổi khi tốt hơn rõ; chế độ bám build luôn giữ các món mục tiêu đang có
       const cuList = nv.kinhMach.manh.map((p) => ({ ...p })); const e = kmApDung(R.plan);
       if (typeof e === 'string') { act('tự xếp kinh mạch: ' + e); KM_TD.k = ''; return; }
       if (e && e.loi) { const lo = KM_LOI; safe(() => kmApDung(cuList)); KM_LOI = 'tự xếp hỏng ' + e.loi + ' mảnh' + (lo ? ' (' + lo + ')' : '') + ', đã trả lại như cũ'; act('tự xếp kinh mạch: ' + KM_LOI); return; }
