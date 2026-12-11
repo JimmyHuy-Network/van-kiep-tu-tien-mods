@@ -57,15 +57,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.1.7",
-      "ngay": "2026-12-10",
-      "ghiChu": "Thêm Check point: Đặt check point để lưu điểm quay lại, Về check point để nạp lại điểm mới nhất của kiếp.",
+      "version": "0.2.1",
+      "ngay": "2026-12-11",
+      "ghiChu": "Thêm nút chơi lại nhanh với seed hiện tại.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.1.7.zip",
-      "tag": "tu_luu_save-v0.1.7",
+      "release": "Tu-Luu-Save-0.2.1.zip",
+      "tag": "tu_luu_save-v0.2.1",
       "files": {
-        "main.js": "bea43d12211ea489aef021676f6a040c94cb83085249430b0aa59aa277bf1239",
-        "mod.yaml": "41e2bff30827a014202f871c0357f66f3d85713a7fa6e3838dd7d9ea64c900c5"
+        "main.js": "f1173ebc2f712cd8ca6cf04131e6f3914d3ac1840175904fb92972ea54a75f8d",
+        "mod.yaml": "191ad26f44b47c00b64dadf43ad29de82f69f4e8e010729bcb8afd8f76d313d1"
       }
     }
   }
