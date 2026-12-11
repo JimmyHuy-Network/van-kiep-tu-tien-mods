@@ -1650,7 +1650,7 @@ if (AUTO.choTay) quiet = true; else if (key !== 'trip' && !/^Dừng để mở b
 if (!quiet) { const tenCd = AUTO.mode === 'tong' ? 'Tự tông vụ' : AUTO.mode === 'cd' ? 'Tự cơ duyên' : 'Tự săn'; { const LN = notiList(); for (let i = LN.length - 1; i >= 0; i--) if (/^san\|\d+$/.test(LN[i].k) || (LN[i].k === 'san|dung' && LN[i].bo)) LN.splice(i, 1); const x0 = LN.find((y) => y.k === 'san|dung'); const nd = x0 ? (x0.nd || 1) + 1 : 1; notify('san', 'san|dung', tenCd + ' đã dừng' + (nd > 1 ? ' (×' + nd + ')' : ''), 'Lần gần nhất: ' + AUTO.why + ' · năm ' + Math.floor(safe(() => runNow().nam, 0) || 0), { open: ['td', 'san'], st: String(Date.now()) }); const x1 = notiList().find((y) => y.k === 'san|dung'); if (x1) { x1.nd = nd; notiSave(); } }    toast(tenCd + ' dừng: ' + AUTO.why); } safe(autoSync);
 }
 function autoStart(tiep, mode) {
-const r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false;
+const r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false; AUTO.choTay = false;
 if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : CFG.sanDang === 3 ? 'cd' : 'san';
 if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && !tiep) tongReset(r);
 if (AUTO.mode === 'cd' && !tiep) cdReset();

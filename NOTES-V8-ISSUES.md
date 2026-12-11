@@ -30,6 +30,7 @@ Không phát hiện thêm lỗi đủ căn cứ để khẳng định chỉ từ
 - **Kinh Mạch / build mục tiêu / build mẫu / khóa / bán-nộp / ném đồ:** dùng chung danh sách giữ món, các luồng đã được nối qua `buildIdsGiu`, `huyGiu` và `khoaBuild`; chưa thấy đường nào cho phép nút bán/nộp của mod cố ý bỏ qua khóa game.
 - **Tự mua đan và build mục tiêu:** ngân sách mua đan trừ khoản build mục tiêu của tiệm hiện tại khi có dữ liệu combo tương ứng; đây là tương tác chủ ý. Cần gameplay xác nhận nếu cùng lúc mua ở tiệm có nhiều trang hàng hoặc giá thay đổi.
 - **Tự động đổi chế độ trong cùng V8:** Tông Vụ và Cơ Duyên dùng chung `AUTO`; khi chuyển chế độ, lượt cũ được dừng trước khi khởi động lượt mới. Nhật ký/bộ đếm được tách theo chế độ.
+- **Chạy chế độ mới sau trạng thái “Chờ bạn”:** đường khởi động chung trước đây không xóa cờ `AUTO.choTay` nếu bắt đầu từ một tab chế độ khác, khiến trạng thái chờ cũ đi theo lượt mới. Hàm `autoStart` giờ xóa cờ này khi bắt đầu; đường tiếp tục sau sự kiện vẫn hoạt động vì cũng gọi `autoStart` sau khi người chơi xử lý xong.
 
 Các sửa tương tác được gộp vào bản 8.1.13 của PR #48. Rà soát tĩnh không thể xác nhận hai cửa sổ/tab game cùng mở, trạng thái shop đổi giữa các tick, hay game thay API; các ca này vẫn cần kiểm tra thực tế.
 

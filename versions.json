@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.1.13",
       "ngay": "2026-12-11",
-      "ghiChu": "Rà soát tương tác V8; chặn auto giành luồng và giữ sổ khóa khi reset.",
+      "ghiChu": "Rà soát tương tác V8; ngăn auto giành luồng và khóa mồ côi khi reset.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.1.13.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.1.13",
       "files": {
-        "main.js": "b16dc5854f5571b8f137841be58a7055c6015d523a4680672c0842f883ba6dab",
+        "main.js": "b29447652711a3de01060dd52cbbf862033635d53cb17379a1e55a980a40a2b8",
         "mod.yaml": "1ea1a77d2e7aaddcfe2a8c6ed1197bf2bf05a258069e5945f1a94d57df493412"
       }
     },

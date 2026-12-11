@@ -81,7 +81,7 @@ VA = [
     ('tông vụ: tên chế độ trong thẻ dừng', "notify('san', 'san|dung', 'Tự săn đã dừng' + (nd > 1", "notify('san', 'san|dung', tenCd + ' đã dừng' + (nd > 1", 1),
     ('tông vụ: tên chế độ trong toast dừng', "toast('Tự săn dừng: ' + AUTO.why); } safe(autoSync);", "toast(tenCd + ' dừng: ' + AUTO.why); } safe(autoSync);", 1),
     ('tông vụ: autoStart nhận chế độ', "function autoStart(tiep) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false;\nif (!CFG.sanDang) { CFG.sanDang = 1; saveCfg(); }",
-     "function autoStart(tiep, mode) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false;\n"
+     "function autoStart(tiep, mode) {\nconst r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false; AUTO.choTay = false;\n"
      "if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : CFG.sanDang === 3 ? 'cd' : 'san';\n"
      "if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && !tiep) tongReset(r);\n"
      "if (AUTO.mode === 'cd' && !tiep) cdReset();\n"
