@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.1.7';
+    const BAN = '0.2.1';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -205,6 +205,103 @@
       setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 30000);
     }
 
+    // ---------- mã kiếp: seed thuần hoặc seed + cấu hình + meta ----------
+    const MA_KIEP_DAU = 'VKT-KIEP1';
+    const MA_KIEP_MAX = 2 * 1024 * 1024;
+    const maKiepHash = (s) => {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, '0');
+    };
+    const maKiepB64 = (bytes) => {
+      let s = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    };
+    const maKiepUnB64 = (s) => {
+      const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4));
+      return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    };
+    const cloneJson = (v) => JSON.parse(JSON.stringify(v));
+    function layMaKiep(mode) {
+      const r = S()?.run;
+      if (!r || r.seed === undefined || r.seed === null || (typeof r.seed !== 'string' && (typeof r.seed !== 'number' || !Number.isFinite(r.seed)))) {
+        throw new Error('Không lấy được seed của kiếp hiện tại');
+      }
+      const payload = { v: 1, mode, seed: r.seed };
+      if (mode === 'day_du') {
+        const meta = S()?.meta;
+        if (!meta || typeof meta !== 'object' || Array.isArray(meta)) throw new Error('Không lấy được meta hiện tại');
+        payload.opts = { difficulty: r.difficulty || 'normal', gioiTinh: r.nhanVat?.gioiTinh || 'nam' };
+        payload.meta = cloneJson(meta);
+      }
+      const json = JSON.stringify(payload);
+      const b64 = maKiepB64(new TextEncoder().encode(json));
+      const code = `${MA_KIEP_DAU}.${b64}.${maKiepHash(b64)}`;
+      if (code.length > MA_KIEP_MAX) throw new Error('Mã quá dài để xử lý (giới hạn 2 MB)');
+      return code;
+    }
+    function giaiMaKiep(text) {
+      const code = String(text || '').trim();
+      if (!code || code.length > MA_KIEP_MAX) throw new Error('Mã trống hoặc dài quá giới hạn 2 MB');
+      const p = code.split('.');
+      if (p.length !== 3 || p[0] !== MA_KIEP_DAU || !/^[A-Za-z0-9_-]+$/.test(p[1]) || !/^[0-9a-f]{8}$/i.test(p[2])) throw new Error('Sai định dạng mã kiếp hoặc phiên bản không hỗ trợ');
+      if (maKiepHash(p[1]) !== p[2].toLowerCase()) throw new Error('Mã bị lỗi hoặc thiếu ký tự');
+      let x;
+      try { x = JSON.parse(new TextDecoder().decode(maKiepUnB64(p[1]))); } catch { throw new Error('Không đọc được dữ liệu trong mã'); }
+      if (!x || x.v !== 1 || !['seed', 'day_du'].includes(x.mode) || (typeof x.seed !== 'string' && (typeof x.seed !== 'number' || !Number.isFinite(x.seed))) || (typeof x.seed === 'string' && (!x.seed || x.seed.length > 128))) throw new Error('Dữ liệu mã kiếp không hợp lệ');
+      if (x.mode === 'day_du' && (!x.meta || typeof x.meta !== 'object' || Array.isArray(x.meta) || !x.opts || typeof x.opts.difficulty !== 'string' || typeof x.opts.gioiTinh !== 'string')) throw new Error('Mã đầy đủ thiếu meta hoặc cấu hình khởi đầu');
+      return x;
+    }
+    async function chepVanBan(text, el) {
+      try { await navigator.clipboard.writeText(text); return true; } catch { /* thử chép bằng textarea */ }
+      try {
+        el.focus(); el.select();
+        return document.execCommand('copy');
+      } catch { return false; }
+    }
+    async function napMaKiep(text) {
+      const x = giaiMaKiep(text);
+      const g = G();
+      if (typeof g.newRun !== 'function') throw new Error('Bản game này không có API bắt đầu kiếp mới');
+      if (typeof g.exportSave !== 'function' || typeof g.importSave !== 'function') throw new Error('Bản game này thiếu API sao lưu để có thể hoàn tác an toàn');
+      const backup = g.exportSave();
+      if (typeof backup !== 'string' || !backup.startsWith('VKTT')) throw new Error('Không tạo được bản dự phòng; chưa thay đổi tiến trình');
+      const runCu = S()?.run;
+      if (runCu && g.oneLifeActive) throw new Error('Kiếp Tuyệt Mệnh không hỗ trợ nạp/hoàn tác tiến trình');
+      const opts = x.mode === 'day_du'
+        ? { ...x.opts, seed: x.seed }
+        : { difficulty: runCu?.difficulty || 'normal', gioiTinh: runCu?.nhanVat?.gioiTinh || 'nam', seed: x.seed };
+      const metaCu = S()?.meta;
+      let daDoiMeta = false;
+      const hoanTac = () => {
+        const loi = g.importSave(backup);
+        if (loi) throw new Error('Tạo kiếp không đúng mã và không khôi phục được bản dự phòng: ' + loi);
+      };
+      try {
+        if (x.mode === 'day_du') {
+          const state = S();
+          state.meta = cloneJson(x.meta);
+          daDoiMeta = state.meta && JSON.stringify(state.meta) === JSON.stringify(x.meta);
+          if (!daDoiMeta) throw new Error('Game không cho thay meta; chưa tạo kiếp mới');
+        }
+        g.newRun(opts);
+        const rMoi = S()?.run;
+        if (!rMoi || rMoi.seed !== x.seed) throw new Error('Game không tạo được đúng seed đã nhập');
+        if (rMoi.difficulty !== opts.difficulty || rMoi.nhanVat?.gioiTinh !== opts.gioiTinh) throw new Error('Cấu hình khởi đầu không khớp mã');
+      } catch (e) {
+        try { hoanTac(); } catch (rollbackError) { throw rollbackError; }
+        if (daDoiMeta && metaCu === undefined) { try { delete S().meta; } catch { /* bản dự phòng đã được nạp */ } }
+        throw e;
+      }
+      if (hen) { clearTimeout(hen); hen = 0; }
+      choLuu = false;
+      MOC[x.seed] = 0; ghiJ(KMOC, MOC);
+      toast(`Tự Lưu Save: đã bắt đầu kiếp mới với seed ${x.seed}`);
+      veLai();
+      return x;
+    }
+
     // ---------- theo dõi năm ----------
     let choLuu = false;
     let hen = 0;
@@ -298,6 +395,8 @@
         el.append(hop);
         let song = true;
         let luot = 0; // lần vẽ mới nhất; lần cũ đang đợi IndexedDB thì dừng, không vẽ chồng
+        let maKiepPhamVi = 'seed';
+        let maKiepNhap = '';
         const hang = (...kids) => { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0'; d.append(...kids); return d; };
         const chu = (s, css) => { const d = document.createElement('div'); d.textContent = s; if (css) d.style.cssText = css; return d; };
 
@@ -311,6 +410,58 @@
             const mau = trangThai.ok === true ? '#2f855a' : trangThai.ok === false ? '#c53030' : 'inherit';
             hop.append(chu(`${gio(trangThai.luc)} · ${trangThai.chu}`, `color:${mau};font-size:.9em;font-weight:600`));
           };
+          hop.append(kit.section({ title: 'Mã kiếp' }));
+          hop.append(chu('Lấy mã để bắt đầu lại từ đầu bằng seed đã chọn. Mã đầy đủ có thể dài vì chứa snapshot meta.', 'opacity:.75;font-size:.9em'));
+          const loaiMa = document.createElement('select');
+          loaiMa.style.cssText = 'max-width:100%;padding:6px;border:1px solid rgba(127,127,127,.45);border-radius:4px;background:inherit;color:inherit';
+          loaiMa.innerHTML = '<option value="seed">Seed thuần · dùng meta hiện tại khi nạp</option><option value="day_du">Mã đầy đủ · seed + cấu hình + snapshot meta</option>';
+          loaiMa.value = maKiepPhamVi;
+          loaiMa.onchange = () => { maKiepPhamVi = loaiMa.value === 'day_du' ? 'day_du' : 'seed'; };
+          hop.append(hang(loaiMa));
+          const oMa = document.createElement('textarea');
+          oMa.value = maKiepNhap;
+          oMa.rows = 4;
+          oMa.placeholder = 'Mã sẽ hiện ở đây; dán mã vào ô này để nạp';
+          oMa.setAttribute('aria-label', 'Mã kiếp');
+          oMa.style.cssText = 'box-sizing:border-box;width:100%;max-width:100%;resize:vertical;padding:7px;border:1px solid rgba(127,127,127,.45);border-radius:4px;background:inherit;color:inherit;font:12px monospace';
+          oMa.oninput = () => { maKiepNhap = oMa.value; };
+          hop.append(oMa);
+          hop.append(hang(
+            kit.button({ text: '🔁 Chơi lại seed này', kind: 'chinh', onClick: async () => {
+              try {
+                const code = layMaKiep('seed');
+                maKiepNhap = code; oMa.value = code;
+                const ok = await tt.ui.confirm({
+                  title: 'Chơi lại kiếp bằng seed hiện tại?',
+                  text: 'Kiếp hiện tại sẽ bị thay bằng một kiếp mới từ đầu với cùng seed, dùng meta và cấu hình khởi đầu hiện tại. Mod sẽ tạo bản dự phòng trước khi bắt đầu.',
+                  ok: 'Chơi lại',
+                });
+                if (ok) await napMaKiep(code);
+              } catch (e) { toast('Tự Lưu Save: ' + (e?.message || e)); }
+            } }),
+            kit.button({ text: 'Lấy mã & chép', kind: 'chinh', onClick: async () => {
+              try {
+                const code = layMaKiep(maKiepPhamVi);
+                maKiepNhap = code; oMa.value = code;
+                toast(await chepVanBan(code, oMa) ? 'Đã chép mã kiếp' : 'Mã đã hiện trong ô; hãy chép thủ công');
+              } catch (e) { toast('Tự Lưu Save: ' + (e?.message || e)); }
+            } }),
+            kit.button({ text: 'Nạp mã · kiếp mới', onClick: async () => {
+              try {
+                const code = oMa.value || maKiepNhap;
+                const x = giaiMaKiep(code);
+                const ok = await tt.ui.confirm({
+                  title: 'Bắt đầu kiếp mới theo mã?',
+                  text: x.mode === 'day_du'
+                    ? 'Kiếp hiện tại sẽ bị thay. Mã đầy đủ sẽ thay meta xuyên kiếp hiện tại bằng snapshot đã đóng gói; bản dự phòng sẽ được dùng để hoàn tác nếu game không tạo đúng kiếp.'
+                    : 'Kiếp hiện tại sẽ bị thay. Mã seed thuần dùng meta và cấu hình khởi đầu hiện tại; bản dự phòng sẽ được dùng để hoàn tác nếu game không tạo đúng kiếp.',
+                  ok: 'Bắt đầu kiếp mới',
+                });
+                if (!ok) return;
+                await napMaKiep(code);
+              } catch (e) { toast('Tự Lưu Save: ' + (e?.message || e)); }
+            } }),
+          ));
           hop.append(kit.section({ title: 'Check point' }));
           hop.append(hang(
             kit.button({ text: '📍 Đặt check point', kind: 'chinh', tip: 'Lưu trạng thái hiện tại làm điểm quay lại', onClick: () => { luu('cp').catch((e) => mod.log('Đặt check point lỗi', e)); } }),
@@ -564,5 +715,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.1.7", "Tự Lưu Save");
+})("tu_luu_save", "0.2.1", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
