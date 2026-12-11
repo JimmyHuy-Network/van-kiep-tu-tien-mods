@@ -5298,8 +5298,8 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
                 if (sim._ds.length || het()) break; sim._ds = dot30(); if (!sim._ds.length) break; }
               if (sim._ds.length || (het() && performance.now() <= han && dot30().length)) break; sim._st = 2; sim._k = sim.kinhMach.manh.length - 1; }
             if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemB(tinh(sim)); let tot = null;
-                for (const id of [bo.item, ...[...conLai].slice(0, 14)]) { const top = tryPiece(id); if (top && (!tot || top.s > tot.s)) tot = { ...top, id }; }
-                if (tot && tot.s > best + 1e-6 && tot.id !== bo.item) { sim.kinhMach.manh.push(tot.p); best = tot.s; conLai.delete(tot.id); conLai.add(bo.item); sim._doi = true; }
+                const ids = [bo.item, ...[...conLai].filter((id) => pinIds.has(id)), ...[...conLai].filter((id) => !pinIds.has(id)).slice(0, 14)]; for (const id of new Set(ids)) { const top = tryPiece(id); if (top && pinIds.has(id)) { tot = { ...top, id }; break; } if (top && (!tot || top.s > tot.s)) tot = { ...top, id }; }
+                if (tot && (pinIds.has(tot.id) || tot.s > best + 1e-6) && tot.id !== bo.item) { sim.kinhMach.manh.push(tot.p); if (pinIds.has(tot.id)) sim._giuBuild.add(tot.id); best = tot.s; conLai.delete(tot.id); conLai.add(bo.item); sim._doi = true; }
                 else if (goc > best + 1e-6) { best = goc; conLai.add(bo.item); sim._doi = true; }
                 else sim.kinhMach.manh.splice(k, 0, bo); }
               if (sim._k >= 0 && performance.now() <= han) break; }
@@ -5308,9 +5308,9 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
                Cách cũ chỉ đổi từng món một nên kẹt khi phải bỏ 2 món nhỏ mới đặt được 1 món lớn. */
             if (sim._st === 3) { const L = sim.kinhMach.manh; let nhan = false, conTH = true;
               while (true) { if (het()) break; const nx = sim._g.next(); if (nx.done) { conTH = false; break; } const boS = nx.value.map((i) => sim._tt[i]);
-                const ra = boS.map((k) => L[k].item); sim.kinhMach.manh = L.filter((_, k) => !boS.includes(k)).map((q) => ({ ...q })); let cur = diemB(tinh(sim)); const pool = new Set([...ra, ...[...conLai].slice(0, 14)]);
-                for (let lan = 0; lan < boS.length + 2 && pool.size; lan++) { let tt = null; for (const id of pool) { const top = tryPiece(id); if (top && (!tt || top.s > tt.s)) tt = { ...top, id }; } if (!tt || tt.s <= cur + 1e-6) break; sim.kinhMach.manh.push(tt.p); cur = tt.s; pool.delete(tt.id); }
-                if (cur > best + 1e-6) { best = cur; for (const id of ra) conLai.add(id); for (const q of sim.kinhMach.manh) conLai.delete(q.item); sim._doi = true; nhan = true; break; }
+                const ra = boS.map((k) => L[k].item); sim.kinhMach.manh = L.filter((_, k) => !boS.includes(k)).map((q) => ({ ...q })); let cur = diemB(tinh(sim)); const pool = new Set([...ra, ...[...conLai].filter((id) => pinIds.has(id)), ...[...conLai].filter((id) => !pinIds.has(id)).slice(0, 14)]);
+                for (let lan = 0; lan < boS.length + 2 && pool.size; lan++) { let tt = null; for (const id of pool) { const top = tryPiece(id); if (top && pinIds.has(id)) { tt = { ...top, id }; break; } if (top && (!tt || top.s > tt.s)) tt = { ...top, id }; } if (!tt || (!pinIds.has(tt.id) && tt.s <= cur + 1e-6)) break; sim.kinhMach.manh.push(tt.p); cur = tt.s; pool.delete(tt.id); }
+                const themBuild = sim.kinhMach.manh.some((q) => pinIds.has(q.item) && !sim._giuBuild.has(q.item)); if (cur > best + 1e-6 || themBuild) { best = cur; for (const q of sim.kinhMach.manh) if (pinIds.has(q.item)) sim._giuBuild.add(q.item); for (const id of ra) conLai.add(id); for (const q of sim.kinhMach.manh) conLai.delete(q.item); sim._doi = true; nhan = true; break; }
                 sim.kinhMach.manh = L; }
               if (!nhan && conTH && performance.now() <= han) break; }
             sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } }

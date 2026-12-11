@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.1.2",
       "ngay": "2026-12-11",
-      "ghiChu": "Sửa tự xếp: ưu tiên gắn món build mục tiêu đã có trong túi khi đặt nối được.",
+      "ghiChu": "Sửa tự xếp để giữ món build mục tiêu đã có trong túi qua các bước thêm và thay thế mảnh.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.1.2.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.1.2",
       "files": {
-        "main.js": "f3f33eb2e8a0e31340b39ba78ae8ca44df7ebce8d88e6aaa0b7cb6f3adce8d5b",
+        "main.js": "9b3364506224f3ab497e3a146b2a8867c0cf217b4846cc5c65e3da8f20d90c19",
         "mod.yaml": "96d6502abf0ac3a72a51a143cea1756ab4a8011c627340d5343024776a41dddc"
       }
     },
