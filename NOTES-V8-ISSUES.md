@@ -1,7 +1,7 @@
 # V8 — Nhật ký issue và kiểm tra
 
 Cập nhật: 2026-12-11  
-Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, nhánh sửa PR #46, bản nguồn/phát hành 8.1.11.
+Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, sau khi PR #47 đã merge; rà soát tiếp trên `main`, chuẩn bị bản 8.1.12.
 
 File này ghi lại các lỗi người dùng đã báo trong phiên làm việc và các phát hiện khi rà toàn bộ tùy chọn Kinh Mạch. Trạng thái “đã sửa” nghĩa là đã sửa mã và qua kiểm tra tĩnh; chưa đồng nghĩa đã xác nhận trong game.
 
@@ -9,13 +9,21 @@ File này ghi lại các lỗi người dùng đã báo trong phiên làm việc
 
 | # | Báo cáo | Trạng thái | Ghi chú |
 |---|---|---|---|
-| 1 | Bản 8.1.0 gặp lỗi biến khi chạy. | Đã cập nhật trong PR #46; cần xác nhận runtime | PR nâng bản lên 8.1.1 và dựng lại artifact. Thay đổi gốc ở commit `595e540` gồm chuẩn hóa cách ghi file sinh và cập nhật dữ liệu/build. Chưa có log lỗi hoặc bước tái hiện đủ để khẳng định chính xác dòng gây lỗi ban đầu. |
+| 1 | Bản 8.1.0 gặp lỗi biến khi chạy. | PR #47 đã merge; cần xác nhận runtime | Các sửa tiếp theo và artifact 8.1.11 đã vào `main`. Chưa có log lỗi hoặc bước tái hiện đủ để khẳng định chính xác dòng gây lỗi ban đầu. |
 | 2 | Đã bật bám build nhưng bấm vào build vẫn còn món nằm trong túi. | Đã sửa một phần logic; ca trong ảnh chưa xác minh | Tách rõ build mẫu, build mục tiêu và tự xếp. Tự xếp tự động có thể ghim các món thuộc build mục tiêu mà người chơi đang có; món chưa sở hữu, không đặt hợp lệ theo hình ô, không thông hoặc bị giới hạn bởi luật game có thể vẫn ở túi. Chưa có save/inventory và log của đúng ca ảnh để xác định món cụ thể vì sao chưa gắn. |
-| 3 | Sau khi bật auto trigger xếp, bố cục Kinh Mạch trông sai/không như mong muốn (ảnh 10:22). | Chưa xác minh runtime; kiểm tra mã đã thực hiện | Bộ giải dùng vị trí hợp lệ của game, chấm toàn bộ cách xếp theo mục tiêu và có thể tháo/thay nhiều mảnh. Bản PR sửa việc giữ món build trong các lượt thay thế, nhưng chưa tái hiện được ảnh bằng save để xác nhận kết quả trong game. |
-| 4 | Tắt các tùy chọn bám nhưng auto vẫn không chọn món người chơi cho là mạnh nhất. | Đã sửa fallback và ngưỡng; còn giới hạn tìm kiếm | Khi tắt ghim mục tiêu, đường tự xếp không còn tự chuyển về build mục tiêu như fallback. Khi tắt cả bám mẫu, solver chấm theo mục tiêu đã chọn và sức thật của tổ hợp đồ hợp lệ. “Mạnh nhất” là điểm của cả bố cục, không phải phẩm cấp cao nhất của từng món riêng lẻ. Solver có giới hạn thời gian/ứng viên nên vẫn có thể bỏ lỡ phương án tốt hơn. |
-| 5 | Màn hình hiện `Chuẩn bị · undefined (chưa gắn được tới khi lên cảnh giới)`. | Chưa xử lý / cần tái hiện | Chuỗi `undefined` xuất hiện trong ảnh đầu. Chưa tìm được ngữ cảnh dữ liệu chính xác để sửa an toàn; cần xác định trường chuẩn bị bị thiếu và các điều kiện cảnh giới liên quan. |
+| 3 | Sau khi bật auto trigger xếp, bố cục Kinh Mạch trông sai/không như mong muốn (ảnh 10:22). | Chưa xác minh runtime; kiểm tra mã đã thực hiện | Bộ giải dùng vị trí hợp lệ của game, chấm toàn bộ cách xếp theo mục tiêu và có thể tháo/thay nhiều mảnh. PR #47 sửa việc giữ món build trong các lượt thay thế, nhưng chưa tái hiện được ảnh bằng save để xác nhận kết quả trong game. |
+| 4 | Tắt các tùy chọn bám nhưng auto vẫn không chọn món người chơi cho là mạnh nhất. | Đã sửa fallback và ngưỡng; còn giới hạn tìm kiếm | Khi tắt ghim mục tiêu, đường tự xếp không còn tự chuyển về build mục tiêu như fallback. Khi tắt cả bám mẫu, solver chấm theo mục tiêu đã chọn và sức thật của tổ hợp đồ hợp lệ. “Mạnh nhất” là điểm của cả bố cục, không phải phẩm cấp cao nhất của từng món riêng lẻ. Solver có giới hạn thời gian/ứng viên nên vẫn có thể bỏ lỡ phương án tốt hơn. Các sửa này đã vào PR #47. |
+| 5 | Màn hình hiện `Chuẩn bị · undefined (chưa gắn được tới khi lên cảnh giới)`. | Đã sửa trong 8.1.12; cần xác nhận runtime | Build mẫu đã lặp cảnh giới hiện tại và cảnh giới kế tiếp vô điều kiện. Ở cảnh giới cuối, chỉ số cấp kế tiếp không có trong `MAU_GD` (1–5), nên tiêu đề thành `undefined`. Cả bước lập dữ liệu lẫn bước vẽ giờ chỉ xét cấp có tên hợp lệ. |
 
-## Sửa tương tác tùy chọn trong PR #46
+## Rà soát toàn bộ tính năng V8
+
+Đã rà các phần thêm và điểm móc vào lõi: Tự săn / Tự Tông Vụ / Tự Cơ Duyên, mua và gợi ý đan, Kinh Mạch và build mẫu, Túi đồ / bán-nộp / mô phỏng ném đồ, Luân Hồi / chọn nhanh, đặt lại cấu hình, thống kê và bảo vệ khi nạp save. Kiểm tra mã cho thấy các thao tác mua/bán/nộp có công tắc hoặc xác nhận ở UI; `__HTT_NEM` và `__HTT_DAN` là hàm dò chỉ đọc. Chưa chạy gameplay nên đây không phải xác nhận tất cả hành vi runtime.
+
+Phát hiện có thể tái hiện bằng mã trong vòng rà soát này: cảnh giới cuối tạo nhãn cấp kế tiếp không tồn tại (`Chuẩn bị · undefined`). Đã chặn cấp ngoài bảng ở khâu tính và hiển thị build mẫu. Ngoài ra, `README.md` và `PHAT-HANH.md` ghi sai phiên bản hiện hành là 8.1.0; đã cập nhật thành 8.1.12.
+
+Không phát hiện thêm lỗi đủ căn cứ để khẳng định chỉ từ rà soát tĩnh. Các tính năng phụ thuộc API và dữ liệu game vẫn cần kiểm tra trong game/save thực tế; xem các mục chờ xác nhận bên dưới.
+
+## Sửa tương tác tùy chọn trong PR #47
 
 - **Ghim build mục tiêu** (`kmTuDongBamBuild`) chỉ áp dụng cho tự xếp tự động (`kmTuDong`). Tắt ghim thì không khóa món theo build mục tiêu; solver xét các tổ hợp đồ hiện có theo mục tiêu Kinh Mạch đã chọn.
 - **Bám sát build mẫu** (`kmBamMau`) là ưu tiên điểm mềm. Nó chỉ có hiệu lực khi **Dùng build mẫu theo phái** (`kmMau`) đang bật. Tắt ghim build mục tiêu không tự tắt ưu tiên mẫu.
@@ -38,6 +46,7 @@ File này ghi lại các lỗi người dùng đã báo trong phiên làm việc
 - `git diff --check` — đạt.
 - Kiểm tra tĩnh các tương tác bật/tắt ghim build, bám mẫu, tự lập build, tự xếp, ngưỡng cải thiện và ngưỡng nghịch — đạt.
 - Chưa chạy trong game; các issue yêu cầu xác nhận runtime ở trên vẫn mở.
+- Đã dựng lại V8 từ 78 vá và 14 module bổ sung; artifact tái lập được.
 
 ## Tham chiếu mã
 

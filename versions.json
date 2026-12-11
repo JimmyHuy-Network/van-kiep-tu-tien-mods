@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.1.11",
+      "version": "8.1.12",
       "ngay": "2026-12-11",
-      "ghiChu": "Rà soát tương tác tùy chọn bám; bỏ ngưỡng cải thiện ẩn và khớp ngưỡng xử lý nghịch với mô tả.",
+      "ghiChu": "Rà soát V8; sửa nhãn build mẫu ở cảnh giới cuối.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.1.11.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.1.11",
+      "release": "Ho-Tro-Tan-Thu-V8-8.1.12.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.1.12",
       "files": {
-        "main.js": "c567839fe45c886057b7d0bea186c49e72773c0fc1d1e860de769144b1193e99",
-        "mod.yaml": "aa5fa9c9b0cee83f276245e70f06b5234c8b62fcc2710dbb7009fa486de2a582"
+        "main.js": "7e17873fba3e182b550b1bb24cc8172f38cfac1e1a0b12cc44726b926eeb1244",
+        "mod.yaml": "afe393519390762068bfa4a336900bcdc6c457c7bd88ee73eab84d70afe87790"
       }
     },
     "ma_tu_chi_nam": {
