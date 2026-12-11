@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.1.2 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.1.3 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.1.2'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.1.3'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -5438,7 +5438,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (e && e.loi) { const lo = KM_LOI; safe(() => kmApDung(cuList)); KM_LOI = 'tự xếp hỏng ' + e.loi + ' mảnh' + (lo ? ' (' + lo + ')' : '') + ', đã trả lại như cũ'; act('tự xếp kinh mạch: ' + KM_LOI); return; }
       CFG.kmCu = cuList; saveCfg(); KM_GIU.k = ''; safe(() => kmGhiLoai(M, C0, true));
       const A0 = M.cs(M.moc || {}), B0 = M.cs(R.sau || {}); const ds = Object.keys(B0).map((k) => [k, (B0[k] || 0) - (A0[k] || 0)]).filter(([, d]) => d >= 0.05).sort((x, y) => y[1] / (Math.abs(A0[y[0]]) + 1) - x[1] / (Math.abs(A0[x[0]]) + 1)).slice(0, 2).map(([k, d]) => k.toLowerCase() + ' +' + num(d, 1) + (M.DV[k] || ''));
-      const tin = 'Tự xếp kinh mạch' + (ds.length ? ': ' + ds.join(', ') : '') + (C0.boMa.length ? ' · tháo đồ ma đạo ' + C0.boMa.map((id) => itemName(c2, id)).join(', ') : '') + (C0.hetNghich ? ' · hết nghịch' : '');
+      const tin = 'Tự xếp kinh mạch' + (C0.bamBuild ? ' theo build mục tiêu' : '') + (M.bamMau ? ' · có ưu tiên build mẫu' : '') + (ds.length ? ': ' + ds.join(', ') : '') + (C0.boMa.length ? ' · tháo đồ ma đạo ' + C0.boMa.map((id) => itemName(c2, id)).join(', ') : '') + (C0.hetNghich ? ' · hết nghịch' : '');
       act(tin); toast('🧘 ' + tin); safe(() => feed('🧘 ' + tin + ' (Hoàn tác ở mục Kinh mạch)')); DATA_VER++;
     }).catch((er) => { KM_TD.dang = false; note(er); });
   }
@@ -6654,5 +6654,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.1.2", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.1.3", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
