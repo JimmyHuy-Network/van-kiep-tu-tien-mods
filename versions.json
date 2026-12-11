@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.1.0",
-      "ngay": "2026-12-10",
-      "ghiChu": "8.1.0: Bổ sung dị bảo làm lựa chọn combo build theo trường phái và hướng tu.",
+      "version": "8.1.1",
+      "ngay": "2026-12-11",
+      "ghiChu": "Sửa lỗi cú pháp dữ liệu build mẫu, không tải được mod 8.1.0",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.1.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.1.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.1.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.1.1",
       "files": {
-        "main.js": "9a434472d819bcbe9a9c39c987c154f399d51ab9499d28669d6673be94321c82",
-        "mod.yaml": "06444130c4d76b1eac83777d0ad7ee7cadce63c83af58667c05a42b896869abc"
+        "main.js": "99062954c8d67bdac62548ed65371a7c1e91908b4cc0ba4439db2eed0d6aef24",
+        "mod.yaml": "beaca68d6994421cd65050e42243b994e72e85c938973a507e693d6bcde55a65"
       }
     },
     "ma_tu_chi_nam": {
