@@ -34,6 +34,8 @@ Không phát hiện thêm lỗi đủ căn cứ để khẳng định chỉ từ
 
 Các sửa tương tác được gộp vào bản 8.1.13 của PR #48. Rà soát tĩnh không thể xác nhận hai cửa sổ/tab game cùng mở, trạng thái shop đổi giữa các tick, hay game thay API; các ca này vẫn cần kiểm tra thực tế.
 
+Giới hạn phát hiện auto ngoài: mod dò theo tên/ID từ `window.tuTienMods`, không có API chung để biết chắc mod khác đang chạy automation ngay lúc đó. Một mod đặt tên/ID khác quy ước có thể không hiện cảnh báo; nếu chạy song song, cần tắt automation của mod kia bằng tay.
+
 ## Sửa tương tác tùy chọn trong PR #47
 
 - **Ghim build mục tiêu** (`kmTuDongBamBuild`) chỉ áp dụng cho tự xếp tự động (`kmTuDong`). Tắt ghim thì không khóa món theo build mục tiêu; solver xét các tổ hợp đồ hiện có theo mục tiêu Kinh Mạch đã chọn.
