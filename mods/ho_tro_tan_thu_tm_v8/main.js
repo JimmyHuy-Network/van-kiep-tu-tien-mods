@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.1.12 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.1.13 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.1.12'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.1.13'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4256,6 +4256,11 @@ function tmBoViec(r, g) { const B = tmBoDs(); const ds = r.viecNhan || []; let d
   else { delete B[v.id]; saveCfg(); alog('↷ Đã bỏ việc "' + tmClean(v.ten) + '" bằng nút Bỏ việc của game.'); }
   return 500; }
 function tongReset(r) { AUTO.tm = { n: 0, tt: 0, moBang: 0, dong: 0, vaoNode: {}, ch0: Number(r && r.nhanVat && r.nhanVat.congHien) || 0, baoGap: false, vuaMo: false }; }
+/* Tông vụ / Cơ Duyên dùng cùng bộ máy với Tự Săn; chặn xung đột với auto ở mod khác bằng cùng xác nhận của Tự Săn. */
+async function huyAutoStart(mode, again) { const k = modTuDongKhac(); if (k.length && !CFG.dungMeo) {
+  if (!(await hoiChac('Đang có mod ' + k.join(', ') + ' cũng tự động', 'Chạy cả hai sẽ giành nhau. Dùng tự động của Hỗ Trợ Tân Thủ V8 (hãy tắt tự động ở mod kia)?'))) return false;
+  CFG.dungMeo = true; saveCfg(); }
+  if (AUTO.on) autoStop('Đạo hữu chuyển chế độ tự động.', true); autoStart(false, mode); if (again) again(); return true; }
 const tmBoard = (v, r) => Array.isArray(v.thuongTruc) || /treo|bang|board|bounty/i.test(String((r.active && r.active.waiting && r.active.waiting.kind) || v.waiting || ''));
 
 function tongStep(r, nv, g) {
@@ -4448,7 +4453,7 @@ a.append(section('td_tm', '🏯 Tự Tông Vụ', (b) => {
   st.append(el('div', 'font-weight:700;' + F(14) + ';color:' + (dang ? MUC.xanh : 'var(--muc)'), dang ? '● Đang làm tông vụ' + (AUTO.tm ? ' · đã nhận ' + AUTO.tm.n + ' việc, ' + AUTO.tm.tt + ' việc thường trực' : '') : '○ Đang nghỉ'),
     el('div', S.sub, dang ? 'Mod tự về sơn môn, nhận việc vừa sức, đi làm, đánh theo luật Tự săn. Bấm Dừng bất cứ lúc nào.' : (AUTO.mode === 'tong' && AUTO.why ? 'Lần cuối: ' + AUTO.why : 'Bấm Chạy: mod tự nhận việc Điện nhiệm vụ, làm việc thường trực, ưu tiên việc tông giao.')));
   const big = dang || cho ? btn(cho ? '⏸ Chờ bạn · Dừng' : '⏹ DỪNG TÔNG VỤ', () => { autoStop('Đạo hữu bấm Dừng.', true); again(); }, 'nut-chinh')
-    : btn('▶ CHẠY TỰ TÔNG VỤ', () => { if (AUTO.on) autoStop('Đạo hữu bấm Dừng.', true); autoStart(false, 'tong'); again(); }, 'nut-chinh');
+    : btn('▶ CHẠY TỰ TÔNG VỤ', () => { void huyAutoStart('tong', again); }, 'nut-chinh');
   big.style.cssText += ';width:100%;min-height:48px;' + F(17); st.prepend(big);
   const du = tv.law && tv.law.duty; if (du) st.append(line('📋 Việc tông giao: ' + (du.name || DUTY_TEN[du.kind] || du.kind) + ' ' + (du.done ?? 0) + '/' + (du.need ?? '?') + (du.yearsLeft !== undefined ? ' · còn ' + yrs(du.yearsLeft) : ''), null, du.yearsLeft !== undefined && du.yearsLeft < 1 ? MUC.do : null));
   if (du && AUTO.tm && AUTO.tm.giaoLyDo) st.append(el('div', S.sub + ';color:#b8322a', AUTO.tm.giaoLyDo));
@@ -5951,7 +5956,7 @@ a.append(section('td_cdh', '🌟 Tự Cơ Duyên', (b) => {
   st.append(el('div', 'font-weight:700;' + F(14) + ';color:' + (dang ? MUC.xanh : 'var(--muc)'), dang ? '● Đang đi cơ duyên' + (CD.muc ? ': ' + CD.muc.e.ten : '') : '○ Đang nghỉ'),
     el('div', S.sub, dang ? 'Mod đi tới cơ duyên gần nhất còn kịp, làm theo luật Tự săn. Bấm Dừng bất cứ lúc nào.' : (AUTO.mode === 'cd' && AUTO.why ? 'Lần cuối: ' + AUTO.why : 'Bấm Chạy: mod lần lượt đi làm các cơ duyên đi kịp, gần trước.')));
   const big = dang || cho ? btn(cho ? '⏸ Chờ bạn · Dừng' : '⏹ DỪNG CƠ DUYÊN', () => { autoStop('Đạo hữu bấm Dừng.', true); again(); }, 'nut-chinh')
-    : btn('▶ CHẠY TỰ CƠ DUYÊN', () => { if (AUTO.on) autoStop('Đạo hữu bấm Dừng.', true); autoStart(false, 'cd'); again(); }, 'nut-chinh');
+    : btn('▶ CHẠY TỰ CƠ DUYÊN', () => { void huyAutoStart('cd', again); }, 'nut-chinh');
   big.style.cssText += ';width:100%;min-height:48px;' + F(17); st.prepend(big);
   { const sb = safe(() => huyStatBox(ctx, 'cd'), null); if (sb) st.append(sb); }
   if (AUTO.mode === 'cd') for (const e of (AUTO.log || []).slice(0, 3)) { const t = String(e.t || ''); st.append(el('div', S.sub + (/^(⏹|💀|⚠|✋)|Lỗi|lỗi/.test(t) ? ';color:#b8322a' : ''), t.slice(0, 90))); }
@@ -6099,11 +6104,13 @@ function huyRrNhanh(b, ctx, R0, again) {
 const CFG_GIU = ['watch', 'winPos', 'fabPos', 'tsPos', 'daChao', 'tabs', 'tabsVer', 'thuTu', 'hang', 'hangCl', 'quanTam', 'banLog'];
 function resetCfg() { const giu = {}; for (const k of CFG_GIU) if (CFG[k] !== undefined) giu[k] = CFG[k];
   if (CFG.san && CFG.san.boQua) giu.san = { boQua: CFG.san.boQua }; if (CFG.dan && CFG.dan.chi) giu.dan = { chi: CFG.dan.chi };
+  /* Trạng thái sở hữu khóa nằm trong cấu hình, còn khóa thật nằm trong save: giữ sổ để khi nạp lại mod có thể đối soát/mở đúng khóa do mod đặt. */
+  if (CFG.khoaMod) giu.khoaMod = CFG.khoaMod;
   globalThis.__HTT_RESET = true; try { localStorage.setItem(LS + 'cfg', JSON.stringify(giu)); } catch (_) { globalThis.__HTT_RESET = false; return false; }
   setTimeout(() => location.reload(), 300); return true; }
 function huyResetNut(b) {
   b.append(row(btn('♻ Đặt lại MỌI cài đặt mod', async () => {
-    if (!(await hoiChac('Đặt lại mọi cài đặt Hỗ Trợ Tân Thủ về mặc định?', 'Mọi công tắc, tùy chọn Tự săn / Tự Tông Vụ / Tự Cơ Duyên / Luân Hồi / Túi đồ / Giao diện về như mới cài. Tự động đang chạy sẽ dừng, trang tải lại.\nGIỮ nguyên: danh sách theo dõi, quan tâm, con "Không đánh", nhật ký bán, vị trí cửa sổ và nút, thứ tự mục. Save game không bị đụng.'))) return;
+    if (!(await hoiChac('Đặt lại mọi cài đặt Hỗ Trợ Tân Thủ về mặc định?', 'Mọi công tắc, tùy chọn Tự săn / Tự Tông Vụ / Tự Cơ Duyên / Luân Hồi / Túi đồ / Giao diện về như mới cài. Tự động đang chạy sẽ dừng, trang tải lại.\nGIỮ nguyên: danh sách theo dõi, quan tâm, con "Không đánh", nhật ký bán, vị trí cửa sổ và nút, thứ tự mục, sổ nhận diện món do mod tự khóa để tránh sót khóa trong save. Save game không bị đụng.'))) return;
     safe(() => autoStop('Đã tắt để đặt lại cài đặt.', true)); act('đặt lại mọi cài đặt');
     if (!resetCfg()) toast('Không ghi được bộ nhớ trình duyệt, chưa đặt lại.'); else toast('Đã đặt lại, đang tải lại trang…');
   }, 'nut-phu')), el('div', S.sub, 'Đưa mọi cài đặt của mod về mặc định, giữ các danh sách bạn đã tạo. Khác với Nhập mã: không cần mã.'));
@@ -6643,5 +6650,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.1.12", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.1.13", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/

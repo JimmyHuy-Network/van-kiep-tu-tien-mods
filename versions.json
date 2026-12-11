@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.1.12",
+      "version": "8.1.13",
       "ngay": "2026-12-11",
-      "ghiChu": "Rà soát V8; sửa nhãn build mẫu ở cảnh giới cuối.",
+      "ghiChu": "Rà soát tương tác V8; chặn auto giành luồng và giữ sổ khóa khi reset.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.1.12.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.1.12",
+      "release": "Ho-Tro-Tan-Thu-V8-8.1.13.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.1.13",
       "files": {
-        "main.js": "7e17873fba3e182b550b1bb24cc8172f38cfac1e1a0b12cc44726b926eeb1244",
-        "mod.yaml": "afe393519390762068bfa4a336900bcdc6c457c7bd88ee73eab84d70afe87790"
+        "main.js": "b16dc5854f5571b8f137841be58a7055c6015d523a4680672c0842f883ba6dab",
+        "mod.yaml": "1ea1a77d2e7aaddcfe2a8c6ed1197bf2bf05a258069e5945f1a94d57df493412"
       }
     },
     "ma_tu_chi_nam": {

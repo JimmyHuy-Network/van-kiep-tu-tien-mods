@@ -1,7 +1,7 @@
 # V8 — Nhật ký issue và kiểm tra
 
 Cập nhật: 2026-12-11  
-Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, sau khi PR #47 đã merge; rà soát tiếp trên `main`, chuẩn bị bản 8.1.12.
+Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, sau khi PR #47 đã merge; PR #48 đang mở, rà soát tương tác chéo, chuẩn bị bản 8.1.13.
 
 File này ghi lại các lỗi người dùng đã báo trong phiên làm việc và các phát hiện khi rà toàn bộ tùy chọn Kinh Mạch. Trạng thái “đã sửa” nghĩa là đã sửa mã và qua kiểm tra tĩnh; chưa đồng nghĩa đã xác nhận trong game.
 
@@ -19,9 +19,19 @@ File này ghi lại các lỗi người dùng đã báo trong phiên làm việc
 
 Đã rà các phần thêm và điểm móc vào lõi: Tự săn / Tự Tông Vụ / Tự Cơ Duyên, mua và gợi ý đan, Kinh Mạch và build mẫu, Túi đồ / bán-nộp / mô phỏng ném đồ, Luân Hồi / chọn nhanh, đặt lại cấu hình, thống kê và bảo vệ khi nạp save. Kiểm tra mã cho thấy các thao tác mua/bán/nộp có công tắc hoặc xác nhận ở UI; `__HTT_NEM` và `__HTT_DAN` là hàm dò chỉ đọc. Chưa chạy gameplay nên đây không phải xác nhận tất cả hành vi runtime.
 
-Phát hiện có thể tái hiện bằng mã trong vòng rà soát này: cảnh giới cuối tạo nhãn cấp kế tiếp không tồn tại (`Chuẩn bị · undefined`). Đã chặn cấp ngoài bảng ở khâu tính và hiển thị build mẫu. Ngoài ra, `README.md` và `PHAT-HANH.md` ghi sai phiên bản hiện hành là 8.1.0; đã cập nhật thành 8.1.12.
+Phát hiện có thể tái hiện bằng mã trong vòng rà soát này: cảnh giới cuối tạo nhãn cấp kế tiếp không tồn tại (`Chuẩn bị · undefined`). Đã chặn cấp ngoài bảng ở khâu tính và hiển thị build mẫu. Ngoài ra, `README.md` và `PHAT-HANH.md` ghi sai phiên bản hiện hành là 8.1.0; đã cập nhật thành 8.1.13.
 
 Không phát hiện thêm lỗi đủ căn cứ để khẳng định chỉ từ rà soát tĩnh. Các tính năng phụ thuộc API và dữ liệu game vẫn cần kiểm tra trong game/save thực tế; xem các mục chờ xác nhận bên dưới.
+
+## Rà soát tương tác giữa tính năng
+
+- **Tự Săn / Tự Tông Vụ / Tự Cơ Duyên với auto của mod khác:** ba chế độ dùng chung bộ máy hành động. Nút Tự Săn đã cảnh báo khi có mod tự động khác, nhưng nút Tông Vụ và Cơ Duyên trước đây gọi thẳng `autoStart`, có thể giành lượt game. Đã cho hai nút dùng chung bước kiểm tra/xác nhận như Tự Săn.
+- **Đặt lại cài đặt với tự khóa build:** khóa thật nằm trong save, còn danh sách nhận diện khóa do mod đặt (`CFG.khoaMod`) nằm trong cấu hình. Reset trước đây xóa danh sách nhận diện nhưng để khóa trong save, khiến mod mất dấu và không thể tự mở đúng khóa cũ. Reset giờ giữ riêng sổ này để `khoaBuild` đối soát sau khi tải lại; hộp xác nhận cũng nói rõ.
+- **Kinh Mạch / build mục tiêu / build mẫu / khóa / bán-nộp / ném đồ:** dùng chung danh sách giữ món, các luồng đã được nối qua `buildIdsGiu`, `huyGiu` và `khoaBuild`; chưa thấy đường nào cho phép nút bán/nộp của mod cố ý bỏ qua khóa game.
+- **Tự mua đan và build mục tiêu:** ngân sách mua đan trừ khoản build mục tiêu của tiệm hiện tại khi có dữ liệu combo tương ứng; đây là tương tác chủ ý. Cần gameplay xác nhận nếu cùng lúc mua ở tiệm có nhiều trang hàng hoặc giá thay đổi.
+- **Tự động đổi chế độ trong cùng V8:** Tông Vụ và Cơ Duyên dùng chung `AUTO`; khi chuyển chế độ, lượt cũ được dừng trước khi khởi động lượt mới. Nhật ký/bộ đếm được tách theo chế độ.
+
+Các sửa tương tác được gộp vào bản 8.1.13 của PR #48. Rà soát tĩnh không thể xác nhận hai cửa sổ/tab game cùng mở, trạng thái shop đổi giữa các tick, hay game thay API; các ca này vẫn cần kiểm tra thực tế.
 
 ## Sửa tương tác tùy chọn trong PR #47
 
