@@ -15,7 +15,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
      | Hỗ Trợ Tân Thủ 7.x | `VER = '7.2.6'` trong `mods/ho_tro_tan_thu_tm/main.js` | `7.2.6` |
-     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.1.0` |
+     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.1.13` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
      | Tự Lưu Save | `const BAN = '0.1.1'` | `0.1.1` |
@@ -57,7 +57,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
 ## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
 
-Nhánh 8.x (hiện 8.1.0) dùng `mods/ho_tro_tan_thu_tm_v8/main.js`, được dựng từ bản gốc + phần vá của Huy. Quy trình này chỉ cập nhật nhánh 8.x; bản 7.x (`mods/ho_tro_tan_thu_tm`) có ID, version và gói riêng:
+Nhánh 8.x (hiện 8.1.13) dùng `mods/ho_tro_tan_thu_tm_v8/main.js`, được dựng từ bản gốc + phần vá của Huy. Quy trình này chỉ cập nhật nhánh 8.x; bản 7.x (`mods/ho_tro_tan_thu_tm`) có ID, version và gói riêng:
 
 1. Tải gói gốc (`https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu`, là tệp zip không đuôi), lấy `main.js`, `mod.yaml` lưu vào `tools/htt_v8/goc/meo-<bản>.js` / `.yaml`.
 2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt_v8/dung.py`, chạy `python tools/htt_v8/dung.py`.
