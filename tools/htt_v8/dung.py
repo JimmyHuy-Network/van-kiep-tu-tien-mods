@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.1.0'
+VER = '8.1.1'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -289,7 +289,8 @@ def dung():
     cu = DICH.read_text(encoding='utf-8') if DICH.exists() else ''
     i = cu.find('/*@CAP_NHAT')
     duoi = ('\n' + cu[i:].replace('\r\n', '\n')) if i >= 0 else ''
-    DICH.write_text(DAU + s.rstrip('\n') + '\n' + duoi.lstrip('\n'), encoding='utf-8', newline='\n')
+    with DICH.open('w', encoding='utf-8', newline='\n') as f:
+        f.write(DAU + s.rstrip('\n') + '\n' + duoi.lstrip('\n'))
     print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA)} vá + {len(them)} tệp thêm → bản {VER}')
 
 
