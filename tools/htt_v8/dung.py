@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.1.1'
+VER = '8.1.11'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -255,7 +255,7 @@ VA = [
     ('Kinh mạch: màn của Huy', "km(a, ctx, again) {\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');",
      "km(a, ctx, again) { if (CFG.kmHuy !== false) return huyKmView(a, ctx, again);\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');", 1),
     ('Kinh mạch: hướng theo bộ + tự xếp trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));",
-     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nsafe(boDongBo); if (CFG.kmTuDong) safe(() => kmTuDong(ctx));", 1),
+     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nsafe(boDongBo); if (CFG.kmTuDong || CFG.kmBuildTuDong) safe(() => kmTuDong(ctx));", 1),
     ('Túi đồ: Đề xuất nộp / bán + viền của Huy', "a.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));",
      "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
     ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
