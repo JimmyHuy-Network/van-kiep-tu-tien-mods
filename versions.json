@@ -57,15 +57,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.2.1",
-      "ngay": "2026-12-11",
-      "ghiChu": "Thêm nút chơi lại nhanh với seed hiện tại.",
+      "version": "0.2.2",
+      "ngay": "2026-12-16",
+      "ghiChu": "Khôi phục / Về check point xong thì tự đóng bảng Tự Lưu Save. Lỗi hoặc bấm hủy thì bảng giữ nguyên.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.2.1.zip",
-      "tag": "tu_luu_save-v0.2.1",
+      "release": "Tu-Luu-Save-0.2.2.zip",
+      "tag": "tu_luu_save-v0.2.2",
       "files": {
-        "main.js": "f1173ebc2f712cd8ca6cf04131e6f3914d3ac1840175904fb92972ea54a75f8d",
-        "mod.yaml": "191ad26f44b47c00b64dadf43ad29de82f69f4e8e010729bcb8afd8f76d313d1"
+        "main.js": "b1645ad913a16f6ff6092c4199d1519dd9b1ee34bfab05c3c2037f673261a5b5",
+        "mod.yaml": "d676ed3d61aafdb1da6040d1b578b4e39d1ea976e8b1f5aa31a3381a746c9eec"
       }
     }
   }

@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.2.1';
+    const BAN = '0.2.2';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -132,6 +132,8 @@
 
     let dangGhi = 0; // 0 = rảnh, khác 0 = lúc bắt đầu ghi (ms)
     let veLai = () => {};
+    // Đóng khung bảng mod (gắn khi bảng mở, gỡ khi bảng đóng). API mod không có hàm đóng khung nên bấm đúng nút "Đóng" ở đầu khung (không tìm thấy thì để bảng mở, không gửi phím lạ).
+    let dongBang = () => false;
     // Kết quả lần lưu gần nhất, hiện ngay dưới nút Lưu ngay (toast của game xếp hàng tối đa 10 cái, mod khác báo nhiều thì toast này có thể bị đẩy mất)
     let trangThai = null; // { luc, loai, ok, chu }
     const datTT = (loai, ok, chu) => { trangThai = { luc: Date.now(), loai, ok, chu }; mod.log('[' + loai + '] ' + chu); veLai(); };
@@ -348,6 +350,7 @@
       if (r) { MOC[r.seed] = Math.floor(Math.floor(r.nam) / Math.max(1, Number(CFG.chuKy) || 1)); ghiJ(KMOC, MOC); }
       toast(`Tự Lưu Save: đã nạp năm ${m.nam}`);
       veLai();
+      dongBang(); // nạp xong thì trả màn game ra cho người chơi; lỗi / hủy ở trên đã return nên bảng vẫn mở
       return true;
     }
 
@@ -537,9 +540,16 @@
           }
         }
         veLai = () => { ve().catch((e) => mod.log('vẽ lỗi', e)); };
+        dongBang = () => {
+          try {
+            const nut = khung && khung.isConnected && khung.querySelector('.mod-panel-dau button.mod-nut-icon');
+            if (nut) { nut.click(); return true; }
+          } catch (e) { mod.log('đóng bảng lỗi', e); }
+          return false;
+        };
         veLai();
         return () => {
-          song = false; veLai = () => {}; huyWg();
+          song = false; veLai = () => {}; dongBang = () => false; huyWg();
           if (khung) { khung.style.zIndex = khungCu.z; khung.style.position = khungCu.p; }
         };
       },
@@ -715,5 +725,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.2.1", "Tự Lưu Save");
+})("tu_luu_save", "0.2.2", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
