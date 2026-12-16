@@ -6289,9 +6289,9 @@ function huyHaiChac(v, c) {
   const d0 = defs.find((x) => x.re.test(sach(c.text))); const rl = c.risk && c.risk.level;
   const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, rl), null); if (!pl) return { hai: true, bai: '' };
   const hai = (p) => (p.dong || []).some((x) => x[0] === 'hai');
+  if (c.chance && d0 && d0.o && huyBaiNang(d0.o)) return { hai: true, bai: '' };   /* bại nặng chặn dù phanLoaiLC không xếp là hại (vd phạm luật) */
   if (!hai(pl)) return { hai: false, bai: '' };
   if (!c.chance || !d0 || !d0.o) return { hai: true, bai: '' };
-  if (huyBaiNang(d0.o)) return { hai: true, bai: '' };
   const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
   const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
 }
