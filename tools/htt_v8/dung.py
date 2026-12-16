@@ -238,12 +238,14 @@ VA = [
      "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');", 1),
     # 7.0.0 (Huy 17:48Z: dùng Hé lộ làm dữ liệu chính; Hé lộ tắt thì đi đường an toàn): ở Tự tông vụ / Tự cơ duyên, biến cố giữa đường
     # chỉ dùng phân tích kết quả ẩn (chonHeLo) khi Hé lộ bật.
-    # 8.3.5 (Huy: "nếu Hé lộ thấy lợi lớn thì chọn"): Tự săn, Hé lộ bật, sự kiện có lựa chọn lợi lớn thì chọn trước cả "rút lui an toàn". Không có lợi lớn thì rút lui như cũ.
+    # 8.3.5 (Huy: "nếu Hé lộ thấy lợi lớn thì chọn"; Huy đồng ý áp cả tông vụ / cơ duyên): Tự săn / tông vụ / cơ duyên, Hé lộ bật, sự kiện có lựa chọn lợi lớn thì chọn trước cả "rút lui an toàn". Không có lợi lớn thì rút lui như cũ.
     ('biến cố: lợi lớn trước rút lui', "if (CFG.san.gapBienCo !== 'dung') {\nconst lui = ch.find(",
-     "if (AUTO.mode === 'san' && CFG.heLo) { const k0 = safe(() => chonHeLo(v, ch), null); if (k0 && k0.d >= 40) { const lk0 = v.id + '|' + k0.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk0] = (AUTO.lap[lk0] || 0) + 1) <= 6) { alog('🔮 \"' + clean(v.ten || v.id) + '\": chọn \"' + clean(k0.c.text) + '\" (' + k0.why + ', Hé lộ thấy lợi lớn nên không rút lui).'); g.choose(k0.c.index); return 600; } } }\n"
+     "if (CFG.heLo) { const k0 = safe(() => chonHeLo(v, (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? ch.filter((c) => !c.chance) : ch), null); if (k0 && k0.d >= 40) { const lk0 = v.id + '|' + k0.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk0] = (AUTO.lap[lk0] || 0) + 1) <= 6) { alog('🔮 \"' + clean(v.ten || v.id) + '\": chọn \"' + clean(k0.c.text) + '\" (' + k0.why + ', Hé lộ thấy lợi lớn nên không rút lui).'); g.choose(k0.c.index); return 600; } } }\n"
      "if (CFG.san.gapBienCo !== 'dung') {\nconst lui = ch.find(", 1),
     ('biến cố: chonHeLo chỉ khi Hé lộ bật', "{ const k = chonHeLo(v, ch); if (k) {",
      "{ const k = CFG.heLo ? chonHeLo(v, (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? ch.filter((c) => !c.chance) : ch) : null; if (k) {", 1),   # 8.3.5 (Huy): Hé lộ tắt thì Tự săn cũng không đọc kết quả ẩn (trước chỉ tông vụ / cơ duyên)   # 8.3.4: lựa chọn may rủi của biến cố giữa đường do tmMayRui / tmAnToan quyết theo nguongMay, không phải ngưỡng 60% của chonHeLo
+    # 8.3.5 (Huy: "Bật" Hé lộ mặc định): mặc định bật ngay từ đầu (trước: tắt, rồi tự bật một lần sau ~8 giây nhờ heLoTheoKiep). Cấu hình đã lưu vẫn được tôn trọng: ai đã tắt tay thì giữ tắt.
+    ('Hé lộ mặc định bật', "tuDongBo: true, heLo: false, heLoKieu: 'tu'", "tuDongBo: true, heLo: true, heLoKieu: 'tu'", 1),
     # 7.0.0 (test 2026-12-09): nạp save cũ rồi F5 thì mod tự chạy tiếp Tự tông vụ → bỏ chạy tiếp nếu save khác lúc mod chạy (them/80-nap-save.js).
     ('chạy tiếp sau F5: bỏ nếu đã nạp save', "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } autoStart(true);",
      "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } if (safe(() => huyNapSave(r), false)) return; autoStart(true);", 1),
