@@ -41,3 +41,13 @@ function huyDanhVong(dv, bai, inT, out) {
   const ghi = (n, ten) => { n = Number(n); if (!isFinite(n) || !n) return; out.push((n > 0 ? '+' : '−') + Math.abs(n) + ' danh vọng' + (ten ? ' ' + ten : '') + hau); };
   if (typeof dv === 'object' && !Array.isArray(dv)) { for (const [k, v] of Object.entries(dv)) ghi(v, huyTenDv(k)); } else ghi(Array.isArray(dv) ? dv[1] : dv, '');
 }
+
+// 8.3.2 · Tự chọn (chonHeLo): lựa chọn có kiểm tra chỉ được chọn khi tỉ lệ THÀNH ≥ 60% (ngưỡng cũ của bản gốc). Tỉ lệ lấy từ tiLeThat (giống Hé lộ).
+// Không có kiểm tra → như cũ (chắc). Có kiểm tra mà không đọc được tỉ lệ → theo nhãn game: số % ≥ 60 hoặc "dễ" (≥70%); nhãn khác ("vừa sức", "khó", "phó mặc") coi là chưa chắc.
+function huyChac(c, p) {
+  if (!c || !c.chance) return true;
+  if (p && typeof p.ok === 'number') return p.ok >= 0.6;
+  const lab = String(c.chance); const n = parseFloat(lab.replace(',', '.'));
+  if (/%/.test(lab) && isFinite(n)) return n >= 60;
+  return /dễ/i.test(lab);
+}

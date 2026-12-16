@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.3.1 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.3.2 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.3.1'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.3.2'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -1820,7 +1820,7 @@ alog('🚶 Đi tới ' + best.ten + ' (' + MUC_TEN[regionLevel(ctx, best.slot)] 
 function chonHeLo(v, ch) { const ct = safe(() => ctxNow().content, null); if (!ct) return null; const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? safe(() => choiceDefs(def), []) : [];
 const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
 const L = []; for (const c of ch) { if (c.xacNhan || (c.vat || []).length || c.canhBao) continue; const d0 = defs.find((x) => x.re.test(sach(c.text))); const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, c.risk && c.risk.level), null); if (!pl) continue;
-const hai = pl.dong.some((x) => x[0] === 'hai'); if (c.risk && c.risk.level && c.risk.level !== 'an_toan' && c.risk.level !== 'ngang_suc') pl.manh = true; const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; const chac = p === null || p >= 0.6;
+const hai = pl.dong.some((x) => x[0] === 'hai'); if (c.risk && c.risk.level && c.risk.level !== 'an_toan' && c.risk.level !== 'ngang_suc') pl.manh = true; const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; const chac = huyChac(c, p);
 if (c.risk) { if (allowed(c.risk.level) && !pl.manh) L.push({ c, d: (pl.tier === 'kc' ? 30 : pl.tier === 'loi' ? 20 : 10) - (MUC_BAC[c.risk.level] || 0), why: 'đánh thắng được' + (pl.tier === 'kc' || pl.tier === 'loi' ? ', có thưởng' : '') }); continue; }
 if (hai || !chac) continue; if (pl.tier === 'kc') L.push({ c, d: 40, why: 'lợi lớn' }); else if (pl.tier === 'loi') L.push({ c, d: 25, why: 'có lợi' }); else if (c.thoat) L.push({ c, d: 1, why: 'rút lui an toàn' }); else if (pl.tier === 'trong') L.push({ c, d: 0, why: 'không hại' }); }
 L.sort((a, b) => b.d - a.d); return L[0] || null; }
@@ -6244,6 +6244,16 @@ function huyDanhVong(dv, bai, inT, out) {
   const ghi = (n, ten) => { n = Number(n); if (!isFinite(n) || !n) return; out.push((n > 0 ? '+' : '−') + Math.abs(n) + ' danh vọng' + (ten ? ' ' + ten : '') + hau); };
   if (typeof dv === 'object' && !Array.isArray(dv)) { for (const [k, v] of Object.entries(dv)) ghi(v, huyTenDv(k)); } else ghi(Array.isArray(dv) ? dv[1] : dv, '');
 }
+
+// 8.3.2 · Tự chọn (chonHeLo): lựa chọn có kiểm tra chỉ được chọn khi tỉ lệ THÀNH ≥ 60% (ngưỡng cũ của bản gốc). Tỉ lệ lấy từ tiLeThat (giống Hé lộ).
+// Không có kiểm tra → như cũ (chắc). Có kiểm tra mà không đọc được tỉ lệ → theo nhãn game: số % ≥ 60 hoặc "dễ" (≥70%); nhãn khác ("vừa sức", "khó", "phó mặc") coi là chưa chắc.
+function huyChac(c, p) {
+  if (!c || !c.chance) return true;
+  if (p && typeof p.ok === 'number') return p.ok >= 0.6;
+  const lab = String(c.chance); const n = parseFloat(lab.replace(',', '.'));
+  if (/%/.test(lab) && isFinite(n)) return n >= 60;
+  return /dễ/i.test(lab);
+}
 /* ───── hết phần thêm ───── */
 return {
 id: ID, name: NAME, version: VER, apiVersion: 1,
@@ -6747,5 +6757,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.3.1", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.3.2", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/

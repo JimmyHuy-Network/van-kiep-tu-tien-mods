@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.3.1",
+      "version": "8.3.2",
       "ngay": "2026-12-16",
-      "ghiChu": "Hé lộ: số đã nhân hệ số Điều Chỉnh Thu Hoạch, danh vọng theo phe; cống hiến theo cấp bậc tông (×2/×4/×8) hiện đúng số thật; kiểm tra không có nhánh một phần thì tỉ lệ bại gồm cả phần một phần (khớp đo thật)",
+      "ghiChu": "Tự chọn theo Hé lộ: lựa chọn có kiểm tra được chọn khi tỉ lệ thành ≥ 60% (trước đây luôn bị bỏ do so sai kiểu); Hé lộ: cống hiến theo cấp bậc tông, tỉ lệ bại đúng khi không có nhánh một phần",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.3.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.3.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.3.2.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.3.2",
       "files": {
-        "main.js": "8801b180232ac44b7aaaa51769df55ca2ef0e3ad5067acdda14d301ab1fd76c9",
-        "mod.yaml": "aa88550a8d3cb373ac5c3951911996223fc50ba029a0f1c20cbf56dcb240bf58"
+        "main.js": "ad7dad1e5d817b6ac9246830021303a0c84fdd57d0c97390ace3e209c0c4ff5f",
+        "mod.yaml": "e9c7482f644fe84bbaf5689efb61e403430b9948142b32d3f641e156fc77a9be"
       }
     },
     "ma_tu_chi_nam": {

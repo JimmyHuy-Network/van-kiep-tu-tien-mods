@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.3.1'
+VER = '8.3.2'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -289,6 +289,8 @@ VA = [
     ('hé lộ: chú giải ⓘ chỉ hiện ◐ khi có nhánh một phần',
      "'✅ Thành ' + Math.round(p.ok * 100) + '% · ◐ Một phần ' + Math.round(p.mot * 100) + '% · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t",
      "'✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t", 1),
+    # — 8.3.2 · Tự chọn theo Hé lộ: `p >= 0.6` so object {ok,mot,bai} với số nên luôn sai → bỏ mọi lựa chọn có kiểm tra. Dùng p.ok (đã dồn ◐ vào bại khi không có nhánh partial) —
+    ('tự chọn: chắc theo tỉ lệ thành của Hé lộ', "const chac = p === null || p >= 0.6;", "const chac = huyChac(c, p);", 1),
 ]
 
 
