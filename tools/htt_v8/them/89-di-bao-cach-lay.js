@@ -48,7 +48,7 @@ function dblDichDk(ctx, dk) {
   const ok = (c) => safe(() => fn('kernel/conditions', 'checkCondition')(c, ctx), null);
   const out = [];
   for (const [k, v] of Object.entries(dk)) { const c = { [k]: v }; let chu = null;
-    if (k === 'kiep' && typeof v === 'string') chu = 'kiếp ' + v.replace('>=', 'từ').replace(/^\s*từ\s*/, 'từ kiếp thứ ') + ' (bạn đang ở kiếp ' + ctx.run.kiep + ')';
+    if (k === 'kiep' && typeof v === 'string') chu = 'từ kiếp thứ ' + String(v).replace(/^\s*>=\s*/, '') + ' (bạn đang ở kiếp ' + ctx.run.kiep + ')';
     else if (k === 'canh_gioi' && typeof v === 'string') { const m = /^\s*(>=|>|<=|<|==?)\s*(\d+)\s*$/.exec(v); chu = m ? 'cảnh giới ' + ({ '>=': 'từ ', '>': 'trên ', '<=': 'tới ', '<': 'dưới ' }[m[1]] || '') + realmName(Number(m[2]), 0).replace(/ Sơ kỳ$/, '') : 'cảnh giới ' + v; }
     else if (k === 'danh_vong' && typeof v === 'object') chu = 'danh vọng ' + Object.entries(v).map(([p, x]) => String(safe(() => huyTenDv(p), p)) + ' ' + String(x).replace('>', 'trên').replace('<', 'dưới')).join(', ');
     else if (k === 'not_flag' || k === 'flag') chu = (k === 'not_flag' ? 'chưa có' : 'đã có') + ' cờ ' + (Array.isArray(v) ? v.join(', ') : v);
@@ -69,7 +69,7 @@ function dblGom(ds) { const m = new Map(); for (const o of ds) { const k = o.ev 
 function dblDong(ctx, g, coSan) {
   const dong = []; const nv = ctx.run.nhanVat; const cl = fn('kernel/realms', 'chienLuc');
   for (const x of dblDichDk(ctx, g.req)) dong.push((x.ok === true ? '✅ ' : x.ok === false ? '❌ ' : '• ') + 'Lựa chọn này cần ' + x.chu + (x.ok === false ? ' (chưa đủ)' : ''));
-  let tn = null; let xs = 0; let nhanhMo = [];
+  let tn = null; let xs = 0; let coRelic = false;
   if (g.check) { tn = dblTinhNhan(ctx, g, ddSlot);
     const cs = DBL_CS[g.check.chi_so] || g.check.chi_so;
     dong.push('🎲 Phép thử ' + cs + ': bạn ≈ ' + (tn.hd !== null ? Math.round(tn.hd * 10) / 10 : '?') + ', độ khó ≈ ' + (tn.dk !== null ? Math.round(tn.dk * 10) / 10 : '?') + (tn.ok !== null ? ' → đạt hoàn toàn ' + dblPc(tn.ok) + (g.nh.partial ? ', đạt một phần ' + dblPc(tn.mot) : '') : '') + (tn.theoNoiDung ? ' (sự kiện không gắn địa danh: độ khó tính theo nơi bạn đang đứng, có thể lệch)' : ''));
@@ -79,11 +79,11 @@ function dblDong(ctx, g, coSan) {
     const parts = [];
     if (o.combat) { const en = ctx.content.enemies.get(o.combat); if (en) { const t = realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0); const ratio = cl ? safe(() => cl(en.canh_gioi || 0, en.tieu_canh_gioi || 0) / cl(nv.canhGioi, nv.tieuCanhGioi), null) : null;
       parts.push('⚔ đánh ' + en.ten + ' (' + t + (ratio ? ', chiến lực cảnh giới ≈ ×' + String(Math.round(ratio * 100) / 100).replace('.', ',') + ' bạn' : '') + ')' + (o.uu === 'dich' ? ', địch chiếm thế thượng phong' : '')); } }
-    if (o.r) { parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(o.r.p) + (o.r.k === 'relic' ? ' (' + dblPc(Math.min(1, o.r.p * 2)) + ' nếu chưa có dị bảo nào)' : ' cố định')); xs += (pb || 0) * o.r.p; nhanhMo.push(o); }
+    if (o.r) { parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(o.r.p) + (o.r.k === 'relic' ? ' (' + dblPc(Math.min(1, o.r.p * 2)) + ' nếu chưa có dị bảo nào)' : ' cố định')); xs += (pb || 0) * o.r.p; if (o.r.k === 'relic') coRelic = true; }
     else parts.push('không thấy lượt thử nhận món (cấu trúc lạ)');
     if (parts.length) dong.push((b === 'effects' ? '→ ' : '→ ' + nhan + ': ') + parts.join('; ')); }
   if (g.check && g.nh.partial === undefined && g.nh.failure) dong.push('   Nhánh đạt một phần / trượt không có lượt nhận món.');
-  if (xs > 0) dong.push('📈 Mỗi lần sự kiện hiện, tối đa ≈ ' + dblPc(xs) + ' ra món (chưa tính thua trận; nhân đôi nếu đây là dị bảo đầu tiên của bạn).');
+  if (xs > 0) dong.push('📈 Mỗi lần sự kiện hiện, tối đa ≈ ' + dblPc(xs) + ' ra món (chưa tính thua trận' + (coRelic ? '; nhân đôi nếu đây là dị bảo đầu tiên của bạn' : '') + ').');
   return dong;
 }
 // các nguồn của một dị bảo (không kể rơi ngẫu nhiên): trả { su: [{tieuDe, dong}], chac: [{tieuDe, dong}] }
@@ -105,23 +105,28 @@ function dblVe(b, ctx, r) {
   const owned = r.have || r.held;
   for (const x of k.chac.concat(k.su)) b.append(card('🎯 Cách lấy: ' + x.tieuDe, x.dong.join('\n'), owned ? null : 'lam'));
 }
-// phần cuối tab: boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện không gắn địa danh
+// phần cuối tab: boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện không gắn địa danh → danh sách thẻ [tiêu đề, nội dung, màu]
+function dblCuoiThe(ctx, rows) {
+  dblNap(ctx); const nam = ctx.run.nam; const the = [];
+  const knob = safe(() => Number(C('balance/difficulty').DIFFICULTY.relic), NaN); const hs = isFinite(knob) ? knob : 1;
+  const chua = rows.filter((x) => !(x.have || x.held) && !(DBL.roiChac.get(x.id) || []).length).length;
+  the.push(['🐉 Boss Hóa Thần Đại viên mãn', DBL.boss.map((x) => '• ' + x.en.ten + ' · ' + dblPc(x.p * hs)).join('\n') + '\nMỗi lần hạ một con: tỉ lệ nền ' + dblPc(DBL.boss[0] ? DBL.boss[0].p : 0.02) + ' × hệ số "Bảo vật Nghịch Thiên" của chế độ khó (hiện ×' + String(hs).replace('.', ',') + ') rơi một dị bảo ngẫu nhiên trong bể chưa có (hiện còn ' + chua + ' món; ưu tiên món chưa từng có ở kiếp nào). Hai món Triều Khư không nằm trong bể này.', 'tim']);
+  safe(() => { const f = C('index').towerRelicChance; const K0 = C('balance/tower'); const tu = Number(K0.TOWER_RELIC_FROM_FLOOR) || 40;
+    const bang = [tu, tu + 4, tu + 8, tu + 12, tu + 28].map((t) => 'tầng ' + t + ': ' + dblPc(f(t))).join(' · ');
+    const mo = Number(K0.TOWER_OPEN_AFTER_YEARS) || 250; const tu0 = nam - (ctx.run.namBatDau ?? nam);
+    the.push(['🗼 Vô Nhai Uyên (thủ quan từ tầng ' + tu + ')', 'Hạ thủ quan lần đầu mỗi tầng: ' + bang + '. Trần ' + dblPc(Number(K0.TOWER_RELIC_MAX) || 0.05) + '. Không nhân hệ số độ khó.\nHiện sau ' + mo + ' năm kể từ đầu kiếp (bạn đã tu ' + Math.floor(tu0) + ' năm' + (tu0 >= mo ? ', đã qua mốc' : ', còn ' + Math.ceil(mo - tu0) + ' năm') + ').', 'lam']); });
+  const dacBiet = [...DBL.nguon.entries()].flatMap(([id, ds]) => dblGom(ds).filter((g) => !g.dd.length).map((g) => ({ id, g })));
+  if (dacBiet.length) { const run = ctx.run;
+    const tx = dacBiet.map(({ id, g }) => { const it = ctx.content.items.get(id); const node = Object.values(run.nodes || {}).find((n) => n && n.encounter === g.ev); const h = run.history?.[g.ev]; const def = ctx.content.encounters.get(g.ev); const lim = def?.limits?.hoi_chieu_nam || 0; const cd = h && lim ? Math.max(0, h.namCuoi + lim - nam) : 0;
+      const xong = rows.find((x) => x.id === id);
+      return '• ' + g.evTen + ' → ' + (it ? it.ten : id) + (xong && (xong.have || xong.held) ? ' (đã có)' : node ? ' · ĐANG MỞ trên bản đồ' : cd > 0 ? ' · hồi còn ' + yrs(cd) : '') + '\n   ' + dblDong(ctx, g).filter((l) => /^(✅|❌|•|🎲)/.test(l)).join('\n   '); }).join('\n');
+    the.push(['🌊 Sự kiện đặc biệt (không gắn địa danh)', tx + '\nGặp khi đi biển hoặc ở nơi hợp tộc / địa hình; chi tiết từng món ở mục của món đó.', null]); }
+  return the;
+}
 function dblCuoi(a, ctx, rows) {
-  dblNap(ctx); const nv = ctx.run.nhanVat; const nam = ctx.run.nam;
-  a.append(section('db_rnd', 'Rơi ngẫu nhiên và sự kiện không gắn địa danh', (b) => {
-    const knob = safe(() => Number(C('balance/difficulty').DIFFICULTY.relic), NaN); const hs = isFinite(knob) ? knob : 1;
-    const chua = rows.filter((x) => !(x.have || x.held) && !(DBL.roiChac.get(x.id) || []).length).length;
-    b.append(card('🐉 Boss Hóa Thần Đại viên mãn', DBL.boss.map((x) => '• ' + x.en.ten + ' · ' + dblPc(x.p * hs)).join('\n') + '\nMỗi lần hạ một con: tỉ lệ nền ' + dblPc(DBL.boss[0] ? DBL.boss[0].p : 0.02) + ' × hệ số "Bảo vật Nghịch Thiên" của chế độ khó (hiện ×' + String(hs).replace('.', ',') + ') rơi một dị bảo ngẫu nhiên trong bể chưa có (hiện còn ' + chua + ' món; ưu tiên món chưa từng có ở kiếp nào). Hai món Triều Khư không nằm trong bể này.', 'tim'));
-    safe(() => { const f = C('index').towerRelicChance; const K0 = C('balance/tower'); const tu = Number(K0.TOWER_RELIC_FROM_FLOOR) || 40;
-      const bang = [tu, tu + 4, tu + 8, tu + 12, tu + 28].map((t) => 'tầng ' + t + ': ' + dblPc(f(t))).join(' · ');
-      const mo = Number(K0.TOWER_OPEN_AFTER_YEARS) || 250; const tu0 = nam - (ctx.run.namBatDau ?? nam);
-      b.append(card('🗼 Vô Nhai Uyên (thủ quan từ tầng ' + tu + ')', 'Hạ thủ quan lần đầu mỗi tầng: ' + bang + '. Trần ' + dblPc(Number(K0.TOWER_RELIC_MAX) || 0.05) + '. Không nhân hệ số độ khó.\nHiện sau ' + mo + ' năm kể từ đầu kiếp (bạn đã tu ' + Math.floor(tu0) + ' năm' + (tu0 >= mo ? ', đã qua mốc' : ', còn ' + Math.ceil(mo - tu0) + ' năm') + ').', 'lam')); });
-    const dacBiet = [...DBL.nguon.entries()].flatMap(([id, ds]) => dblGom(ds).filter((g) => !g.dd.length).map((g) => ({ id, g })));
-    if (dacBiet.length) { const run = ctx.run; const tx = dacBiet.map(({ id, g }) => { const it = ctx.content.items.get(id); const node = Object.values(run.nodes || {}).find((n) => n && n.encounter === g.ev); const h = run.history?.[g.ev]; const def = ctx.content.encounters.get(g.ev); const lim = def?.limits?.hoi_chieu_nam || 0; const cd = h && lim ? Math.max(0, h.namCuoi + lim - nam) : 0;
-        const xong = rows.find((x) => x.id === id); return '• ' + g.evTen + ' → ' + (it ? it.ten : id) + (xong && (xong.have || xong.held) ? ' (đã có)' : node ? ' · ĐANG MỞ trên bản đồ' : cd > 0 ? ' · hồi còn ' + yrs(cd) : '') + '\n   ' + dblDong(ctx, g).filter((l) => /^(✅|❌|•|🎲)/.test(l)).join('\n   '); }).join('\n');
-      b.append(card('🌊 Sự kiện đặc biệt (không gắn địa danh)', tx + '\nGặp khi đi biển hoặc ở nơi hợp tộc / địa hình; chi tiết từng món ở mục của món đó.')); }
-  }, false, 'Boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện đặc biệt'));
+  a.append(section('db_rnd', 'Rơi ngẫu nhiên và sự kiện không gắn địa danh', (b) => { for (const [t, x, m] of dblCuoiThe(ctx, rows)) b.append(card(t, x, m)); }, false, 'Boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện đặc biệt'));
 }
 // dò: gõ __HTT_DIBAO() trong F12 → danh sách nguồn đọc được (để đối chiếu với game)
-HUY_KHOI.push(() => { safe(() => { window.__HTT_DIBAO = () => { const ctx = ctxNow(); if (!ctx) return 'chưa vào kiếp'; dblNap(ctx);
+HUY_KHOI.push(() => { safe(() => { window.__HTT_DIBAO = (day) => { const ctx = ctxNow(); if (!ctx) return 'chưa vào kiếp'; dblNap(ctx);
+  if (day) { const rows = safe(() => buildRelics(ctx), []) || []; return JSON.stringify({ mon: rows.map((r) => { const k = dblNguon(ctx, r.id); return [r.ten, (r.have || r.held) ? 'co' : '', k.chac.concat(k.su).map((x) => x.tieuDe + ' ⟫ ' + x.dong.join(' ⏎ '))]; }), cuoi: dblCuoiThe(ctx, rows).map((x) => x[0] + ' ⟫ ' + x[1]) }); }
   return JSON.stringify({ su: [...DBL.nguon.entries()].map(([id, ds]) => [id.slice(5), ds.length, ds.map((o) => o.nhanh[0] + (o.r ? o.r.p : '-')).join(',')]), chac: [...DBL.roiChac.keys()].map((x) => x.slice(5)), boss: DBL.boss.length }); }; }); });
