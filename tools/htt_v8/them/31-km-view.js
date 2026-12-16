@@ -209,7 +209,7 @@ function huyKmView(a, ctx, again) {
       a.append(runBtn, say, tom);
       if (Array.isArray(CFG.kmCu) && CFG.kmCu.length) a.append(row(btn('↶ Hoàn tác lần xếp trước', () => { const cuL = CFG.kmCu; CFG.kmCu = null; apDung(cuL, nv.kinhMach.manh.map((p) => ({ ...p }))); CFG.kmCu = null; saveCfg(); }, 'nut-phu')));
       a.append(fCach, fBuild, fMau, fBo, fBq, fBang);
-      safe(() => { const fk = huyKhoaFold(ctx); if (fk) a.append(fk); });   /* 7.2.5: món mod đang khóa và vì sao */   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
+      safe(() => { const fk = huyKhoaFold(ctx, again); if (fk) a.append(fk); });   /* 7.2.5: món mod đang khóa và vì sao */   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
       a.append(giaiThich('Mod chỉ dùng mảnh đang có (túi + đang gắn), trừ món bản mệnh. “Tốt nhất” là cách có điểm cao nhất bộ giải tìm được trong giới hạn thời gian, theo mục tiêu và các tùy chọn bám / nghịch / ma đạo; không phải cam kết tối ưu toán học toàn cục. Một món phẩm cấp cao có thể bị bỏ nếu không lắp thông, không hợp hình ô, hoặc cách phối hợp khác cho tổng điểm cao hơn. Tính trên bản sao, bấm Áp mới đổi, đổi bằng đúng nút tháo / gắn mảnh của game.'));
     }
 
@@ -250,10 +250,23 @@ function huyKhoaLy(ctx) { const nv = ctx.run.nhanVat; const sk = seedKey(); cons
   const bo = safe(() => boMon(nv), new Map()) || new Map(); const B = CFG.kmBuild; const bd = new Set(B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []); const bdG = new Set(safe(() => buildIdsGiu(), []) || []);
   const mau = new Set(); if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const x of M.ds) if (x.gd === M.gd) mau.add(x.id);
   return (nv.lockedItems || []).map((id) => { const ly = []; const l = bo.get(id) || [];
-    if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu');
+    if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu' + (CFG.khoaBo === false ? ' (Tự khóa món trong các bộ đang tắt, không tính)' : ''));
     if (bd.has(id)) ly.push('thuộc build mục tiêu'); else if (bdG.has(id)) ly.push('thuộc build của bộ khác'); if (mau.has(id)) ly.push('build mẫu cảnh giới này');
     return { id, ten: itemName(ctx, id), mod: mod.has(id), ly }; }); }
-function huyKhoaFold(ctx) { const L = safe(() => huyKhoaLy(ctx), null); if (!L || !L.length) return null; const nMod = L.filter((x) => x.mod).length; const ngoaiKm = L.filter((x) => x.mod && !x.ly.some((y) => /^đang gắn/.test(y)));
+function huyKhoaFold(ctx, again) { const L = safe(() => huyKhoaLy(ctx), null); if (!L || !L.length) return null; const nMod = L.filter((x) => x.mod).length; const ngoaiKm = L.filter((x) => x.mod && !x.ly.some((y) => /^đang gắn/.test(y)));
   return fold('km_khoa', '🔒 Món đang khóa (' + L.length + ')', nMod + ' món mod tự khóa' + (ngoaiKm.length ? ' · ' + ngoaiKm.length + ' món không gắn mà vẫn giữ khóa' : ''), (b) => {
-    b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn ở bộ kinh mạch nào (kể cả bộ 2, 3 đã lưu), không thuộc build mục tiêu / build mẫu. Công tắc: Tự khóa món trong các bộ, Tự khóa món trong build mục tiêu, Tự khóa cả món build mẫu. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
+    b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn lý do khóa: không gắn ở bộ đang dùng, không nằm trong bộ đã lưu, không thuộc build mục tiêu / build mẫu. Công tắc ở 🗂 Bộ kinh mạch và 🎯 Build mục tiêu. Bấm vào một món đang khóa trong game cũng thấy lý do. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
     for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }
+/* 7.2.10 (Huy): bấm vào một món đang khóa (thẻ món của game: túi, kinh mạch, kho) → hiện lý do khóa ngay dưới nút Mở khóa.
+   Nút khóa của game: button[aria-pressed="true"] chữ "Mở khóa" (RQe). Món nhận theo tên: leo dần các khung cha tới khi gặp tên một món đang khóa (lấy tên dài nhất). */
+function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) => /Mở khóa/.test(b.textContent || '') && !b.closest('.htt-root,.htt-win,[data-htt-skip]') && (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
+  const cu = [...document.querySelectorAll('[data-htt-khoaly]')]; if (!nut.length) { for (const e of cu) e.remove(); return; }
+  const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.run.nhanVat) return; const L = safe(() => huyKhoaLy(ctx), []) || []; if (!L.length) return;
+  const ten = L.map((x) => ({ x, t: norm(x.ten) })).filter((y) => y.t.length > 1).sort((a, b) => b.t.length - a.t.length); const giu = new Set();
+  for (const b of nut) { let x = null; let p = b.parentElement; for (let i = 0; p && i < 8 && !x; i++, p = p.parentElement) { const tx = norm(p.textContent || ''); if (tx.length > 4000) break; const f = ten.find((y) => tx.includes(y.t)); if (f) x = f.x; }
+    if (!x) continue; const t = x.mod ? '🔒 Hộ đạo khóa vì: ' + (x.ly.length ? x.ly.join('; ') : 'không còn lý do, sẽ mở ở lần quét tới') + '. Món nào hết lý do thì mod tự mở.' : '🔒 Bạn hoặc game khóa món này, Hộ đạo không đụng' + (x.ly.length ? ' (món cũng đang: ' + x.ly.join('; ') + ')' : '') + '.';
+    const neo = b.closest('.hud-hanh-dong') || b.parentElement; let d = neo.nextElementSibling && neo.nextElementSibling.hasAttribute('data-htt-khoaly') ? neo.nextElementSibling : null;
+    if (!d) { d = document.createElement('div'); d.setAttribute('data-htt-khoaly', '1'); d.style.cssText = 'flex:1 1 100%;width:100%;box-sizing:border-box;margin:4px 0;padding:4px 8px;border-radius:6px;border:1px solid #7a6a4a;color:#5b4a2a;background:rgba(255,248,230,.9);font-size:12.5px;line-height:1.4;white-space:normal'; neo.after(d); }
+    if (d.textContent !== t) d.textContent = t; giu.add(d); }
+  for (const e of cu) if (!giu.has(e)) e.remove(); }
+HUY_KHOI.push(() => { setInterval(() => safe(huyKhoaNhan), 700); });

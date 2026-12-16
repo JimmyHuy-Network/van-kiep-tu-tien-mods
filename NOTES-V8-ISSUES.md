@@ -68,3 +68,20 @@ Giới hạn phát hiện auto ngoài: mod dò theo tên/ID từ `window.tuTienM
 - Sinh bản V8: [`tools/htt_v8/dung.py`](tools/htt_v8/dung.py)
 - Artifact đã dựng: [`mods/ho_tro_tan_thu_tm_v8/main.js`](mods/ho_tro_tan_thu_tm_v8/main.js)
 - PR: [#46](https://github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/pull/46)
+
+## 8.2.0 — port các sửa của 7.2.7–7.2.10 (2026-12-16)
+
+Nguồn: nhánh `claude/project-thread-pjx7s9` (7.2.7–7.2.10, chưa vào main). Chưa xác nhận trong game: xem mục "Cần test" ở mô tả PR.
+
+| Lỗi | Trên V8 8.1.13 | Sửa ở 8.2.0 |
+|---|---|---|
+| Nạp save cùng năm: khóa mod đặt mất, bị ghi nhầm vào `khoaMod.bo` (7.2.8) | còn (`30-kinh-mach.js` vòng `KM.ids` chỉ bắt năm lùi) | bọc `toggleItemLock` / `setLoadoutItemsLocked`, chỉ coi "bạn tự mở" khi qua nút của game; `KM.v = 3` |
+| Tự mua không mua đan hồi khí huyết, hàm dò thiếu, ô đan không có lời mod (7.2.9) | còn | `danLoc`, `__HTT_DAN` có `dan_mau_o_tiem`, lời `data-htt-dly` |
+| Bấm món khóa không thấy lý do (7.2.10) | chưa có | `huyKhoaNhan` |
+| Nút 📍 Đi tới ở 💊 Nên tìm | chưa có | dùng `goBtn` (theo cài đặt Khi bấm Đi tới), tiệm đã thấy ghi thêm `slot` |
+| Bật cả 7.x lẫn V8 | không báo | báo đỏ + V8 tạm không đụng khóa (`85-hai-ban.js`) |
+| Chuyển 7.x sang V8: khóa của 7.x không ai mở | khóa nằm trong save, V8 coi là của người chơi | lần đầu mỗi kiếp nhận khóa từ cấu hình 7.x (chỉ đọc) |
+
+Công tắc `khoaBo` ("Tự khóa món trong các bộ") giữ nguyên: 7.2.10 chỉ bỏ công tắc `khoaBoKhac` của 7.2.7, không bỏ `khoaBo`.
+
+Chưa tái hiện, chưa sửa (V8 dùng chung mã gốc với 7.x): "Giáp mặt" ra 0 thắng (cần nhật ký mod + 6 dòng cuối nhật ký game của trận), "+0 tu vi" khi game ghi "+5" (cần xem thanh tu vi có đầy bình cảnh không; `trackStat` chỉ cộng khi `nv.tuVi` tăng giữa hai lần đọc).
