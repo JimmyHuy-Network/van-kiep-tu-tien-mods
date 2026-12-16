@@ -88,19 +88,21 @@ function gyViewImpl(a, ctx, again) {
   a.append(section('gy_huong', '🧭 Hướng tu hợp bạn', (b) => {
     if (!hDuyet.length) { b.append(el('div', S.sub, 'Không có hướng nào khớp bộ lọc.')); return; }
     hDuyet.slice(0, 6).forEach((h, i) => { const ta = h.duong === 'ta';
-      const doi = ta && nv.path !== 'ta' ? '\n⚠ Tà đạo: nhân vật đang đi chính đạo, đổi đạo mất nhiều năm và bị chính đạo ngờ vực.' : (!ta && nv.path === 'ta' && h.duong === 'chinh' ? '\n⚠ Đang đi tà đạo: đổi sang phái chính phải tháo bớt đồ tà.' : '');
+      const doi = ta && nv.path !== 'ta' ? '\n⚠ Tà đạo: bạn đang đi chính đạo. Muốn thành tà tu phải để ≥1/3 ô kinh mạch là món tà, đổi đạo mất 5–60 năm tùy cảnh giới (theo game).' : (!ta && nv.path === 'ta' && h.duong === 'chinh' ? '\n⚠ Bạn đang đi tà đạo: sang phái chính phải bỏ bớt món tà khỏi kinh mạch.' : '');
       b.append(card((i + 1) + '. ' + h.ten + ' · tư chất ' + gyX(h.r) + (ta ? ' · 🌑 tà' : h.duong === 'chinh' ? ' · 🌿 chính' : ''), (h.vd ? 'Chiêu hợp nhất: ' + h.vd.ten + (h.vd.ly ? ' — ' + h.vd.ly : '') : '') + doi + (dangDi === h.k ? '\n✔ Đang là đường tu của bạn trong build mẫu.' : ''), i === 0 ? 'xanh' : null)); });
     b.append(el('div', S.sub, 'Tư chất ×1,25 nghĩa là linh căn, thể chất và màu ô kinh mạch của bạn làm build mẫu của phái đó mạnh thêm khoảng 25% so với người không có tư chất đó. Chưa so sức mạnh gốc giữa các phái. Chọn đường tu ở Kinh mạch.'));
   }, true, 'Phái nào tư chất của bạn khuếch đại nhiều nhất'));
   const ds = safe(() => gyTong(ctx, T, huong), []); const dsL = ds.filter((r) => loc(r.ma));
   a.append(section('gy_tong', '🏯 Tông môn hợp bạn', (b) => {
     if (own0(ctx)) { const me = ds.findIndex((r) => r.mem); if (me >= 0) b.append(card('Bạn đang ở ' + ds[me].ten, 'Hợp ' + gyX(ds[me].S) + ' · hạng ' + (me + 1) + '/' + ds.length + ' trong các tông môn đã biết. Bảng dưới là nếu muốn đổi tông.', 'lam')); }
-    const hang = (r) => { const bien = []; const dm = r.rs[0]; const ph = r.rs.map((x) => gyPhaiTen(ctx, x.k) + ' ' + gyX(x.r) + (x.tab ? '' : '*')).join(' + phụ ');
-      bien.push('Phái ' + ph + ' · ' + gyLyHe(T, r.he));
-      bien.push((r.ma ? '🌑 tà / ma' : r.trung ? '⚖ trung lập' : '🌿 chính') + (r.an ? ' · tông ẩn' : '') + (r.ma && nv.path !== 'ta' ? ' · cần đổi sang tà đạo' : !r.ma && !r.trung && nv.path === 'ta' ? ' · ma khí bị lộ sẽ bị trục xuất' : ''));
-      bien.push((r.pd === null ? (r.mem ? 'Đang là đệ tử' : 'Không tính được xác suất đậu') : 'Đậu tuyển ~' + Math.round(r.pd * 100) + '%') + (r.td ? ' · 🟢 kỳ tuyển mở tới năm ' + Math.floor(r.td.denNam) + ' (còn ' + yrs(r.td.denNam - ctx.run.nam) + ')' : r.mem ? '' : ' · chưa mở kỳ tuyển'));
-      bien.push((r.qg ? r.qg + ' · ' : '') + (r.y !== null && r.y !== undefined ? diMat(r.y) : 'chưa rõ đường đi'));
-      return card((r.ten) + ' · ' + (GY_TANG[r.tang] || 'Tông') + ' · hợp ' + gyX(r.S), bien.join('\n'), r.td ? 'xanh' : null, goBtn(ctx, r.slot)); };
+    const hang = (r) => { const L = [];
+      const dao1 = (r.ma ? '🌑 tà / ma' : r.trung ? '⚖ trung lập' : '🌿 chính') + (r.an ? ' · ẩn' : '');
+      const tuyen = r.mem ? 'đang là đệ tử' : (r.pd === null ? '' : 'đậu ~' + Math.round(r.pd * 100) + '%') + (r.td ? ' · 🟢 mở tuyển tới năm ' + Math.floor(r.td.denNam) + ' (còn ' + yrs(r.td.denNam - ctx.run.nam) + ')' : ' · chưa mở kỳ tuyển');
+      L.push(dao1 + ' · ' + tuyen.replace(/^ · /, ''));
+      L.push((r.qg ? r.qg + ' · ' : '') + (r.y !== null && r.y !== undefined ? diMat(r.y) : 'chưa rõ đường đi'));
+      L.push('Phái ' + r.rs.map((x, i) => (i ? '+' : '') + gyPhaiTen(ctx, x.k).replace(/ (tu|sư)$/, '') + ' ' + gyX(x.r) + (x.tab ? '' : '*')).join(' ') + ' · ' + gyLyHe(T, r.he));
+      if (r.ma && nv.path !== 'ta') L.push('⚠ Cần đổi sang tà đạo mới theo được phái này.'); else if (!r.ma && !r.trung && nv.path === 'ta') L.push('⚠ Đang đi tà đạo: ma khí bị lộ sẽ bị trục xuất.');
+      return card(r.ten + ' · ' + (GY_TANG[r.tang] || 'Tông') + ' · hợp ' + gyX(r.S), L.join('\n'), r.td ? 'xanh' : null, goBtn(ctx, r.slot)); };
     if (!dsL.length) { b.append(el('div', S.sub, 'Không có tông nào khớp bộ lọc' + (CFG.heLo ? '.' : ' (tông ẩn chỉ hiện khi bật Hé lộ hoặc đã đến).'))); return; }
     const dau = dsL.slice(0, 5); for (const r of dau) b.append(hang(r));
     const tuyen = dsL.filter((r) => r.td && !dau.includes(r)).slice(0, 3);
