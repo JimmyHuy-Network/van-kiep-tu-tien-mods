@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.2.0'
+VER = '8.3.3'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -260,6 +260,37 @@ VA = [
      "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
     ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
      "if (vk && vk.has(id)) return 'vật theo kiếp'; { const hg = safe(() => huyGiu(ctx, id), ''); if (hg) return hg; } const d = it.dung;", 1),
+    # — 8.3.0 · Hé lộ trong sự kiện: số khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch + danh vọng (them/86-he-lo-so.js) —
+    # Hệ số tu vi / linh thạch / cống hiến đọc từ cấu hình thật của mod đó (huyHs): không có mod hoặc tắt thì giữ nguyên số gốc.
+    ('hé lộ: ô danh vọng', "const R = { loi: [], loiT: [], hai: [], danh: [], big: false,", "const R = { loi: [], loiT: [], hai: [], danh: [], dv: [], big: false,", 1),
+    ('hé lộ: tu vi nhân hệ số', "(tdo > 0 ? '+' + num(Math.round(nam * 5 * tdo)) + ' tu vi' :",
+     "(tdo > 0 ? huyNhanTxt(Math.round(nam * 5 * tdo), Math.round(nam * 5 * tdo * huyHs('tv'))) + ' tu vi' :", 1),
+    ('hé lộ: năm tu luyện nhân hệ số (sự kiện)', "if (!bo) R.nam += y; }", "if (!bo) R.nam += y * huyHs('tv'); }", 1),
+    ('hé lộ: năm tu luyện nhân hệ số (tu luyện)', "if (!bo) R.nam += x; if (x >= 2) R.big = true; } }", "if (!bo) R.nam += x * huyHs('tv'); if (x >= 2) R.big = true; } }", 1),
+    ('hé lộ: linh thạch nhân hệ số', "else if (x > 0 && !bai) L2.push('+' + num(x) + ' linh thạch'); }",
+     "else if (x > 0 && !bai) L2.push(huyNhanTxt(x, Math.round(x * huyHs('lt'))) + ' linh thạch'); }", 1),
+    ('hé lộ: cống hiến nhân hệ số, danh vọng theo phe',
+     "for (const [k, ten] of [['danh_vong', 'danh vọng'], ['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) L2.push('+' + x + ' ' + ten); }",
+     "for (const [k, ten] of [['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) { if (k === 'cong_hien') { const y = x * (e.cong_hien && e.cong_hien.theo_canh_gioi ? huyHsCanh() : 1); L2.push(huyNhanTxt(y, Math.round(y * huyHs('ch'))) + ' ' + ten); } else L2.push('+' + x + ' ' + ten); } }\n"
+     "if ('danh_vong' in e) huyDanhVong(e.danh_vong, bai, inT, R.dv);", 1),
+    ('hé lộ: dòng danh vọng', "if (!dong.length) dong.push(['trong', '○ Không được gì đáng kể', 'rong']);",
+     "{ const dvL = uniq(R.dv); if (dvL.length) dong.push(['dv', dvL.join(' · ')]); }\nif (!dong.length) dong.push(['trong', '○ Không được gì đáng kể', 'rong']);", 1),
+    ('hé lộ: màu dòng danh vọng', "trong: ['#eeeae2', '#9a8f80', '#7d7262']", "trong: ['#eeeae2', '#9a8f80', '#7d7262'], dv: ['#e4e9f2', '#6b7fa8', '#46598a']", 1),
+    ('hé lộ: chế độ gọn bỏ dòng danh vọng', "g ? (d[0] !== 'trong' && d[0] !== 'danh'", "g ? (d[0] !== 'trong' && d[0] !== 'dv' && d[0] !== 'danh'", 1),
+    ('hé lộ: ghi chú hệ số trong bảng', "if (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ '",
+     "if (pl.dong.some((d) => / → \\+/.test(d[1]))) box.append(el('div', S.sub, huyGhiChuHs()));\nif (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ '", 1),
+    # — 8.3.1 · Hé lộ: kiểm tra ngẫu nhiên không có nhánh "partial" thì game xử "một phần" như BẠI (đo 157 lượt: bại thật 55%, Hé lộ cũ báo 34%) —
+    ('hé lộ: không có nhánh partial thì ◐ dồn vào bại',
+     "const mot = CK.partialChance ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) };",
+     "const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) };", 1),
+    ('hé lộ: bảng ✅◐❌ chỉ hiện ◐ khi có nhánh một phần',
+     "'✅ ' + Math.round(p.ok * 100) + '% · ◐ ' + Math.round(p.mot * 100) + '% · ❌ ' + Math.round(p.bai * 100) + '%'",
+     "'✅ ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(p.bai * 100) + '%'", 1),
+    ('hé lộ: chú giải ⓘ chỉ hiện ◐ khi có nhánh một phần',
+     "'✅ Thành ' + Math.round(p.ok * 100) + '% · ◐ Một phần ' + Math.round(p.mot * 100) + '% · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t",
+     "'✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t", 1),
+    # — 8.3.2 · Tự chọn theo Hé lộ: `p >= 0.6` so object {ok,mot,bai} với số nên luôn sai → bỏ mọi lựa chọn có kiểm tra. Dùng p.ok (đã dồn ◐ vào bại khi không có nhánh partial) —
+    ('tự chọn: chắc theo tỉ lệ thành của Hé lộ', "const chac = p === null || p >= 0.6;", "const chac = huyChac(c, p);", 1),
 ]
 
 
