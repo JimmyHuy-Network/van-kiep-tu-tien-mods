@@ -2,7 +2,7 @@
    window.__HTT_NEM(gia) → nếu phải ném đồ trị giá `gia` linh thạch (mặc định: cả túi) thì mod ném những món nào, món nào được giữ và vì sao.
    Cùng bộ lọc với autoFlee: bỏ món khóa / bộ kinh mạch / build, giá ≤ 0, phẩm ≥ 5, thuốc, lệnh bài; ném món rẻ trước. Không gọi hành động nào của game. */
 function huyNemXem(gia) { const c = safe(() => G().readCtx(), null) || ctxNow(); if (!c) return { loi: 'chưa vào kiếp' }; const nv = c.run.nhanVat; const t = c.run.tran;
-  const tui = (t && t.ta && t.ta.tui) || nv.tuiDo || {}; const khoa = new Set(nv.lockedItems || []); const bo = new Set(safe(() => [...boMon(nv).keys()], []) || []); const bd = new Set(safe(() => buildIdsGiu(), []) || []);
+  const tui = (t && t.ta && t.ta.tui) || nv.tuiDo || {}; const khoa = new Set(nv.lockedItems || []); const bo = new Set(safe(() => [...boMon(nv).keys()], []) || []); const bd = new Set([...(safe(() => buildIdsGiu(), []) || []), ...(safe(() => [...huyGiuThem(c).keys()], []) || [])]);
   const locked = new Set([...khoa, ...bo, ...bd]); const giu = []; const L = [];
   for (const [id, n0] of Object.entries(tui)) { const n = Math.floor(Number(n0) || 0); if (n <= 0) continue; const it = c.content.items.get(id); if (!it) continue;
     const ly = khoa.has(id) ? 'đã khóa' : bo.has(id) ? 'thuộc bộ kinh mạch' : bd.has(id) ? 'thuộc build' : null; if (ly) { giu.push(it.ten + ' (' + ly + ')'); continue; }
