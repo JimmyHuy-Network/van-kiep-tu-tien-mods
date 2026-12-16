@@ -51,3 +51,37 @@ function huyChac(c, p) {
   if (/%/.test(lab) && isFinite(n)) return n >= 60;
   return /dễ/i.test(lab);
 }
+
+// 8.3.4 (Huy 2026-12-16): lựa chọn có kiểm tra mà NHÁNH BẠI có hại (vd +1 tâm ma, bị thương, mất linh thạch) nhưng tỉ lệ thành đạt ngưỡng thì vẫn được chọn
+// (áp cho Tự săn, tông vụ, cơ duyên: chonHeLo, tmMayRui, tmAnToan). Hại ở nhánh thành / không điều kiện (chắc chắn xảy ra) vẫn loại.
+// Chốt an toàn giữ lại (không do Huy chọn, Claude đặt): nhánh bại có hậu quả nặng thì vẫn bỏ: vi phạm luật / lộ tà phái / bị xét án / NPC chết / bị trục xuất /
+// mang tiếng ác / kết cục đại chiến, triều đình, thế cục / mất thọ ≥ 20 năm hoặc đốt thọ / bị thương nặng (3).
+const HUY_BAI_NANG = ['co_luat', 'lo_ta_phai', 'xet_an', 'npc_chet', 'npc_truc_xuat', 'tieng_ac', 'ket_thuc_the_cuc', 'ket_cuc_dai_chien', 'ket_cuc_trieu_dinh'];
+function huyBaiNang(o) {
+  const num = (v) => (typeof v === 'number' ? v : typeof v === 'object' && v ? Number(v.so ?? v.gia_tri ?? v.muc ?? NaN) : Number(v));
+  let lyDo = '';
+  const duyet = (list, bai) => { for (const e of list || []) { if (!e || typeof e !== 'object' || lyDo) continue;
+    if (bai) { for (const k of HUY_BAI_NANG) if (k in e) { lyDo = k; break; }
+      if (!lyDo && 'tho_nguyen' in e && num(e.tho_nguyen) <= -20) lyDo = 'mất ' + Math.abs(num(e.tho_nguyen)) + ' năm thọ';
+      if (!lyDo && 'burn_lifespan' in e) lyDo = 'đốt thọ';
+      if (!lyDo && 'injury' in e && num(e.injury) >= 3) lyDo = 'bị thương nặng'; }
+    for (const k of ['success', 'partial', 'effects', 'then', 'else']) if (Array.isArray(e[k])) duyet(e[k], bai);
+    if (Array.isArray(e.failure)) duyet(e.failure, true); } };
+  if (o) { duyet(o.effects, false); duyet(o.success, false); duyet(o.partial, false); duyet(o.failure, true); }
+  return lyDo;
+}
+function huyBoBai(o) { if (Array.isArray(o)) return o.map(huyBoBai); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure') r[k] = huyBoBai(v); return r; } return o; }
+/* Trả { hai, bai }: hai = có hại KHÔNG chấp nhận được (hoặc không đọc được); bai = chữ mô tả hại ở nhánh bại được bỏ qua (để ghi nhật ký) */
+function huyHaiChac(v, c) {
+  const ct = safe(() => ctxNow().content, null); if (!ct) return { hai: true, bai: '' };
+  const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
+  const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
+  const d0 = defs.find((x) => x.re.test(sach(c.text))); const rl = c.risk && c.risk.level;
+  const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, rl), null); if (!pl) return { hai: true, bai: '' };
+  const hai = (p) => (p.dong || []).some((x) => x[0] === 'hai');
+  if (c.chance && d0 && d0.o && huyBaiNang(d0.o)) return { hai: true, bai: '' };   /* bại nặng chặn dù phanLoaiLC không xếp là hại (vd phạm luật) */
+  if (!hai(pl)) return { hai: false, bai: '' };
+  if (!c.chance || !d0 || !d0.o) return { hai: true, bai: '' };
+  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
+  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
+}
