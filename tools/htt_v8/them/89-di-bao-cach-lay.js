@@ -5,8 +5,13 @@
 // Cấu trúc đọc (đã xem trong game 0.3.3): choices[] → { text, requires, check:{chi_so, do_kho}, effects | success | partial | failure: [ ... ] };
 // trong danh sách: {combat: enemyId, uu_the?}, {flag:{ten}, if:{… relic_chance | ngau_nhien …}}, {add_item: itemId, if: tênCờ | {node_flag: tênCờ}}, {goto_scene}.
 // Món rơi chắc: enemy.roi có {add_item: id | {id}, if: điều kiện}. Boss rơi ngẫu nhiên: enemy.roi có {roi_di_bao: số}.
+// Đo trong game 0.3.3 (kernel/conditions.checkCondition lặp 3000-4000 lần): {relic_chance: p} cho p×2 khi meta.tienLo.relics RỖNG (chưa từng có dị bảo ở KIẾP NÀO), không đổi khi chỉ có món trong túi / cờ kiếp này;
+// {ngau_nhien: p} luôn p. Nên "nhân đôi" tính theo relicsOwned(meta), không theo túi đồ kiếp này.
 const DBL = { ct: null, nguon: null, roiChac: null, boss: null, loi: '' };
 const DBL_CS = { than_thuc: 'Thần thức', ngo_tinh: 'Ngộ tính', dao_tam: 'Đạo tâm', can_cot: 'Căn cốt', the_chat: 'Thể chất', khi_van: 'Khí vận', than_phap: 'Thân pháp', luc: 'Lực' };
+function dblDau(ctx) { return safe(() => { const f = fn('progress/relics', 'relicsOwned'); return f ? (f(ctx.meta) || []).length === 0 : null; }, null); }
+function dblNhan() { return Number(safe(() => C('balance/encounter').FIRST_RELIC_MULT, 2)) || 2; }
+function dblSo(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
 function dblPc(x) { const v = x * 100; return String(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).replace('.', ',') + '%'; }
 function dblIdItem(v) { return typeof v === 'string' ? v : v && typeof v === 'object' && typeof v.id === 'string' ? v.id : null; }
 // đọc xác suất nhận món trong điều kiện của cờ: {relic_chance: p} (nhân đôi ở món dị bảo đầu tiên) hoặc {ngau_nhien: p} (cố định); có "won" thì chỉ thử sau khi thắng
@@ -69,21 +74,22 @@ function dblGom(ds) { const m = new Map(); for (const o of ds) { const k = o.ev 
 function dblDong(ctx, g, coSan) {
   const dong = []; const nv = ctx.run.nhanVat; const cl = fn('kernel/realms', 'chienLuc');
   for (const x of dblDichDk(ctx, g.req)) dong.push((x.ok === true ? '✅ ' : x.ok === false ? '❌ ' : '• ') + 'Lựa chọn này cần ' + x.chu + (x.ok === false ? ' (chưa đủ)' : ''));
-  let tn = null; let xs = 0; let coRelic = false;
+  let tn = null; let xs = 0; const dau = dblDau(ctx); const nhan = dblNhan();
   if (g.check) { tn = dblTinhNhan(ctx, g, ddSlot);
     const cs = DBL_CS[g.check.chi_so] || g.check.chi_so;
-    dong.push('🎲 Phép thử ' + cs + ': bạn ≈ ' + (tn.hd !== null ? Math.round(tn.hd * 10) / 10 : '?') + ', độ khó ≈ ' + (tn.dk !== null ? Math.round(tn.dk * 10) / 10 : '?') + (tn.ok !== null ? ' → đạt hoàn toàn ' + dblPc(tn.ok) + (g.nh.partial ? ', đạt một phần ' + dblPc(tn.mot) : '') : '') + (tn.theoNoiDung ? ' (sự kiện không gắn địa danh: độ khó tính theo nơi bạn đang đứng, có thể lệch)' : ''));
+    dong.push('🎲 Phép thử ' + cs + ': bạn ≈ ' + (tn.hd !== null ? dblSo(tn.hd) : '?') + ', độ khó ≈ ' + (tn.dk !== null ? dblSo(tn.dk) : '?') + (tn.ok !== null ? ' → đạt hoàn toàn ' + dblPc(tn.ok) + (g.nh.partial ? ', đạt một phần ' + dblPc(tn.mot) : '') : '') + (tn.theoNoiDung ? ' (sự kiện không gắn địa danh: độ khó tính theo nơi bạn đang đứng, có thể lệch)' : ''));
     if (tn.ok !== null && tn.ok <= 0.0501) dong.push('   ⚠ Chạm sàn 5%: cần thêm ' + cs + ' trước khi thử (mỗi điểm chênh đổi 3%).'); }
   const co = (b) => g.nh[b] || null;
   for (const [b, nhan, pb] of [['success', 'Đạt hoàn toàn', tn ? tn.ok : 1], ['partial', 'Đạt một phần', tn ? tn.mot : 0], ['effects', 'Chọn là vào', 1]]) { const o = co(b); if (!o) continue;
     const parts = [];
     if (o.combat) { const en = ctx.content.enemies.get(o.combat); if (en) { const t = realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0); const ratio = cl ? safe(() => cl(en.canh_gioi || 0, en.tieu_canh_gioi || 0) / cl(nv.canhGioi, nv.tieuCanhGioi), null) : null;
       parts.push('⚔ đánh ' + en.ten + ' (' + t + (ratio ? ', chiến lực cảnh giới ≈ ×' + String(Math.round(ratio * 100) / 100).replace('.', ',') + ' bạn' : '') + ')' + (o.uu === 'dich' ? ', địch chiếm thế thượng phong' : '')); } }
-    if (o.r) { parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(o.r.p) + (o.r.k === 'relic' ? ' (' + dblPc(Math.min(1, o.r.p * 2)) + ' nếu chưa có dị bảo nào)' : ' cố định')); xs += (pb || 0) * o.r.p; if (o.r.k === 'relic') coRelic = true; }
+    if (o.r) { const nhanDoi = o.r.k === 'relic' && dau === true; const pt = Math.min(1, o.r.p * (nhanDoi ? nhan : 1));
+      parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(pt) + (o.r.k !== 'relic' ? ' (cố định)' : nhanDoi ? ' (gốc ' + dblPc(o.r.p) + ', ×' + nhan + ' vì bạn chưa từng có dị bảo nào ở bất kỳ kiếp nào)' : dau === false ? ' (đã từng có dị bảo ở một kiếp nào đó nên không nhân đôi)' : ' (nhân đôi nếu bạn chưa từng có dị bảo nào)')); xs += (pb || 0) * pt; }
     else parts.push('không thấy lượt thử nhận món (cấu trúc lạ)');
     if (parts.length) dong.push((b === 'effects' ? '→ ' : '→ ' + nhan + ': ') + parts.join('; ')); }
   if (g.check && g.nh.partial === undefined && g.nh.failure) dong.push('   Nhánh đạt một phần / trượt không có lượt nhận món.');
-  if (xs > 0) dong.push('📈 Mỗi lần sự kiện hiện, tối đa ≈ ' + dblPc(xs) + ' ra món (chưa tính thua trận' + (coRelic ? '; nhân đôi nếu đây là dị bảo đầu tiên của bạn' : '') + ').');
+  if (xs > 0) dong.push('📈 Mỗi lần sự kiện hiện, tối đa ≈ ' + dblPc(xs) + ' ra món (chưa tính thua trận).');
   return dong;
 }
 // các nguồn của một dị bảo (không kể rơi ngẫu nhiên): trả { su: [{tieuDe, dong}], chac: [{tieuDe, dong}] }
