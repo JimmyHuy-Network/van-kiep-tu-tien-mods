@@ -52,3 +52,26 @@ function huyBanKhoVe(nb) { if (!nb || !nb.isConnected) return; const ly = huyBan
   if (ly) { nb.disabled = true; nb.title = ly; if (cu) { if (cu.textContent !== '🔒 ' + ly) cu.textContent = '🔒 ' + ly; } else if (hang) { const d = el('div', S.sub + ';color:#a8322a', '🔒 ' + ly); d.className = 'htt-ban-kho'; hang.after(d); } return; }
   if (cu) cu.remove(); if (nb.title && /NỘP/.test(nb.title)) nb.removeAttribute('title'); nb.disabled = nb.dataset.httBanTat === '1' || BAN.on; }
 HUY_KHOI.push(() => { setInterval(() => safe(() => { for (const nb of document.querySelectorAll('[data-htt-ban-tat]')) safe(() => huyBanKhoVe(nb)); }), 1500); });
+/* 8.4.0 (Huy): nút bán từng món trong mục "🔒 Luôn giữ" của bảng 💰 Bán.
+   Nhớ theo món ở CFG.ban.cho[id]; banLoc (gốc) bỏ khóa mềm cho món đó, mọi nơi bán theo bộ lọc (Bán nhanh, Tự Săn) bán nó như món thường.
+   KHÔNG mở khóa hộ: món đang khóa trong game, thuộc bộ kinh mạch, build mục tiêu, build mẫu thì không có nút bán (ghi lý do + chỗ gỡ). */
+function huyKhongBan(ctx, id) { const nv = ctx.run.nhanVat;
+  if ((nv.lockedItems || []).includes(id)) return 'đang khóa trong game (khóa tay hoặc khóa build) — mod không tự mở khóa; mở khóa ở Kinh mạch hoặc ô món rồi quay lại';
+  if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch — gỡ khỏi bộ trước nếu muốn bán';
+  if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch — bỏ khỏi build mục tiêu trước nếu muốn bán';
+  if (CFG.khoaMau !== false && safe(() => huyGiuThem(ctx).get(id), '') === 'thuộc build mẫu') return 'thuộc build mẫu — tắt "Tự khóa cả món build mẫu" hoặc đổi build mẫu nếu muốn bán';
+  return ''; }
+/* món đang được "cho bán" mà thật sự bán được (không vướng khóa cứng) */
+function huyChoBan(ctx, id) { const c = CFG.ban && CFG.ban.cho; if (!c || !c[id]) return false; return !safe(() => huyKhongBan(ctx, id), 'loi'); }
+const HUY_MEM_LY = 'mảnh kinh mạch hợp cảnh giới';
+/* dòng lý do giữ hiển thị ở mục Luôn giữ (kèm lý do cứng nếu có) */
+function huyLyGiu(ctx, id, vk) { const ly = safe(() => giuChac(ctx, id, vk), '') || ''; const k = safe(() => huyKhongBan(ctx, id), ''); return k ? (ly && ly !== 'thuộc bộ kinh mạch' && ly !== 'thuộc build kinh mạch' ? ly + ' · ' : '') + '🚫 ' + k : ly; }
+/* nút ở mỗi dòng "Luôn giữ" không phải do bạn khóa tay (💰 Bán / ⚠ Bán…); trả null nếu không có nút */
+function huyNutBanGiu(cx, x, b, lai) { const id = x.id; const vk = new Set(safe(() => TT.state().meta.vatTheoKiep, null) || []);
+  if (safe(() => huyKhongBan(cx, id), '')) { const n = btn('🚫', () => toast('Không bán được: ' + huyKhongBan(cx, id) + '.'), 'nut-nho'); n.title = huyKhongBan(cx, id); return n; }
+  const ly = safe(() => giuChac(cx, id, vk), '') || '';
+  const nhe = ly === HUY_MEM_LY;
+  return btn(nhe ? '💰 Bán' : '⚠ Bán…', async () => {
+    if (!nhe) { const dv = ly === 'đồ chữa thương' ? 'Đồ chữa thương: hết thì bị thương không có thuốc.' : ly === 'vật theo kiếp' ? 'Vật theo kiếp: giữ qua các kiếp, bán là mất.' : ly === 'đang canh' ? 'Bạn đang canh món này (🔭).' : 'Mod đang giữ vì: ' + (ly || 'không rõ') + '.';
+      if (!(await hoiChac('Cho bán ' + x.it.ten + '?', dv + '\nBấm đồng ý thì món này vào danh sách bán (Bán nhanh và Tự Săn cũng bán nó) cho tới khi bạn bấm Giữ lại. Mod không mở khóa nào của game.'))) return; }
+    CFG.ban = CFG.ban || {}; CFG.ban.cho = CFG.ban.cho || {}; CFG.ban.cho[id] = 1; if (CFG.ban.khoa) delete CFG.ban.khoa[id]; act('cho bán ' + id); toast('Đã chuyển ' + x.it.ten + ' sang danh sách bán (nhớ theo món). Bấm 🔒 Giữ lại ở dòng đó để hoàn lại.'); lai(); }, 'nut-nho'); }

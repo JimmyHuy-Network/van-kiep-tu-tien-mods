@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.3.5'
+VER = '8.4.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -267,6 +267,13 @@ VA = [
      "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
     ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
      "if (vk && vk.has(id)) return 'vật theo kiếp'; { const hg = safe(() => huyGiu(ctx, id), ''); if (hg) return hg; } const d = it.dung;", 1),
+    # — 8.4.0 (Huy): nút bán từng món trong "🔒 Luôn giữ" (them/32-tui-huy.js: huyKhongBan, huyChoBan, huyNutBanGiu) —
+    ('bán: cho bán từng món (bỏ khóa mềm)', "for (const id of Object.keys(nv.tuiDo || {})) if (b.khoa[id] || giuChac(ctx, id, vk)) hold[id] = 1e9;",
+     "for (const id of Object.keys(nv.tuiDo || {})) if (b.khoa[id] || (giuChac(ctx, id, vk) && !huyChoBan(ctx, id))) hold[id] = 1e9;", 1),
+    ('bán: dòng lý do + nút trong Luôn giữ', "const ly = b.khoa[x.id] ? 'bạn đã khóa' : x.khoa ? giuChac(cx, x.id, vk) : 'bán ' + x.n + (x.it.gia ? ' · giá gốc ' + num(x.it.gia) : '');",
+     "const choB = !x.khoa && b.cho && b.cho[x.id]; const ly = b.khoa[x.id] ? 'bạn đã khóa' : x.khoa ? huyLyGiu(cx, x.id, vk) : 'bán ' + x.n + (x.it.gia ? ' · giá gốc ' + num(x.it.gia) : '') + (choB ? ' · bạn cho bán (mod vốn giữ: ' + (safe(() => giuChac(cx, x.id, vk), '') || '?') + ')' : '');", 1),
+    ('bán: nút Giữ lại / Bán', "if (b.khoa[x.id] || !x.khoa) r.append(btn(b.khoa[x.id] ? '🔓 Mở' : '🔒 Giữ', () => { if (b.khoa[x.id]) delete b.khoa[x.id]; else b.khoa[x.id] = 1; act('khóa bán ' + x.id); lai(); }, 'nut-nho')); return r; };",
+     "if (b.khoa[x.id] || !x.khoa) r.append(btn(b.khoa[x.id] ? '🔓 Mở' : choB ? '↩ Giữ lại' : '🔒 Giữ', () => { if (b.khoa[x.id]) delete b.khoa[x.id]; else if (choB) delete b.cho[x.id]; else b.khoa[x.id] = 1; act('khóa bán ' + x.id); lai(); }, 'nut-nho')); else r.append(huyNutBanGiu(cx, x, b, lai)); return r; };", 1),
     # — 8.3.0 · Hé lộ trong sự kiện: số khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch + danh vọng (them/86-he-lo-so.js) —
     # Hệ số tu vi / linh thạch / cống hiến đọc từ cấu hình thật của mod đó (huyHs): không có mod hoặc tắt thì giữ nguyên số gốc.
     ('hé lộ: ô danh vọng', "const R = { loi: [], loiT: [], hai: [], danh: [], big: false,", "const R = { loi: [], loiT: [], hai: [], danh: [], dv: [], big: false,", 1),

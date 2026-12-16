@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.3.5",
+      "version": "8.4.0",
       "ngay": "2026-12-16",
-      "ghiChu": "Rà chồng chéo: Hé lộ tắt thì mọi auto chỉ dùng thứ game hiện; lợi lớn trước rút lui ở Tự Săn; Tự xếp không gắn lại đồ ma khi tông vụ bị chặn; giữ món build mẫu/yêu thích/đơn tông khi bán và ném; dừng khi đủ linh thạch áp cả tông vụ; bật cùng 7.x thì V8 dừng mọi tự động.",
+      "ghiChu": "Bảng 💰 Bán: mỗi món trong 🔒 Luôn giữ có nút Bán (nhớ theo món, có cảnh báo lý do; không mở khóa build/bộ). Tự Săn bán theo cùng danh sách.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.3.5.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.3.5",
+      "release": "Ho-Tro-Tan-Thu-V8-8.4.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.4.0",
       "files": {
-        "main.js": "20d13362f0ed7e3e622c2ff539a7ae1746277631a5e566b8ccef1a7a92f28381",
-        "mod.yaml": "cf83bb5844554a77d54add3d05861ee2f1d7e44e6f47a901f59e754d1b9def9b"
+        "main.js": "fee8e6fad7b2e5e504811ad4cc46ceb4eee0ad70247ba147e67728f25e55c229",
+        "mod.yaml": "1a7cb8016445dfe63ba2e1f7f881a3f73a9be6409cba353b4906f10bca6faa69"
       }
     },
     "ma_tu_chi_nam": {
