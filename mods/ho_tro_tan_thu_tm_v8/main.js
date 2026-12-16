@@ -2669,7 +2669,7 @@ c.append(head); b.append(c);
 }
 if (!r.places.length) {
 const bosses = []; if (!srcReady(ctx)) srcWarm(again); for (const x of (srcReady(ctx) || new Map()).get(r.id) || []) for (const id of String(x.from || '').match(/enemy\.[a-z0-9_]+/g) || []) { const en = ctx.content.enemies.get(id); if (en && !bosses.some((y) => y.id === id)) bosses.push(en); }
-if (bosses.length) for (const en of bosses.slice(0, 6)) { const du = (en.canh_gioi || 0) <= nv.canhGioi; const nodes = ctx.run.nodes || {};
+if (false) for (const en of bosses.slice(0, 6)) { const du = (en.canh_gioi || 0) <= nv.canhGioi; const nodes = ctx.run.nodes || {};
 const coO = Object.values(nodes).filter((nd) => nd && nd.slot && nd.encounter && JSON.stringify(nd.vars || {}).includes(en.id) && !(nd.hetHanNam !== undefined && nd.hetHanNam <= nam)).map((nd) => ({ sl: nd.slot, het: nd.hetHanNam, y: travelY(ctx, nd.slot) })).sort((p, q) => (p.y ?? 1e9) - (q.y ?? 1e9));
 const DHT = { son_mach: 'sơn mạch', rung_ram: 'rừng rậm', ho_nuoc: 'vùng sông hồ', hoang_mac: 'hoang mạc', hoang_nguyen: 'băng nguyên', yeu_vuc: 'yêu vực', di_tich: 'di tích', thanh_tri: 'thành trấn', hai_dao: 'hải đảo', son_mon: 'sơn môn' }; const dh = (en.dia_hinh || []).map((k) => DHT[k] || NOI_TEN[k] || String(k).replace(/_/g, ' ')); const cg0 = realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0) + (du ? ', bạn đã đủ cảnh giới.' : ', cao hơn bạn.');
 if (coO.length) { const z = coO[0]; b.append(card('Boss: ' + en.ten, 'Đang xuất hiện ở ' + placeName(ctx, z.sl) + (z.het !== undefined && z.het !== null ? ', còn ' + yrs(z.het - nam) + ' nữa biến mất' : '') + (z.y !== null && z.y !== undefined ? ', ' + diMat(z.y) : '') + '.\n' + cg0, du ? 'xanh' : 'vang', goBtn(ctx, z.sl))); continue; }
@@ -6629,30 +6629,43 @@ function dblVe(b, ctx, r) {
   const owned = r.have || r.held;
   for (const x of k.chac.concat(k.su)) b.append(card('🎯 Cách lấy: ' + x.tieuDe, x.dong.join('\n'), owned ? null : 'lam'));
 }
+// thẻ từng boss rơi ngẫu nhiên: đang xuất hiện ở đâu / nơi gần nhất đúng địa hình (gộp từ mục từng món cũ của tab: trước đây lặp lại ở mọi món chỉ rơi ngẫu nhiên)
+const DBL_DH = { son_mach: 'sơn mạch', rung_ram: 'rừng rậm', ho_nuoc: 'vùng sông hồ', hoang_mac: 'hoang mạc', hoang_nguyen: 'băng nguyên', yeu_vuc: 'yêu vực', di_tich: 'di tích', thanh_tri: 'thành trấn', hai_dao: 'hải đảo', son_mon: 'sơn môn' };
+function dblTheBoss(ctx, x) {
+  const en = x.en; const nv = ctx.run.nhanVat; const nam = ctx.run.nam; const du = (en.canh_gioi || 0) <= nv.canhGioi;
+  const dh = (en.dia_hinh || []).map((k) => DBL_DH[k] || String(k).replace(/_/g, ' '));
+  const cg = realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0) + (du ? ', bạn đã đủ cảnh giới.' : ', cao hơn bạn.');
+  const coO = Object.values(ctx.run.nodes || {}).filter((nd) => nd && nd.slot && nd.encounter && JSON.stringify(nd.vars || {}).includes(x.id) && !(nd.hetHanNam !== undefined && nd.hetHanNam <= nam)).map((nd) => ({ sl: nd.slot, het: nd.hetHanNam, y: travelY(ctx, nd.slot) })).sort((p, q) => (p.y ?? 1e9) - (q.y ?? 1e9))[0];
+  const tit = 'Boss: ' + en.ten + ' · ' + dblPc(x.p);
+  if (coO) return [tit, 'Đang xuất hiện ở ' + placeName(ctx, coO.sl) + (coO.het !== undefined && coO.het !== null ? ', còn ' + yrs(coO.het - nam) + ' nữa biến mất' : '') + (coO.y !== null && coO.y !== undefined ? ', ' + diMat(coO.y) : '') + '.\n' + cg, du ? 'xanh' : 'vang', coO.sl];
+  const gan = dh.length ? ctx.run.daKhamPha.filter((sl) => safe(() => ctx.world.info(sl).diaHinh.some((d) => (en.dia_hinh || []).includes(d)), false)).map((sl) => ({ sl, y: travelY(ctx, sl) })).filter((q) => q.y !== null && q.y !== undefined).sort((p, q) => p.y - q.y)[0] : null;
+  return [tit, 'Chưa xuất hiện. Không có lịch cố định: gặp ngẫu nhiên khi đánh quái' + (dh.length ? ' ở ' + dh.join(', ') : ' qua sự kiện') + '.' + (gan ? '\nNơi gần nhất đúng địa hình: ' + placeName(ctx, gan.sl) + ', ' + diMat(gan.y) + '.' : dh.length ? '\nChưa khám phá nơi nào đúng địa hình.' : '') + '\n' + cg, du ? 'xanh' : 'vang', gan ? gan.sl : null];
+}
 // phần cuối tab: boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện không gắn địa danh → danh sách thẻ [tiêu đề, nội dung, màu]
 function dblCuoiThe(ctx, rows) {
   dblNap(ctx); const nam = ctx.run.nam; const the = [];
   const knob = safe(() => Number(C('balance/difficulty').DIFFICULTY.relic), NaN); const hs = isFinite(knob) ? knob : 1;
   const chua = rows.filter((x) => !(x.have || x.held) && !(DBL.roiChac.get(x.id) || []).length).length;
-  the.push(['🐉 Boss Hóa Thần Đại viên mãn', DBL.boss.map((x) => '• ' + x.en.ten + ' · ' + dblPc(x.p * hs)).join('\n') + '\nMỗi lần hạ một con: tỉ lệ nền ' + dblPc(DBL.boss[0] ? DBL.boss[0].p : 0.02) + ' × hệ số "Bảo vật Nghịch Thiên" của chế độ khó (hiện ×' + String(hs).replace('.', ',') + ') rơi một dị bảo ngẫu nhiên trong bể chưa có (hiện còn ' + chua + ' món; ưu tiên món chưa từng có ở kiếp nào). Hai món Triều Khư không nằm trong bể này.', 'tim']);
+  the.push(['🐉 Rơi ngẫu nhiên từ boss Hóa Thần Đại viên mãn', DBL.boss.length + ' boss (liệt kê dưới). Mỗi lần hạ một con: tỉ lệ nền ' + dblPc(DBL.boss[0] ? DBL.boss[0].p : 0.02) + ' × hệ số "Bảo vật Nghịch Thiên" của chế độ khó (hiện ×' + String(hs).replace('.', ',') + ') rơi một dị bảo ngẫu nhiên trong bể chưa có: gồm mọi dị bảo bạn chưa có, kể cả món có địa danh, trừ hai món Triều Khư (hiện còn ' + chua + ' món; ưu tiên món chưa từng có ở kiếp nào).', 'tim', null]);
   safe(() => { const f = C('index').towerRelicChance; const K0 = C('balance/tower'); const tu = Number(K0.TOWER_RELIC_FROM_FLOOR) || 40;
     const bang = [tu, tu + 4, tu + 8, tu + 12, tu + 28].map((t) => 'tầng ' + t + ': ' + dblPc(f(t))).join(' · ');
     const mo = Number(K0.TOWER_OPEN_AFTER_YEARS) || 250; const tu0 = nam - (ctx.run.namBatDau ?? nam);
-    the.push(['🗼 Vô Nhai Uyên (thủ quan từ tầng ' + tu + ')', 'Hạ thủ quan lần đầu mỗi tầng: ' + bang + '. Trần ' + dblPc(Number(K0.TOWER_RELIC_MAX) || 0.05) + '. Không nhân hệ số độ khó.\nHiện sau ' + mo + ' năm kể từ đầu kiếp (bạn đã tu ' + Math.floor(tu0) + ' năm' + (tu0 >= mo ? ', đã qua mốc' : ', còn ' + Math.ceil(mo - tu0) + ' năm') + ').', 'lam']); });
+    the.push(['🗼 Vô Nhai Uyên (thủ quan từ tầng ' + tu + ')', 'Hạ thủ quan lần đầu mỗi tầng: ' + bang + '. Trần ' + dblPc(Number(K0.TOWER_RELIC_MAX) || 0.05) + '. Không nhân hệ số độ khó.\nHiện sau ' + mo + ' năm kể từ đầu kiếp (bạn đã tu ' + Math.floor(tu0) + ' năm' + (tu0 >= mo ? ', đã qua mốc' : ', còn ' + Math.ceil(mo - tu0) + ' năm') + ').', 'lam', null]); });
   const dacBiet = [...DBL.nguon.entries()].flatMap(([id, ds]) => dblGom(ds).filter((g) => !g.dd.length).map((g) => ({ id, g })));
   if (dacBiet.length) { const run = ctx.run;
     const tx = dacBiet.map(({ id, g }) => { const it = ctx.content.items.get(id); const node = Object.values(run.nodes || {}).find((n) => n && n.encounter === g.ev); const h = run.history?.[g.ev]; const def = ctx.content.encounters.get(g.ev); const lim = def?.limits?.hoi_chieu_nam || 0; const cd = h && lim ? Math.max(0, h.namCuoi + lim - nam) : 0;
       const xong = rows.find((x) => x.id === id);
       return '• ' + g.evTen + ' → ' + (it ? it.ten : id) + (xong && (xong.have || xong.held) ? ' (đã có)' : node ? ' · ĐANG MỞ trên bản đồ' : cd > 0 ? ' · hồi còn ' + yrs(cd) : '') + '\n   ' + dblDong(ctx, g).filter((l) => /^(✅|❌|•|🎲)/.test(l)).join('\n   '); }).join('\n');
-    the.push(['🌊 Sự kiện đặc biệt (không gắn địa danh)', tx + '\nGặp khi đi biển hoặc ở nơi hợp tộc / địa hình; chi tiết từng món ở mục của món đó.', null]); }
+    the.push(['🌊 Sự kiện đặc biệt (không gắn địa danh)', tx + '\nGặp khi đi biển hoặc ở nơi hợp tộc / địa hình; chi tiết từng món ở mục của món đó.', null, null]); }
+  for (const x of DBL.boss) the.push(dblTheBoss(ctx, x));
   return the;
 }
 function dblCuoi(a, ctx, rows) {
-  a.append(section('db_rnd', 'Rơi ngẫu nhiên và sự kiện không gắn địa danh', (b) => { for (const [t, x, m] of dblCuoiThe(ctx, rows)) b.append(card(t, x, m)); }, false, 'Boss rơi ngẫu nhiên, Vô Nhai Uyên, sự kiện đặc biệt'));
+  a.append(section('db_rnd', 'Rơi ngẫu nhiên và sự kiện không gắn địa danh', (b) => { for (const [t, x, m, sl] of dblCuoiThe(ctx, rows)) b.append(card(t, x, m, sl ? goBtn(ctx, sl) : null)); }, false, 'Boss rơi ngẫu nhiên (kèm nơi tìm), Vô Nhai Uyên, sự kiện đặc biệt'));
 }
 // dò: gõ __HTT_DIBAO() trong F12 → danh sách nguồn đọc được (để đối chiếu với game)
 HUY_KHOI.push(() => { safe(() => { window.__HTT_DIBAO = (day) => { const ctx = ctxNow(); if (!ctx) return 'chưa vào kiếp'; dblNap(ctx);
-  if (day) { const rows = safe(() => buildRelics(ctx), []) || []; return JSON.stringify({ mon: rows.map((r) => { const k = dblNguon(ctx, r.id); return [r.ten, (r.have || r.held) ? 'co' : '', k.chac.concat(k.su).map((x) => x.tieuDe + ' ⟫ ' + x.dong.join(' ⏎ '))]; }), cuoi: dblCuoiThe(ctx, rows).map((x) => x[0] + ' ⟫ ' + x[1]) }); }
+  if (day) { const rows = safe(() => buildRelics(ctx), []) || []; return JSON.stringify({ mon: rows.map((r) => { const k = dblNguon(ctx, r.id); return [r.ten, (r.have || r.held) ? 'co' : '', k.chac.concat(k.su).map((x) => x.tieuDe + ' ⟫ ' + x.dong.join(' ⏎ '))]; }), cuoi: dblCuoiThe(ctx, rows).map((x) => x[0] + ' ⟫ ' + x[1] + (x[3] ? ' [nút ' + x[3] + ']' : '')) }); }
   return JSON.stringify({ su: [...DBL.nguon.entries()].map(([id, ds]) => [id.slice(5), ds.length, ds.map((o) => o.nhanh[0] + (o.r ? o.r.p : '-')).join(',')]), chac: [...DBL.roiChac.keys()].map((x) => x.slice(5)), boss: DBL.boss.length }); }; }); });
 /* ───── hết phần thêm ───── */
 return {

@@ -337,6 +337,7 @@ VA = [
      "else if (!dblCo(ctx, r)) b.append(el('div', S.txt, 'Không có nơi cố định: chỉ rơi ngẫu nhiên khi hạ boss Hóa Thần Đại viên mãn hoặc thủ quan Vô Nhai Uyên (xem mục cuối danh sách).'));", 1),
     ('dị bảo: mục cuối (ba sự kiện {bao} không cho dị bảo → thay bằng nguồn thật)', _giua("a.append(section('db_rnd', 'Sự kiện dị bảo ngẫu nhiên', (b) => {", "}, false, 'Không có nơi cố định, ra theo địa hình và cảnh giới'));"),
      "safe(() => dblCuoi(a, ctx, rows));", 1),
+    ('dị bảo: bỏ thẻ boss lặp ở từng món (đã gộp xuống mục cuối)', "if (bosses.length) for (const en of bosses.slice(0, 6)) {", "if (false) for (const en of bosses.slice(0, 6)) {", 1),
     ('dị bảo: số món trong giải thích', "Bảo vật đặc biệt (30 món), mỗi món", "Bảo vật đặc biệt (34 món ở game 0.3.3), mỗi món", 1),
     ('dị bảo: số món trong chú giải', "Đủ 30 dị bảo.", "Đủ 34 dị bảo (game 0.3.3).", 1),
 ]
