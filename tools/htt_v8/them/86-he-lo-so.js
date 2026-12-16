@@ -15,6 +15,12 @@ function huyDocHs() {
   return r;
 }
 function huyHs(k) { HUY_HS = HUY_HS || { t: 0, v: {} }; const now = Date.now(); if (now - HUY_HS.t > 500) { HUY_HS.t = now; HUY_HS.v = huyDocHs(); } return k in HUY_HS.v ? HUY_HS.v[k] : 1; }
+// Cống hiến dạng {so, theo_canh_gioi:true}: game nhân thêm hệ số theo cấp bậc trong tông (đo: capBac 2/3/4 → ×2/×4/×8, còn lại ×1; không đổi theo cảnh giới).
+// Lấy thẳng hàm của game (progress/tong_mon.heSoCongHien) để không chép bảng; đọc lỗi → 1 (số gốc trong sự kiện).
+function huyHsCanh() {
+  const v = Number(safe(() => C('progress/tong_mon').heSoCongHien(ctxNow()), 1));
+  return isFinite(v) && v > 0 ? v : 1;
+}
 function huyNhanTxt(a, b) { return a === b ? '+' + a : '+' + a + ' → +' + b; }
 function huyGhiChuHs() {
   const T = [['tv', 'tu vi'], ['lt', 'linh thạch'], ['ch', 'cống hiến']].filter((x) => huyHs(x[0]) !== 1).map((x) => x[1] + ' ×' + String(huyHs(x[0])).replace('.', ','));

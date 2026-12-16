@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.3.0'
+VER = '8.3.1'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -271,7 +271,7 @@ VA = [
      "else if (x > 0 && !bai) L2.push(huyNhanTxt(x, Math.round(x * huyHs('lt'))) + ' linh thạch'); }", 1),
     ('hé lộ: cống hiến nhân hệ số, danh vọng theo phe',
      "for (const [k, ten] of [['danh_vong', 'danh vọng'], ['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) L2.push('+' + x + ' ' + ten); }",
-     "for (const [k, ten] of [['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) L2.push(k === 'cong_hien' ? huyNhanTxt(x, Math.round(x * huyHs('ch'))) + ' ' + ten : '+' + x + ' ' + ten); }\n"
+     "for (const [k, ten] of [['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) { if (k === 'cong_hien') { const y = x * (e.cong_hien && e.cong_hien.theo_canh_gioi ? huyHsCanh() : 1); L2.push(huyNhanTxt(y, Math.round(y * huyHs('ch'))) + ' ' + ten); } else L2.push('+' + x + ' ' + ten); } }\n"
      "if ('danh_vong' in e) huyDanhVong(e.danh_vong, bai, inT, R.dv);", 1),
     ('hé lộ: dòng danh vọng', "if (!dong.length) dong.push(['trong', '○ Không được gì đáng kể', 'rong']);",
      "{ const dvL = uniq(R.dv); if (dvL.length) dong.push(['dv', dvL.join(' · ')]); }\nif (!dong.length) dong.push(['trong', '○ Không được gì đáng kể', 'rong']);", 1),
@@ -279,6 +279,16 @@ VA = [
     ('hé lộ: chế độ gọn bỏ dòng danh vọng', "g ? (d[0] !== 'trong' && d[0] !== 'danh'", "g ? (d[0] !== 'trong' && d[0] !== 'dv' && d[0] !== 'danh'", 1),
     ('hé lộ: ghi chú hệ số trong bảng', "if (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ '",
      "if (pl.dong.some((d) => / → \\+/.test(d[1]))) box.append(el('div', S.sub, huyGhiChuHs()));\nif (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ '", 1),
+    # — 8.3.1 · Hé lộ: kiểm tra ngẫu nhiên không có nhánh "partial" thì game xử "một phần" như BẠI (đo 157 lượt: bại thật 55%, Hé lộ cũ báo 34%) —
+    ('hé lộ: không có nhánh partial thì ◐ dồn vào bại',
+     "const mot = CK.partialChance ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) };",
+     "const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) };", 1),
+    ('hé lộ: bảng ✅◐❌ chỉ hiện ◐ khi có nhánh một phần',
+     "'✅ ' + Math.round(p.ok * 100) + '% · ◐ ' + Math.round(p.mot * 100) + '% · ❌ ' + Math.round(p.bai * 100) + '%'",
+     "'✅ ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(p.bai * 100) + '%'", 1),
+    ('hé lộ: chú giải ⓘ chỉ hiện ◐ khi có nhánh một phần',
+     "'✅ Thành ' + Math.round(p.ok * 100) + '% · ◐ Một phần ' + Math.round(p.mot * 100) + '% · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t",
+     "'✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t", 1),
 ]
 
 

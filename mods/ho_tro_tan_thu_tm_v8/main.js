@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.3.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.3.1 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.3.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.3.1'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -3539,7 +3539,7 @@ if ('co_duyen_binh_canh' in e && !bai) { L2.push('phá bình cảnh'); R.big = t
 if ('tieu_canh_gioi' in e && num(e.tieu_canh_gioi) > 0 && !bai) { L2.push('+' + num(e.tieu_canh_gioi) + ' tiểu cảnh giới'); R.big = true; }
 if ('linh_ngo' in e && !bai) { L2.push('ngộ ' + (safe(() => ct.items.get(e.linh_ngo)?.ten, null) || 'công pháp')); R.big = true; }
 if ('dao_tam' in e) { const x = num(e.dao_tam); if (x > 0 && !bai) { L2.push('+' + x + ' đạo tâm'); if (x >= 3) R.big = true; } else if (x < 0) H.push('−' + Math.abs(x) + ' đạo tâm'); }
-for (const [k, ten] of [['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) L2.push(k === 'cong_hien' ? huyNhanTxt(x, Math.round(x * huyHs('ch'))) + ' ' + ten : '+' + x + ' ' + ten); }
+for (const [k, ten] of [['cong_hien', 'cống hiến'], ['kinh_nghiem_nghe', 'kinh nghiệm kỹ nghệ']]) if (k in e && !bai) { const x = num(Array.isArray(e[k]) ? e[k][1] : e[k]); if (x > 0) { if (k === 'cong_hien') { const y = x * (e.cong_hien && e.cong_hien.theo_canh_gioi ? huyHsCanh() : 1); L2.push(huyNhanTxt(y, Math.round(y * huyHs('ch'))) + ' ' + ten); } else L2.push('+' + x + ' ' + ten); } }
 if ('danh_vong' in e) huyDanhVong(e.danh_vong, bai, inT, R.dv);
 if ('nghiep' in e) { const x = num(e.nghiep); if (x > 0) H.push('+' + x + ' nghiệp'); else if (x < 0 && !bai) L2.push('−' + Math.abs(x) + ' nghiệp'); }
 if ('npc_relation' in e && e.npc_relation && typeof e.npc_relation === 'object') { const x = num(e.npc_relation.gia_tri); if (x > 0 && !bai) L2.push('+' + x + ' thiện cảm'); else if (x < 0) H.push('−' + Math.abs(x) + ' thiện cảm'); }
@@ -3579,7 +3579,7 @@ const nodeLC = (pl, p, rui) => { const box = el('div', 'display:grid;gap:2px'); 
 if (pl.dong.some((d) => / → \+/.test(d[1]))) box.append(el('div', S.sub, huyGhiChuHs()));
 if (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ ' + Math.round(pl.nam * 10) / 10 + ' năm tu luyện'));
 if (rui && RUI_TEN[rui] && !pl.dong.some((d) => /^danh/.test(d[0]))) box.append(el('div', 'font-weight:600;color:' + (rui === 'hiem' || rui === 'tu_dia' ? '#b8322a' : rui === 'an_toan' ? '#2f7a3a' : '#c46a16'), '⚔️ Game chấm: ' + RUI_TEN[rui]));
-if (p) box.append(el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), '✅ ' + Math.round(p.ok * 100) + '% · ◐ ' + Math.round(p.mot * 100) + '% · ❌ ' + Math.round(p.bai * 100) + '%')); return box; };
+if (p) box.append(el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), '✅ ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(p.bai * 100) + '%')); return box; };
 const bigOfEffects = (ct, list, out) => { for (const e of list || []) { if (!e || typeof e !== 'object') continue;
 const n = (v) => (typeof v === 'number' ? v : typeof v === 'object' && v ? Number(v.so ?? v.gia_tri ?? v.muc ?? NaN) : NaN);
 if ('tam_ma' in e) { const x = n(e.tam_ma); const mn = maNiem(ctxNow()); if (mn) { if (x >= 5) out.add('+' + x + ' ma niệm'); } else if (x <= (BIG_TT ? -1 : -3)) out.add('−' + Math.abs(x) + ' tâm ma'); else if (x >= 5) out.add('⚠ +' + x + ' tâm ma'); }
@@ -6218,6 +6218,12 @@ function huyDocHs() {
   return r;
 }
 function huyHs(k) { HUY_HS = HUY_HS || { t: 0, v: {} }; const now = Date.now(); if (now - HUY_HS.t > 500) { HUY_HS.t = now; HUY_HS.v = huyDocHs(); } return k in HUY_HS.v ? HUY_HS.v[k] : 1; }
+// Cống hiến dạng {so, theo_canh_gioi:true}: game nhân thêm hệ số theo cấp bậc trong tông (đo: capBac 2/3/4 → ×2/×4/×8, còn lại ×1; không đổi theo cảnh giới).
+// Lấy thẳng hàm của game (progress/tong_mon.heSoCongHien) để không chép bảng; đọc lỗi → 1 (số gốc trong sự kiện).
+function huyHsCanh() {
+  const v = Number(safe(() => C('progress/tong_mon').heSoCongHien(ctxNow()), 1));
+  return isFinite(v) && v > 0 ? v : 1;
+}
 function huyNhanTxt(a, b) { return a === b ? '+' + a : '+' + a + ' → +' + b; }
 function huyGhiChuHs() {
   const T = [['tv', 'tu vi'], ['lt', 'linh thạch'], ['ch', 'cống hiến']].filter((x) => huyHs(x[0]) !== 1).map((x) => x[1] + ' ×' + String(huyHs(x[0])).replace('.', ','));
@@ -6281,7 +6287,7 @@ const tiLeThat = EV_API.tiLeThat = (c) => yen(() => { const ev = TT.game.encount
 const goc = []; const seen = new WeakSet(); const walk = (o, d) => { if (!o || typeof o !== 'object' || d > 6 || seen.has(o)) return; seen.add(o); if (o.check && typeof o.text === 'string') goc.push(o); for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v, d + 1); };
 walk(def.choices, 0); walk(def.scenes, 0); const raw = String(c.text || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim();
 const m = goc.find((g) => new RegExp('^' + g.text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{[^}]*\\?\}/g, '.+')).test(raw)); if (!m) return null;
-const CK = C('kernel/checks'); const ok = CK.checkChance({ ...ctxNow(), enc: act0 }, m.check); const mot = CK.partialChance ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) }; }, null);
+const CK = C('kernel/checks'); const ok = CK.checkChance({ ...ctxNow(), enc: act0 }, m.check); const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) }; }, null);
 const chuOf = (s) => norm(String(s || '').replace(/<[^>]*>/g, ' ').replace(/[\ue000-\uf8ff]/g, ' ')).split(/[^a-z\u00c0-\u1ef9]+/i).filter((w) => w.length > 1);
 const khopLC = (txt, list) => { const a = chuOf(txt); if (!a.length) return null; let best = null, bs = 0;
 for (const x of list) { const b = chuOf(x.text); if (!b.length) continue; let pre = 0; while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++; const chung = a.filter((w) => b.includes(w)).length; const sc = pre * 2 + chung - Math.abs(a.length - b.length) * 0.3; if (pre >= 1 && sc > bs) { bs = sc; best = x; } }
@@ -6295,7 +6301,7 @@ if (!dangLuuY) continue; const host = nut; if (getComputedStyle(host).position =
 const i0 = el('span', 'position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;cursor:pointer;color:var(--chu-do,#7a1f1a);font:italic 700 12px/1 Georgia,serif;border:1px solid var(--chu-do,#7a1f1a);border-radius:50%;background:var(--giay,#f3ead6);z-index:2', 'i'); i0.className = 'htt-ec';
 i0.onclick = (e) => { e.stopPropagation(); e.preventDefault(); const nv0 = safe(() => TT.game.state.run.nhanVat, null); const tt0 = Math.round(safe(() => fn('character/stats', 'effectiveStat')(nv0, 'than_thuc', TT.game.env.content), 0) || 0);
 const lab = c.chance; let t = '🧠 Thần thức ' + tt0 + ' · ' + (/%/.test(lab) ? 'game báo thành ' + lab : /phó mặc/.test(lab) ? 'dưới 15: game không cho đoán' : 'game báo "' + lab + '" (dễ ≥70% · vừa 40–69% · khó <40%)');
-if (CFG.heLo) { const p = pT || tiLeThat(c); if (p) t = '✅ Thành ' + Math.round(p.ok * 100) + '% · ◐ Một phần ' + Math.round(p.mot * 100) + '% · ❌ Bại ' + Math.round(p.bai * 100) + '%\n' + t; }
+if (CFG.heLo) { const p = pT || tiLeThat(c); if (p) t = '✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\n' + t; }
 showTip(i0, t); act('xem ⓘ sự kiện'); };
 hoverMo(i0, (e) => i0.onclick(e)); host.append(i0); } };
 xoaHL = () => { for (const x of document.querySelectorAll('.htt-eb,.htt-el')) x.remove(); for (const h of document.querySelectorAll('.lua-chon-hang[data-htt]')) { h.removeAttribute('data-htt'); h.removeAttribute('data-htt-co'); h.removeAttribute('data-htt-bo'); h._httGo = 0; } };
@@ -6741,5 +6747,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.3.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.3.1", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/

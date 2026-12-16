@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.3.0",
+      "version": "8.3.1",
       "ngay": "2026-12-16",
-      "ghiChu": "Hé lộ: hiện số đã nhân hệ số Điều Chỉnh Thu Hoạch (vd +20 → +100) và thêm danh vọng theo phe.",
+      "ghiChu": "Hé lộ: số đã nhân hệ số Điều Chỉnh Thu Hoạch, danh vọng theo phe; cống hiến theo cấp bậc tông (×2/×4/×8) hiện đúng số thật; kiểm tra không có nhánh một phần thì tỉ lệ bại gồm cả phần một phần (khớp đo thật)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.3.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.3.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.3.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.3.1",
       "files": {
-        "main.js": "e57fe7a16bf3ec76f728e8ee27b2319ea2af8ce139e4156bec21eaf3b91464b0",
-        "mod.yaml": "6c6e59ef57c577ce666ab065ebf216caa0817e117dc2b5992a3c08521b29733b"
+        "main.js": "8801b180232ac44b7aaaa51769df55ca2ef0e3ad5067acdda14d301ab1fd76c9",
+        "mod.yaml": "aa88550a8d3cb373ac5c3951911996223fc50ba029a0f1c20cbf56dcb240bf58"
       }
     },
     "ma_tu_chi_nam": {
