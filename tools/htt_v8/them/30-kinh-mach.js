@@ -541,7 +541,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   const nvKhoa = () => { const r = runNow(); return new Set((r && r.nhanVat && r.nhanVat.lockedItems) || []); };
   /* 7.2.8 (test 7.2.7: khôi phục save CÙNG năm → năm không lùi, 9 khóa mất bị ghi nhầm "bạn tự mở"). Nhận "bạn tự mở" theo đúng nút của game:
      bọc TT.game.toggleItemLock / setLoadoutItemsLocked (nút khóa trên ô món và "Mở khóa hết" ở kinh mạch đều gọi 2 hàm này); món mất khóa mà không qua đó (nạp save, game dọn) thì mod khóa lại. */
-  const KHOA_TAY = new Set(); let KHOA_MOD = false; let HAI_BAN = false;   /* HAI_BAN: bản 7.x cũng đang chạy (85-hai-ban.js) → V8 không đụng khóa, tránh hai mod cùng khóa / mở khóa */
+  const KHOA_TAY = new Set(); let KHOA_MOD = false;
   function khoaBoc() { const g = safe(() => G(), null); const P = g && Object.getPrototypeOf(g); if (!P) return false; if (P.__httKhoaBocV8) return true;   /* 8.2.0: cờ riêng của V8, không dùng chung cờ với 7.x (7.x đã bọc thì V8 vẫn tự bọc, mỗi mod ghi "bạn tự mở" của riêng mình) */
     const boc = (ten) => { const f = P[ten]; if (typeof f !== 'function') return false; P[ten] = function (...a) { if (KHOA_MOD) return f.apply(this, a); const truoc = nvKhoa();
       try { return f.apply(this, a); } finally { safe(() => { const sau = nvKhoa(); for (const id of truoc) if (!sau.has(id)) KHOA_TAY.add(id); }); } }; return true; };
@@ -553,7 +553,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       for (const id of K7.ids || []) if (typeof id === 'string' && dangKhoa.has(id) && !KM.ids.includes(id)) { KM.ids.push(id); n++; }
       if (K7.v === 3) for (const id of K7.bo || []) if (typeof id === 'string' && !dangKhoa.has(id) && !KM.bo.includes(id)) KM.bo.push(id);
       return n; } catch (e) { return 0; } }
-  function khoaBuild() { if (HAI_BAN) return; const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
+  function khoaBuild() { const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
     let KM = CFG.khoaMod; if (!KM || KM.seed !== sk) { KM = CFG.khoaMod = { seed: sk, ids: [], bo: [] }; saveCfg(); } let doi = false;
     const dangKhoa = new Set(nv.lockedItems || []);
     /* 7.2.6 (test 7.2.5: nạp save cũ → game mất 11 khóa do mod đặt, mod tưởng "bạn tự mở" nên không khóa lại). Năm lùi = nạp save: quên món mod đã khóa mà nay không còn khóa
@@ -789,7 +789,6 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       KM_LOAI.set(id, ly); }
     VD.t = 0; safe(vdQuet); }
   function kmTuDong(ctx) {
-    if (HAI_BAN) return;   /* 8.3.5: bản 7.x cũng chạy → V8 không tự xếp (85-hai-ban.js) */
     if (KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;
     const K = C('character/kinh_mach'); if (!K.laManh || safe(() => K.banViec(ctx), 'x')) return;
     const khCua = (c) => { const v = c.run.nhanVat; const t = Object.keys(v.tuiDo || {}).filter((id) => v.tuiDo[id] > 0 && safe(() => K.laManh(c.content.items.get(id)), false)).sort().join(',');

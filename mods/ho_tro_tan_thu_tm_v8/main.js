@@ -1650,7 +1650,6 @@ if (AUTO.choTay) quiet = true; else if (key !== 'trip' && !/^Dừng để mở b
 if (!quiet) { const tenCd = AUTO.mode === 'tong' ? 'Tự tông vụ' : AUTO.mode === 'cd' ? 'Tự cơ duyên' : 'Tự săn'; { const LN = notiList(); for (let i = LN.length - 1; i >= 0; i--) if (/^san\|\d+$/.test(LN[i].k) || (LN[i].k === 'san|dung' && LN[i].bo)) LN.splice(i, 1); const x0 = LN.find((y) => y.k === 'san|dung'); const nd = x0 ? (x0.nd || 1) + 1 : 1; notify('san', 'san|dung', tenCd + ' đã dừng' + (nd > 1 ? ' (×' + nd + ')' : ''), 'Lần gần nhất: ' + AUTO.why + ' · năm ' + Math.floor(safe(() => runNow().nam, 0) || 0), { open: ['td', 'san'], st: String(Date.now()) }); const x1 = notiList().find((y) => y.k === 'san|dung'); if (x1) { x1.nd = nd; notiSave(); } }    toast(tenCd + ' dừng: ' + AUTO.why); } safe(autoSync);
 }
 function autoStart(tiep, mode) {
-if (HAI_BAN) { toast('Đang bật cả bản 7.x: V8 không tự chạy để khỏi giành nhau. Tắt một bản ở Cấu hình → Mods rồi tải lại trang.'); return; }   /* 8.3.5 */
 const r = runNow(); if (!r || r.ketThuc) { toast('Chưa vào kiếp.'); return; } AUTO.tamDung = false; AUTO.choTay = false;
 if (mode) AUTO.mode = mode; else if (!tiep) AUTO.mode = 'san'; else if (!AUTO.mode) AUTO.mode = CFG.sanDang === 2 ? 'tong' : CFG.sanDang === 3 ? 'cd' : 'san';
 if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && !tiep) tongReset(r);
@@ -4508,6 +4507,9 @@ a.append(section('td_tm', '🏯 Tự Tông Vụ', (b) => {
 // tới khi đủ số viên cần giữ. Có trần: chừa lại ít nhất giuLT linh thạch, chi tối đa namLT linh thạch mỗi năm. Mua là mất tiền, không hoàn lại.
 // 7.2.x: đủ như 5.0.3 (đan hồi khí huyết khi bật dùng đan trong trận, chừa tiền build; viền/chip ở 25-bang-dan.js).
 CFG.dan = Object.assign({ tuMua: false, giu: 3, giuLT: 200, namLT: 300 }, CFG.dan || {});
+/* 8.3.5 (Huy: tách đếm đan chữa thương và đan hồi khí huyết): giu / min là của đan CHỮA THƯƠNG; giuMau / minMau là của đan HỒI KHÍ HUYẾT. Cấu hình cũ chưa có thì lấy đúng số cũ (trước đây hai loại dùng chung một số), từ đó chỉnh riêng. */
+if (CFG.dan.giuMau === undefined) CFG.dan.giuMau = CFG.dan.giu;
+const danGiuMau = () => Math.max(0, Math.floor(Number(CFG.dan.giuMau) || 0));
 /* hàm game: core/character/heal_item.healOf (lượng đỡ thương), kernel/effects.healTooWeak (đan quá yếu với cảnh giới), itemUseBlockReason (kháng đan, luật đường tu…) */
 let DAN_H = null; const danHam = () => { if (DAN_H && DAN_H.healOf) return DAN_H; DAN_H = { healOf: khoHam('character/heal_item', 'healOf'), chan: khoHam('kernel/effects', 'itemUseBlockReason'), yeu: khoHam('kernel/effects', 'healTooWeak') }; return DAN_H; };
 const danHealOf = (it) => { if (!it) return 0; const H = danHam(); if (H.healOf) return Number(safe(() => H.healOf(it), 0)) || 0;
@@ -4520,12 +4522,12 @@ const danLyThuong = (ctx, it) => { const nv = ctx.run.nhanVat; const H = danHam(
 /* số viên chữa thương dùng được đang có trong túi */
 const danCo = (ctx) => { let n = 0; for (const [id, k] of Object.entries(ctx.run.nhanVat.tuiDo || {})) { if (!(k > 0)) continue; const it = ctx.content.items.get(id); if (it && danHealOf(it) > 0 && !danLyThuong(ctx, it)) n += k; } return n; };
 const DMUA = { t: 0 };
-function danTuMua() { if (!CFG.dan.tuMua || HAI_BAN) return;   /* 8.3.5: bản 7.x cũng chạy → V8 không tự mua đan */
+function danTuMua() { if (!CFG.dan.tuMua) return;
   if (!document.querySelector('.ui-trade')) return; const r = runNow(); if (!r || r.tran || r.bienCo || r.truyDuoi || r.ketThuc) return;
   if (Date.now() - DMUA.t < 2000) return; const g = G(); if (typeof g.shopBuy !== 'function' || typeof g.shopView !== 'function') return; const sv = safe(() => g.shopView(), null); if (!sv || !Array.isArray(sv.offers) || sv.currency !== 'linh_thach') return;
   DMUA.t = Date.now(); const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const nam = Math.floor(r.nam || 0);
   let C2 = CFG.dan.chi; if (!C2 || C2.seed !== seedKey() || C2.nam !== nam) C2 = CFG.dan.chi = { seed: seedKey(), nam, lt: 0 };
-  const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const T = danTui(ctx); const can = { thuong: Math.max(0, giu - T.nThuong), mau: CFG.dan.tranDung ? Math.max(0, giu - T.nMau) : 0 };   /* 7.2.8: như 5.0.3, bật dùng đan trong trận thì mua cả đan hồi khí huyết */
+  const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const T = danTui(ctx); const can = { thuong: Math.max(0, giu - T.nThuong), mau: CFG.dan.tranDung ? Math.max(0, danGiuMau() - T.nMau) : 0 };   /* 7.2.8: như 5.0.3, bật dùng đan trong trận thì mua cả đan hồi khí huyết */
   if (!can.thuong && !can.mau) return;
   const ngan = () => { const vi = Number((safe(() => g.shopView(), null) || sv).wallet) || 0; return Math.min(vi - Math.max(0, Number(CFG.dan.giuLT) || 0) - (CFG.dan.chuaBuild !== false ? huyDanCb() : 0), Math.max(0, Number(CFG.dan.namLT) || 0) - C2.lt); };
   let doi = false;
@@ -4548,23 +4550,23 @@ HUY_KHOI.push(() => { setInterval(() => safe(danTuMua), 2500); });
 /* mục 💊 Tự mua đan trong tab Tự động (gọi từ VIEWS.td, sau mục Tự Tông Vụ) */
 function huyDanMuc(a, ctx) {
   a.append(section('td_dan', '💊 Đan dược', (b) => {
-    b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ; nếu bật dùng đan trong trận thì mua cả đan hồi khí huyết tới cùng số đó. Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
+    b.append(batTat('Tự mua đan chữa thương khi mở tiệm', () => !!CFG.dan.tuMua, (v) => { CFG.dan.tuMua = v; }, 'Mặc định: Tắt. Bật: khi bạn (hoặc Tự săn) mở màn mua của một tiệm bán bằng linh thạch, mod tự mua đan chữa thương dùng được ở cảnh giới này (đỡ thương trên giá cao nhất) cho tới khi đủ số viên cần giữ; nếu bật dùng đan trong trận thì mua thêm đan hồi khí huyết tới số "giữ đủ đan hồi khí huyết" (đếm riêng, không lẫn với đan chữa thương). Mua là mất tiền, không hoàn lại. Không mua bằng cống hiến, không mua khi chưa mở tiệm.'));
     const so = (k, ten, max) => { const r = el('label', 'display:flex;gap:6px;align-items:center;padding:3px 0;' + F(13)); const i = document.createElement('input'); i.type = 'number'; i.min = '0'; i.max = String(max); i.value = String(CFG.dan[k] ?? 0); i.style.cssText = 'width:84px;font-size:16px'; i.onchange = () => { CFG.dan[k] = Math.max(0, Math.min(max, Math.floor(Number(i.value) || 0))); saveCfg(); }; r.append(el('span', 'flex:1', ten), i); b.append(r); };
     b.append(batTat('Chừa tiền cho build mục tiêu', () => CFG.dan.chuaBuild !== false, (v) => { CFG.dan.chuaBuild = v; }, 'Mặc định: Bật. Không tiêu vào số linh thạch cần để mua các món build mục tiêu bán ở chính tiệm đó.'));
-    so('giu', 'Giữ đủ (viên) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
+    so('giu', 'Giữ đủ đan chữa thương (viên) · mặc định 3', 99); so('giuMau', 'Giữ đủ đan hồi khí huyết (viên, chỉ khi bật dùng đan trong trận) · mặc định 3', 99); so('giuLT', 'Luôn chừa lại ít nhất (linh thạch) · mặc định 200', 1e9); so('namLT', 'Chi tối đa mỗi năm (linh thạch) · mặc định 300', 1e9);
     const c2 = CFG.dan.chi; const r = ctx && ctx.run;
-    b.append(el('div', S.sub, 'Đang có ' + (r ? safe(() => danCo(ctx), 0) : 0) + ' viên dùng được · năm nay đã tự mua ' + num(c2 && r && c2.seed === seedKey() && c2.nam === Math.floor(r.nam || 0) ? c2.lt : 0) + ' linh thạch.' + (CFG.dan.loi ? ' Lỗi lần trước: ' + CFG.dan.loi : '')));
+    const tn = r ? safe(() => danTui(ctx), null) : null; b.append(el('div', S.sub, 'Đang có ' + (tn ? tn.nThuong : 0) + ' viên đan chữa thương dùng được' + (CFG.dan.tranDung ? ' · ' + (tn ? tn.nMau : 0) + ' viên đan hồi khí huyết dùng được' : '') + ' · năm nay đã tự mua ' + num(c2 && r && c2.seed === seedKey() && c2.nam === Math.floor(r.nam || 0) ? c2.lt : 0) + ' linh thạch.' + (CFG.dan.loi ? ' Lỗi lần trước: ' + CFG.dan.loi : '')));
     safe(() => huyDanBang(b, ctx));
-  }, false, CFG.dan.tuMua ? 'Đang bật · giữ ' + (CFG.dan.giu || 0) + ' viên' : 'Đang tắt'));
+  }, false, CFG.dan.tuMua ? 'Đang bật · giữ ' + (CFG.dan.giu || 0) + ' chữa thương' + (CFG.dan.tranDung ? ' · ' + danGiuMau() + ' hồi khí huyết' : '') : 'Đang tắt'));
 }
 /* 7.2.6: hàm dò CHỈ ĐỌC cho Tự mua đan: window.__HTT_DAN() → ở tiệm đang mở, theo cài đặt hiện tại mod SẼ mua gì (cùng bộ lọc / thứ tự / ngân sách với danTuMua), không gọi shopBuy.
    Ngoài tiệm: chỉ báo đan đang có, số cần giữ. */
 function huyDanXem() { const ctx = ctxNow(); if (!ctx) return { loi: 'chưa vào kiếp' }; const ct = ctx.content; const r = ctx.run; const g = G(); const nam = Math.floor(r.nam || 0);
   const C2 = CFG.dan.chi && CFG.dan.chi.seed === seedKey() && CFG.dan.chi.nam === nam ? CFG.dan.chi : { lt: 0 }; const giu = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const co = danCo(ctx);
-  const out = { ban: VER, tu_mua: !!CFG.dan.tuMua, dang_co_dung_duoc: co, giu_du: giu, can_mua: Math.max(0, giu - co), nam_nay_da_chi: C2.lt, chi_toi_da_nam: Number(CFG.dan.namLT) || 0, luon_chua: Number(CFG.dan.giuLT) || 0, chua_build: CFG.dan.chuaBuild !== false ? huyDanCb() : 0 };
+  const out = { ban: VER, tu_mua: !!CFG.dan.tuMua, dang_co_dung_duoc: co, giu_du: giu, giu_mau: danGiuMau(), can_mua: Math.max(0, giu - co), nam_nay_da_chi: C2.lt, chi_toi_da_nam: Number(CFG.dan.namLT) || 0, luon_chua: Number(CFG.dan.giuLT) || 0, chua_build: CFG.dan.chuaBuild !== false ? huyDanCb() : 0 };
   const sv = safe(() => g.shopView(), null); if (!sv || !document.querySelector('.ui-trade')) { out.o_tiem = false; out.ly = 'không đứng ở màn mua của tiệm'; return out; }
   out.o_tiem = sv.title || true; out.tien_te = sv.currency; out.vi = Number(sv.wallet) || 0; if (sv.currency !== 'linh_thach') { out.ly = 'tiệm này không bán bằng linh thạch → không tự mua'; return out; }
-  const T = danTui(ctx); const can = { thuong: out.can_mua, mau: CFG.dan.tranDung ? Math.max(0, giu - T.nMau) : 0 }; out.dang_co_mau = T.nMau; out.can_mua_mau = can.mau; out.mua_ca_mau = !!CFG.dan.tranDung;
+  const T = danTui(ctx); const can = { thuong: out.can_mua, mau: CFG.dan.tranDung ? Math.max(0, danGiuMau() - T.nMau) : 0 }; out.dang_co_mau = T.nMau; out.can_mua_mau = can.mau; out.mua_ca_mau = !!CFG.dan.tranDung;
   let vi = out.vi, chiNam = C2.lt; const ngan = () => Math.min(vi - out.luon_chua - out.chua_build, out.chi_toi_da_nam - chiNam); out.ngan_sach = ngan();
   const LT = danLoc(ctx, sv, 'thuong'), LM = danLoc(ctx, sv, 'mau'); const ghi = (x, dv) => x.it.ten + ' · ' + dv + ' · ' + x.o.unitPrice + ' LT' + (x.ly ? ' · ✗ ' + x.ly : '');
   out.dan_o_tiem = LT.map((x) => ghi(x, 'đỡ ' + x.v)); out.dan_mau_o_tiem = LM.map((x) => ghi(x, 'hồi ' + Math.round(x.v * 100) + '% khí huyết') + (CFG.dan.tranDung ? '' : ' · không tự mua (tắt dùng đan trong trận)'));
@@ -4578,6 +4580,7 @@ HUY_KHOI.push(() => { safe(() => { window.__HTT_DAN = () => huyDanXem(); }); });
 // Chỗ kiếm: tiệm đã thấy giá trong kiếp này (CFG.danGia, ghi khi mở màn mua) + lời "nghe nói" của game (world/lookup.itemSources).
 // Móc: vá "đan: …" trong tools/htt_v8/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
 CFG.dan = Object.assign({ canhBao: true, min: 2, tranDung: false, vien: true }, CFG.dan || {});
+if (CFG.dan.minMau === undefined) CFG.dan.minMau = CFG.dan.min;   /* 8.3.5: min = đan chữa thương, minMau = đan hồi khí huyết (cấu hình cũ: lấy số cũ) */
 const danPick = () => khoHam('character/heal_item', 'pickHealItem');
 const danMauOf = (it) => { const t = it && it.tran; return it && t && it.loai === 'dan_duoc' && Number(t.khi_huyet) > 0 && !t.bao_phat && !t.thuong_the && !t.chieu && !t.khong_che && !t.bo_chay && !t.thuan ? Number(t.khi_huyet) : 0; };
 const danLyMau = (ctx, it) => { const cg = ctx.run.nhanVat.canhGioi || 0; return it.canh_gioi !== undefined && cg > it.canh_gioi + 2 ? 'đan cảnh giới thấp: lượng hồi bị chặn theo cảnh giới của đan, hồi rất ít' : null; };
@@ -4615,10 +4618,10 @@ function danGoiY(ctx, loai) { const V = danUngVien(ctx)[loai] || []; const thg =
   const x = V.find((z) => loai !== 'thuong' || z.heal >= thg) || V[0]; if (!x) return 'Chưa thấy đan nào hợp cảnh giới.'; const n = danNguon(ctx, x.id, 1);
   return 'Nên tìm ' + x.it.ten + (n.length ? ': ' + n[0] : '') + ' (xem Tự động → Tự Săn → 💊).'; }
 /* báo khi bị thương mà hết đan, hoặc số viên dùng được dưới ngưỡng (gọi trong runChecks để thẻ báo sống đúng nhịp kiểm của gốc) */
-function danBao(ctx) { if (CFG.dan.canhBao === false) return; const nv = ctx.run.nhanVat; const T = danTui(ctx); let min = Math.max(0, Math.floor(Number(CFG.dan.min) || 0)); if (CFG.dan.tuMua) min = Math.min(min, Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)));   /* 8.3.5: tự mua chỉ mua tới 'giữ đủ' nên ngưỡng báo không vượt số đó */ const thg = Number(nv.thuongThe) || 0; const o = { open: ['td', 'san'] };
+function danBao(ctx) { if (CFG.dan.canhBao === false) return; const nv = ctx.run.nhanVat; const T = danTui(ctx); let min = Math.max(0, Math.floor(Number(CFG.dan.min) || 0)); if (CFG.dan.tuMua) min = Math.min(min, Math.max(0, Math.floor(Number(CFG.dan.giu) || 0))); let minM = Math.max(0, Math.floor(Number(CFG.dan.minMau) || 0)); if (CFG.dan.tuMua) minM = Math.min(minM, danGiuMau());   /* 8.3.5: tự mua chỉ mua tới 'giữ đủ' nên ngưỡng báo không vượt số đó */ const thg = Number(nv.thuongThe) || 0; const o = { open: ['td', 'san'] };
   if (thg > 0 && !T.nThuong) notify('tho', 'dan|thuong', 'Bị thương mà túi không có đan chữa dùng được', danGoiY(ctx, 'thuong'), Object.assign(o, { st: 'h' + thg }));
   else if (min && T.nThuong < min) notify('tho', 'dan|it', 'Sắp hết đan chữa thương', 'Còn ' + T.nThuong + ' viên dùng được (ngưỡng ' + min + '). ' + danGoiY(ctx, 'thuong'), Object.assign(o, { lv: 'vang', st: 'n' + T.nThuong }));
-  if (CFG.dan.tranDung && min && T.nMau < min) notify('tho', 'dan|mau', 'Sắp hết đan hồi khí huyết', 'Còn ' + T.nMau + ' viên dùng được trong trận (ngưỡng ' + min + '). ' + danGoiY(ctx, 'mau'), Object.assign(o, { lv: 'vang', st: 'm' + T.nMau })); }
+  if (CFG.dan.tranDung && minM && T.nMau < minM) notify('tho', 'dan|mau', 'Sắp hết đan hồi khí huyết', 'Còn ' + T.nMau + ' viên dùng được trong trận (ngưỡng ' + minM + '). ' + danGoiY(ctx, 'mau'), Object.assign(o, { lv: 'vang', st: 'm' + T.nMau })); }
 /* trận do mod tự đánh: có cho dùng đan không (mặc định tắt). Chỉ đan hồi khí huyết / linh lực, không bộc phát */
 const tuDanhCfg = () => (CFG.dan && CFG.dan.tranDung ? Object.assign({}, TU_DANH, { usePills: true, pillRules: { healBelow: 0.45, spiritBelow: 0.3, maxGrade: 0, burstOn: 'never' } }) : TU_DANH);
 /* viền cam 💊 / ❤ trên ô đan dùng được ở màn mua (tab Đổi / Mua), dòng tóm tắt 1 dòng dưới bộ lọc. Ô nhận món bằng React fiber (memoizedProps.it), khớp tên với aria-label */
@@ -4663,7 +4666,8 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(el('div', S.sub + ';font-weight:700', '❤ Hồi khí huyết trong trận')); nhom2(V.mau, (x) => danTaMau(x.mau), 4); }));
   b.append(fold('tui_dan_tc', '⚙ Cài đặt đan', 'Báo hết đan · dùng đan trong trận · viền ở tiệm', (b2) => {
     b2.append(batTat('Báo khi bị thương mà hết đan, hoặc sắp hết', () => CFG.dan.canhBao !== false, (v) => { CFG.dan.canhBao = v; }, 'Mặc định: Bật. Báo trong Hộp tin, kèm chỗ mua mod biết.'));
-    b2.append(hang('Sắp hết khi còn dưới (viên)', 'Mặc định 2. 0 = chỉ báo khi bị thương mà hết.', soO(() => Number(CFG.dan.min ?? 2), (v) => { CFG.dan.min = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
+    b2.append(hang('Sắp hết đan chữa thương khi còn dưới (viên)', 'Mặc định 2. 0 = chỉ báo khi bị thương mà hết.', soO(() => Number(CFG.dan.min ?? 2), (v) => { CFG.dan.min = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
+    b2.append(hang('Sắp hết đan hồi khí huyết khi còn dưới (viên)', 'Mặc định 2 (cấu hình cũ: lấy số cũ của đan chữa thương). Chỉ báo khi bật dùng đan trong trận. 0 = không báo.', soO(() => Number(CFG.dan.minMau ?? 2), (v) => { CFG.dan.minMau = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
     b2.append(batTat('Tự Săn: cho dùng đan hồi khí huyết / linh lực trong trận', () => !!CFG.dan.tranDung, (v) => { CFG.dan.tranDung = v; }, 'Mặc định: Tắt. Bật thì trận do mod tự đánh sẽ uống đan khi khí huyết dưới 45%, linh lực dưới 30%; không dùng đan bộc phát. Đan đã uống là mất.'));
     b2.append(batTat('Viền cam 💊 / ❤ ở tiệm', () => CFG.dan.vien !== false, (v) => { CFG.dan.vien = v; safe(danQuet); }, 'Mặc định: Bật. Ở tab Đổi / Mua: ô đan dùng được có viền cam và nhãn 💊 (bậc thương đỡ được) hoặc ❤ (% khí huyết hồi), kèm 1 dòng tóm tắt dưới bộ lọc.')); }));
 }
@@ -5211,7 +5215,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   const nvKhoa = () => { const r = runNow(); return new Set((r && r.nhanVat && r.nhanVat.lockedItems) || []); };
   /* 7.2.8 (test 7.2.7: khôi phục save CÙNG năm → năm không lùi, 9 khóa mất bị ghi nhầm "bạn tự mở"). Nhận "bạn tự mở" theo đúng nút của game:
      bọc TT.game.toggleItemLock / setLoadoutItemsLocked (nút khóa trên ô món và "Mở khóa hết" ở kinh mạch đều gọi 2 hàm này); món mất khóa mà không qua đó (nạp save, game dọn) thì mod khóa lại. */
-  const KHOA_TAY = new Set(); let KHOA_MOD = false; let HAI_BAN = false;   /* HAI_BAN: bản 7.x cũng đang chạy (85-hai-ban.js) → V8 không đụng khóa, tránh hai mod cùng khóa / mở khóa */
+  const KHOA_TAY = new Set(); let KHOA_MOD = false;
   function khoaBoc() { const g = safe(() => G(), null); const P = g && Object.getPrototypeOf(g); if (!P) return false; if (P.__httKhoaBocV8) return true;   /* 8.2.0: cờ riêng của V8, không dùng chung cờ với 7.x (7.x đã bọc thì V8 vẫn tự bọc, mỗi mod ghi "bạn tự mở" của riêng mình) */
     const boc = (ten) => { const f = P[ten]; if (typeof f !== 'function') return false; P[ten] = function (...a) { if (KHOA_MOD) return f.apply(this, a); const truoc = nvKhoa();
       try { return f.apply(this, a); } finally { safe(() => { const sau = nvKhoa(); for (const id of truoc) if (!sau.has(id)) KHOA_TAY.add(id); }); } }; return true; };
@@ -5223,7 +5227,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       for (const id of K7.ids || []) if (typeof id === 'string' && dangKhoa.has(id) && !KM.ids.includes(id)) { KM.ids.push(id); n++; }
       if (K7.v === 3) for (const id of K7.bo || []) if (typeof id === 'string' && !dangKhoa.has(id) && !KM.bo.includes(id)) KM.bo.push(id);
       return n; } catch (e) { return 0; } }
-  function khoaBuild() { if (HAI_BAN) return; const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
+  function khoaBuild() { const r = runNow(); if (!r || !r.nhanVat) return; const nv = r.nhanVat; const sk = seedKey();
     let KM = CFG.khoaMod; if (!KM || KM.seed !== sk) { KM = CFG.khoaMod = { seed: sk, ids: [], bo: [] }; saveCfg(); } let doi = false;
     const dangKhoa = new Set(nv.lockedItems || []);
     /* 7.2.6 (test 7.2.5: nạp save cũ → game mất 11 khóa do mod đặt, mod tưởng "bạn tự mở" nên không khóa lại). Năm lùi = nạp save: quên món mod đã khóa mà nay không còn khóa
@@ -5459,7 +5463,6 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       KM_LOAI.set(id, ly); }
     VD.t = 0; safe(vdQuet); }
   function kmTuDong(ctx) {
-    if (HAI_BAN) return;   /* 8.3.5: bản 7.x cũng chạy → V8 không tự xếp (85-hai-ban.js) */
     if (KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;
     const K = C('character/kinh_mach'); if (!K.laManh || safe(() => K.banViec(ctx), 'x')) return;
     const khCua = (c) => { const v = c.run.nhanVat; const t = Object.keys(v.tuiDo || {}).filter((id) => v.tuiDo[id] > 0 && safe(() => K.laManh(c.content.items.get(id)), false)).sort().join(',');
@@ -6224,11 +6227,12 @@ HUY_KHOI.push(() => { setInterval(() => safe(() => { const r = runNow(); if (!r 
   NAP.moc = { k: napKhoa(r), nam: Number(r.nam) || 0 };
   if ((AUTO.on || CFG.sanDang) && Date.now() - NAP.luu > 20000) { NAP.luu = Date.now(); CFG.sanMoc = NAP.moc; saveCfg(); } }), 1500); });
 /* ── them/85-hai-ban.js ── */
-// 8.2.0: bật cả bản Huy 7.x (id ho_tro_tan_thu_tm) lẫn V8 thì hai mod dùng chung tên window.__HTT_*, cùng khóa / mở khóa món và cùng tự xếp kinh mạch, giành nhau.
-// Mod không tắt được mod khác, nên: báo đỏ rõ ràng (mỗi lần mở trang), và (8.3.5) V8 ngừng mọi tự động có thể tranh với 7.x (Chạy tự động, tự xếp kinh mạch, tự mua đan, khóa món). Tắt một bản ở Cấu hình → Mods rồi F5.
-function haiBanKiem() { const co7 = !!(window.tuTienMods || []).some((m) => m && m.id === 'ho_tro_tan_thu_tm'); if (co7 === HAI_BAN) return; HAI_BAN = co7; if (co7 && AUTO.on) safe(() => autoStop('Bản 7.x cũng đang chạy: V8 dừng để khỏi giành nhau. Tắt một bản ở Cấu hình → Mods rồi tải lại trang.'));
-  if (co7) { safe(() => act('phát hiện bản 7.x đang chạy cùng V8')); safe(() => notify('mod', 'hai-ban-7-8', 'Đang bật cả Hỗ Trợ Tân Thủ 7.x lẫn V8', 'Hai bản giành nhau khóa món, tự xếp kinh mạch và tự săn. Vào Cấu hình → Mods tắt một bản rồi tải lại trang. Trong lúc này V8 ngừng mọi tự động có thể tranh với 7.x: không Chạy Tự Săn / Tông vụ / Cơ duyên, không tự xếp kinh mạch, không tự mua đan, không tự khóa / mở khóa món.', { lv: 'do', vuot: true })); } }
-HUY_KHOI.push(() => { setTimeout(() => safe(haiBanKiem), 4000); setInterval(() => safe(haiBanKiem), 10000); });
+// 8.3.5 (đo trong game 2026-12-16): bật cả bản Huy 7.x (id ho_tro_tan_thu_tm) lẫn V8 thì KHÔNG giành nhau: cả hai cùng gốc Mèo, mod nạp sau thấy cờ window.__HTT_DANG_CHAY của mod nạp trước và nằm im.
+// Bản nào đứng trên trong Cấu hình → Mods thì chạy (7.x đứng trên → V8 không chạy gì; V8 đứng trên → 7.x không chạy gì). Mã này chỉ chạy khi V8 là bản đang chạy, nên chỉ cần báo rõ cho người chơi biết (không dừng tính năng nào của V8).
+// 8.2.0 từng coi đó là 'đang chạy cùng' và tắt khóa món của V8; 8.3.5 bỏ vì 7.x lúc đó không làm gì.
+function haiBanKiem() { const co7 = !!(window.tuTienMods || []).some((m) => m && m.id === 'ho_tro_tan_thu_tm'); if (!co7) return;
+  safe(() => notify('mod', 'hai-ban-7-8', 'Đang bật cả Hỗ Trợ Tân Thủ 7.x lẫn V8', 'Chỉ bản đứng trên trong Cấu hình → Mods chạy (hiện là V8); bản 7.x nằm im nên không giành nhau. Nên tắt bản không dùng cho gọn.', { lv: 'vang' })); }
+HUY_KHOI.push(() => { setTimeout(() => safe(haiBanKiem), 4000); });
 /* ── them/86-he-lo-so.js ── */
 // 8.3.0 · Hé lộ trong sự kiện: số hiện ra khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch, và hiện danh vọng theo phe.
 // Các hàm này được gọi từ phanLoaiLC (vá trong dung.py). Dùng `function` để hoisting: phanLoaiLC có thể chạy trước khi tệp này chạy hết lúc khởi động.
