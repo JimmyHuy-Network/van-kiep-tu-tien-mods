@@ -6527,7 +6527,7 @@ window.__HTT_GOIY = () => { const ctx = ctxNow(); if (!ctx) return null; const T
 // {ngau_nhien: p} luôn p. Nên "nhân đôi" tính theo relicsOwned(meta), không theo túi đồ kiếp này.
 const DBL = { ct: null, nguon: null, roiChac: null, boss: null, loi: '' };
 const DBL_CS = { than_thuc: 'Thần thức', ngo_tinh: 'Ngộ tính', dao_tam: 'Đạo tâm', can_cot: 'Căn cốt', the_chat: 'Thể chất', khi_van: 'Khí vận', than_phap: 'Thân pháp', luc: 'Lực' };
-function dblDau(ctx) { return safe(() => { const f = fn('progress/relics', 'relicsOwned'); return f ? (f(ctx.meta) || []).length === 0 : null; }, null); }
+function dblDau(ctx) { return safe(() => { const f = fn('progress/relics', 'relicsOwned'); return f ? (f(safe(() => TT.state().meta, null) || ctx.meta) || []).length === 0 : null; }, null); }
 function dblNhan() { return Number(safe(() => C('balance/encounter').FIRST_RELIC_MULT, 2)) || 2; }
 function dblSo(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
 function dblPc(x) { const v = x * 100; return String(v >= 10 ? Math.round(v) : Math.round(v * 10) / 10).replace('.', ',') + '%'; }
