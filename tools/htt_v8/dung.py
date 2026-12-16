@@ -291,6 +291,8 @@ VA = [
      "'✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\\n' + t", 1),
     # — 8.3.2 · Tự chọn theo Hé lộ: `p >= 0.6` so object {ok,mot,bai} với số nên luôn sai → bỏ mọi lựa chọn có kiểm tra. Dùng p.ok (đã dồn ◐ vào bại khi không có nhánh partial) —
     ('tự chọn: chắc theo tỉ lệ thành của Hé lộ', "const chac = p === null || p >= 0.6;", "const chac = huyChac(c, p);", 1),
+    # 8.3.4 (Huy): nhánh bại có hại nhưng tỉ lệ thành đạt ngưỡng thì vẫn được chọn (hại chắc chắn / bại nặng vẫn loại): huyHaiChac trong them/86
+    ('tự chọn: nhánh bại có hại vẫn chọn khi đủ ngưỡng', "const hai = pl.dong.some((x) => x[0] === 'hai'); if (c.risk && c.risk.level && c.risk.level !== 'an_toan'", "const hai = huyHaiChac(v, c).hai; if (c.risk && c.risk.level && c.risk.level !== 'an_toan'", 1),
 ]
 
 

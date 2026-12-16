@@ -1820,7 +1820,7 @@ alog('🚶 Đi tới ' + best.ten + ' (' + MUC_TEN[regionLevel(ctx, best.slot)] 
 function chonHeLo(v, ch) { const ct = safe(() => ctxNow().content, null); if (!ct) return null; const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? safe(() => choiceDefs(def), []) : [];
 const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
 const L = []; for (const c of ch) { if (c.xacNhan || (c.vat || []).length || c.canhBao) continue; const d0 = defs.find((x) => x.re.test(sach(c.text))); const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, c.risk && c.risk.level), null); if (!pl) continue;
-const hai = pl.dong.some((x) => x[0] === 'hai'); if (c.risk && c.risk.level && c.risk.level !== 'an_toan' && c.risk.level !== 'ngang_suc') pl.manh = true; const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; const chac = huyChac(c, p);
+const hai = huyHaiChac(v, c).hai; if (c.risk && c.risk.level && c.risk.level !== 'an_toan' && c.risk.level !== 'ngang_suc') pl.manh = true; const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; const chac = huyChac(c, p);
 if (c.risk) { if (allowed(c.risk.level) && !pl.manh) L.push({ c, d: (pl.tier === 'kc' ? 30 : pl.tier === 'loi' ? 20 : 10) - (MUC_BAC[c.risk.level] || 0), why: 'đánh thắng được' + (pl.tier === 'kc' || pl.tier === 'loi' ? ', có thưởng' : '') }); continue; }
 if (hai || !chac) continue; if (pl.tier === 'kc') L.push({ c, d: 40, why: 'lợi lớn' }); else if (pl.tier === 'loi') L.push({ c, d: 25, why: 'có lợi' }); else if (c.thoat) L.push({ c, d: 1, why: 'rút lui an toàn' }); else if (pl.tier === 'trong') L.push({ c, d: 0, why: 'không hại' }); }
 L.sort((a, b) => b.d - a.d); return L[0] || null; }
@@ -4314,12 +4314,7 @@ const tmDung = (...a) => { autoStop(...a); return 0; };
 /* 7.0.0 (test 2026-12-09: dừng "lựa chọn chưa rõ" mà nhật ký không nói có những lựa chọn nào): ghi từng lựa chọn kèm lý do mod không tự bấm */
 const tmLietKe = (ch) => (ch || []).map((c, i) => (i + 1) + ') "' + tmClean(c.text) + '"' + [c.thoat ? 'rút lui / rời đi' : '', c.risk ? 'có trận ' + mucTen(c.risk.level) : '', c.chance ? 'may rủi' : '', (c.vat || []).length ? 'tốn đồ' : '', c.xacNhan ? 'cần xác nhận' : '', c.canhBao ? 'có cảnh báo' : '', c.available === false ? 'đang khóa' : ''].filter(Boolean).map((t) => ' [' + t + ']').join('')).join(' · ');
 /* tm3: lựa chọn may rủi (có kiểm tra thành / bại) trong sự kiện của việc: tính tỉ lệ thành thật bằng hàm của game (như ⓘ Hé lộ);
-   tỉ lệ thành ≥ ngưỡng cài đặt thì chọn, chọn cái cao nhất. Không tính được tỉ lệ thì không chọn (để dừng hỏi như cũ). Bỏ qua lựa chọn có trận, tốn đồ, cần xác nhận, có cảnh báo, và (8.3.4) lựa chọn có nhánh hại (như Hé lộ). */
-/* 8.3.4 (Huy): phân loại kết quả ẩn của một lựa chọn bằng phanLoaiLC (như Hé lộ / chonHeLo / tmAnToan). null nếu không đọc được. */
-function tmPhanLoai(v, c) { const ct = safe(() => ctxNow().content, null); if (!ct) return null; const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
-  const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
-  const d0 = defs.find((x) => x.re.test(sach(c.text))); return safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, c.risk && c.risk.level), null); }
-const tmCoHai = (pl) => !!pl && (pl.dong || []).some((x) => x[0] === 'hai');
+   tỉ lệ thành ≥ ngưỡng cài đặt thì chọn, chọn cái cao nhất. Không tính được tỉ lệ thì không chọn (để dừng hỏi như cũ). Bỏ qua lựa chọn có trận, tốn đồ, cần xác nhận, có cảnh báo, và (8.3.4) lựa chọn có hại chắc chắn / bại nặng (hại nhẹ chỉ ở nhánh bại thì vẫn chọn khi đủ ngưỡng). */
 function tmMayRui(v, ch, job, g) {
   const T = AUTO.tm; T.mayLyDo = ''; if (!CFG.tm.mayRui) return undefined;
   const ng = Math.min(100, Math.max(1, Number(CFG.tm.nguongMay) || 70)); const ds = []; let best = null;
@@ -4328,14 +4323,14 @@ function tmMayRui(v, ch, job, g) {
     if (!p || !Number.isFinite(p.ok)) { ds.push('"' + ten + '": không tính được tỉ lệ'); continue; }
     const pc = Math.round(p.ok * 100);
     if (pc < ng) { ds.push('"' + ten + '": thành ' + pc + '%, dưới ngưỡng ' + ng + '%'); continue; }
-    /* 8.3.4: đủ ngưỡng vẫn bỏ nếu nhánh bại (hoặc nhánh khác) có hại, như tự chọn theo Hé lộ; không đọc được thì không dám chọn */
-    const pl = tmPhanLoai(v, c); if (!pl) { ds.push('"' + ten + '": thành ' + pc + '% nhưng không đọc được nhánh bại'); continue; }
-    if (tmCoHai(pl)) { ds.push('"' + ten + '": thành ' + pc + '% nhưng nhánh bại có hại'); continue; }
-    if (!best || p.ok > best.p.ok) best = { c, p, pc }; }
+    /* 8.3.4 (Huy): nhánh bại có hại mà tỉ lệ thành đạt ngưỡng thì vẫn chọn; hại ở nhánh thành / chắc chắn, hoặc nhánh bại nặng, hoặc không đọc được thì bỏ (huyHaiChac, them/86) */
+    const hc = huyHaiChac(v, c); if (hc.hai) { ds.push('"' + ten + '": thành ' + pc + '% nhưng có hại không chấp nhận được'); continue; }
+    const bai = hc.bai;
+    if (!best || p.ok > best.p.ok) best = { c, p, pc, bai }; }
   if (!ds.length && !best) return undefined;
   if (!best) { T.mayLyDo = ds.join(', '); return undefined; }
   const lk = 'may|' + v.id + '|' + best.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) > 6) { T.mayLyDo = 'đã chọn "' + tmClean(best.c.text) + '" 6 lần'; return undefined; }
-  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '% · ngưỡng ' + ng + '%).');
+  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '% · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
   AUTO.mayTran = { id: v.id, nam: safe(() => runNow()?.nam, 0) || 0 };   /* tm3: nhớ để trận sinh ra từ lựa chọn này thì đánh luôn */
   g.choose(best.c.index); return 600; }
 function tongEncounter(v, ch, r, g) {
@@ -4364,7 +4359,7 @@ function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null)
   const L = []; let rut = null; const ngMay = Math.min(100, Math.max(1, Number(CFG.tm.nguongMay) || 70));
   for (const c of ch) { if ((c.vat || []).length || c.xacNhan || c.canhBao || c.available === false) continue;
     const d0 = defs.find((x) => x.re.test(sach(c.text))); const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, c.risk && c.risk.level), null); if (!pl) continue;
-    const hai = (pl.dong || []).some((x) => x[0] === 'hai'); if (hai) continue;
+    if (huyHaiChac(v, c).hai) continue;   /* 8.3.4: nhánh bại có hại mà tỉ lệ thành đạt ngưỡng thì vẫn được */
     if (c.thoat) { if (!c.risk) rut = c; continue; }
     if (c.risk && (!allowed(c.risk.level) || pl.manh || !['an_toan', 'ngang_suc'].includes(c.risk.level))) continue;
     const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; if (c.chance && !(p && Number.isFinite(p.ok) && p.ok * 100 >= ngMay)) continue;   /* 8.3.4: lựa chọn may rủi chỉ khi tỉ lệ thành ≥ ngưỡng CFG.tm.nguongMay (không tính được tỉ lệ thì không chọn) */
@@ -4484,7 +4479,7 @@ a.append(section('td_tm', '🏯 Tự Tông Vụ', (b) => {
       kem(bt('Ưu tiên việc tông giao', 'uuTienTongGiao', 'Đang có nhiệm vụ tông giao chưa xong: trên bảng chọn trước việc được tính (việc đủ độ khó tông đòi, hoặc ngoại vụ); việc đã nhận được tính thì làm trước (trừ việc khác sắp trễ hạn).'), 'Mặc định: Bật. Quá hạn tông giao bị +15 tội.'),
       kem(bt('Làm tông giao trong sơn môn', 'giaoTaiNui', 'Trấn thủ (bế quan đúng số năm còn thiếu), giao đơn ở Bảo khố khi đủ món, việc ở nơi đặc trưng, việc chức đường. Sắp hết hạn thì về núi làm trước việc đã nhận. Không tự chọn chức đường, không tự mua món cho đơn.'), 'Mặc định: Bật.'),
       kem(bt('Tông giao được vượt độ khó', 'giaoVuotLech', 'Tông đòi việc địch cao hơn bạn (thường là Chân truyền, +1 cảnh giới) mà "Việc khó nhất" thấp hơn: riêng việc tính cho tông giao vẫn được nhận, tới đúng mức tông đòi. Trận vẫn theo màu cho phép và dự đoán thắng; thua thì bỏ chạy (ở tông ma, bỏ chạy giữa việc tông là có tội: mod dừng hỏi thay vì tự chạy).'), 'Mặc định: Tắt.'),
-      kem(bt('Gặp lựa chọn chưa rõ: tự chọn an toàn', 'tuQuyet', 'Trong sự kiện của việc (và cơ duyên), khi Hé lộ, may rủi, trận đều không quyết được: mod tự chọn lựa chọn không hại theo dữ liệu sự kiện của game (lựa chọn may rủi chỉ khi tỉ lệ thành đạt ngưỡng của công tắc may rủi (mặc định 70%); bỏ rút lui, tốn đồ, cần xác nhận, có cảnh báo, trận ngoài màu, lựa chọn hại kể cả khi thất bại). Không còn gì an toàn thì rút lui nếu rút lui không hại (không áp dụng ở tông ma). Tắt: dừng hỏi bạn như trước. Lý do chọn ghi trong nhật ký.'), 'Mặc định: Bật. Tắt thì dừng hỏi bạn.'),
+      kem(bt('Gặp lựa chọn chưa rõ: tự chọn an toàn', 'tuQuyet', 'Trong sự kiện của việc (và cơ duyên), khi Hé lộ, may rủi, trận đều không quyết được: mod tự chọn lựa chọn không hại theo dữ liệu sự kiện của game (lựa chọn may rủi chỉ khi tỉ lệ thành đạt ngưỡng của công tắc may rủi (mặc định 70%); bỏ rút lui, tốn đồ, cần xác nhận, có cảnh báo, trận ngoài màu, lựa chọn hại chắc chắn hoặc bại nặng như mất thọ lớn, vi phạm luật, bị xét án; hại nhẹ chỉ ở nhánh bại thì vẫn chọn nếu tỉ lệ thành đạt ngưỡng). Không còn gì an toàn thì rút lui nếu rút lui không hại (không áp dụng ở tông ma). Tắt: dừng hỏi bạn như trước. Lý do chọn ghi trong nhật ký.'), 'Mặc định: Bật. Tắt thì dừng hỏi bạn.'),
       kem(bt('Việc đi sứ', 'diSu', 'Đi sứ: mang thư / cống phẩm tới tông khác; trên đường có thể bị chặn.'), 'Mặc định: Bật.'),
       kem(bt('Việc hộ tống', 'hoTong', 'Hộ tống đồng môn: người đi cùng chết là việc hỏng.'), 'Mặc định: Tắt. Người đi cùng chết là hỏng việc.')),
     nhom('Độ khó',
@@ -6265,6 +6260,40 @@ function huyChac(c, p) {
   const lab = String(c.chance); const n = parseFloat(lab.replace(',', '.'));
   if (/%/.test(lab) && isFinite(n)) return n >= 60;
   return /dễ/i.test(lab);
+}
+
+// 8.3.4 (Huy 2026-12-16): lựa chọn có kiểm tra mà NHÁNH BẠI có hại (vd +1 tâm ma, bị thương, mất linh thạch) nhưng tỉ lệ thành đạt ngưỡng thì vẫn được chọn
+// (áp cho Tự săn, tông vụ, cơ duyên: chonHeLo, tmMayRui, tmAnToan). Hại ở nhánh thành / không điều kiện (chắc chắn xảy ra) vẫn loại.
+// Chốt an toàn giữ lại (không do Huy chọn, Claude đặt): nhánh bại có hậu quả nặng thì vẫn bỏ: vi phạm luật / lộ tà phái / bị xét án / NPC chết / bị trục xuất /
+// mang tiếng ác / kết cục đại chiến, triều đình, thế cục / mất thọ ≥ 20 năm hoặc đốt thọ / bị thương nặng (3).
+const HUY_BAI_NANG = ['co_luat', 'lo_ta_phai', 'xet_an', 'npc_chet', 'npc_truc_xuat', 'tieng_ac', 'ket_thuc_the_cuc', 'ket_cuc_dai_chien', 'ket_cuc_trieu_dinh'];
+function huyBaiNang(o) {
+  const num = (v) => (typeof v === 'number' ? v : typeof v === 'object' && v ? Number(v.so ?? v.gia_tri ?? v.muc ?? NaN) : Number(v));
+  let lyDo = '';
+  const duyet = (list, bai) => { for (const e of list || []) { if (!e || typeof e !== 'object' || lyDo) continue;
+    if (bai) { for (const k of HUY_BAI_NANG) if (k in e) { lyDo = k; break; }
+      if (!lyDo && 'tho_nguyen' in e && num(e.tho_nguyen) <= -20) lyDo = 'mất ' + Math.abs(num(e.tho_nguyen)) + ' năm thọ';
+      if (!lyDo && 'burn_lifespan' in e) lyDo = 'đốt thọ';
+      if (!lyDo && 'injury' in e && num(e.injury) >= 3) lyDo = 'bị thương nặng'; }
+    for (const k of ['success', 'partial', 'effects', 'then', 'else']) if (Array.isArray(e[k])) duyet(e[k], bai);
+    if (Array.isArray(e.failure)) duyet(e.failure, true); } };
+  if (o) { duyet(o.effects, false); duyet(o.success, false); duyet(o.partial, false); duyet(o.failure, true); }
+  return lyDo;
+}
+function huyBoBai(o) { if (Array.isArray(o)) return o.map(huyBoBai); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure') r[k] = huyBoBai(v); return r; } return o; }
+/* Trả { hai, bai }: hai = có hại KHÔNG chấp nhận được (hoặc không đọc được); bai = chữ mô tả hại ở nhánh bại được bỏ qua (để ghi nhật ký) */
+function huyHaiChac(v, c) {
+  const ct = safe(() => ctxNow().content, null); if (!ct) return { hai: true, bai: '' };
+  const def = safe(() => ct.encounters.get(v.id), null); const defs = def ? (safe(() => choiceDefs(def), []) || []) : [];
+  const sach = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim(); const vars = safe(() => TT.state().run.active?.vars, null) || {}; const cg = safe(() => runNow().nhanVat.canhGioi, 0) || 0;
+  const d0 = defs.find((x) => x.re.test(sach(c.text))); const rl = c.risk && c.risk.level;
+  const pl = safe(() => phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, rl), null); if (!pl) return { hai: true, bai: '' };
+  const hai = (p) => (p.dong || []).some((x) => x[0] === 'hai');
+  if (!hai(pl)) return { hai: false, bai: '' };
+  if (!c.chance || !d0 || !d0.o) return { hai: true, bai: '' };
+  if (huyBaiNang(d0.o)) return { hai: true, bai: '' };
+  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
+  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
 }
 /* ───── hết phần thêm ───── */
 return {
