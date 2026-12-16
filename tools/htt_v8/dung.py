@@ -274,6 +274,14 @@ VA = [
      "const choB = !x.khoa && b.cho && b.cho[x.id]; const ly = b.khoa[x.id] ? 'bạn đã khóa' : x.khoa ? huyLyGiu(cx, x.id, vk) : 'bán ' + x.n + (x.it.gia ? ' · giá gốc ' + num(x.it.gia) : '') + (choB ? ' · bạn cho bán (mod vốn giữ: ' + (safe(() => giuChac(cx, x.id, vk), '') || '?') + ')' : '');", 1),
     ('bán: nút Giữ lại / Bán', "if (b.khoa[x.id] || !x.khoa) r.append(btn(b.khoa[x.id] ? '🔓 Mở' : '🔒 Giữ', () => { if (b.khoa[x.id]) delete b.khoa[x.id]; else b.khoa[x.id] = 1; act('khóa bán ' + x.id); lai(); }, 'nut-nho')); return r; };",
      "if (b.khoa[x.id] || !x.khoa) r.append(btn(b.khoa[x.id] ? '🔓 Mở' : choB ? '↩ Giữ lại' : '🔒 Giữ', () => { if (b.khoa[x.id]) delete b.khoa[x.id]; else if (choB) delete b.cho[x.id]; else b.khoa[x.id] = 1; act('khóa bán ' + x.id); lai(); }, 'nut-nho')); else r.append(huyNutBanGiu(cx, x, b, lai)); return r; };", 1),
+    # — 8.4.0 (Huy): Hộp tin cập nhật nhanh + tự xóa tin hết đúng (them/87-hop-tin.js) —
+    ('hộp tin: dò thời gian quét', "const chayCheck = () => doCham('kiểm', () => chayCheck0());",
+     "const chayCheck = () => { const t0 = performance.now(); try { return doCham('kiểm', () => chayCheck0()); } finally { huyTkGhi(performance.now() - t0); } };", 1),
+    ('hộp tin: xóa tin vắng 2 lần quét (không xét nhóm thiếu dữ liệu)', "if (x.live && NOTI_LIVE && !NOTI_LIVE.has(x.k)) x.miss = (x.miss || 0) + 1;",
+     "if (x.live && NOTI_LIVE && !NOTI_LIVE.has(x.k) && huyDemMiss(x)) x.miss = (x.miss || 0) + 1;", 1),
+    ('hộp tin: ngưỡng vắng', "else if (x.live && x.miss >= 3) {", "else if (x.live && x.miss >= HUY_MISS) {", 1),
+    ('hộp tin: điều kiện còn đúng', "for (const x of L) { if (/^co\\|[^|]+\\|/.test(x.k)) { x.gone = true; continue; }",
+     "for (const x of L) { { const ly = safe(() => huyTinHet(x, nam), ''); if (ly) { HUY_TK.xoa++; HUY_TK.lyDo[ly] = (HUY_TK.lyDo[ly] || 0) + 1; x.gone = true; continue; } } if (/^co\\|[^|]+\\|/.test(x.k)) { x.gone = true; continue; }", 1),
     # — 8.3.0 · Hé lộ trong sự kiện: số khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch + danh vọng (them/86-he-lo-so.js) —
     # Hệ số tu vi / linh thạch / cống hiến đọc từ cấu hình thật của mod đó (huyHs): không có mod hoặc tắt thì giữ nguyên số gốc.
     ('hé lộ: ô danh vọng', "const R = { loi: [], loiT: [], hai: [], danh: [], big: false,", "const R = { loi: [], loiT: [], hai: [], danh: [], dv: [], big: false,", 1),

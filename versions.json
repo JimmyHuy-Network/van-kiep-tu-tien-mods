@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.4.0",
       "ngay": "2026-12-16",
-      "ghiChu": "Bảng 💰 Bán: mỗi món trong 🔒 Luôn giữ có nút Bán (nhớ theo món, có cảnh báo lý do; không mở khóa build/bộ). Tự Săn bán theo cùng danh sách.",
+      "ghiChu": "Bảng 💰 Bán: mỗi món trong 🔒 Luôn giữ có nút Bán (nhớ theo món, cảnh báo lý do, không mở khóa build/bộ). Hộp tin: quét ngay khi túi/thương thế/việc đổi, tin hết đúng tự xóa.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.4.0.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.4.0",
       "files": {
-        "main.js": "fee8e6fad7b2e5e504811ad4cc46ceb4eee0ad70247ba147e67728f25e55c229",
+        "main.js": "f44cfde2e41c95296056bb892411a342324acde6cdb425707583523d3015ffab",
         "mod.yaml": "1a7cb8016445dfe63ba2e1f7f881a3f73a9be6409cba353b4906f10bca6faa69"
       }
     },
