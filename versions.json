@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.3.4",
       "ngay": "2026-12-16",
-      "ghiChu": "Tự chọn trong tông vụ / cơ duyên / Tự săn: lựa chọn may rủi chỉ khi tỉ lệ thành đạt ngưỡng (cả công tắc tự quyết); nhánh bại có hại nhẹ vẫn được chọn nếu đủ ngưỡng, bại nặng vẫn bỏ",
+      "ghiChu": "Tự chọn trong tông vụ / cơ duyên / Tự săn: lựa chọn may rủi chỉ khi tỉ lệ thành đạt ngưỡng (cả công tắc tự quyết, cả biến cố giữa đường); nhánh bại có hại nhẹ vẫn được chọn nếu đủ ngưỡng, bại nặng vẫn bỏ",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.3.4.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.3.4",
       "files": {
-        "main.js": "2e1aecabfc2b5f5fba9a407cbfa1e2f04cde8a9cb9ee16bea33c9de04fc9fed9",
+        "main.js": "5f66356f0e7dcf69fb785dd53a3700e794e030df81d5388095d9185555596fc9",
         "mod.yaml": "c3b06751735bd0fc59d2565e8b9c48a9ed292b376b6b98a8e5f4223718fa7b8f"
       }
     },

@@ -231,6 +231,7 @@ VA = [
     # 7.0.0 (Huy: mod tự quyết): biến cố giữa đường ở Tự tông vụ / Tự cơ duyên mà không có lối rút sạch → tmAnToan chọn lựa chọn
     # không hại (kể cả lựa chọn may rủi mà thất bại không hại, vd "Độn thổ mà đi"), ghi lý do.
     ('biến cố: tự chọn an toàn', "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');",
+     "if (AUTO.mode === 'tong' || AUTO.mode === 'cd') { const may = safe(() => { if (!AUTO.tm) tongReset(r); return tmMayRui(v, ch, { ten: v.ten || v.id }, g); }, undefined); if (may !== undefined) return may; }\n"
      "if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && CFG.tm.tuQuyet !== false) { const a = safe(() => tmAnToan(v, ch, true), null); const lk = 'bc|' + v.id + '|' + (a ? a.c.index : '');"
      " AUTO.lap = AUTO.lap || {}; if (a && (AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) <= 4) { alog('🤖 Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + ' → tự chọn \"' + clean(a.c.text) + '\" (' + a.why.replace('rút lui (bỏ việc này)', 'rút lui') + ').'); g.choose(a.c.index); return 600; }"
      " alog('✋ Biến cố \"' + clean(v.ten || v.id) + '\": các lựa chọn ' + tmLietKe(ch) + '.'); }\n"
@@ -238,7 +239,7 @@ VA = [
     # 7.0.0 (Huy 17:48Z: dùng Hé lộ làm dữ liệu chính; Hé lộ tắt thì đi đường an toàn): ở Tự tông vụ / Tự cơ duyên, biến cố giữa đường
     # chỉ dùng phân tích kết quả ẩn (chonHeLo) khi Hé lộ bật.
     ('biến cố: chonHeLo chỉ khi Hé lộ bật', "{ const k = chonHeLo(v, ch); if (k) {",
-     "{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') && !CFG.heLo ? null : chonHeLo(v, ch); if (k) {", 1),
+     "{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? (CFG.heLo ? chonHeLo(v, ch.filter((c) => !c.chance)) : null) : chonHeLo(v, ch); if (k) {", 1),   # 8.3.4: lựa chọn may rủi của biến cố giữa đường do tmMayRui / tmAnToan quyết theo nguongMay, không phải ngưỡng 60% của chonHeLo
     # 7.0.0 (test 2026-12-09): nạp save cũ rồi F5 thì mod tự chạy tiếp Tự tông vụ → bỏ chạy tiếp nếu save khác lúc mod chạy (them/80-nap-save.js).
     ('chạy tiếp sau F5: bỏ nếu đã nạp save', "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } autoStart(true);",
      "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } if (safe(() => huyNapSave(r), false)) return; autoStart(true);", 1),
