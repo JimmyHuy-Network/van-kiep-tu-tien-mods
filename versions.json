@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.3.2",
+      "version": "8.3.3",
       "ngay": "2026-12-16",
-      "ghiChu": "Tự chọn theo Hé lộ: lựa chọn có kiểm tra được chọn khi tỉ lệ thành ≥ 60% (trước đây luôn bị bỏ do so sai kiểu); Hé lộ: cống hiến theo cấp bậc tông, tỉ lệ bại đúng khi không có nhánh một phần",
+      "ghiChu": "Tự chọn: Tự Tông Vụ và Tự Cơ Duyên để ngưỡng may rủi của chúng quyết lựa chọn có kiểm tra (không bị luật 60% của Tự săn vượt qua); Hé lộ: cống hiến theo cấp bậc tông, tỉ lệ bại đúng, danh vọng theo phe",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.3.2.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.3.2",
+      "release": "Ho-Tro-Tan-Thu-V8-8.3.3.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.3.3",
       "files": {
-        "main.js": "ad7dad1e5d817b6ac9246830021303a0c84fdd57d0c97390ace3e209c0c4ff5f",
-        "mod.yaml": "e9c7482f644fe84bbaf5689efb61e403430b9948142b32d3f641e156fc77a9be"
+        "main.js": "08e55b6d2ea3436ab9da970a90f493207e24bb71b5364e736faba6051d34eeea",
+        "mod.yaml": "7dcf20e99a9aa34670516f8e81fc46022e3c226a825fb4c811dd4483956217a8"
       }
     },
     "ma_tu_chi_nam": {
