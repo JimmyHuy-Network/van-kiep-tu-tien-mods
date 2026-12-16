@@ -6500,12 +6500,11 @@ function gyViewImpl(a, ctx, again) {
   a.append(section('gy_tong', '🏯 Tông môn hợp bạn', (b) => {
     if (own0(ctx)) { const me = ds.findIndex((r) => r.mem); if (me >= 0) b.append(card('Bạn đang ở ' + ds[me].ten, 'Hợp ' + gyX(ds[me].S) + ' · hạng ' + (me + 1) + '/' + ds.length + ' trong các tông môn đã biết. Bảng dưới là nếu muốn đổi tông.', 'lam')); }
     const hang = (r) => { const L = [];
-      const dao1 = (r.ma ? '🌑 tà / ma' : r.trung ? '⚖ trung lập' : '🌿 chính') + (r.an ? ' · ẩn' : '');
+      const dao1 = (r.ma ? '🌑 tà / ma' + (nv.path !== 'ta' ? ' (cần đổi sang tà đạo)' : '') : r.trung ? '⚖ trung lập' : '🌿 chính' + (nv.path === 'ta' ? ' (ma khí bị lộ sẽ bị trục xuất)' : '')) + (r.an ? ' · ẩn' : '');
       const tuyen = r.mem ? 'đang là đệ tử' : (r.pd === null ? '' : 'đậu ~' + Math.round(r.pd * 100) + '%') + (r.td ? ' · 🟢 mở tuyển tới năm ' + Math.floor(r.td.denNam) + ' (còn ' + yrs(r.td.denNam - ctx.run.nam) + ')' : ' · chưa mở kỳ tuyển');
       L.push(dao1 + ' · ' + tuyen.replace(/^ · /, ''));
       L.push((r.qg ? r.qg + ' · ' : '') + (r.y !== null && r.y !== undefined ? diMat(r.y) : 'chưa rõ đường đi'));
       L.push('Phái ' + r.rs.map((x, i) => (i ? '+' : '') + gyPhaiTen(ctx, x.k).replace(/ (tu|sư)$/, '') + ' ' + gyX(x.r) + (x.tab ? '' : '*')).join(' ') + ' · ' + gyLyHe(T, r.he));
-      if (r.ma && nv.path !== 'ta') L.push('⚠ Cần đổi sang tà đạo mới theo được phái này.'); else if (!r.ma && !r.trung && nv.path === 'ta') L.push('⚠ Đang đi tà đạo: ma khí bị lộ sẽ bị trục xuất.');
       return card(r.ten + ' · ' + (GY_TANG[r.tang] || 'Tông') + ' · hợp ' + gyX(r.S), L.join('\n'), r.td ? 'xanh' : null, goBtn(ctx, r.slot)); };
     if (!dsL.length) { b.append(el('div', S.sub, 'Không có tông nào khớp bộ lọc' + (CFG.heLo ? '.' : ' (tông ẩn chỉ hiện khi bật Hé lộ hoặc đã đến).'))); return; }
     const dau = dsL.slice(0, 5); for (const r of dau) b.append(hang(r));
