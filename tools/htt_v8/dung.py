@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.3.4'
+VER = '8.3.5'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -94,7 +94,7 @@ VA = [
      "if (!MT.xet) { MT.xet = true; const B = C('balance/combat'); const tuInj = Number(B.DEATH_INJURY_FROM ?? 2); const thg = Number(nv.thuongThe) || 0;\n"
      "const rl = yen(() => (r.tran.dich || []).filter((x) => !x.daNga && !x.chet).map((x) => Number(x.canhGioi) || 0), []) || [];\n"
      "const gap = safe(() => C('combat/result').deathByRealmGap(nv.canhGioi, rl), false);\n"
-     "MT.chet = thg >= tuInj - 1 ? 'đang bị thương (mức ' + thg + '), thua là dễ tử trận' : gap ? 'địch hơn mình từ ' + (B.DEATH_REALM_GAP ?? 2) + ' đại cảnh giới, thua là tử trận' : '';\n"
+     "const khT = safe(() => r.tran.ta.khiHuyetToiDa, 0); const mmY = Number(CFG.san.mauMin ?? 50); const mauThap = !!(khT && mmY > 0 && (d.khiHuyetThapNhat || 0) / khT * 100 < mmY);\nMT.chet = mauThap ? 'máu dự đoán tụt dưới ' + mmY + '%' : thg >= tuInj - 1 ? 'đang bị thương (mức ' + thg + '), thua là dễ tử trận' : gap ? 'địch hơn mình từ ' + (B.DEATH_REALM_GAP ?? 2) + ' đại cảnh giới, thua là tử trận' : '';\n"
      "alog(MT.chet ? '🎲 Trận từ lựa chọn may rủi nhưng ' + MT.chet + ': theo luật thường (thua thì bỏ chạy).' : '🎲 Trận từ lựa chọn may rủi, game dự đoán thắng: đánh luôn, không bỏ chạy.'); }\n"
      "if (!MT.chet) { if (d.duocTocChien) { alog('⚔ Tốc chiến.'); g.tocChienTran(); return; }\n"
      "const AM = tuDanhMod(); if (!AM || typeof g.hanhDongTran !== 'function') return autoStop('Trận từ lựa chọn may rủi: game không cho tốc chiến và không tìm thấy ⚡ Tự của game. Mời đạo hữu tự đánh.');\n"
@@ -119,7 +119,7 @@ VA = [
      "if (trongTong && AUTO.tdTong !== Math.floor(r.nam * 4)) { AUTO.tdTong = Math.floor(r.nam * 4); alog('🏃 Đang bị truy đuổi nhưng ở trong sơn môn: làm tiếp việc trong tông, không đi nơi khác.'); }", 1),
     ('tông vụ: không đi bán giữa chừng', "if (CFG.san.banTiem && !BAN.on && (AUTO.baoTui", "if (AUTO.mode === 'san' && CFG.san.banTiem && !BAN.on && (AUTO.baoTui", 1),
     ('tông vụ: không săn, không tính số lần săn', "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\n",
-     "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\nif (AUTO.mode === 'tong') return tongStep(r, nv, g);\nif (AUTO.mode === 'cd') return cdStep(r, nv, g);\n", 1),
+     "toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }\nif ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && Number(CFG.san.dungLT) > 0 && !BY.dungLT && (Number(nv.linhThach) || 0) >= Number(CFG.san.dungLT)) return autoStop('Đã có đủ ' + num(CFG.san.dungLT) + ' linh thạch.', false, 'dungLT');   /* 8.3.5: dừng khi đủ linh thạch áp cả tông vụ / cơ duyên */\nif (AUTO.mode === 'tong') return tongStep(r, nv, g);\nif (AUTO.mode === 'cd') return cdStep(r, nv, g);\n", 1),
     ('tông vụ: bế quan trấn thủ', "if (r.active) {\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');",
      "if (r.active) {\nif (AUTO.mode === 'tong' && r.active.waiting && r.active.waiting.kind === 'be_quan') { const w = tmBeQuan(r, g); if (w !== undefined) return w; }\nconst v = g.encounterView(); if (!v) return autoStop('Sự kiện lạ, không đọc được.');", 1),
     ('tông vụ: chờ bạn mà còn truy đuổi', "if (r.active || r.tran || r.bienCo || r.truyDuoi || r.realmTrip) return; AUTO.choTay = false; autoStart(true);",
@@ -176,7 +176,7 @@ VA = [
      "if (x) list.push({ linhCan: x.nv.linhCan, theChat: x.nv.theChat, td: rrTd(x.nv), tvn: x.nv.__tvn, tm: x.nv.__tm });", 1),
     # 7.2.0 (như 5.0.3): bỏ chạy ném đồ không ném món thuộc bộ kinh mạch / build, kể cả khi tắt tự khóa
     ('bỏ chạy: giữ món bộ / build', "const locked = new Set(nv.lockedItems || []); const items = Object.entries(t.ta.tui || {})",
-     "const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || [])]); const items = Object.entries(t.ta.tui || {})", 1),
+     "const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || []), ...(safe(() => [...huyGiuThem(c).keys()], []) || [])]); const items = Object.entries(t.ta.tui || {})", 1),   # 8.3.5: thêm build mẫu / yêu thích / đơn tông (huyGiuThem, them/32)
     # 7.2.5 (test 7.2.4: ném cả Sinh Cơ Đan, Hoàn Hồn Đan, Toái Bích Đan): món "đồ đang cần" (giuChac: chữa thương, vật theo kiếp, đan đột phá…) ném SAU CÙNG
     ('bỏ chạy: ném đồ cần giữ sau cùng', "x.it.loai !== 'lenh_bai').sort((p, q) => p.it.gia - q.it.gia);",
      "x.it.loai !== 'lenh_bai').sort((p, q) => (huyNemSau(c, p.id) - huyNemSau(c, q.id)) || p.it.gia - q.it.gia);", 1),
@@ -238,8 +238,14 @@ VA = [
      "return autoStop('Gặp biến cố \"' + clean(v.ten || v.id) + '\": lựa chọn nào cũng có hại hoặc chưa rõ. Xử lý xong mod tự săn tiếp.');", 1),
     # 7.0.0 (Huy 17:48Z: dùng Hé lộ làm dữ liệu chính; Hé lộ tắt thì đi đường an toàn): ở Tự tông vụ / Tự cơ duyên, biến cố giữa đường
     # chỉ dùng phân tích kết quả ẩn (chonHeLo) khi Hé lộ bật.
+    # 8.3.5 (Huy: "nếu Hé lộ thấy lợi lớn thì chọn"; Huy đồng ý áp cả tông vụ / cơ duyên): Tự săn / tông vụ / cơ duyên, Hé lộ bật, sự kiện có lựa chọn lợi lớn thì chọn trước cả "rút lui an toàn". Không có lợi lớn thì rút lui như cũ.
+    ('biến cố: lợi lớn trước rút lui', "if (CFG.san.gapBienCo !== 'dung') {\nconst lui = ch.find(",
+     "if (CFG.heLo) { const k0 = safe(() => chonHeLo(v, (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? ch.filter((c) => !c.chance) : ch), null); if (k0 && k0.d >= 40) { const lk0 = v.id + '|' + k0.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk0] = (AUTO.lap[lk0] || 0) + 1) <= 6) { alog('🔮 \"' + clean(v.ten || v.id) + '\": chọn \"' + clean(k0.c.text) + '\" (' + k0.why + ', Hé lộ thấy lợi lớn nên không rút lui).'); g.choose(k0.c.index); return 600; } } }\n"
+     "if (CFG.san.gapBienCo !== 'dung') {\nconst lui = ch.find(", 1),
     ('biến cố: chonHeLo chỉ khi Hé lộ bật', "{ const k = chonHeLo(v, ch); if (k) {",
-     "{ const k = (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? (CFG.heLo ? chonHeLo(v, ch.filter((c) => !c.chance)) : null) : chonHeLo(v, ch); if (k) {", 1),   # 8.3.4: lựa chọn may rủi của biến cố giữa đường do tmMayRui / tmAnToan quyết theo nguongMay, không phải ngưỡng 60% của chonHeLo
+     "{ const k = CFG.heLo ? chonHeLo(v, (AUTO.mode === 'tong' || AUTO.mode === 'cd') ? ch.filter((c) => !c.chance) : ch) : null; if (k) {", 1),   # 8.3.5 (Huy): Hé lộ tắt thì Tự săn cũng không đọc kết quả ẩn (trước chỉ tông vụ / cơ duyên)   # 8.3.4: lựa chọn may rủi của biến cố giữa đường do tmMayRui / tmAnToan quyết theo nguongMay, không phải ngưỡng 60% của chonHeLo
+    # 8.3.5 (Huy: "Bật" Hé lộ mặc định): mặc định bật ngay từ đầu (trước: tắt, rồi tự bật một lần sau ~8 giây nhờ heLoTheoKiep). Cấu hình đã lưu vẫn được tôn trọng: ai đã tắt tay thì giữ tắt.
+    ('Hé lộ mặc định bật', "tuDongBo: true, heLo: false, heLoKieu: 'tu'", "tuDongBo: true, heLo: true, heLoKieu: 'tu'", 1),
     # 7.0.0 (test 2026-12-09): nạp save cũ rồi F5 thì mod tự chạy tiếp Tự tông vụ → bỏ chạy tiếp nếu save khác lúc mod chạy (them/80-nap-save.js).
     ('chạy tiếp sau F5: bỏ nếu đã nạp save', "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } autoStart(true);",
      "if (cnBan() || r.realmTrip) { if (++n < 30) setTimeout(tiep, 10000); return; } if (safe(() => huyNapSave(r), false)) return; autoStart(true);", 1),

@@ -3,16 +3,23 @@
 // Chỗ kiếm: tiệm đã thấy giá trong kiếp này (CFG.danGia, ghi khi mở màn mua) + lời "nghe nói" của game (world/lookup.itemSources).
 // Móc: vá "đan: …" trong tools/htt_v8/dung.py (runChecks gọi danBao; trận dùng tuDanhCfg()).
 CFG.dan = Object.assign({ canhBao: true, min: 2, tranDung: false, vien: true }, CFG.dan || {});
+if (CFG.dan.minMau === undefined) CFG.dan.minMau = CFG.dan.min;   /* 8.3.5: min = đan chữa thương, minMau = đan hồi khí huyết (cấu hình cũ: lấy số cũ) */
 const danPick = () => khoHam('character/heal_item', 'pickHealItem');
 const danMauOf = (it) => { const t = it && it.tran; return it && t && it.loai === 'dan_duoc' && Number(t.khi_huyet) > 0 && !t.bao_phat && !t.thuong_the && !t.chieu && !t.khong_che && !t.bo_chay && !t.thuan ? Number(t.khi_huyet) : 0; };
 const danLyMau = (ctx, it) => { const cg = ctx.run.nhanVat.canhGioi || 0; return it.canh_gioi !== undefined && cg > it.canh_gioi + 2 ? 'đan cảnh giới thấp: lượng hồi bị chặn theo cảnh giới của đan, hồi rất ít' : null; };
 const danTaMau = (x) => 'hồi ~' + num(Math.round(x * 1000) / 10, 1) + '% khí huyết tối đa (trong trận)';
 const danTaThuong = (h) => 'đỡ ' + h + ' bậc thương thế';
 /* đan trong túi */
-function danTui(ctx) { const nv = ctx.run.nhanVat; const ct = ctx.content; const T = { thuong: [], mau: [], nThuong: 0, nMau: 0 };
+function danTui(ctx) { const nv = ctx.run.nhanVat; const ct = ctx.content; const T = { thuong: [], mau: [], nThuong: 0, nMau: 0 }; let a = 0, d = 0, m = 0;
   for (const [id, n] of Object.entries(nv.tuiDo || {})) { if (!(n > 0)) continue; const it = ct.items.get(id); if (!it) continue;
-    const h = danHealOf(it); if (h > 0) { const ly = danLyThuong(ctx, it); T.thuong.push({ id, it, n, heal: h, ly }); if (!ly) T.nThuong += n; }
-    const m = danMauOf(it); if (m > 0) { const ly = danLyMau(ctx, it); T.mau.push({ id, it, n, mau: m, ly }); if (!ly) T.nMau += n; } }
+    const h = danHealOf(it); const mm = danMauOf(it); const lyT = h > 0 ? danLyThuong(ctx, it) : null; const lyM = mm > 0 ? danLyMau(ctx, it) : null;
+    if (h > 0) T.thuong.push({ id, it, n, heal: h, ly: lyT });
+    if (mm > 0) T.mau.push({ id, it, n, mau: mm, ly: lyM, kep: h > 0 });
+    /* 8.3.5: viên vừa chữa thương vừa hồi khí huyết (hai tác dụng) dùng được cho cả hai việc nhưng chỉ đếm MỘT lần: ưu tiên lấp chỉ tiêu chữa thương, phần dư mới tính vào đan hồi khí huyết (không mua thừa, không đếm trùng) */
+    if (h > 0 && mm > 0) { const okT = !lyT, okM = !lyM; if (okT && okM) d += n; else if (okT) a += n; else if (okM) m += n; }
+    else if (h > 0) { if (!lyT) a += n; } else if (mm > 0) { if (!lyM) m += n; } }
+  const giuT = Math.max(0, Math.floor(Number(CFG.dan.giu) || 0)); const dKep = Math.max(0, d - Math.max(0, giuT - a));
+  T.nThuong = a + d; T.nMau = m + dKep; T.nKep = d; T.nMauRieng = m;
   const xep = (a, b) => (!!a.ly - !!b.ly) || ((b.heal || b.mau) - (a.heal || a.mau)) || ((a.it.gia || 0) - (b.it.gia || 0)); T.thuong.sort(xep); T.mau.sort(xep);
   T.chon = safe(() => { const P = danPick(); return P && Number(nv.thuongThe) > 0 ? P(nv, ct.items, CFG.san.anDan === 'lon' ? 'strongest' : 'cheapest', ctx.run.flags || {}) : null; }, null); return T; }
 /* mọi đan dùng được ở cảnh giới này, nhớ theo kiếp + cảnh giới */
@@ -40,10 +47,10 @@ function danGoiY(ctx, loai) { const V = danUngVien(ctx)[loai] || []; const thg =
   const x = V.find((z) => loai !== 'thuong' || z.heal >= thg) || V[0]; if (!x) return 'Chưa thấy đan nào hợp cảnh giới.'; const n = danNguon(ctx, x.id, 1);
   return 'Nên tìm ' + x.it.ten + (n.length ? ': ' + n[0] : '') + ' (xem Tự động → Tự Săn → 💊).'; }
 /* báo khi bị thương mà hết đan, hoặc số viên dùng được dưới ngưỡng (gọi trong runChecks để thẻ báo sống đúng nhịp kiểm của gốc) */
-function danBao(ctx) { if (CFG.dan.canhBao === false) return; const nv = ctx.run.nhanVat; const T = danTui(ctx); const min = Math.max(0, Math.floor(Number(CFG.dan.min) || 0)); const thg = Number(nv.thuongThe) || 0; const o = { open: ['td', 'san'] };
+function danBao(ctx) { if (CFG.dan.canhBao === false) return; const nv = ctx.run.nhanVat; const T = danTui(ctx); let min = Math.max(0, Math.floor(Number(CFG.dan.min) || 0)); if (CFG.dan.tuMua) min = Math.min(min, Math.max(0, Math.floor(Number(CFG.dan.giu) || 0))); let minM = Math.max(0, Math.floor(Number(CFG.dan.minMau) || 0)); if (CFG.dan.tuMua) minM = Math.min(minM, danGiuMau());   /* 8.3.5: tự mua chỉ mua tới 'giữ đủ' nên ngưỡng báo không vượt số đó */ const thg = Number(nv.thuongThe) || 0; const o = { open: ['td', 'san'] };
   if (thg > 0 && !T.nThuong) notify('tho', 'dan|thuong', 'Bị thương mà túi không có đan chữa dùng được', danGoiY(ctx, 'thuong'), Object.assign(o, { st: 'h' + thg }));
   else if (min && T.nThuong < min) notify('tho', 'dan|it', 'Sắp hết đan chữa thương', 'Còn ' + T.nThuong + ' viên dùng được (ngưỡng ' + min + '). ' + danGoiY(ctx, 'thuong'), Object.assign(o, { lv: 'vang', st: 'n' + T.nThuong }));
-  if (CFG.dan.tranDung && min && T.nMau < min) notify('tho', 'dan|mau', 'Sắp hết đan hồi khí huyết', 'Còn ' + T.nMau + ' viên dùng được trong trận (ngưỡng ' + min + '). ' + danGoiY(ctx, 'mau'), Object.assign(o, { lv: 'vang', st: 'm' + T.nMau })); }
+  if (CFG.dan.tranDung && minM && T.nMau < minM) notify('tho', 'dan|mau', 'Sắp hết đan hồi khí huyết', 'Còn ' + T.nMau + ' viên dùng được trong trận (ngưỡng ' + minM + '). ' + danGoiY(ctx, 'mau'), Object.assign(o, { lv: 'vang', st: 'm' + T.nMau })); }
 /* trận do mod tự đánh: có cho dùng đan không (mặc định tắt). Chỉ đan hồi khí huyết / linh lực, không bộc phát */
 const tuDanhCfg = () => (CFG.dan && CFG.dan.tranDung ? Object.assign({}, TU_DANH, { usePills: true, pillRules: { healBelow: 0.45, spiritBelow: 0.3, maxGrade: 0, burstOn: 'never' } }) : TU_DANH);
 /* viền cam 💊 / ❤ trên ô đan dùng được ở màn mua (tab Đổi / Mua), dòng tóm tắt 1 dòng dưới bộ lọc. Ô nhận món bằng React fiber (memoizedProps.it), khớp tên với aria-label */
@@ -79,7 +86,7 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(el('div', 'font-weight:700;' + F(13), 'Trong túi'));
     if (!T.thuong.length && !T.mau.length) b2.append(el('div', S.sub, 'Không có đan chữa thương hay hồi khí huyết.'));
     for (const x of T.thuong) b2.append(hang2(x, danTaThuong(x.heal), [x.ly ? '✗ ' + x.ly : null, T.chon && T.chon.id === x.id ? '→ nút Chữa / Tự Săn sẽ dùng viên này' : null]));
-    for (const x of T.mau) b2.append(hang2(x, danTaMau(x.mau), [x.ly ? '✗ ' + x.ly : null]));
+    for (const x of T.mau) b2.append(hang2(x, danTaMau(x.mau), [x.ly ? '✗ ' + x.ly : null, x.kep ? 'đã tính ở đan chữa thương; chỉ phần dư mới tính vào đan hồi khí huyết' : null]));
     const V = danUngVien(ctx); const coT = new Set(Object.keys(nv.tuiDo || {}).filter((k) => nv.tuiDo[k] > 0));
     b2.append(el('div', 'font-weight:700;margin-top:6px;' + F(13), 'Nên tìm (dùng được ở cảnh giới này, mạnh trước)'));
     b2.append(el('div', S.sub, 'Chỗ kiếm: tiệm đã thấy bán trong kiếp này + lời "nghe nói" của game (tiệm gần, quái hay mang, chỗ mọc). Tiệm đổi hàng theo năm nên có thể đã hết. Nút 📍 Đi tới hiện khi mod đã thấy tiệm bán món đó (theo cài đặt Khi bấm Đi tới: ghim bản đồ hoặc đi luôn).'));
@@ -88,7 +95,8 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(el('div', S.sub + ';font-weight:700', '❤ Hồi khí huyết trong trận')); nhom2(V.mau, (x) => danTaMau(x.mau), 4); }));
   b.append(fold('tui_dan_tc', '⚙ Cài đặt đan', 'Báo hết đan · dùng đan trong trận · viền ở tiệm', (b2) => {
     b2.append(batTat('Báo khi bị thương mà hết đan, hoặc sắp hết', () => CFG.dan.canhBao !== false, (v) => { CFG.dan.canhBao = v; }, 'Mặc định: Bật. Báo trong Hộp tin, kèm chỗ mua mod biết.'));
-    b2.append(hang('Sắp hết khi còn dưới (viên)', 'Mặc định 2. 0 = chỉ báo khi bị thương mà hết.', soO(() => Number(CFG.dan.min ?? 2), (v) => { CFG.dan.min = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
+    b2.append(hang('Sắp hết đan chữa thương khi còn dưới (viên)', 'Mặc định 2. 0 = chỉ báo khi bị thương mà hết.', soO(() => Number(CFG.dan.min ?? 2), (v) => { CFG.dan.min = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
+    b2.append(hang('Sắp hết đan hồi khí huyết khi còn dưới (viên)', 'Mặc định 2 (cấu hình cũ: lấy số cũ của đan chữa thương). Chỉ báo khi bật dùng đan trong trận. 0 = không báo.', soO(() => Number(CFG.dan.minMau ?? 2), (v) => { CFG.dan.minMau = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
     b2.append(batTat('Tự Săn: cho dùng đan hồi khí huyết / linh lực trong trận', () => !!CFG.dan.tranDung, (v) => { CFG.dan.tranDung = v; }, 'Mặc định: Tắt. Bật thì trận do mod tự đánh sẽ uống đan khi khí huyết dưới 45%, linh lực dưới 30%; không dùng đan bộc phát. Đan đã uống là mất.'));
     b2.append(batTat('Viền cam 💊 / ❤ ở tiệm', () => CFG.dan.vien !== false, (v) => { CFG.dan.vien = v; safe(danQuet); }, 'Mặc định: Bật. Ở tab Đổi / Mua: ô đan dùng được có viền cam và nhãn 💊 (bậc thương đỡ được) hoặc ❤ (% khí huyết hồi), kèm 1 dòng tóm tắt dưới bộ lọc.')); }));
 }

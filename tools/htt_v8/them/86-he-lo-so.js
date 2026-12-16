@@ -85,3 +85,14 @@ function huyHaiChac(v, c) {
   const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
   const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
 }
+
+// 8.3.5 (Huy 2026-12-16: "Hé lộ tắt thì mọi auto chỉ dùng thứ game hiện cho người chơi thấy"): Hé lộ tắt → tỉ lệ thành chỉ lấy từ NHÃN game hiện trên lựa chọn
+// (số % thì lấy số đó; "dễ" tính 70% như huyChac; nhãn khác như "vừa sức", "khó", "phó mặc" không đọc được → null, tức là không chọn).
+// Hé lộ bật → tỉ lệ chính xác từ hàm game (tiLeThat) như cũ.
+function huyTiLeNhan(c) {
+  const lab = String((c && c.chance) || ''); const n = parseFloat(lab.replace(',', '.'));
+  if (/%/.test(lab) && isFinite(n)) { const ok = Math.max(0, Math.min(1, n / 100)); return { ok, mot: 0, bai: 1 - ok, nhan: true }; }
+  if (/dễ/i.test(lab)) return { ok: 0.7, mot: 0, bai: 0.3, nhan: true };
+  return null;
+}
+function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ? safe(() => EV_API.tiLeThat(c), null) : null) : huyTiLeNhan(c); }

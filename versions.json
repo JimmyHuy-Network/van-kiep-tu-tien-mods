@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.3.4",
+      "version": "8.3.5",
       "ngay": "2026-12-16",
-      "ghiChu": "Tự chọn trong tông vụ / cơ duyên / Tự săn: lựa chọn may rủi chỉ khi tỉ lệ thành đạt ngưỡng (cả công tắc tự quyết, cả biến cố giữa đường); nhánh bại có hại nhẹ vẫn được chọn nếu đủ ngưỡng, bại nặng vẫn bỏ",
+      "ghiChu": "Rà chồng chéo: Hé lộ tắt thì mọi auto chỉ dùng thứ game hiện; lợi lớn trước rút lui ở Tự Săn; Tự xếp không gắn lại đồ ma khi tông vụ bị chặn; giữ món build mẫu/yêu thích/đơn tông khi bán và ném; dừng khi đủ linh thạch áp cả tông vụ; bật cùng 7.x thì V8 dừng mọi tự động.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.3.4.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.3.4",
+      "release": "Ho-Tro-Tan-Thu-V8-8.3.5.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.3.5",
       "files": {
-        "main.js": "5f66356f0e7dcf69fb785dd53a3700e794e030df81d5388095d9185555596fc9",
-        "mod.yaml": "c3b06751735bd0fc59d2565e8b9c48a9ed292b376b6b98a8e5f4223718fa7b8f"
+        "main.js": "20d13362f0ed7e3e622c2ff539a7ae1746277631a5e566b8ccef1a7a92f28381",
+        "mod.yaml": "cf83bb5844554a77d54add3d05861ee2f1d7e44e6f47a901f59e754d1b9def9b"
       }
     },
     "ma_tu_chi_nam": {

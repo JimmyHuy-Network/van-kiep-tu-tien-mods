@@ -63,7 +63,7 @@ function rrNhanh(ctx, k, kemTong) { const R0 = CFG.reroll; const U = (BUILD_MAU.
       const he0 = heChon.find((h) => NGU0.includes(h) ? soHe(x)[1] > 0 : bdOf(x).includes(h)); sao.linhCan = { ...(sao.linhCan || {}), pham: x.id.slice(9), he: he0 ? [he0] : ((sao.linhCan || {}).he || []) }; if (t) sao.theChat = t.id;
       const td = rrTd(sao); if (td) vals.push(5 * td); }
     if (vals.length) tuMin = Math.floor(Math.min(...vals) * 0.95 * 10) / 10; }
-  R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 0; if (tuMin > 0) R0.tuMin = tuMin;
+  R0.pham = phamChon; R0.he = heChon; R0.heMode = 'co'; R0.tc = diem.map((x) => x.id); R0.toiDa = 0; R0.tuMin = tuMin > 0 ? tuMin : 0;   /* 8.3.5: không để tuMin của lần chọn trước */
   if (kemTong) { R0.tmCo = 'co'; R0.tmPhai = RR_PHAI[k] ? [k] : []; R0.tmPhe = RR_PHAI[k] ? '' : (ta ? 'ma' : 'chinh'); R0.tmTen = []; }
   const ten = (sc && sc.ten) || (typeof MAU_TEN !== 'undefined' && MAU_TEN[k]) || k;
   R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, pham: chon.ls.map((x) => x.ten + ' ×' + x.toc_do), tlLc, pTong, tuMin, muc: chon.ten, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };

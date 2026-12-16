@@ -33,7 +33,17 @@ function huyTuiMuc(a, ctx) {
         el('div', S.sub, 'Chú giải: xanh lá ⬆x% / Mua①② = đáng mua · xanh lam chấm 🧩 = tự xếp bỏ ra · xám nét đứt 🧹 = nên nộp / bán · cam 💊 = đan dùng được. Không trùng màu Ma Tu Chỉ Nam.'))));
 }
 /* giữ món thuộc bộ kinh mạch / build khi bán nhanh (gốc giuChac) */
-function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch'; return ''; }
+/* 8.3.5 (rà chồng chéo): ba nơi giữ món (đề xuất nộp/bán, bán nhanh / Tự Săn bán, bỏ chạy ném đồ) trước dùng ba danh sách khác nhau; giờ cùng gồm: bộ kinh mạch, build mục tiêu, build mẫu (theo "Tự khóa cả món build mẫu"),
+   yêu thích, đơn tông đang cần, đan hồi khí huyết khi bật dùng đan trong trận. Giữ kể cả khi khóa tự động tắt hoặc chưa kịp khóa. */
+function huyGiuThem(ctx) { const nv = ctx.run.nhanVat; const o = new Map();
+  if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of safe(() => [...M.map.keys()], []) || []) if (!o.has(id)) o.set(id, 'thuộc build mẫu');
+  for (const id of nv.favoriteItems || nv.yeuThich || []) if (!o.has(id)) o.set(id, 'món yêu thích');
+  const dh = safe(() => (ctx.run.tongMon && ctx.run.tongMon.slot ? fn('progress/tong_mon', 'sectOrder')(ctx) : null), null); if (dh && dh.id && !o.has(dh.id)) o.set(dh.id, 'đơn của tông đang cần');
+  return o; }
+function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch';
+  const th = safe(() => huyGiuThem(ctx).get(id), '') || ''; if (th) return th;
+  if (CFG.dan && CFG.dan.tranDung && safe(() => { const it = ctx.content.items.get(id); return !!it && danMauOf(it) > 0 && !danLyMau(ctx, it); }, false)) return 'đan hồi khí huyết (dùng trong trận)';
+  return ''; }
 /* 7.1.0: nút "💰 Bán nhanh" trong Túi đồ mod: ở kho tông môn (Tàng Kinh Các, tiền cống hiến) bán = NỘP → tắt sẵn, ghi lý do dưới nút.
    Gốc chỉ chặn trong banKhong() lúc bấm nên nút bật mà không làm gì. Quét lại mỗi 1,5s vì người chơi có thể ra / vào kho khi bảng đang mở. */
 function huyBanKho() { const r = runNow(); if (!r || !r.active) return ''; const sv = safe(() => G().shopView(), null);

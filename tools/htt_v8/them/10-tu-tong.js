@@ -18,7 +18,12 @@ const tongLaMa = (ctx) => safe(() => { const tm = ctx.run.tongMon; if (!tm || !t
   const tv = safe(() => G().tongMonView(), null); const ten = String((tv && tv.ten) || tm.ten || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase() + ' ';
   return /huyet|ma |quy|sat |u minh|doc |thi |hop hoan|am /.test(ten); }, false);
 /* tới sơn môn có nguy cơ bị trục xuất: tỉ lệ thật của game (>0 là chặn); không đọc được tỉ lệ thì chặn khi đang gắn đồ ma ở tông chính đạo (-1 = chưa rõ) */
-const maChanSonMon = (ctx, slot) => { const p = maRui(ctx, slot); if (p !== null) return p > 0 ? p : 0; if (tongLaMa(ctx)) return 0; return maTrenNguoi(ctx).length ? -1 : 0; };
+const maChanSonMon = (ctx, slot) => { const p = maRui(ctx, slot); let kq; if (p !== null) kq = p > 0 ? p : 0; else if (tongLaMa(ctx)) kq = 0; else kq = maTrenNguoi(ctx).length ? -1 : 0;
+  if (kq && (AUTO.mode === 'tong' || AUTO.mode === 'cd')) AUTO.tmMa = true;   /* 8.3.5: tông vụ / cơ duyên bị chặn vì ma khí → Tự xếp không gắn lại đồ ma (huyChoMa) */
+  return kq; };
+/* 8.3.5 (rà chồng chéo): "Dùng đồ ma đạo" bật ở tông chính đạo thì Tự xếp gắn đồ ma, Tự Tông Vụ dừng 'tmMa' (tỉ lệ bị lộ > 0), Huy tháo tay, 15 giây sau Tự xếp gắn lại.
+   Giờ: tông vụ / cơ duyên đã bị chặn vì ma khí (AUTO.tmMa) thì Tự xếp coi đồ ma là cấm (và tháo đồ ma đang gắn) cho tới khi bấm chạy Tự Săn; ở tông ma đạo vẫn được dùng. Không thêm công tắc. */
+function huyChoMa(ctx) { ctx = ctx || ctxNow(); if (ctx && tongLaMa(ctx)) return true; if (!CFG.choMa) return false; return !(AUTO.tmMa && (AUTO.mode === 'tong' || AUTO.mode === 'cd')); }
 const maPct = (p) => p > 0 ? Math.round(p * 100) + '%' : 'chưa rõ';
 
 /* ── bế quan không ăn vào hạn việc đang nhận / tông giao (dùng ở beQuanTho của Tự săn và trấn thủ) ── */
@@ -250,18 +255,18 @@ function tmMayRui(v, ch, job, g) {
   const T = AUTO.tm; T.mayLyDo = ''; if (!CFG.tm.mayRui) return undefined;
   const ng = Math.min(100, Math.max(1, Number(CFG.tm.nguongMay) || 70)); const ds = []; let best = null;
   for (const c of ch) { if (!c.chance || c.risk || c.xacNhan || (c.vat || []).length || c.canhBao || c.available === false) continue;
-    const p = typeof EV_API.tiLeThat === 'function' ? safe(() => EV_API.tiLeThat(c), null) : null; const ten = tmClean(c.text);
-    if (!p || !Number.isFinite(p.ok)) { ds.push('"' + ten + '": không tính được tỉ lệ'); continue; }
+    const p = huyTiLe(c); const ten = tmClean(c.text);   /* 8.3.5: Hé lộ tắt thì chỉ theo nhãn % game hiện */
+    if (!p || !Number.isFinite(p.ok)) { ds.push('"' + ten + '": ' + (CFG.heLo ? 'không tính được tỉ lệ' : 'game không ghi số % (Hé lộ tắt nên mod không tự tính)')); continue; }
     const pc = Math.round(p.ok * 100);
     if (pc < ng) { ds.push('"' + ten + '": thành ' + pc + '%, dưới ngưỡng ' + ng + '%'); continue; }
     /* 8.3.4 (Huy): nhánh bại có hại mà tỉ lệ thành đạt ngưỡng thì vẫn chọn; hại ở nhánh thành / chắc chắn, hoặc nhánh bại nặng, hoặc không đọc được thì bỏ (huyHaiChac, them/86) */
-    const hc = huyHaiChac(v, c); if (hc.hai) { ds.push('"' + ten + '": thành ' + pc + '% nhưng có hại không chấp nhận được'); continue; }
+    const hc = CFG.heLo ? huyHaiChac(v, c) : { hai: false, bai: '' }; if (hc.hai) { ds.push('"' + ten + '": thành ' + pc + '% nhưng có hại không chấp nhận được'); continue; }
     const bai = hc.bai;
     if (!best || p.ok > best.p.ok) best = { c, p, pc, bai }; }
   if (!ds.length && !best) return undefined;
   if (!best) { T.mayLyDo = ds.join(', '); return undefined; }
   const lk = 'may|' + v.id + '|' + best.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) > 6) { T.mayLyDo = 'đã chọn "' + tmClean(best.c.text) + '" 6 lần'; return undefined; }
-  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '% · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
+  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (' + (best.p.nhan ? 'nhãn game ~' + best.pc + '% (Hé lộ tắt, không đoán nhánh bại)' : 'thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '%') + ' · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
   AUTO.mayTran = { id: v.id, nam: safe(() => runNow()?.nam, 0) || 0 };   /* tm3: nhớ để trận sinh ra từ lựa chọn này thì đánh luôn */
   g.choose(best.c.index); return 600; }
 function tongEncounter(v, ch, r, g) {

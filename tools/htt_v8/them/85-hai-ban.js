@@ -1,5 +1,6 @@
-// 8.2.0: bật cả bản Huy 7.x (id ho_tro_tan_thu_tm) lẫn V8 thì hai mod dùng chung tên window.__HTT_*, cùng khóa / mở khóa món và cùng tự xếp kinh mạch, giành nhau.
-// Mod không tắt được mod khác, nên: báo đỏ rõ ràng (mỗi lần mở trang), và V8 tạm không đụng khóa món (khoaBuild) để không tranh với 7.x. Tắt một bản ở Cấu hình → Mods rồi F5.
-function haiBanKiem() { const co7 = !!(window.tuTienMods || []).some((m) => m && m.id === 'ho_tro_tan_thu_tm'); if (co7 === HAI_BAN) return; HAI_BAN = co7;
-  if (co7) { safe(() => act('phát hiện bản 7.x đang chạy cùng V8')); safe(() => notify('mod', 'hai-ban-7-8', 'Đang bật cả Hỗ Trợ Tân Thủ 7.x lẫn V8', 'Hai bản giành nhau khóa món, tự xếp kinh mạch và tự săn. Vào Cấu hình → Mods tắt một bản rồi tải lại trang. Trong lúc này V8 không tự khóa / mở khóa món.', { lv: 'do', vuot: true })); } }
-HUY_KHOI.push(() => { setTimeout(() => safe(haiBanKiem), 4000); setInterval(() => safe(haiBanKiem), 10000); });
+// 8.3.5 (đo trong game 2026-12-16): bật cả bản Huy 7.x (id ho_tro_tan_thu_tm) lẫn V8 thì KHÔNG giành nhau: cả hai cùng gốc Mèo, mod nạp sau thấy cờ window.__HTT_DANG_CHAY của mod nạp trước và nằm im.
+// Bản nào đứng trên trong Cấu hình → Mods thì chạy (7.x đứng trên → V8 không chạy gì; V8 đứng trên → 7.x không chạy gì). Mã này chỉ chạy khi V8 là bản đang chạy, nên chỉ cần báo rõ cho người chơi biết (không dừng tính năng nào của V8).
+// 8.2.0 từng coi đó là 'đang chạy cùng' và tắt khóa món của V8; 8.3.5 bỏ vì 7.x lúc đó không làm gì.
+function haiBanKiem() { const co7 = !!(window.tuTienMods || []).some((m) => m && m.id === 'ho_tro_tan_thu_tm'); if (!co7) return;
+  safe(() => notify('mod', 'hai-ban-7-8', 'Đang bật cả Hỗ Trợ Tân Thủ 7.x lẫn V8', 'Chỉ bản đứng trên trong Cấu hình → Mods chạy (hiện là V8); bản 7.x nằm im nên không giành nhau. Nên tắt bản không dùng cho gọn.', { lv: 'vang' })); }
+HUY_KHOI.push(() => { setTimeout(() => safe(haiBanKiem), 4000); });

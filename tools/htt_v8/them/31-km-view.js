@@ -82,7 +82,7 @@ function huyKmView(a, ctx, again) {
           chonNut([['can', 'Tự cân nhắc'], ['tranh', 'Luôn tránh'], ['cho', 'Cho phép']], (v) => cheNghich === v, (v) => { CFG.kmNghich = v !== 'cho'; CFG.kmNghichCD = v === 'cho' ? 'can' : v; saveCfg(); again(); })),
         hang('Tháo tối đa bao nhiêu món cùng lúc', 'Khi thử gắn món mới (gợi ý mua) hoặc xếp lại (Tự xếp cách Kỹ, lập build), mod được tháo tối đa chừng này món đang gắn một lúc rồi lấp lại. 1 = chỉ đổi từng món. Mặc định 2. Số càng lớn càng dễ tìm cách xếp tốt hơn nhưng tính lâu hơn (mỗi lần có giới hạn thời gian nên máy yếu có thể không xét hết). Cho phép 1–4.', soO(() => thaoMax(), (v) => { CFG.kmThaoMax = Math.round(v); KM_TD.k = ''; KM_TD.bk = ''; MUA.k = ''; MUA.combo = null; }, 1, 4, 1)),
 
-        el('div', S.sub, '☯ Đồ ma đạo: ' + (CFG.choMa ? 'được dùng' : tongLaMa(ctx) ? 'được dùng (đang ở tông ma đạo)' : 'không gắn')),
+        el('div', S.sub, '☯ Đồ ma đạo: ' + (CFG.choMa && !huyChoMa(ctx) ? 'tạm không gắn (Tự Tông Vụ / Cơ Duyên bị chặn vì ma khí ở tông chính đạo; bấm chạy Tự Săn thì dùng lại)' : CFG.choMa ? 'được dùng' : tongLaMa(ctx) ? 'được dùng (đang ở tông ma đạo)' : 'không gắn')),
         batTat('Dùng đồ ma đạo (ma khí)', () => !!CFG.choMa, (v) => { CFG.choMa = v; KM_TD.k = ''; saveCfg(); }, 'Mặc định: Tắt. ' + MA_TIP),
         ...(() => { const r = safe(() => uyMa(MA_T, K.tinhKinhMach(nv, ct)), null); const t = r && (r.N || r.D || MA_T && MA_T.ta) ? maTxt(r) : ''; return t ? [el('div', S.sub, '🩸 ' + t + '. Điểm build tà đã tính các hệ số này.')] : []; })(),
         nhom('Tự động', 
