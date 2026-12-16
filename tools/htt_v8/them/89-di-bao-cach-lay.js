@@ -88,7 +88,7 @@ function dblDong(ctx, g, coSan) {
       parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(pt) + (o.r.k !== 'relic' ? ' (cố định)' : nhanDoi ? ' (gốc ' + dblPc(o.r.p) + ', ×' + heNhan + ' vì bạn chưa từng có dị bảo nào ở bất kỳ kiếp nào)' : dau === false ? ' (đã từng có dị bảo ở một kiếp nào đó nên không nhân đôi)' : ' (nhân đôi nếu bạn chưa từng có dị bảo nào)')); xs += (pb || 0) * pt; }
     else parts.push('không thấy lượt thử nhận món (cấu trúc lạ)');
     if (parts.length) dong.push((b === 'effects' ? '→ ' : '→ ' + nhan + ': ') + parts.join('; ')); }
-  if (g.check && g.nh.partial === undefined && g.nh.failure) dong.push('   Nhánh đạt một phần / trượt không có lượt nhận món.');
+  if (g.check && !g.nh.partial) dong.push('   Đạt một phần hoặc trượt: không có lượt nhận món (chỉ chịu thương / tốn thời gian).');
   if (xs > 0) dong.push('📈 Mỗi lần sự kiện hiện, tối đa ≈ ' + dblPc(xs) + ' ra món (chưa tính thua trận).');
   return dong;
 }
