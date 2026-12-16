@@ -74,7 +74,7 @@ function dblGom(ds) { const m = new Map(); for (const o of ds) { const k = o.ev 
 function dblDong(ctx, g, coSan) {
   const dong = []; const nv = ctx.run.nhanVat; const cl = fn('kernel/realms', 'chienLuc');
   for (const x of dblDichDk(ctx, g.req)) dong.push((x.ok === true ? '✅ ' : x.ok === false ? '❌ ' : '• ') + 'Lựa chọn này cần ' + x.chu + (x.ok === false ? ' (chưa đủ)' : ''));
-  let tn = null; let xs = 0; const dau = dblDau(ctx); const nhan = dblNhan();
+  let tn = null; let xs = 0; const dau = dblDau(ctx); const heNhan = dblNhan();
   if (g.check) { tn = dblTinhNhan(ctx, g, ddSlot);
     const cs = DBL_CS[g.check.chi_so] || g.check.chi_so;
     dong.push('🎲 Phép thử ' + cs + ': bạn ≈ ' + (tn.hd !== null ? dblSo(tn.hd) : '?') + ', độ khó ≈ ' + (tn.dk !== null ? dblSo(tn.dk) : '?') + (tn.ok !== null ? ' → đạt hoàn toàn ' + dblPc(tn.ok) + (g.nh.partial ? ', đạt một phần ' + dblPc(tn.mot) : '') : '') + (tn.theoNoiDung ? ' (sự kiện không gắn địa danh: độ khó tính theo nơi bạn đang đứng, có thể lệch)' : ''));
@@ -84,8 +84,8 @@ function dblDong(ctx, g, coSan) {
     const parts = [];
     if (o.combat) { const en = ctx.content.enemies.get(o.combat); if (en) { const t = realmName(en.canh_gioi || 0, en.tieu_canh_gioi || 0); const ratio = cl ? safe(() => cl(en.canh_gioi || 0, en.tieu_canh_gioi || 0) / cl(nv.canhGioi, nv.tieuCanhGioi), null) : null;
       parts.push('⚔ đánh ' + en.ten + ' (' + t + (ratio ? ', chiến lực cảnh giới ≈ ×' + String(Math.round(ratio * 100) / 100).replace('.', ',') + ' bạn' : '') + ')' + (o.uu === 'dich' ? ', địch chiếm thế thượng phong' : '')); } }
-    if (o.r) { const nhanDoi = o.r.k === 'relic' && dau === true; const pt = Math.min(1, o.r.p * (nhanDoi ? nhan : 1));
-      parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(pt) + (o.r.k !== 'relic' ? ' (cố định)' : nhanDoi ? ' (gốc ' + dblPc(o.r.p) + ', ×' + nhan + ' vì bạn chưa từng có dị bảo nào ở bất kỳ kiếp nào)' : dau === false ? ' (đã từng có dị bảo ở một kiếp nào đó nên không nhân đôi)' : ' (nhân đôi nếu bạn chưa từng có dị bảo nào)')); xs += (pb || 0) * pt; }
+    if (o.r) { const nhanDoi = o.r.k === 'relic' && dau === true; const pt = Math.min(1, o.r.p * (nhanDoi ? heNhan : 1));
+      parts.push((o.r.thang ? 'thắng thì ' : '') + 'thử nhận món ' + dblPc(pt) + (o.r.k !== 'relic' ? ' (cố định)' : nhanDoi ? ' (gốc ' + dblPc(o.r.p) + ', ×' + heNhan + ' vì bạn chưa từng có dị bảo nào ở bất kỳ kiếp nào)' : dau === false ? ' (đã từng có dị bảo ở một kiếp nào đó nên không nhân đôi)' : ' (nhân đôi nếu bạn chưa từng có dị bảo nào)')); xs += (pb || 0) * pt; }
     else parts.push('không thấy lượt thử nhận món (cấu trúc lạ)');
     if (parts.length) dong.push((b === 'effects' ? '→ ' : '→ ' + nhan + ': ') + parts.join('; ')); }
   if (g.check && g.nh.partial === undefined && g.nh.failure) dong.push('   Nhánh đạt một phần / trượt không có lượt nhận món.');
