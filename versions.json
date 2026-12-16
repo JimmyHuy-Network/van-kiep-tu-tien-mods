@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.2.0",
+      "version": "8.3.0",
       "ngay": "2026-12-16",
-      "ghiChu": "8.2.0: khóa món không còn ghi nhầm khi nạp save cùng năm, mua và dò cả đan hồi khí huyết, lời mod ở ô đan, lý do khi bấm món khóa, nút Đi tới ở Nên tìm, báo khi bật cả 7.x lẫn V8.",
+      "ghiChu": "Hé lộ: hiện số đã nhân hệ số Điều Chỉnh Thu Hoạch (vd +20 → +100) và thêm danh vọng theo phe.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.2.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.2.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.3.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.3.0",
       "files": {
-        "main.js": "c3749216296bd302bea846dfd8f44c9fd6ca79d4a24f0f1646cbef3dc65e2606",
-        "mod.yaml": "1a2361e43441b79a58cbfb5d10daa6a396048f91369d93da7618abd938cf8919"
+        "main.js": "e57fe7a16bf3ec76f728e8ee27b2319ea2af8ce139e4156bec21eaf3b91464b0",
+        "mod.yaml": "6c6e59ef57c577ce666ab065ebf216caa0817e117dc2b5992a3c08521b29733b"
       }
     },
     "ma_tu_chi_nam": {
