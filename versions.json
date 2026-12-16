@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.1.13",
-      "ngay": "2026-12-11",
-      "ghiChu": "Rà soát tương tác V8; ngăn auto giành luồng và khóa mồ côi khi reset.",
+      "version": "8.2.0",
+      "ngay": "2026-12-16",
+      "ghiChu": "8.2.0: khóa món không còn ghi nhầm khi nạp save cùng năm, mua và dò cả đan hồi khí huyết, lời mod ở ô đan, lý do khi bấm món khóa, nút Đi tới ở Nên tìm, báo khi bật cả 7.x lẫn V8.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.1.13.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.1.13",
+      "release": "Ho-Tro-Tan-Thu-V8-8.2.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.2.0",
       "files": {
-        "main.js": "b29447652711a3de01060dd52cbbf862033635d53cb17379a1e55a980a40a2b8",
-        "mod.yaml": "1ea1a77d2e7aaddcfe2a8c6ed1197bf2bf05a258069e5945f1a94d57df493412"
+        "main.js": "c3749216296bd302bea846dfd8f44c9fd6ca79d4a24f0f1646cbef3dc65e2606",
+        "mod.yaml": "1a2361e43441b79a58cbfb5d10daa6a396048f91369d93da7618abd938cf8919"
       }
     },
     "ma_tu_chi_nam": {
