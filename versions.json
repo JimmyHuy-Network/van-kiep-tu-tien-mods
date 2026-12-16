@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.5.0",
+      "version": "8.6.0",
       "ngay": "2026-12-16",
-      "ghiChu": "Mục mới 🧭 Hướng tu: gợi ý hướng tu, tông môn và nơi đến hợp tư chất (xác suất đậu tuyển tính bằng hàm của game).",
+      "ghiChu": "Tab Dị bảo: thêm Cách lấy đọc từ dữ liệu game (phép thử theo chỉ số của bạn, trận đánh, tỉ lệ nhận món, món rơi chắc ở Triều Khư).",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.5.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.5.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.6.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.6.0",
       "files": {
-        "main.js": "707acc46914bc2f64a95f93cd9a364098e9c7b9d7ecb3125972e72bf34c6a268",
-        "mod.yaml": "73634b1a621eca32e42ff346942f1f2c20fc2d317a401941142420fea90b867b"
+        "main.js": "b6391dd3daedc13da26cd17af1155cf277b9e58116805bb01210c104f6584abe",
+        "mod.yaml": "bb6d556ac21791f98f5f60c94e9b1e5262b32bd6eddc2b9d4190b0eb23328979"
       }
     },
     "ma_tu_chi_nam": {

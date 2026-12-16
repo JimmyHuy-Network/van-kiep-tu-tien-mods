@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.5.0'
+VER = '8.6.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -24,6 +24,14 @@ ISSUES = 'github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/issues'
 
 DAU = ("// Hỗ Trợ Tân Thủ (bản Huy) " + VER + " · dựng bằng tools/htt_v8/dung.py từ bản gốc " + GOC_VER + " của Mèo Lão Tổ "
        "(Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.\n")
+
+def _giua(dau, cuoi):
+    """Lấy nguyên đoạn tệp gốc từ `dau` tới hết `cuoi` (để vá cả khối nhiều dòng mà khỏi chép lại)."""
+    g = (HTT / 'goc' / ('meo-' + GOC_VER + '.js')).read_text(encoding='utf-8')
+    i = g.index(dau)
+    j = g.index(cuoi, i) + len(cuoi)
+    return g[i:j]
+
 
 # ───── VÁ ─────
 VA = [
@@ -320,6 +328,17 @@ VA = [
      "{ k: 'rr', ten: 'Luân Hồi', ic: 'i_rr', v: 'td', secs: ['td_rr'], help: 'td' },\n{ k: 'gy', ten: 'Hướng tu', ic: 'i_tm', v: 'gyv', whole: true } ] },", 1),
     ('nút tắt tới Hướng tu', "if (!ownSect(ctx)) nav.append(go('th', 'tm', '→ Tông môn')); return nav; };",
      "nav.append(go('td', 'gy', '→ Hướng tu & tông hợp bạn')); if (!ownSect(ctx)) nav.append(go('th', 'tm', '→ Tông môn')); return nav; };", 1),
+    # — 8.6.0 (Huy): Tab Dị bảo thêm "Cách lấy" đọc từ dữ liệu game (them/89-di-bao-cach-lay.js): lựa chọn, phép thử theo chỉ số thật, trận đánh, tỉ lệ nhận món, món rơi chắc; mục cuối đúng nội dung —
+    ('dị bảo: khối Cách lấy trong mục từng món', "if (r.goi_y) b.append(el('div', S.sub, 'Gợi ý: ' + r.goi_y));",
+     "if (r.goi_y) b.append(el('div', S.sub, 'Gợi ý: ' + r.goi_y));\nsafe(() => dblVe(b, ctx, r));", 1),
+    ('dị bảo: tóm tắt món không có nơi', ": 'Rơi từ boss / ngẫu nhiên';", ": (safe(() => dblTomTat(ctx, r), '') || 'Rơi từ boss / ngẫu nhiên');", 1),
+    ('dị bảo: món có nguồn riêng không báo "ngẫu nhiên"',
+     "else b.append(el('div', S.txt, 'Không có nơi cố định: ra ngẫu nhiên qua sự kiện dị bảo (xem cuối danh sách).'));",
+     "else if (!dblCo(ctx, r)) b.append(el('div', S.txt, 'Không có nơi cố định: chỉ rơi ngẫu nhiên khi hạ boss Hóa Thần Đại viên mãn hoặc thủ quan Vô Nhai Uyên (xem mục cuối danh sách).'));", 1),
+    ('dị bảo: mục cuối (ba sự kiện {bao} không cho dị bảo → thay bằng nguồn thật)', _giua("a.append(section('db_rnd', 'Sự kiện dị bảo ngẫu nhiên', (b) => {", "}, false, 'Không có nơi cố định, ra theo địa hình và cảnh giới'));"),
+     "safe(() => dblCuoi(a, ctx, rows));", 1),
+    ('dị bảo: số món trong giải thích', "Bảo vật đặc biệt (30 món), mỗi món", "Bảo vật đặc biệt (34 món ở game 0.3.3), mỗi món", 1),
+    ('dị bảo: số món trong chú giải', "Đủ 30 dị bảo.", "Đủ 34 dị bảo (game 0.3.3).", 1),
 ]
 
 
