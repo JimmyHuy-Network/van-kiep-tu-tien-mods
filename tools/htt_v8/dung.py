@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.4.0'
+VER = '8.5.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -315,6 +315,11 @@ VA = [
     ('tự chọn: chắc theo tỉ lệ thành của Hé lộ', "const chac = p === null || p >= 0.6;", "const chac = huyChac(c, p);", 1),
     # 8.3.4 (Huy): nhánh bại có hại nhưng tỉ lệ thành đạt ngưỡng thì vẫn được chọn (hại chắc chắn / bại nặng vẫn loại): huyHaiChac trong them/86
     ('tự chọn: nhánh bại có hại vẫn chọn khi đủ ngưỡng', "const hai = pl.dong.some((x) => x[0] === 'hai'); if (c.risk && c.risk.level && c.risk.level !== 'an_toan'", "const hai = huyHaiChac(v, c).hai; if (c.risk && c.risk.level && c.risk.level !== 'an_toan'", 1),
+    # — 8.5.0 (Huy): 🧭 Hướng tu (them/88-goi-y-tu.js): mục mới ở nhóm Tu hành + nút tắt từ thẻ "Build hợp tư chất" —
+    ('mục Hướng tu', "{ k: 'rr', ten: 'Luân Hồi', ic: 'i_rr', v: 'td', secs: ['td_rr'], help: 'td' } ] },",
+     "{ k: 'rr', ten: 'Luân Hồi', ic: 'i_rr', v: 'td', secs: ['td_rr'], help: 'td' },\n{ k: 'gy', ten: 'Hướng tu', ic: 'i_tm', v: 'gyv', whole: true } ] },", 1),
+    ('nút tắt tới Hướng tu', "if (!ownSect(ctx)) nav.append(go('th', 'tm', '→ Tông môn')); return nav; };",
+     "nav.append(go('td', 'gy', '→ Hướng tu & tông hợp bạn')); if (!ownSect(ctx)) nav.append(go('th', 'tm', '→ Tông môn')); return nav; };", 1),
 ]
 
 

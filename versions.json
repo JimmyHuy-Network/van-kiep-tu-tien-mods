@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.4.0",
+      "version": "8.5.0",
       "ngay": "2026-12-16",
-      "ghiChu": "Bảng 💰 Bán: mỗi món trong 🔒 Luôn giữ có nút Bán (nhớ theo món, cảnh báo lý do, không mở khóa build/bộ). Hộp tin: quét ngay khi túi/thương thế/việc đổi, tin hết đúng tự xóa.",
+      "ghiChu": "Mục mới 🧭 Hướng tu: gợi ý hướng tu, tông môn và nơi đến hợp tư chất (xác suất đậu tuyển tính bằng hàm của game).",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.4.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.4.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.5.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.5.0",
       "files": {
-        "main.js": "b2041d169d779c2e90421bfe5c9fd441c4f776d6fbd9b738effb51198ea4102e",
-        "mod.yaml": "1a7cb8016445dfe63ba2e1f7f881a3f73a9be6409cba353b4906f10bca6faa69"
+        "main.js": "7bf183a4a2f2065b51c15571eb7b55f9c6e5f726d220f54755f61b5ac2ea920b",
+        "mod.yaml": "73634b1a621eca32e42ff346942f1f2c20fc2d317a401941142420fea90b867b"
       }
     },
     "ma_tu_chi_nam": {
