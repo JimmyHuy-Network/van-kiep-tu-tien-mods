@@ -6396,7 +6396,7 @@ function huyTinHet(x, nam) { const k = String(x.k || ''); const r = runNow(); if
 HUY_KHOI.push(() => {
   let fp = ''; setInterval(() => safe(() => { if (document.hidden) return; const r = runNow(); if (!r || r.ketThuc) { fp = ''; return; } const nv = r.nhanVat || {}; const tui = nv.tuiDo || {}; let n = 0; let s = 0; for (const id in tui) { n++; s += Number(tui[id]) || 0; }
     const du = (r.tongMon && r.tongMon.duty) || null; const f = [seedKey(), Math.floor(r.nam), nv.thuongThe, nv.canhGioi, nv.tieuCanhGioi, r.viTri, r.tongMon && r.tongMon.slot, n, s, (r.viecNhan || []).length, du && (du.done + '/' + du.need), !!r.realmTrip, !!AUTO.on, !!AUTO.baoTui, (nv.lockedItems || []).length, (nv.favoriteItems || nv.yeuThich || []).length].join('|');
-    if (fp && f !== fp) { HUY_TK.trig++; scheduleCheck(); } fp = f; }), 1000);
+    if (fp && f !== fp) { HUY_TK.trig++; scheduleCheck(); } else if (notiList().some((x) => x.live && !x.gone && x.miss > 0 && x.miss < HUY_MISS)) { HUY_TK.trig++; scheduleCheck(); } /* tin vừa vắng 1 lần: quét thêm 1 lần để chốt (không đợi sự kiện game) */ fp = f; }), 1000);
   /* dò: __HTT_HOPTIN() → số lần quét, thời gian quét (ms), chu kỳ giãn nhịp hiện tại, danh sách tin */
   safe(() => { window.__HTT_HOPTIN = () => ({ quet: HUY_TK.n, msCuoi: HUY_TK.ms, msTB: HUY_TK.tb, msMax: HUY_TK.max, truoc: HUY_TK.cuoi ? Math.round((Date.now() - HUY_TK.cuoi) / 100) / 10 + 's' : null, kichHoat: HUY_TK.trig, gianMs: QUIET.gian || 1500, xoa: HUY_TK.xoa, lyDo: HUY_TK.lyDo, miss: HUY_MISS,
     tin: notiList().map((x) => ({ k: x.k, t: x.t, lv: x.lv, live: !!x.live, miss: x.miss || 0, seen: !!x.seen, lo: !!x.lo })) }); }); });
