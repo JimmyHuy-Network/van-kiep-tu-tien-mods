@@ -1,6 +1,6 @@
 # Mod Vạn Kiếp Tu Tiên của Huy
 
-Năm mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
+Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
 
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Năm mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2).
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt, có Khôi phục / Tải về | Không |
+| Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | Nhân khí huyết và sát thương của 17 boss gắn với dị bảo, chung hoặc riêng từng boss (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 
 Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) hoặc trang [Releases](../../releases).
 
@@ -26,6 +27,7 @@ Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) h
    | Ma Tu Chỉ Nam | `https://raw.githubusercontent.com/JimmyHuy-Network/van-kiep-tu-tien-mods/main/dist/ma_tu_chi_nam.zip` |
    | Điều Chỉnh Thu Hoạch | `https://raw.githubusercontent.com/JimmyHuy-Network/van-kiep-tu-tien-mods/main/dist/dieu_chinh_thu_hoach.zip` |
    | Tự Lưu Save | `https://raw.githubusercontent.com/JimmyHuy-Network/van-kiep-tu-tien-mods/main/dist/tu_luu_save.zip` |
+   | Chỉnh Boss Dị Bảo | `https://raw.githubusercontent.com/JimmyHuy-Network/van-kiep-tu-tien-mods/main/dist/chinh_boss_di_bao.zip` |
 
 3. Tải lại trang (F5).
 
