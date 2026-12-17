@@ -70,7 +70,7 @@ function huyBaiNang(o) {
   if (o) { duyet(o.effects, false); duyet(o.success, false); duyet(o.partial, false); duyet(o.failure, true); }
   return lyDo;
 }
-function huyBoBai(o) { if (Array.isArray(o)) return o.map(huyBoBai); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure') r[k] = huyBoBai(v); return r; } return o; }
+function huyBoBai(o, ca) { if (Array.isArray(o)) return o.map((x) => huyBoBai(x, ca)); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure' && !(ca && k === 'partial')) r[k] = huyBoBai(v, ca); return r; } return o; }   /* ca: bỏ cả nhánh partial (khi biết chắc thành) */
 /* Trả { hai, bai }: hai = có hại KHÔNG chấp nhận được (hoặc không đọc được); bai = chữ mô tả hại ở nhánh bại được bỏ qua (để ghi nhật ký) */
 function huyHaiChac(v, c) {
   const ct = safe(() => ctxNow().content, null); if (!ct) return { hai: true, bai: '' };
@@ -82,8 +82,10 @@ function huyHaiChac(v, c) {
   if (c.chance && d0 && d0.o && huyBaiNang(d0.o)) return { hai: true, bai: '' };   /* bại nặng chặn dù phanLoaiLC không xếp là hại (vd phạm luật) */
   if (!hai(pl)) return { hai: false, bai: '' };
   if (!c.chance || !d0 || !d0.o) return { hai: true, bai: '' };
-  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
-  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
+  /* 8.7.0: 🔮 biết trước chắc chắn thành → nhánh một phần và nhánh bại đều không xảy ra, bỏ cả hai khi xét hại (bại nặng ở trên vẫn chặn) */
+  const sure = CFG.heLo && CFG.heLoBiet && (safe(() => huyTiLe(c), null) || {}).chac === 'ok';
+  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o, sure), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
+  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: sure ? '' : String(tx || 'có hại').replace(/^⚠️\s*/, '') };
 }
 
 // 8.3.5 (Huy 2026-12-16: "Hé lộ tắt thì mọi auto chỉ dùng thứ game hiện cho người chơi thấy"): Hé lộ tắt → tỉ lệ thành chỉ lấy từ NHÃN game hiện trên lựa chọn
@@ -96,3 +98,37 @@ function huyTiLeNhan(c) {
   return null;
 }
 function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ? safe(() => EV_API.tiLeThat(c), null) : null) : huyTiLeNhan(c); }
+
+// 8.7.0 · 🔮 Biết trước (Huy 2026-12-17): với lựa chọn có KIỂM TRA, tính ra kết quả CHẮC CHẮN (thành / một phần / bại) ở thời điểm hiện tại.
+// Theo mã game (kernel/checks.rollCheck): kết quả = số gieo `ctx.rngFor('check:' + idSựKiện).next()` so với tỉ lệ thành t (và t + partialChance(t)).
+// rngFor là dòng ngẫu nhiên BỀN theo khóa, trạng thái nằm trong save (run.rngKeys): số gieo sắp tới không phụ thuộc lựa chọn hay chỉ số, chỉ phụ thuộc
+// trạng thái dòng đó; nạp lại save không đổi. Đọc trên bản sao ctx (TT.game.readCtx) nên không đổi gì trong game. Đã đo trong game: 7/7 đúng.
+// Chỉ có hiệu lực khi Hé lộ bật VÀ công tắc CFG.heLoBiet bật. Chỉ dự đoán lần gieo của chính kiểm tra ở lựa chọn này (kiểm tra lồng ở cảnh sau, rơi đồ, trận: không).
+// Trả về cùng dạng tiLeThat: { ok, mot, bai } thành 1/0/0, 0/1/0 hoặc 0/0/1 + { chac: 'ok'|'mot'|'bai', i, goc: tỉ lệ gốc } để mọi chỗ dùng tỉ lệ (tự chọn, tmMayRui, tmAnToan) tự đúng.
+var HUY_BT = { t: 0, a: null, m: new Map() };
+function huyBietTruoc(p0, m, act0, win) {
+  if (!p0 || !m || !CFG.heLo || !CFG.heLoBiet || !act0 || !act0.id || !HUY_BT) return p0;
+  const now = Date.now(); if (now - HUY_BT.t > 200 || HUY_BT.a !== act0) { HUY_BT.t = now; HUY_BT.a = act0; HUY_BT.m = new Map(); }
+  if (HUY_BT.m.has(m)) return HUY_BT.m.get(m);
+  const kq = safe(() => {
+    const cx = TT.game.readCtx(); if (!cx || typeof cx.rngFor !== 'function') return null;
+    const CK = C('kernel/checks'); const ok = CK.checkChance({ ...cx, enc: act0 }, m.check); if (typeof ok !== 'number' || !isFinite(ok)) return null;
+    const i = cx.rngFor('check:' + act0.id).next(); if (typeof i !== 'number' || !isFinite(i)) return null;
+    const w = typeof win === 'number' ? win : (CK.partialChance ? CK.partialChance(ok) : 0);
+    const chac = i < ok ? 'ok' : i < ok + w ? ('partial' in m ? 'mot' : 'bai') : 'bai';   /* không có nhánh partial → game xử "một phần" như bại (8.3.1) */
+    return { ok: chac === 'ok' ? 1 : 0, mot: chac === 'mot' ? 1 : 0, bai: chac === 'bai' ? 1 : 0, chac, i, goc: p0 };
+  }, null);
+  const r = kq || p0; HUY_BT.m.set(m, r); return r;
+}
+function huyBietTxt(p) { return p.chac === 'ok' ? 'Biết trước: chắc chắn thành' : p.chac === 'mot' ? 'Biết trước: chắc chắn chỉ thành một phần' : 'Biết trước: chắc chắn bại'; }
+function huyBietNgan(p) { return p.chac === 'ok' ? '🔮 chắc thành' : p.chac === 'mot' ? '🔮 chắc một phần' : '🔮 chắc bại'; }
+function huyDongXs(p) {   /* dòng tỉ lệ trong chú giải lựa chọn: có biết trước thì ghi kết quả chắc chắn + tỉ lệ gốc */
+  const q = p.goc || p; const so = '✅ ' + Math.round(q.ok * 100) + '%' + (q.mot > 0 ? ' · ◐ ' + Math.round(q.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(q.bai * 100) + '%';
+  if (!p.chac) return el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), so);
+  return el('div', 'font-weight:700;color:' + (p.chac === 'ok' ? '#2f7a3a' : p.chac === 'mot' ? '#c46a16' : '#b8322a'), '🔮 ' + huyBietTxt(p).replace('Biết trước: ', 'Chắc chắn: ').replace('chắc chắn ', '') + ' · tỉ lệ gốc ' + so);
+}
+/* Chữ ký các kết quả chắc chắn của sự kiện đang mở: đổi thì dòng 🔮 dưới lựa chọn được vẽ lại (vd chỉ số đổi giữa sự kiện làm ngưỡng vượt số gieo mà nhãn game không đổi). */
+function huyBietSig() {
+  if (!CFG.heLo || !CFG.heLoBiet) return '';
+  return safe(() => { const ev = TT.game.encounterView(); if (!ev || !Array.isArray(ev.choices)) return ''; return '|' + ev.choices.map((c) => { if (!c.chance) return '-'; const p = EV_API.tiLeThat(c); return p && p.chac ? p.chac[0] : '?'; }).join(''); }, '');
+}

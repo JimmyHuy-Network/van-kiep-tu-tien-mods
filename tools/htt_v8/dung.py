@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.6.0'
+VER = '8.7.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -340,6 +340,26 @@ VA = [
     ('dị bảo: bỏ thẻ boss lặp ở từng món (đã gộp xuống mục cuối)', "if (bosses.length) for (const en of bosses.slice(0, 6)) {", "if (false) for (const en of bosses.slice(0, 6)) {", 1),
     ('dị bảo: số món trong giải thích', "Bảo vật đặc biệt (30 món), mỗi món", "Bảo vật đặc biệt (34 món ở game 0.3.3), mỗi món", 1),
     ('dị bảo: số món trong chú giải', "Đủ 30 dị bảo.", "Đủ 34 dị bảo (game 0.3.3).", 1),
+    # — 8.7.0 (Huy 2026-12-17): 🔮 Biết trước kết quả kiểm tra (them/86-he-lo-so.js: huyBietTruoc). Công tắc CFG.heLoBiet (mặc định tắt), chỉ chạy khi Hé lộ bật —
+    ('biết trước: công tắc mặc định tắt', "heLoKieu: 'tu', heLoMuc: 'du', sangMap: false,", "heLoKieu: 'tu', heLoMuc: 'du', heLoBiet: false, sangMap: false,", 1),
+    ('biết trước: tiLeThat trả kết quả chắc chắn khi bật',
+     "const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) };",
+     "const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return huyBietTruoc({ ok, mot, bai: Math.max(0, 1 - ok - mot) }, m, act0, CK.partialChance ? CK.partialChance(ok) : 0);", 1),
+    ('biết trước: chú giải lựa chọn ghi kết quả chắc chắn',
+     "if (p) box.append(el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), '✅ ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(p.bai * 100) + '%')); return box; };",
+     "if (p) box.append(huyDongXs(p)); return box; };", 1),
+    ('biết trước: dòng chữ dưới lựa chọn',
+     "if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };",
+     "if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };", 1),
+    ('biết trước: ⓘ luôn hiện khi có kết quả chắc chắn', "const dangLuuY = pT ? pT.bai >= 0.2 :", "const dangLuuY = pT ? (pT.bai >= 0.2 || !!pT.chac) :", 1),
+    ('biết trước: ⓘ ghi kết quả chắc chắn', "const p = pT || tiLeThat(c); if (p) t = ", "const p00 = pT || tiLeThat(c); const p = p00 && p00.goc ? p00.goc : p00; if (p) t = (p00.chac ? '🔮 ' + huyBietTxt(p00) + ' (tỉ lệ gốc ở dưới)\\n' : '') + ", 1),
+    ('biết trước: dòng gợi ý tự vẽ lại khi kết quả chắc chắn đổi',
+     "const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) : ''; };",
+     "const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) + huyBietSig() : ''; };", 1),
+    ('biết trước: công tắc trong Cài đặt (nhóm Chơi, sau Mức hé lộ)',
+     "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],",
+     "batTat('🔮 Biết trước kết quả may rủi (cần bật Hé lộ)', () => !!CFG.heLoBiet, (v) => { CFG.heLoBiet = v; }, tip4('Lựa chọn có kiểm tra: tính ra kết quả CHẮC CHẮN (thành, một phần hay bại) từ số gieo kế tiếp của game (lưu trong save, không đổi nếu nạp lại), thay cho tỉ lệ %. Hiện 🔮 chắc thành / chắc một phần / chắc bại dưới lựa chọn; các tự động (săn, tông vụ, cơ duyên) chọn lựa chọn chắc thành và bỏ chắc bại/một phần. Chỉ cho chính kiểm tra của lựa chọn đó (kiểm tra ở cảnh sau, rơi đồ, trận thì không biết). Nhánh bại nặng vẫn không tự chọn. Hé lộ tắt thì mục này không có tác dụng.', 'biết trước kết quả.', 'chỉ hiện tỉ lệ %.', 'Tắt'), () => { CTX_RUN = null; DATA_VER++; safe(xoaHL); }),\n"
+     "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],", 1),
 ]
 
 

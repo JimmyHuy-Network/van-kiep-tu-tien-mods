@@ -258,6 +258,7 @@ function tmMayRui(v, ch, job, g) {
     const p = huyTiLe(c); const ten = tmClean(c.text);   /* 8.3.5: Hé lộ tắt thì chỉ theo nhãn % game hiện */
     if (!p || !Number.isFinite(p.ok)) { ds.push('"' + ten + '": ' + (CFG.heLo ? 'không tính được tỉ lệ' : 'game không ghi số % (Hé lộ tắt nên mod không tự tính)')); continue; }
     const pc = Math.round(p.ok * 100);
+    if (p.chac && p.chac !== 'ok') { ds.push('"' + ten + '": 🔮 biết trước ' + (p.chac === 'mot' ? 'chỉ thành một phần' : 'chắc chắn bại')); continue; }
     if (pc < ng) { ds.push('"' + ten + '": thành ' + pc + '%, dưới ngưỡng ' + ng + '%'); continue; }
     /* 8.3.4 (Huy): nhánh bại có hại mà tỉ lệ thành đạt ngưỡng thì vẫn chọn; hại ở nhánh thành / chắc chắn, hoặc nhánh bại nặng, hoặc không đọc được thì bỏ (huyHaiChac, them/86) */
     const hc = CFG.heLo ? huyHaiChac(v, c) : { hai: false, bai: '' }; if (hc.hai) { ds.push('"' + ten + '": thành ' + pc + '% nhưng có hại không chấp nhận được'); continue; }
@@ -266,7 +267,7 @@ function tmMayRui(v, ch, job, g) {
   if (!ds.length && !best) return undefined;
   if (!best) { T.mayLyDo = ds.join(', '); return undefined; }
   const lk = 'may|' + v.id + '|' + best.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) > 6) { T.mayLyDo = 'đã chọn "' + tmClean(best.c.text) + '" 6 lần'; return undefined; }
-  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (' + (best.p.nhan ? 'nhãn game ~' + best.pc + '% (Hé lộ tắt, không đoán nhánh bại)' : 'thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '%') + ' · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
+  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (' + (best.p.nhan ? 'nhãn game ~' + best.pc + '% (Hé lộ tắt, không đoán nhánh bại)' : best.p.chac ? '🔮 biết trước: chắc chắn thành, tỉ lệ gốc ' + Math.round((best.p.goc || best.p).ok * 100) + '%' : 'thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '%') + ' · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
   AUTO.mayTran = { id: v.id, nam: safe(() => runNow()?.nam, 0) || 0 };   /* tm3: nhớ để trận sinh ra từ lựa chọn này thì đánh luôn */
   g.choose(best.c.index); return 600; }
 function tongEncounter(v, ch, r, g) {
@@ -301,7 +302,7 @@ function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null)
     const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; if (c.chance && !(p && Number.isFinite(p.ok) && p.ok * 100 >= ngMay)) continue;   /* 8.3.4: lựa chọn may rủi chỉ khi tỉ lệ thành ≥ ngưỡng CFG.tm.nguongMay (không tính được tỉ lệ thì không chọn) */
     const pk = p && Number.isFinite(p.ok) ? p.ok : 1;
     const bac = pl.tier === 'kc' ? 3 : pl.tier === 'loi' ? 2 : pl.tier === 'trong' ? 1 : 0;
-    L.push({ c, d: bac * 10 + pk, why: (bac === 3 ? 'lợi lớn' : bac === 2 ? 'có lợi' : 'không thấy hại') + (c.chance ? ', may rủi thành ~' + Math.round(pk * 100) + '% (đủ ngưỡng ' + ngMay + '%), thất bại cũng không hại' : '') + (c.risk ? ', có trận ' + mucTen(c.risk.level) : '') }); }
+    L.push({ c, d: bac * 10 + pk, why: (bac === 3 ? 'lợi lớn' : bac === 2 ? 'có lợi' : 'không thấy hại') + (c.chance ? (p && p.chac ? ', 🔮 biết trước chắc chắn thành (tỉ lệ gốc ' + Math.round((p.goc || p).ok * 100) + '%)' : ', may rủi thành ~' + Math.round(pk * 100) + '% (đủ ngưỡng ' + ngMay + '%), thất bại cũng không hại') : '') + (c.risk ? ', có trận ' + mucTen(c.risk.level) : '') }); }
   L.sort((a, b) => b.d - a.d); if (L.length) return L[0];
   if (rut && choRut) return { c: rut, why: 'không còn lựa chọn nào an toàn, rút lui (bỏ việc này) cũng không hại', rut: true };
   return null; }
