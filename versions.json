@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.7.1",
+      "version": "8.8.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Sửa dòng Hé lộ dài bị cắt mất phần 🔮 Biết trước (nhất là trên điện thoại): 🔮 đứng đầu dòng, không bị cắt và không bị thu gọn thành ….",
+      "ghiChu": "Build mục tiêu: tìm món ở mọi nơi đã khám phá và cả lô đấu giá (dự phòng khi không tiệm nào tới kịp)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.7.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.7.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.8.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.8.0",
       "files": {
-        "main.js": "2a20087482e2db50da13bab75cdf89d46210480676f7654ad0a1b2d65538f285",
-        "mod.yaml": "af97e0091af247721944b8dd9b575685244636e3f59dbd78423725dc3d939a60"
+        "main.js": "afd3d43117a2c26669a4eed4b7307f081a6b811e9ed59839356098fc4f98ae38",
+        "mod.yaml": "1c05fbdc2a5431c0d14106fbcc4c268c9158f54aa478559f75d959d03342611e"
       }
     },
     "ma_tu_chi_nam": {
