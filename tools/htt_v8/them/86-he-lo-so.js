@@ -70,7 +70,7 @@ function huyBaiNang(o) {
   if (o) { duyet(o.effects, false); duyet(o.success, false); duyet(o.partial, false); duyet(o.failure, true); }
   return lyDo;
 }
-function huyBoBai(o) { if (Array.isArray(o)) return o.map(huyBoBai); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure') r[k] = huyBoBai(v); return r; } return o; }
+function huyBoBai(o, ca) { if (Array.isArray(o)) return o.map((x) => huyBoBai(x, ca)); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) if (k !== 'failure' && !(ca && k === 'partial')) r[k] = huyBoBai(v, ca); return r; } return o; }   /* ca: bỏ cả nhánh partial (khi biết chắc thành) */
 /* Trả { hai, bai }: hai = có hại KHÔNG chấp nhận được (hoặc không đọc được); bai = chữ mô tả hại ở nhánh bại được bỏ qua (để ghi nhật ký) */
 function huyHaiChac(v, c) {
   const ct = safe(() => ctxNow().content, null); if (!ct) return { hai: true, bai: '' };
@@ -82,8 +82,10 @@ function huyHaiChac(v, c) {
   if (c.chance && d0 && d0.o && huyBaiNang(d0.o)) return { hai: true, bai: '' };   /* bại nặng chặn dù phanLoaiLC không xếp là hại (vd phạm luật) */
   if (!hai(pl)) return { hai: false, bai: '' };
   if (!c.chance || !d0 || !d0.o) return { hai: true, bai: '' };
-  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
-  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: String(tx || 'có hại').replace(/^⚠️\s*/, '') };
+  /* 8.7.0: 🔮 biết trước chắc chắn thành → nhánh một phần và nhánh bại đều không xảy ra, bỏ cả hai khi xét hại (bại nặng ở trên vẫn chặn) */
+  const sure = CFG.heLo && CFG.heLoBiet && (safe(() => huyTiLe(c), null) || {}).chac === 'ok';
+  const pl2 = safe(() => phanLoaiLC(ct, huyBoBai(d0.o, sure), vars, cg, c.available, rl), null); if (!pl2 || hai(pl2)) return { hai: true, bai: '' };
+  const tx = (pl.dong.find((x) => x[0] === 'hai') || [])[1]; return { hai: false, bai: sure ? '' : String(tx || 'có hại').replace(/^⚠️\s*/, '') };
 }
 
 // 8.3.5 (Huy 2026-12-16: "Hé lộ tắt thì mọi auto chỉ dùng thứ game hiện cho người chơi thấy"): Hé lộ tắt → tỉ lệ thành chỉ lấy từ NHÃN game hiện trên lựa chọn
