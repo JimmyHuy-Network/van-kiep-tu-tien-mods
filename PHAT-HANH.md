@@ -15,10 +15,11 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
      | Hỗ Trợ Tân Thủ 7.x | `VER = '7.2.6'` trong `mods/ho_tro_tan_thu_tm/main.js` | `7.2.6` |
-     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.2.0` |
+     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.11.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
-     | Tự Lưu Save | `const BAN = '0.1.1'` | `0.1.1` |
+     | Tự Lưu Save | `const BAN = '0.2.2'` | `0.2.2` |
+     | Chỉnh Boss Dị Bảo | `const VER = '0.2.0'` | `0.2.0` |
 
    Mod so số bản theo từng cụm số (`5.0.0` → 5, 0, 0; bản cũ kiểu `4.6.3-tm4-1700` → 4, 6, 3, 4, 1700 nên 5.0.0 mới hơn), nên bản mới phải **lớn hơn** bản cũ, ví dụ `5.0.0` → `5.0.1` hoặc `5.1.0`, `0.9.1` → `0.10.0`. Không tăng số bản thì người chơi không được báo.
 3. **Chạy tool**, kèm ghi chú ngắn hiện trên thẻ báo trong game. Tool yêu cầu chỉ định mod cần phát hành; ví dụ chỉ đóng gói V8 bằng `python tools/phat_hanh.py --mod ho_tro_tan_thu_tm_v8 --ghi-chu ho_tro_tan_thu_tm_v8="Sửa build mẫu V8"`. Nếu thật sự muốn phát hành nhiều mod, lặp `--mod <id>` cho từng mod:
@@ -44,6 +45,8 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 - Sửa mẫu kiểm bản dùng chung `shared/cap-nhat.js` thì chỉ phát hành lại các mod được chủ ý cập nhật, bằng cách ghi rõ từng `--mod <id>`. Mặc định không phát hành kèm mod khác; chỉ tăng version của mod nào có nội dung thay đổi.
 - Thêm mod mới: tạo `mods/<id>/` (id trùng tên thư mục), thêm tùy chọn `kiem_ban_moi` vào `mod.yaml` (chép từ mod khác), khai trong `tools/mods.json`, rồi chạy tool.
 - Không đưa lên repo: tệp save `.vkt`, mã game (`index-*.js`), dữ liệu wiki thô, ảnh chụp màn hình có thông tin cá nhân. `.gitignore` đã chặn sẵn các tệp thường gặp.
+- Nhiều nhánh cùng sửa V8: gộp từng PR một. PR sau kéo `main` về, đặt `VER` lớn hơn bản vừa phát hành, rồi chạy lại `dung.py` và `phat_hanh.py`. Xung đột ở `main.js`, `versions.json`, `dist/*.zip` thì dựng lại, không gỡ tay.
+- Đổi số bản hoặc tính năng thì xem lại README, `NOTES-V8-ISSUES.md` và `TONG-HOP.md`. Số bản hiện hành lấy ở `versions.json`.
 - Workflow lỗi bước "Kiểm" nghĩa là quên chạy tool sau khi sửa: chạy lại bước 3 rồi đẩy tiếp.
 
 ## Build mẫu (không cần ra bản mod)
@@ -57,9 +60,10 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 
 ## Hỗ Trợ Tân Thủ: lên bản gốc mới của Mèo Lão Tổ
 
-Nhánh 8.x (hiện 8.2.0) dùng `mods/ho_tro_tan_thu_tm_v8/main.js`, được dựng từ bản gốc + phần vá của Huy. Quy trình này chỉ cập nhật nhánh 8.x; bản 7.x (`mods/ho_tro_tan_thu_tm`) có ID, version và gói riêng:
+Nhánh 8.x (bản gốc đang dùng: 4.13.0) dùng `mods/ho_tro_tan_thu_tm_v8/main.js`, được dựng từ bản gốc + phần vá của Huy. Quy trình này chỉ cập nhật nhánh 8.x; bản 7.x (`mods/ho_tro_tan_thu_tm`) có ID, version và gói riêng:
 
 1. Tải gói gốc (`https://raw.githubusercontent.com/anhluanqn1992-star/vktt-mod/main/ho-tro-tan-thu`, là tệp zip không đuôi), lấy `main.js`, `mod.yaml` lưu vào `tools/htt_v8/goc/meo-<bản>.js` / `.yaml`.
 2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt_v8/dung.py`, chạy `python tools/htt_v8/dung.py`.
 3. Vá nào báo "gặp 0 lần" là chỗ đó bản gốc đã đổi: mở tệp gốc, tìm đoạn tương ứng, sửa chuỗi cũ / mới của vá đó cho khớp.
 4. Phần thêm (`tools/htt_v8/them/*.js`) được chèn trong lõi, ngay trước `return { id: ID, …`, nên dùng được mọi hàm của lõi.
+5. Bản 8.x hiện có 157 vá và 22 tệp thêm. Một số tính năng của Mèo 4.32 đã được viết lại vào 8.x (nguồn món, ⚡ Dò nhanh, Tự Săn mới); khi lên gốc mới hơn, xem lại để không chạy trùng với bản có sẵn trong gốc.

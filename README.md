@@ -1,17 +1,31 @@
 # Mod Vạn Kiếp Tu Tiên của Huy
 
-Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web, thử với game 0.3.2). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
+Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3.2, Hướng dẫn Dị bảo và mod Chỉnh Boss Dị Bảo đã đối chiếu game 0.3.3). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
 
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
-| Hỗ Trợ Tân Thủ (bản Huy, 7.x — hiện 7.2.6) | `ho_tro_tan_thu_tm` | Nhánh 7.x riêng; bản gốc 4.11.0 của Mèo Lão Tổ gần như nguyên vẹn, thêm 🏯 Tự Tông Vụ và 💊 Tự mua đan chữa thương (mặc định tắt) | Không |
-| Hỗ Trợ Tân Thủ (bản Huy, 8.x — hiện 8.2.0) | `ho_tro_tan_thu_tm_v8` | Nhánh 8.x riêng, có build theo trường phái/combo, gợi ý món đấu giá bổ trợ và ID riêng | Không |
+| Hỗ Trợ Tân Thủ (bản Huy, 7.x) | `ho_tro_tan_thu_tm` | Nhánh 7.x riêng, bản cuối 7.2.6; dựng trên bản gốc 4.13.0 của Mèo Lão Tổ, thêm 🏯 Tự Tông Vụ, Tự Cơ Duyên, Kinh mạch nâng cao, 💊 Tự mua đan (mặc định tắt). Tính năng mới nay vào nhánh 8.x | Không |
+| Hỗ Trợ Tân Thủ (bản Huy, 8.x) | `ho_tro_tan_thu_tm_v8` | Nhánh đang phát triển, ID riêng, dựng trên bản gốc 4.13.0. Xem mục [Tính năng nhánh 8.x](#tính-năng-nhánh-8x) | Không |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
-| Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt, có Khôi phục / Tải về | Không |
+| Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt; Khôi phục / Tải về, 📌 ghim bản, check point, mã kiếp và chơi lại seed | Không |
 | Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | Nhân khí huyết và sát thương của 17 boss gắn với dị bảo, chung hoặc riêng từng boss (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 
 Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) hoặc trang [Releases](../../releases).
+
+## Tính năng nhánh 8.x
+
+- **Tự động:** Tự Săn (săn món, né trùm, bị đuổi thì về tông môn / động phủ), Tự Tông Vụ, Tự Cơ Duyên. Mod tự dừng khi gặp điều kiện bạn đặt; tự bấm F5 thì Tự Săn dừng.
+- **Kinh mạch:** tự xếp, hướng tu riêng cho từng bộ, khóa món, build mẫu theo phái / combo, build mục tiêu kèm nơi mua và thứ tự mua.
+- **Nguồn món cho build mục tiêu:** tiệm đã khám phá, kệ dự đoán, bảo khố tông của nhân vật, đấu giá (dự phòng, không chắc thắng).
+- **Luân hồi:** chọn nhanh theo đường tu, ⚡ dò nhanh tư chất rồi kiểm lại bằng kiếp thật.
+- **Gợi ý:** 🧭 Hướng tu (phái, tông, nơi đến hợp tư chất), cách lấy từng Dị bảo, 🛒 Món nên kiếm.
+- **Hé lộ** hiệu quả của lựa chọn trong sự kiện; mức 🔮 Biết trước kết quả may rủi (mặc định tắt).
+- **Khác:** 📋 Chép tình trạng nhân vật để dán nhờ AI phân tích, bảng đan, Tự mua đan (mặc định tắt), đề xuất nộp / bán, Hộp tin, sao lưu kiếp.
+
+Mod không sửa chỉ số và không thêm bớt đồ, nhưng **có dùng số gieo (seed) của game** ở phần dò tư chất và 🔮 Biết trước. Hãy cân nhắc khi chơi Tỉ thí.
+
+Lịch sử và tình trạng dự án: [TONG-HOP.md](TONG-HOP.md). Lỗi đang theo dõi của V8: [NOTES-V8-ISSUES.md](NOTES-V8-ISSUES.md). Cách lấy 34 Dị bảo: [huong-dan/di-bao-huong-dan-game-0.3.3.md](huong-dan/di-bao-huong-dan-game-0.3.3.md).
 
 ## Cài đặt
 
@@ -44,9 +58,9 @@ Có hai đường, dùng đường nào cũng được:
 
 Tắt tự kiểm cho từng mod: màn Mods → bấm vào mod → tắt **Kiểm bản mới từ GitHub**.
 
-Quay về bản trước khi bản mới lỗi: mở F12 → Console, gõ `__VKCN.quayVe('<id>')` (ví dụ `__VKCN.quayVe('ma_tu_chi_nam')`), rồi F5. Hoặc cài lại zip bản cũ từ trang Releases. Kiểm tay ngay: `__VKCN.kiem()`.
+Quay về bản trước khi bản mới lỗi: mở F12 → Console, gõ `__VKCN.quayVe('<id>')` (ví dụ `__VKCN.quayVe('ma_tu_chi_nam')`), rồi F5. Hoặc cài lại zip bản cũ từ trang Releases (cách dễ hơn trên điện thoại). Với Hỗ Trợ Tân Thủ, nút **Về bản trước** trong khung cứu hộ 🐱! hiện chưa dùng được cho bản cập nhật qua thẻ báo. Kiểm tay ngay: `__VKCN.kiem()`.
 
-Những gì mod gửi ra ngoài khi kiểm: chỉ là một lệnh tải `versions.json` (và tệp của bản mới khi bạn bấm Cập nhật) từ `raw.githubusercontent.com`. Không gửi save, tên nhân vật hay dữ liệu nào khác.
+Những gì mod gửi ra ngoài khi kiểm: chỉ là một lệnh tải `versions.json` (và tệp của bản mới khi bạn bấm Cập nhật) từ `raw.githubusercontent.com`. Hỗ Trợ Tân Thủ còn tải dữ liệu build mẫu từ cùng nơi khi dữ liệu đã cũ hơn 6 giờ; tắt ở Kinh mạch → Build mẫu → **Tự cập nhật build mẫu từ repo** (công tắc riêng, không chung với Kiểm bản mới). Không gửi save, tên nhân vật hay dữ liệu nào khác.
 
 Bản game cho Windows (mod để trong thư mục mods của app) không nằm trong kho mod của trình duyệt: thẻ báo vẫn hiện, còn cập nhật thì tải zip mới ở Releases rồi thay tay.
 
@@ -56,6 +70,8 @@ Bản game cho Windows (mod để trong thư mục mods của app) không nằm 
 mods/<id>/main.js, mod.yaml   mã nguồn riêng từng mod, cũng là nội dung gói zip
 dist/<id>.zip                 gói có link cố định (dùng cho "Cài từ link" / "Kiểm bản mới")
 versions.json                 số bản, ghi chú, sha256 từng tệp (mod đọc tệp này để biết có bản mới)
+data/                         build mẫu: build-mau.json (7.x), build-mauV2.json (8.x)
+huong-dan/                    tài liệu chơi (Dị bảo)
 shared/cap-nhat.js            mẫu khối kiểm bản; mỗi mod nhận bản sao riêng trong main.js
 tools/phat_hanh.py            tool phát hành; bắt buộc --mod <id>, chỉ đóng gói/cập nhật mod đã chọn
 tools/htt_v8/                 mã nguồn và công cụ chỉ dành cho bản Hỗ Trợ Tân Thủ 8.x
