@@ -70,15 +70,15 @@
     },
     "chinh_boss_di_bao": {
       "ten": "Chỉnh Boss Dị Bảo",
-      "version": "0.1.0",
-      "ngay": "2026-12-16",
-      "ghiChu": "Mod mới: chỉnh khí huyết và sát thương 17 boss gắn với dị bảo.",
+      "version": "0.2.0",
+      "ngay": "2026-12-17",
+      "ghiChu": "0.2.0: bảng tự biết bạn đứng ở đâu, boss ở chỗ này lên đầu, boss khác thu gọn.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.1.0.zip",
-      "tag": "chinh_boss_di_bao-v0.1.0",
+      "release": "Chinh-Boss-Di-Bao-0.2.0.zip",
+      "tag": "chinh_boss_di_bao-v0.2.0",
       "files": {
-        "main.js": "ab95b2d88e7ff8609e0e431d608e11210510a9eece5f9fc45039c2f00223e407",
-        "mod.yaml": "6b1bf98594db9bc688865a74902ccefec1c1cff7a45366ab7477df907a578b7d"
+        "main.js": "2e0dfe2c3217ef34a93c1ed48e62e1e9a158466f6c161019429e77a034f95875",
+        "mod.yaml": "951b6cd840c0109e201d10aa10a7d7f68cf912834de6fea7485c753363d3ad78"
       }
     }
   }

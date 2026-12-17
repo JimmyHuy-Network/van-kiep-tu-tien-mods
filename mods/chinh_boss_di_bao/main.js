@@ -5,16 +5,17 @@
 //   • Sát thương: nhân uy của từng chiêu và spellPower, giống cách game tự chỉnh địch "gương" (dungDich).
 //   • Chỉ áp cho đơn vị địch (không phải đồng minh / triệu hồi) có id thuộc danh sách boss dị bảo. Không đụng tỉ lệ rơi, phần thưởng, save.
 //   • Danh sách boss đọc từ dữ liệu game: địch có roi_di_bao, địch rơi món có tag di_bao, địch trong sự kiện có dị bảo.
+//   • 0.2.0: bảng tự biết bạn đang đứng ở đâu (run.viTri): boss gắn với chỗ này lên đầu, boss hợp địa hình xếp kế, boss khác thu gọn.
 // Mod này ĐỔI LUẬT: game tự khóa Tỉ thí khi mod đang bật trong màn Mods. Không che giấu điều đó.
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.1.0';
+  const VER = '0.2.0';
   let TT = null; let MOD = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
   const doc = () => { try { const v = JSON.parse(localStorage.getItem(LS) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
-  const CFG = Object.assign({ bat: true, hp: 1, dmg: 1, rieng: {} }, doc());
+  const CFG = Object.assign({ bat: true, hp: 1, dmg: 1, rieng: {}, viTri: true }, doc());
   if (!CFG.rieng || typeof CFG.rieng !== 'object') CFG.rieng = {};
   const saveCfg = () => { try { localStorage.setItem(LS, JSON.stringify(CFG)); } catch (_) { /* bỏ qua */ } };
   const safe = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch (e) { if (LOI.length < 30) LOI.push(String((e && e.message) || e).slice(0, 200)); return d; } };
@@ -36,9 +37,11 @@
       const a = r.add_item; const iid = a && (typeof a === 'string' ? a : a.id);
       if (iid) { const it = ct.items.get(iid); if (it && Array.isArray(it.tag) && it.tag.includes('di_bao')) dat(en.id, 'tk', 1); }
     }
-    for (const ev of ct.encounters.values()) { const s = JSON.stringify(ev); if (!/relic_chance|di_bao/.test(s)) continue; for (const id of new Set(s.match(/enemy\.[a-z0-9_]+/g) || [])) dat(id, 'sk', 2); }
+    const evs = new Map();   // id boss → [{ ev, dd: [dia_danh], noi: [loại nơi] }]
+    for (const ev of ct.encounters.values()) { const s = JSON.stringify(ev); if (!/relic_chance|di_bao/.test(s)) continue;
+      for (const id of new Set(s.match(/enemy\.[a-z0-9_]+/g) || [])) { dat(id, 'sk', 2); if (!evs.has(id)) evs.set(id, []); evs.get(id).push({ ev: ev.id, dd: [].concat((ev.requires && ev.requires.dia_danh) || []), noi: [].concat((ev.tags && ev.tags.noi) || []).filter((v) => typeof v === 'string') }); } }
     const rank = { ht: 0, tk: 1, sk: 2 };
-    BOSS.ds = [...m.entries()].map(([id, v]) => ({ id, nhom: v.nhom, ten: ct.enemies.get(id).ten, cg: ct.enemies.get(id).canh_gioi, muc: ct.enemies.get(id).muc }))
+    BOSS.ds = [...m.entries()].map(([id, v]) => ({ id, nhom: v.nhom, ten: ct.enemies.get(id).ten, cg: ct.enemies.get(id).canh_gioi, muc: ct.enemies.get(id).muc, dh: ct.enemies.get(id).dia_hinh || [], evs: evs.get(id) || [] }))
       .sort((a, b) => rank[a.nhom] - rank[b.nhom] || a.ten.localeCompare(b.ten, 'vi'));
     BOSS.ma = new Map(BOSS.ds.map((b) => [b.id, b])); BOSS.ct = ct; GOC.cache = new Map();
   }
@@ -95,11 +98,57 @@
     const w = el('div', 'display:grid;gap:2px'); w.append(c); if (ghiChu) w.append(el('div', S.sub, ghiChu)); return w;
   }
   const datRieng = (id, k, v) => { const r = Object.assign({}, rieng(id)); if (v === 1) delete r[k]; else r[k] = v; if (!Object.keys(r).length) delete CFG.rieng[id]; else CFG.rieng[id] = r; };
-  function hangBoss(host, b) {
+
+  // ═════ Vị trí người chơi (0.2.0): boss nào liên quan chỗ bạn đang đứng ═════
+  // run.viTri = slot hiện tại; world.info(slot) = { ten, diaHinh }. Boss gắn "ở ngay đây" khi sự kiện dị bảo của nó đặt tại slot này
+  // (requires.dia_danh → slot) hoặc đang có nút sự kiện đó ở slot này; "hợp địa hình" khi là boss rơi ngẫu nhiên và địa hình nơi này trùng dia_hinh của boss.
+  const OPEN = new Map();   // id → true/false: người chơi tự mở / thu gọn một boss (ghi đè mặc định)
+  const ctxNow = () => safe(() => TT.game.readCtx(), null);
+  function viTri() {
+    const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.world) return null;
+    const sl = ctx.run.viTri; const info = safe(() => ctx.world.info(sl), null);
+    return { ctx, sl, ten: (info && info.ten) || String(sl), dh: info && Array.isArray(info.diaHinh) ? info.diaHinh : [] };
+  }
+  const tenNoi = (ctx, sl) => safe(() => ctx.world.info(sl).ten, null) || String(sl);
+  function slotDiaDanh(ctx) {
+    if (BOSS.ddW === ctx.world && BOSS.dd) return BOSS.dd;
+    const m = new Map(); for (const s of ctx.world.slots || []) if (s.dia_danh) m.set(s.dia_danh, s.id);
+    BOSS.dd = m; BOSS.ddW = ctx.world; return m;
+  }
+  const namYears = (n) => (Math.round(n * 10) / 10 + '').replace('.', ',') + ' năm';
+  // nơi cố định của boss: slot của dia_danh trong sự kiện + nút sự kiện đang có trên bản đồ (chưa hết hạn)
+  function noiCoDinh(ctx, b) {
+    const set = new Set(); const dd = slotDiaDanh(ctx);
+    for (const e of b.evs) for (const d of e.dd) if (dd.has(d)) set.add(dd.get(d));
+    const evIds = new Set(b.evs.map((e) => e.ev)); const nam = ctx.run.nam;
+    for (const nd of Object.values(ctx.run.nodes || {})) { if (!nd || !nd.slot || !evIds.has(nd.encounter)) continue; if (typeof nd.hetHanNam === 'number' && nd.hetHanNam <= nam) continue; set.add(nd.slot); }
+    return [...set];
+  }
+  function lienQuan(vt, b) {
+    const noi = safe(() => noiCoDinh(vt.ctx, b), []);
+    const yTravel = (sl) => (sl === vt.sl ? 0 : safe(() => TT.core['world/travel'].travelYears(vt.ctx, sl), null));
+    const ds = noi.map((sl) => ({ sl, ten: tenNoi(vt.ctx, sl), y: yTravel(sl) }));
+    const ys = ds.map((d) => d.y).filter((y) => typeof y === 'number');
+    const gan = ys.length ? Math.min(...ys) : null;
+    let hang = 'khac';
+    if (noi.includes(vt.sl)) hang = 'day';
+    else if (b.nhom === 'ht' && b.dh.some((d) => vt.dh.includes(d))) hang = 'dia';
+    else if (!noi.length && b.evs.some((e) => e.noi.some((d) => vt.dh.includes(d)))) hang = 'dia';
+    return { hang, ds, gan };
+  }
+  const khoaViTri = () => { const v = viTri(); if (!v) return ''; const nd = safe(() => Object.values(v.ctx.run.nodes || {}).filter((n) => n && n.slot && BOSS.ds.some((b) => b.evs.some((e) => e.ev === n.encounter))).map((n) => n.slot).sort().join(','), ''); return v.sl + '|' + nd; };
+
+  function hangBoss(host, b, mo, tag) {
     const w = el('div', 'display:grid;gap:3px;padding:5px 0;border-top:1px dashed #d9c7a3');
-    const g = chiSoGoc(b.id);
     const kh = hs(b.id, 'hp'); const kd = hs(b.id, 'dmg');
-    w.append(el('div', S.t + ';font-weight:600', b.ten + (b.muc ? ' · ' + b.muc : '')));
+    const ten = b.ten + (b.muc ? ' · ' + b.muc : '');
+    if (!mo) {
+      const tomTat = CFG.bat && (kh !== 1 || kd !== 1) ? '  ❤' + String(kh).replace('.', ',') + ' ⚔' + String(kd).replace('.', ',') : '';
+      const t = el('button', 'text-align:left;background:none;border:0;padding:2px 0;cursor:pointer;font-size:13px;color:#3a2a1a', '▸ ' + b.ten + (tag ? ' · ' + tag : '') + tomTat);
+      t.onclick = () => { OPEN.set(b.id, true); render(host); }; w.append(t); return w;
+    }
+    const t = el('div', S.t + ';font-weight:600;cursor:pointer', '▾ ' + ten + (tag ? ' · ' + tag : '')); t.onclick = () => { OPEN.set(b.id, false); render(host); }; w.append(t);
+    const g = chiSoGoc(b.id);
     if (g) w.append(el('div', S.sub, 'Gốc ≈ khí huyết ' + so(g.hp) + ' · chiêu mạnh nhất ≈ ' + so(g.dmg) + (CFG.bat && (kh !== 1 || kd !== 1) ? '  →  khí huyết ' + so(g.hp * kh) + ' · chiêu ' + so(g.dmg * kd) : '')));
     const c = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
     const r = rieng(b.id);
@@ -110,7 +159,7 @@
   }
 
   function render(host) {
-    host.replaceChildren(); safe(quet);
+    host.replaceChildren(); safe(quet); HOST = host;
     const wrap = el('div', 'display:grid;gap:8px;padding:6px;max-width:600px;font-family:inherit'); host.append(wrap);
     const top = el('div', 'display:flex;gap:6px;align-items:center'); top.append(el('div', S.h + ';flex:1', '👹 Chỉnh Boss Dị Bảo ' + VER), btn('⟳', () => { GOC.cache = new Map(); render(host); })); wrap.append(top);
 
@@ -122,15 +171,45 @@
     c0.append(btn('↺ Về mặc định (×1 hết, xóa hệ số riêng)', () => { CFG.hp = 1; CFG.dmg = 1; CFG.rieng = {}; doi(host); }));
     wrap.append(c0);
 
+    if (!BOSS.ds.length) { const c = card(null); ln(c, 'Chưa đọc được danh sách boss: game chưa nạp dữ liệu. Bấm ⟳ hoặc tải lại trang.', S.do); wrap.append(c); }
+
+    // đặt hàng loạt theo nhóm
+    const cn = card('Đặt cả nhóm');
     for (const nh of ['ht', 'tk', 'sk']) {
       const ds = BOSS.ds.filter((b) => b.nhom === nh); if (!ds.length) continue;
-      const c = card(NHOM[nh] + ' (' + ds.length + ')');
-      const bar = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center'); bar.append(el('span', S.sub, 'Đặt cả nhóm, khí huyết:'));
-      for (const v of [0.5, 1, 1.5, 2]) bar.append(btn('×' + v, () => { for (const b of ds) datRieng(b.id, 'hp', v); doi(host); }));
+      const bar = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center'); bar.append(el('span', S.t + ';min-width:100%;font-weight:600', NHOM[nh] + ' (' + ds.length + ')'));
+      bar.append(el('span', S.sub, 'khí huyết:')); for (const v of [0.5, 1, 1.5, 2]) bar.append(btn('×' + v, () => { for (const b of ds) datRieng(b.id, 'hp', v); doi(host); }));
       bar.append(el('span', S.sub, 'sát thương:')); for (const v of [0.5, 1, 1.5, 2]) bar.append(btn('×' + v, () => { for (const b of ds) datRieng(b.id, 'dmg', v); doi(host); }));
-      c.append(bar); for (const b of ds) c.append(hangBoss(host, b)); wrap.append(c);
+      cn.append(bar);
     }
-    if (!BOSS.ds.length) { const c = card(null); ln(c, 'Chưa đọc được danh sách boss: game chưa nạp dữ liệu. Bấm ⟳ hoặc tải lại trang.', S.do); wrap.append(c); }
+    if (BOSS.ds.length) wrap.append(cn);
+
+    // danh sách boss: theo vị trí (mặc định) hoặc theo nhóm
+    const vt = CFG.viTri ? viTri() : null;
+    if (vt && BOSS.ds.length) {
+      const lq = new Map(BOSS.ds.map((b) => [b.id, lienQuan(vt, b)]));
+      const theo = (h) => BOSS.ds.filter((b) => lq.get(b.id).hang === h).sort((p, q) => { const a = lq.get(p.id).gan; const c = lq.get(q.id).gan; return (a === null ? 1e9 : a) - (c === null ? 1e9 : c) || p.ten.localeCompare(q.ten, 'vi'); });
+      const nhan = (b) => { const l = lq.get(b.id); const n = l.ds.slice().sort((p, q) => (p.y === null ? 1e9 : p.y) - (q.y === null ? 1e9 : q.y))[0];
+        if (l.hang === 'day') return '📍 ở ngay đây'; if (l.hang === 'dia') return '🌿 hợp địa hình nơi này' + (n ? ' · cũng ở ' + n.ten : '');
+        return n ? n.ten + (typeof n.y === 'number' ? ' (đi mất ' + namYears(n.y) + ')' : '') : 'xuất hiện ngẫu nhiên / bí cảnh'; };
+      const mo = (b, mac) => (OPEN.has(b.id) ? OPEN.get(b.id) : mac);
+      const cv = card('📍 Bạn đang ở: ' + vt.ten);
+      const day = theo('day'); const dia = theo('dia'); const khac = theo('khac');
+      if (!day.length) ln(cv, 'Chỗ này không gắn boss dị bảo nào.', S.sub);
+      for (const b of day) cv.append(hangBoss(host, b, mo(b, true), nhan(b)));
+      wrap.append(cv);
+      if (dia.length) { const c = card('🌿 Boss hợp địa hình nơi này (' + dia.length + ')'); ln(c, 'Boss rơi ngẫu nhiên có thể gặp khi đánh quái ở địa hình như chỗ bạn đứng.', S.sub); for (const b of dia) c.append(hangBoss(host, b, mo(b, false), nhan(b))); wrap.append(c); }
+      if (khac.length) { const c = card('Boss khác (' + khac.length + ')'); for (const b of khac) c.append(hangBoss(host, b, mo(b, false), nhan(b))); wrap.append(c); }
+    } else {
+      for (const nh of ['ht', 'tk', 'sk']) {
+        const ds = BOSS.ds.filter((b) => b.nhom === nh); if (!ds.length) continue;
+        const c = card(NHOM[nh] + ' (' + ds.length + ')'); for (const b of ds) c.append(hangBoss(host, b, OPEN.has(b.id) ? OPEN.get(b.id) : true, '')); wrap.append(c);
+      }
+    }
+    const cs = el('label', 'display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer'); const cb2 = el('input'); cb2.type = 'checkbox'; cb2.checked = !!CFG.viTri; cb2.onchange = () => { CFG.viTri = cb2.checked; OPEN.clear(); doi(host); };
+    cs.append(cb2, el('span', null, 'Tự theo vị trí: boss ở chỗ bạn đứng lên đầu, boss khác thu gọn')); wrap.append(cs);
+    wrap.append(el('div', 'display:flex;gap:6px', null)); const bm = wrap.lastChild;
+    bm.append(btn('Mở hết', () => { for (const b of BOSS.ds) OPEN.set(b.id, true); render(host); }), btn('Thu gọn hết', () => { for (const b of BOSS.ds) OPEN.set(b.id, false); render(host); }));
 
     const c1 = card('📊 Tình trạng');
     const ok = PATCH.filter((p) => p.ok).length;
@@ -144,6 +223,18 @@
     if (LOI.length) ln(c1, 'Lỗi: ' + LOI.slice(-3).join(' | '), S.sub);
     wrap.append(c1);
     wrap.append(el('div', S.sub, 'Không chạy đúng? Mở F12 → Console, gõ __CBD_DO() rồi Enter; kết quả tự chép vào bộ nhớ tạm, dán gửi người làm mod.'));
+    VITRI_KHOA = khoaViTri();
+  }
+  // bảng mở thì cứ 1,5 giây xem bạn có đổi chỗ không; đổi thì dựng lại (không dựng lại khi đang gõ vào ô nhập)
+  let HOST = null; let VITRI_KHOA = ''; let HEN = 0;
+  function theoDoi() {
+    if (HEN) return;
+    HEN = setInterval(() => { safe(() => {
+      if (!HOST || !HOST.isConnected) { clearInterval(HEN); HEN = 0; return; }
+      if (!CFG.viTri || document.hidden) return;
+      const a = document.activeElement; if (a && HOST.contains(a) && a.tagName === 'INPUT' && a.type !== 'checkbox') return;
+      const k = khoaViTri(); if (k && k !== VITRI_KHOA) render(HOST);
+    }); }, 1500);
   }
 
   (window.tuTienMods || (window.tuTienMods = [])).push({
@@ -152,7 +243,7 @@
     ready(tt, mod) {
       TT = tt; const ui = (mod && mod.ui) || tt.ui;
       const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#f3e6c8" stroke="#a06a00" stroke-width="2"/><path d="M9 21l7-14 7 14M12 17h8" stroke="#5a2a1a" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>');
-      safe(() => ui.addPanel({ id: ID + '_panel', title: 'Boss Dị Bảo', icon, mount(host) { render(host); } }));
+      safe(() => ui.addPanel({ id: ID + '_panel', title: 'Boss Dị Bảo', icon, mount(host) { render(host); theoDoi(); } }));
       setTimeout(() => safe(quet), 800);
     },
   });
@@ -322,5 +413,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.1.0", "Chỉnh Boss Dị Bảo");
+})("chinh_boss_di_bao", "0.2.0", "Chỉnh Boss Dị Bảo");
 /*@HET CAP_NHAT*/
