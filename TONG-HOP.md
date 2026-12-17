@@ -1,16 +1,16 @@
 # Tổng hợp dự án
 
-> Cập nhật 17/12/2026, theo `main` ở bản V8 8.11.0. Số bản hiện hành: xem `versions.json`.
+> Cập nhật 17/12/2026, theo `main` ở bản V8 8.12.0. Số bản hiện hành: xem `versions.json`.
 
 ## 1. Tóm tắt một trang
 
 | Mục | Hiện trạng |
 |---|---|
 | Sản phẩm | 6 mod JavaScript cho game web Vạn Kiếp Tu Tiên |
-| Mod chính | Hỗ Trợ Tân Thủ bản Huy V8, bản **8.11.0** |
-| Gốc | Hỗ Trợ Tân Thủ **4.13.0** của Mèo Lão Tổ, cộng 157 vá và 22 tệp thêm |
-| Tuổi repo | 08/12 đến 17/12/2026, 151 commit, 2 PR tính năng đang mở |
-| Đang làm | PR #69 (kiểm lúc tới nơi) và PR #70 (vân tay hàm game), cả hai là nháp |
+| Mod chính | Hỗ Trợ Tân Thủ bản Huy V8, bản **8.12.0** |
+| Gốc | Hỗ Trợ Tân Thủ **4.13.0** của Mèo Lão Tổ, cộng 160 vá và 23 tệp thêm |
+| Tuổi repo | Từ 08/12/2026 |
+| Đang làm | Không có PR tính năng nào đang mở; 8.12.0 chờ xác nhận trong kiếp chơi thật |
 | Sức khỏe mã | Cả 6 mod đạt kiểm cú pháp, `phat_hanh.py --kiem` trả `OK`, V8 dựng lại ra đúng từng byte |
 | Rủi ro lớn nhất | Không có test tự động cho hành vi trong game; khung cứu hộ khi bản mới lỗi chưa dùng được |
 
@@ -20,7 +20,7 @@
 
 | Mod | id | Bản | Ngày | Đổi luật |
 |---|---|---|---|---|
-| Hỗ Trợ Tân Thủ V8 | `ho_tro_tan_thu_tm_v8` | 8.11.0 | 17/12 | Không |
+| Hỗ Trợ Tân Thủ V8 | `ho_tro_tan_thu_tm_v8` | 8.12.0 | 17/12 | Không |
 | Hỗ Trợ Tân Thủ 7.x | `ho_tro_tan_thu_tm` | 7.2.6 | 10/12 | Không |
 | Tự Lưu Save | `tu_luu_save` | 0.2.2 | 16/12 | Không |
 | Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | 0.2.0 | 17/12 | **Có** |
@@ -52,7 +52,7 @@ data/build-mauV2.json         build mẫu cho V8 (schema 2)
 shared/cap-nhat.js            khối kiểm bản mới dùng chung
 tools/htt_v8/goc/             bản gốc của Mèo, không sửa tay
 tools/htt_v8/dung.py          số bản, danh sách vá, lệnh dựng V8
-tools/htt_v8/them/*.js        22 tệp tính năng của Huy
+tools/htt_v8/them/*.js        23 tệp tính năng của Huy
 tools/phat_hanh.py            đóng gói, ghi versions.json
 versions.json                 số bản, ghi chú, sha256
 .github/workflows/            tự tạo Release
@@ -65,7 +65,7 @@ versions.json                 số bản, ghi chú, sha256
 3. Chèn các tệp `them/*.js` vào trong lõi, trước chỗ `return`.
 4. Ghi ra `mods/ho_tro_tan_thu_tm_v8/main.js`. **Không sửa tay tệp này.**
 
-Ưu điểm: lên bản gốc mới chỉ cần thay tệp gốc rồi sửa các vá bị báo lệch. Nhược điểm: 157 vá dựa trên chuỗi chính xác, nên bản gốc đổi nhiều thì phải sửa nhiều.
+Ưu điểm: lên bản gốc mới chỉ cần thay tệp gốc rồi sửa các vá bị báo lệch. Nhược điểm: 160 vá dựa trên chuỗi chính xác, nên bản gốc đổi nhiều thì phải sửa nhiều.
 
 ### 3.3 Phát hành một bản
 
@@ -124,6 +124,7 @@ Sau khi mở game, mod đọc `versions.json` nếu đã quá 6 giờ. Có bản
 | `88-goi-y-tu` | Hướng tu: phái, tông, nơi đến hợp tư chất |
 | `89-di-bao-cach-lay` | Cách lấy từng dị bảo |
 | `90-chep-tinh-trang` | Chép tình trạng nhân vật để nhờ Claude phân tích |
+| `92-van-tay` | Vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng |
 
 ### 4.3 Dữ liệu build mẫu V2
 
@@ -131,7 +132,7 @@ Schema 2, ngày 10/12/2026, game 0.3.2: 17 phái, 36 combo, 703 món có số li
 
 ### 4.4 Lệnh dò trong Console (F12)
 
-`__HTT_LOC`, `__HTT_THU`, `__HTT_TM`, `__HTT_DAN`, `__HTT_DG`, `__HTT_DO`, `__HTT_GIA`, `__HTT_GIATHAT`, `__HTT_HAM`, `__HTT_KE`, `__HTT_MA`, `__HTT_MUA`, `__HTT_NGUON`, `__HTT_TONG`, `__HTT_BAN`, `__HTT_NEM`, `__HTT_NHANH`, `__HTT_HOPTIN`, `__HTT_GOIY`, `__HTT_DIBAO`, `__HTT_TINHTRANG`.
+`__HTT_LOC`, `__HTT_THU`, `__HTT_TM`, `__HTT_DAN`, `__HTT_DG`, `__HTT_DO`, `__HTT_GIA`, `__HTT_GIATHAT`, `__HTT_HAM`, `__HTT_KE`, `__HTT_MA`, `__HTT_MUA`, `__HTT_NGUON`, `__HTT_TONG`, `__HTT_BAN`, `__HTT_NEM`, `__HTT_NHANH`, `__HTT_HOPTIN`, `__HTT_GOIY`, `__HTT_DIBAO`, `__HTT_TINHTRANG`, `__HTT_VANTAY`.
 
 Cập nhật: `__VKCN.kiem()` để kiểm tay, `__VKCN.quayVe('<id>')` để về bản trước.
 
@@ -139,7 +140,7 @@ Cập nhật: `__VKCN.kiem()` để kiểm tay, `__VKCN.quayVe('<id>')` để v�
 
 ## 5. Build mục tiêu: tiêu chí hiện tại
 
-Đọc từ mã 8.11.0.
+Đọc từ mã 8.11.0; 8.12.0 không đổi công thức.
 
 ### 5.1 Món được xét
 
@@ -199,7 +200,7 @@ Bật "Bám sát build mẫu" (mặc định tắt) thì cộng thêm 5%, 15% ho
 | 10–11/12 | 8.0 đến 8.1.13 | Tách V8 với id riêng, 36 combo, sửa tự xếp, rà toàn bộ |
 | 12–15/12 | Nghỉ | Không có commit trên `main` |
 | 16/12 | 8.2 đến 8.6 | Chuyển sửa từ 7.2.7–7.2.10, Hé lộ, Hộp tin, Hướng tu, Dị bảo |
-| 17/12 | 8.7 đến 8.11 | Biết trước, Chép tình trạng, nguồn món, Dò nhanh, Tự Săn mới; mod Chỉnh Boss |
+| 17/12 | 8.7 đến 8.12 | Biết trước, Chép tình trạng, nguồn món, Dò nhanh, Tự Săn mới, kiểm lúc tới nơi, vân tay hàm game; mod Chỉnh Boss |
 
 Danh sách đầy đủ ở Phụ lục A và B.
 
@@ -213,34 +214,25 @@ Danh sách đầy đủ ở Phụ lục A và B.
 - Chưa vào tông thì không xét món bảo khố.
 - Khi lấy ý từ Mèo 4.32 thì viết lại theo cấu trúc V8, không chép nguyên mã.
 
-### 6.3 Đang làm: hai PR nháp
+### 6.3 Bản 8.12.0
 
-**PR #69, kiểm lúc tới nơi** (nhánh `claude/project-thread-0l45vk`, số bản nháp 8.11.1)
-- Bấm Đi tới ở một nguồn món, khi tới nơi mod kiểm lại món còn không.
-- Hết hàng thì ghi nhớ, lần lập build sau không chọn lại nguồn đó, rồi lập lại build.
-- Có công tắc `kmKiemToiNoi`, mặc định bật.
-- Đã gộp `main` 8.11.0. Chưa test trong game.
+Gộp #69, #70, #72 thành một bản để người chơi chỉ bị báo một lần.
 
-**PR #70, vân tay hàm game** (nhánh `claude/project-thread-nxhqan`, số bản nháp 8.11.0)
-- Băm mã nguồn các hàm game mà mod dùng, lưu theo bản game.
-- Game lên bản thì báo hàm nào đổi hoặc mất, kèm tính năng liên quan.
-- Chỉ chẩn đoán, không tự tắt tính năng. Chưa test trong game.
-- Số bản nháp trùng với 8.11.0 đã phát hành, **phải tăng số** trước khi gộp.
-
-**Xung đột:** #70 xung đột với `main` ở `dung.py`, `versions.json` và file zip. #69 và #70 cũng xung đột nhau. Cách gỡ: gộp #69 trước, kéo `main` vào #70, đặt `VER` mới, chạy lại `dung.py` và `phat_hanh.py`. Đừng sửa tay `main.js` hay zip.
+- **Kiểm lúc tới nơi:** bấm 📍 Đi tới ở một nguồn món, khi tới nơi mod kiểm lại món còn không. Hết hàng thì nhớ và lập lại build. Công tắc `kmKiemToiNoi`, mặc định bật.
+- **Vân tay hàm game:** băm mã các hàm game mà mod dùng, lưu theo bản game. Game lên bản thì báo hàm đổi hoặc mất kèm tính năng liên quan. Chỉ chẩn đoán, không tự tắt tính năng.
+- **Mô tả mod:** ghi rõ phần tải từ GitHub và dùng seed.
 
 ---
 
 ## 7. Vấn đề đang tồn tại
 
-Xem mục "Tình trạng ở 8.11.0" trong [NOTES-V8-ISSUES.md](NOTES-V8-ISSUES.md).
+Xem mục "Tình trạng ở 8.12.0" trong [NOTES-V8-ISSUES.md](NOTES-V8-ISSUES.md).
 
 ---
 
 ## 8. Việc còn dở
 
-- [ ] Thử trong game và gộp PR #69 (danh sách cần test ở `NOTES-V8-ISSUES.md`).
-- [ ] Đổi số bản, gỡ xung đột, thử và gộp PR #70.
+- [ ] Xác nhận 8.12.0 trong kiếp chơi thật (danh sách ở `NOTES-V8-ISSUES.md`).
 - [ ] Sửa khung cứu hộ và tự quay về bản trước.
 - [ ] Xác nhận các ca chờ trong `NOTES-V8-ISSUES.md` bằng save thật.
 - [ ] Quyết định về 7.2.7–7.2.10: đã viết trên nhánh riêng, chưa vào `main`; nội dung đã chuyển sang V8 8.2.0.
@@ -279,6 +271,7 @@ Lấy ghi chú cuối cùng của mỗi số bản. Có số bản chỉ tồn t
 - **8.9.3** (2026-12-17): Chép tình trạng: sửa số ô kinh mạch của thể chất (không phải %), gọn hơn (chiêu uy lực cao nhất, mảnh một dòng), báo cảnh giới cao nhất.
 - **8.10.0** (2026-12-17): ⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)
 - **8.11.0** (2026-12-17): Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng
+- **8.12.0** (2026-12-17): Đi tới nguồn món: tới nơi thì kiểm lại món còn không, hết hàng thì lập lại build. Thêm thẻ vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng. Sửa mô tả mod: ghi rõ phần tải từ GitHub và dùng seed.
 
 ### ho_tro_tan_thu_tm
 
@@ -350,7 +343,7 @@ Lấy ghi chú cuối cùng của mỗi số bản. Có số bản chỉ tồn t
 
 - **0.9.1** (2026-12-08): Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.9.0.
 
-## Phụ lục B. Toàn bộ commit trên main
+## Phụ lục B. Commit trên main tới 8.11.0
 
 | Commit | Thời gian | Nội dung |
 |---|---|---|

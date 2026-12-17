@@ -1,11 +1,11 @@
 # V8 — Nhật ký issue và kiểm tra
 
 Cập nhật: 2026-12-17  
-Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.11.0 trên `main`.
+Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.12.0 trên `main`.
 
-## Tình trạng ở 8.11.0
+## Tình trạng ở 8.12.0
 
-Đã kiểm lại ngày 2026-12-17: `node --check` đạt cho cả 6 mod, `phat_hanh.py --kiem` trả `OK`, dựng lại V8 (157 vá, 22 tệp thêm) ra đúng từng byte. Chưa có kiểm thử tự động cho hành vi trong game.
+Đã kiểm lại ngày 2026-12-17: `node --check` đạt cho cả 6 mod, `phat_hanh.py --kiem` trả `OK`, dựng lại V8 (160 vá, 23 tệp thêm) ra đúng từng byte. Chưa có kiểm thử tự động cho hành vi trong game.
 
 ### Đang mở
 
@@ -14,23 +14,21 @@ Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.11.0 trên `main`.
 | A | Khung cứu hộ 🐱!: "Về bản trước" đọc kho `htt-cap-nhat`, còn bộ cập nhật lưu bản cũ ở kho `vkcn`; tự quay về khi khởi động lỗi không kích hoạt vì không ghi cờ `capnhat`; "Cập nhật bản mới" luôn báo lỗi vì `CN_URL` rỗng | Xác định bằng đọc mã, chưa sửa. Tạm dùng `__VKCN.quayVe('ho_tro_tan_thu_tm_v8')` hoặc cài lại zip |
 | B | Build mục tiêu không xét giá ở bước chọn build, chỉ xét ở thứ tự mua; có thể ra build vượt túi tiền | Giới hạn thiết kế, chưa quyết |
 | C | Điểm build tính khi đủ lực, món mới gắn chỉ có 50% lực nên ban đầu có thể yếu hơn | Chủ ý, cần hiện rõ hơn |
-| D | Build mẫu tự tải có công tắc riêng, mô tả `mod.yaml` ghi "chạy offline" chưa nói tới | Sửa ở bản phát hành kế tiếp |
-| E | Các ca chờ xác nhận trong game: issue 1–5 bên dưới, "Giáp mặt" ra 0 thắng, "+0 tu vi" khi game ghi "+5" | Cần save và nhật ký |
+| D | Các ca chờ xác nhận trong game: issue 1–5 bên dưới, "Giáp mặt" ra 0 thắng, "+0 tu vi" khi game ghi "+5" | Cần save và nhật ký |
 
-### Đang làm (PR nháp)
+### 8.12.0: đã kiểm và còn chờ xác nhận
 
-- **#69** kiểm lúc tới nơi cho nút 📍 Đi tới ở nguồn món; hết hàng thì lập lại build. Cần test:
-  - [ ] Bấm 📍 ở một nguồn, đi tới nơi, có toast ✅ kèm giá thật.
-  - [ ] Món đã hết thì có toast ⚠ và build lập lại, không chọn lại nguồn đó trong năm.
-  - [ ] Đủ ba loại nguồn: tiệm, đấu giá, bảo khố.
-- **#70** 🧬 vân tay hàm game, báo khi game đổi. Số bản nháp 8.11.0 trùng bản đã phát hành, phải tăng. Xung đột với `main` và với #69. Cần test:
-  - [ ] Bảng băm ổn định giữa các lần tải lại trang.
-  - [ ] Giả lập game đổi bản (sửa mốc đã lưu): báo đúng hàm, thẻ hiện đúng.
-  - [ ] Chạy được trên iPhone.
+Gộp #69, #70 và #72 vào một bản. Đã kiểm: mod cài và nạp được trong game 0.3.3 (bản web, màn đầu); 14 ca giả lập phần tới nơi và 7 ca phần vân tay đều đạt. Khi gộp đã sửa: báo sai hết hàng ở Tàng Kinh Các / bảo khố hoặc khi game thiếu hàm (nay báo "chưa kiểm được kệ"); báo oan mọi hàm đã đổi nếu ghi mốc lúc lõi game chưa nạp.
 
-Cả hai PR chưa test trong game.
+Chưa thử trong một kiếp chơi thật:
 
-### Thay đổi từ 8.3 đến 8.11
+- [ ] Bấm 📍 ở một nguồn, đi tới nơi: toast ✅ kèm giá thật, hoặc ⚠ và build lập lại. Đủ ba loại: tiệm, đấu giá, bảo khố.
+- [ ] Thẻ 🧬 ở Thêm → Cài đặt hiện đúng, giữ nguyên sau khi tải lại trang.
+- [ ] Chạy được trên iPhone.
+
+Tắt phần kiểm lúc tới nơi: `CFG.kmKiemToiNoi = false`.
+
+### Thay đổi từ 8.3 đến 8.12
 
 | Bản | Nội dung |
 |---|---|
@@ -43,6 +41,7 @@ Cả hai PR chưa test trong game.
 | 8.9.0 – 8.9.2 | Nguồn món cho build mục tiêu: nơi đã khám phá, bảo khố tông, đấu giá, giá và khóa thật, kệ các năm tới |
 | 8.10.0 | ⚡ Dò nhanh ở Luân hồi |
 | 8.11.0 | Tự Săn: săn món, né trùm, bị đuổi về tông / động phủ; tự F5 thì dừng |
+| 8.12.0 | 📍 Đi tới nguồn món: kiểm lại lúc tới nơi; 🧬 vân tay hàm game; sửa mô tả mod |
 
 Các mục từ đây trở xuống là nhật ký của 8.1.x và 8.2.0, giữ nguyên để tra cứu.
 

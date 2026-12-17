@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.11.0",
+      "version": "8.12.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng",
+      "ghiChu": "Đi tới nguồn món: tới nơi thì kiểm lại món còn không, hết hàng thì lập lại build. Thêm thẻ vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng. Sửa mô tả mod: ghi rõ phần tải từ GitHub và dùng seed.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.11.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.11.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.0",
       "files": {
-        "main.js": "ca00984ac0fdc2fabf2600565e84eaed305c3d08cbb505721a79187452059d8e",
-        "mod.yaml": "cddc3e9bed5292ff928adb10483c21689eaa2429f6f90db7330ed0412c91c44f"
+        "main.js": "e3bc90876f6e4fc030946aad86051b0947f72a0d1db1093668bc309fbf9268a3",
+        "mod.yaml": "5ddbcc1675eb305320399f14ebdfdcf957a6e98b3b2acbc31956dda20e85813e"
       }
     },
     "ma_tu_chi_nam": {
