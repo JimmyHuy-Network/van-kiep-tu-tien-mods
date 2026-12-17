@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.11.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Tự Săn: săn món, né trùm, bị đuổi về tông / động phủ, tự F5 thì dừng.",
+      "ghiChu": "Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.11.0.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.11.0",
       "files": {
-        "main.js": "dcac2274bb0a18ac853b79fa8511982a377f9824678e91858b9318b209917345",
+        "main.js": "bda70e54d48fd955993a8f86ff0d777a1523645cfb08182a9c181fb39a91aa49",
         "mod.yaml": "cddc3e9bed5292ff928adb10483c21689eaa2429f6f90db7330ed0412c91c44f"
       }
     },

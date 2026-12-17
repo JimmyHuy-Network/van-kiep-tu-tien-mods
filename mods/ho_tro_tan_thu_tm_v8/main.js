@@ -1680,10 +1680,10 @@ if (r.realmTrip) { AUTO.choTrip = true; return autoStop('Đang ở trong bí c�
 const nv = r.nhanVat; const BY = AUTO.bypass || {};
 if (BAN.on && r.active && !r.tran) { const w = banStep(); if (w) return w; }
 if (r.tran) {
-if (r.tran.ketThuc) { const kq = r.tran.ketThuc; AUTO.nguon = safe(() => (r.tran.dich || []).map((x) => x.ten).filter(Boolean).slice(0, 2).join(', '), null) || AUTO.nguon; AUTO.daDem = true; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++; else if (kq === 'thua') AUTO.st.thua++; else if (kq === 'enemy_fled') AUTO.st.dichChay++; }
+if (r.tran.ketThuc) { const kq = r.tran.ketThuc; AUTO.nguon = safe(() => (r.tran.dich || []).map((x) => x.ten).filter(Boolean).slice(0, 2).join(', '), null) || AUTO.nguon; AUTO.daDem = true; AUTO.mauLog = 0; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++; else if (kq === 'thua') AUTO.st.thua++; else if (kq === 'enemy_fled') AUTO.st.dichChay++; }
 if (kq === 'thua') alog('💀 Thua trận.'); g.xongTran(); return; }
 if (r.tran.req?.siegeLock && CFG.san.biVay !== 'danh' && !AUTO.vayOk && !BY.biVay) return autoStop('Bị vây khốn, không còn đường lui. Theo cài đặt, mod dừng để đạo hữu tự xử lý.', false, 'biVay');
-if (huyLaSan() && neTrumXa() && !r.tran.daGiaoChien && (r.tran.dich || []).some((x) => x && x.overlord)) { for (const i of trumIds(r)) { AUTO.skipEnemy[i] = 1; (AUTO.thuaTD = AUTO.thuaTD || {})[i] = 1; } alog('👹 Gặp trùm: bỏ chạy, gạch con này (tắt ở Nâng cao › Né trùm).'); return autoFlee('Gặp trùm'); }
+if (huyLaSan() && neTrumXa() && !r.tran.daGiaoChien && (r.tran.dich || []).some((x) => x && x.overlord)) { for (const i of trumIds(r)) { AUTO.skipEnemy[i] = 1; (AUTO.thuaTD = AUTO.thuaTD || {})[i] = 1; } alog('👹 Gặp trùm: bỏ chạy, gạch con này (tắt ở Nâng cao › Né trùm).'); return autoFlee('Gặp trùm', true); }
 const d = g.duKienTran();
 if (!d) return autoStop('Không đọc được dự đoán trận.');
 if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && CFG.tm.mayDanh && AUTO.mayTran && d.thang && ((Number(r.nam) || 0) - (AUTO.mayTran.nam || 0)) < 0.25) { const MT = AUTO.mayTran;
@@ -1699,7 +1699,7 @@ if (!r.tran.daGiaoChien) { AUTO.tdN = 0; g.hanhDongTran({ loai: 'giao_chien' });
 if (++AUTO.tdN > 400) return autoStop('Trận kéo quá dài, mời đạo hữu xem.');
 const a = safe(() => AM.nextAutomatedAction(r.tran, ctxNow().content, tuDanhCfg()), null); if (a) safe(() => g.hanhDongTran(a)); return 350; } }
 if (!d.thang && !(d.ketQua && d.ketQua.enemyFled)) { for (const i of yen(() => (r.tran.dich || []).flatMap((x) => [x.id, x.ma, x.goc, x.enemyId].filter(Boolean)), []) || []) { AUTO.skipEnemy[i] = 1; (AUTO.thuaTD = AUTO.thuaTD || {})[i] = 1; } alog('⚠ Game báo thua trận này: bỏ chạy, gạch con này.'); return autoFlee(); }
-{ const toiDa = safe(() => r.tran.ta.khiHuyetToiDa, 0); const mm = Number(CFG.san.mauMin ?? 50); if (toiDa && mm > 0 && (d.khiHuyetThapNhat || 0) / toiDa * 100 < mm) { if (huyLaSan() && CFG.san.chay !== 'dung' && CFG.san.mauCach !== 'lui') { for (const i of trumIds(r)) AUTO.skipEnemy[i] = 1; alog('🩸 Máu dự đoán tụt dưới ' + mm + '% nhưng game dự đoán thắng: đánh tới cùng, lần sau không chọn con này.'); } else { alog('🩸 Game dự đoán thắng nhưng máu tụt dưới ' + mm + '%: rút lui cho an toàn.'); return CFG.san.chay === 'dung' ? autoStop('Trận này máu dự đoán tụt dưới ' + mm + '%.', false, 'mauMin') : autoFlee(); } } }
+{ const toiDa = safe(() => r.tran.ta.khiHuyetToiDa, 0); const mm = Number(CFG.san.mauMin ?? 50); if (toiDa && mm > 0 && (d.khiHuyetThapNhat || 0) / toiDa * 100 < mm) { if (huyLaSan() && CFG.san.chay !== 'dung' && CFG.san.mauCach !== 'lui') { for (const i of trumIds(r)) AUTO.skipEnemy[i] = 1; if (!AUTO.mauLog) { AUTO.mauLog = 1; alog('🩸 Máu dự đoán tụt dưới ' + mm + '% nhưng game dự đoán thắng: đánh tới cùng, lần sau không chọn con này.'); } } else { alog('🩸 Game dự đoán thắng nhưng máu tụt dưới ' + mm + '%: rút lui cho an toàn.'); return CFG.san.chay === 'dung' ? autoStop('Trận này máu dự đoán tụt dưới ' + mm + '%.', false, 'mauMin') : autoFlee(); } } }
 if (!d.duocTocChien) { const AM = tuDanhMod(); if (AM && typeof g.hanhDongTran === 'function') {   /* 4.6.2: game không cho tốc chiến → dùng ⚡ Tự của game đánh từng lượt */
 if (!r.tran.daGiaoChien) { alog('⚔ Game không cho tốc chiến: giao chiến, tự ra chiêu (⚡ Tự của game).'); AUTO.tdN = 0; g.hanhDongTran({ loai: 'giao_chien' }); return 400; }
 if (++AUTO.tdN > 400) return autoStop('Trận kéo quá dài, mời đạo hữu xem.');
@@ -1848,7 +1848,7 @@ if (!o) return autoStop('Thắng tu sĩ, nhưng lúc này game không cho "' + X
 if (o.canhBao) return autoStop('Thắng tu sĩ. "' + XU_TEN[want] + '" sẽ kéo theo: ' + o.canhBao + '. Mod dừng để đạo hữu tự quyết.');
 alog('⚖ Xử trí kẻ bại trận: ' + XU_TEN[want] + '.'); if (AUTO.st) AUTO.st.xuTri++; g.xuTri(want); return 500;
 }
-function autoFlee(lyDo) {
+function autoFlee(lyDo, chiLT) {
 const ld = lyDo || 'Trận dự đoán thua'; const A = C('combat/actions'); const g = G(); const c = safe(() => g.readCtx(), null); const t = c?.run?.tran;
 if (!t || CFG.san.chay !== 'tu' || !A.giaBoChay) return autoStop('Game dự đoán THUA trận này. Mời đạo hữu tự xử lý (nút Bỏ chạy trong trận).');
 if (c && safe(() => tongLaMa(c), false) && safe(() => fn('world/bounty', 'viecDangLam')(c), null)) return autoStop(ld + ', nhưng đang làm việc của tông ma đạo: bỏ chạy giữa việc tông là tội. Mod không tự bỏ chạy, mời đạo hữu tự quyết (đánh tiếp hoặc chạy).', false, 'tmManh');
@@ -1858,7 +1858,7 @@ const nv = c.run.nhanVat; const lt = Math.max(0, (t.ta.linhThach ?? nv.linhThach
 const chance = (nem) => safe(() => A.tiLeThoatNem(t, nem, c.content), 0);
 const go = (nem, msg) => { if (huyChayLien()) return 0; if (AUTO.st) AUTO.st.chay++; alog('🏃 ' + msg); feed('🏃 ' + msg); g.hanhDongTran({ loai: 'bo_chay', gia: 'nem_do', nem }); return 500; };
 if (greed === 'all' && lt >= cost.linhThach && chance({ linhThach: cost.linhThach }) >= 1) return go({ linhThach: cost.linhThach }, ld + ': ném ' + num(cost.linhThach) + ' linh thạch để thoát (chắc thoát 100%).');
-if (greed !== 'none') {
+if (greed !== 'none' && !chiLT) {
 const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || []), ...(safe(() => [...huyGiuThem(c).keys()], []) || [])]); const items = Object.entries(t.ta.tui || {}).map(([id, n]) => ({ id, n: Math.floor(n), it: c.content.items.get(id) }))
 .filter((x) => x.n > 0 && x.it && x.it.gia > 0 && !locked.has(x.id) && (x.it.pham_cap ?? 2) < 5 && !x.it.thuoc && x.it.loai !== 'lenh_bai').sort((p, q) => (huyNemSau(c, p.id) - huyNemSau(c, q.id)) || p.it.gia - q.it.gia);
 const nem = { items: {} }; let val = 0; if (greed === 'all' && lt > 0) { nem.linhThach = Math.min(lt, cost.linhThach); val = nem.linhThach; }
@@ -1866,7 +1866,7 @@ for (const x of items) { if (val >= cost.linhThach) break; const need = Math.cei
 if (val >= cost.linhThach && chance(nem) >= 1) { const ds = Object.entries(nem.items).map(([id, k]) => itemName(c, id) + ' ×' + k).join(', ');
 return go(nem, ld + ': ném ' + (nem.linhThach ? num(nem.linhThach) + ' linh thạch' + (ds ? ' + ' : '') : '') + ds + ' để thoát (chắc thoát 100%).'); }
 }
-if (lyDo) return autoStop(lyDo + ': bỏ chạy cần đốt thọ (huyết độn), mod không làm. Mời đạo hữu tự đánh tay hoặc tự chọn.', false, 'khongToc');
+if (lyDo) return autoStop(lyDo + (chiLT ? ': không thoát được bằng linh thạch (không đủ ' + num(cost.linhThach) + ' hoặc địch không nhận linh thạch). Mod không ném đồ, không đốt thọ. Mời đạo hữu tự đánh tay hoặc tự chọn.' : ': bỏ chạy cần đốt thọ (huyết độn), mod không làm. Mời đạo hữu tự đánh tay hoặc tự chọn.'), false, 'khongToc');
 const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null); const con = max ? max - nv.tuoi : null;
 AUTO.on = false; clearTimeout(AUTO.timer); autoBadge();
 const why = greed === 'none' ? 'Đối phương (quỷ, thi hoặc yêu vương) không nhận linh thạch hay đồ' : 'Linh thạch và đồ rẻ không đủ ' + num(cost.linhThach) + ' giá trị để chắc thoát';
