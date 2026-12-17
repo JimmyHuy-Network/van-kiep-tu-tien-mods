@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.7.0'
+VER = '8.7.1'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -350,7 +350,14 @@ VA = [
      "if (p) box.append(huyDongXs(p)); return box; };", 1),
     ('biết trước: dòng chữ dưới lựa chọn',
      "if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };",
-     "if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };", 1),
+     "if (p && p.chac) L.unshift([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };", 1),
+    # 8.7.1 (Huy 2026-12-17, iPhone: dòng Hé lộ dài bị cắt thành "🔮 …" mất đúng phần Biết trước): 🔮 đứng ĐẦU dòng, và dòng có 🔮 không cắt theo 2 dòng nữa
+    ('biết trước: dòng chữ có 🔮 không bị cắt 2 dòng',
+     "-webkit-line-clamp:2;overflow:hidden;cursor:pointer;font-weight:400;line-height:1.3;color:",
+     "-webkit-line-clamp:' + (L.some((d) => /^🔮/.test(d[1])) ? 8 : 2) + ';overflow:hidden;cursor:pointer;font-weight:400;line-height:1.3;color:", 1),
+    ('biết trước: dòng có 🔮 không bao giờ thu gọn thành "…"',
+     "const quan = L.some((d) => d[0] === 'kc' || d[0] === 'hai' || d[0] === 'danhManh');",
+     "const quan = L.some((d) => d[0] === 'kc' || d[0] === 'hai' || d[0] === 'danhManh' || /^🔮/.test(d[1]));", 1),
     ('biết trước: ⓘ luôn hiện khi có kết quả chắc chắn', "const dangLuuY = pT ? pT.bai >= 0.2 :", "const dangLuuY = pT ? (pT.bai >= 0.2 || !!pT.chac) :", 1),
     ('biết trước: ⓘ ghi kết quả chắc chắn', "const p = pT || tiLeThat(c); if (p) t = ", "const p00 = pT || tiLeThat(c); const p = p00 && p00.goc ? p00.goc : p00; if (p) t = (p00.chac ? '🔮 ' + huyBietTxt(p00) + ' (tỉ lệ gốc ở dưới)\\n' : '') + ", 1),
     ('biết trước: dòng gợi ý tự vẽ lại khi kết quả chắc chắn đổi',
