@@ -8,6 +8,12 @@ const huyLaSan = () => (AUTO.mode || 'san') === 'san';
 const neTrumXa = () => CFG.san.neTrum !== false;
 const trumIds = (r) => yen(() => (r.tran.dich || []).flatMap((x) => [x.id, x.ma, x.goc, x.enemyId].filter(Boolean)), []) || [];
 
+/* ── Tải lại trang: chỉ chính mod tải lại (Dùng ngay / Tải lại ngay sau khi cập nhật) mới tự săn tiếp; Huy tự F5 thì Tự Săn dừng (Huy chọn 2b, 2026-12-17; như Mèo 4.32).
+   Cờ 'sanTiep' ghi lúc mod tải lại, hiệu lực 180 giây; chỉ áp cho Tự Săn (CFG.sanDang === 1), Tự Tông Vụ / Cơ Duyên vẫn chạy tiếp như trước. ── */
+const huyModMo = (() => { const t0 = Number(lsGet('sanTiep', 0)) || 0; if (t0) lsSet('sanTiep', 0); return Date.now() - t0 < 180000; })();
+const huyMoLai = (ms) => { lsSet('sanTiep', Date.now()); setTimeout(() => location.reload(), ms || 0); };
+document.addEventListener('click', (e) => { const b = e.target && e.target.closest ? e.target.closest('button') : null; if (b && /^Tải lại ngay$/.test((b.textContent || '').trim())) lsSet('sanTiep', Date.now()); }, true);
+
 /* ── 🎯 Săn món ── */
 const MON_D = { k: '', ct: null, ds: null, dh: null, hiem: false };
 const monSan = () => { const m = CFG.san.mon; return m && m.id && m.seed === seedKey() ? m : null; };
