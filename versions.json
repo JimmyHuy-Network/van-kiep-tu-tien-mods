@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.8.0",
+      "version": "8.9.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Thêm tab 📋 Chép tình trạng (nhóm Bản thân): chép tư chất, cảnh giới, kinh mạch, đồ, dị bảo và số liệu tính bằng hàm game thành một đoạn chữ để dán nhờ Claude phân tích. Chỉ đọc, không gửi đi đâu.",
+      "ghiChu": "Build mục tiêu: tìm món ở mọi nơi đã khám phá, đấu giá (dự phòng), bảo khố tông của nhân vật, nguồn rơi/gặp trong game; chưa vào tông thì bỏ món bảo khố",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.8.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.8.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.9.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.9.0",
       "files": {
-        "main.js": "4a05ce287201375bc70c626a4a4b0df5d650f8ac26908c54d514bc596a4ca035",
-        "mod.yaml": "1c05fbdc2a5431c0d14106fbcc4c268c9158f54aa478559f75d959d03342611e"
+        "main.js": "52e569debb2be1b75f896d96f8aee6759dd79dd13166570cf122201f25f3ca94",
+        "mod.yaml": "b0d7b0905eae0a2eacd4fcc6c2f4092a18e1890c00a8bde1c5fc440b87e2b30e"
       }
     },
     "ma_tu_chi_nam": {
