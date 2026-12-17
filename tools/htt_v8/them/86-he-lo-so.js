@@ -127,3 +127,8 @@ function huyDongXs(p) {   /* dòng tỉ lệ trong chú giải lựa chọn: có
   if (!p.chac) return el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), so);
   return el('div', 'font-weight:700;color:' + (p.chac === 'ok' ? '#2f7a3a' : p.chac === 'mot' ? '#c46a16' : '#b8322a'), '🔮 ' + huyBietTxt(p).replace('Biết trước: ', 'Chắc chắn: ').replace('chắc chắn ', '') + ' · tỉ lệ gốc ' + so);
 }
+/* Chữ ký các kết quả chắc chắn của sự kiện đang mở: đổi thì dòng 🔮 dưới lựa chọn được vẽ lại (vd chỉ số đổi giữa sự kiện làm ngưỡng vượt số gieo mà nhãn game không đổi). */
+function huyBietSig() {
+  if (!CFG.heLo || !CFG.heLoBiet) return '';
+  return safe(() => { const ev = TT.game.encounterView(); if (!ev || !Array.isArray(ev.choices)) return ''; return '|' + ev.choices.map((c) => { if (!c.chance) return '-'; const p = EV_API.tiLeThat(c); return p && p.chac ? p.chac[0] : '?'; }).join(''); }, '');
+}

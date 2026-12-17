@@ -353,6 +353,9 @@ VA = [
      "if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };", 1),
     ('biết trước: ⓘ luôn hiện khi có kết quả chắc chắn', "const dangLuuY = pT ? pT.bai >= 0.2 :", "const dangLuuY = pT ? (pT.bai >= 0.2 || !!pT.chac) :", 1),
     ('biết trước: ⓘ ghi kết quả chắc chắn', "const p = pT || tiLeThat(c); if (p) t = ", "const p00 = pT || tiLeThat(c); const p = p00 && p00.goc ? p00.goc : p00; if (p) t = (p00.chac ? '🔮 ' + huyBietTxt(p00) + ' (tỉ lệ gốc ở dưới)\\n' : '') + ", 1),
+    ('biết trước: dòng gợi ý tự vẽ lại khi kết quả chắc chắn đổi',
+     "const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) : ''; };",
+     "const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) + huyBietSig() : ''; };", 1),
     ('biết trước: công tắc trong Cài đặt (nhóm Chơi, sau Mức hé lộ)',
      "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],",
      "batTat('🔮 Biết trước kết quả may rủi (cần bật Hé lộ)', () => !!CFG.heLoBiet, (v) => { CFG.heLoBiet = v; }, tip4('Lựa chọn có kiểm tra: tính ra kết quả CHẮC CHẮN (thành, một phần hay bại) từ số gieo kế tiếp của game (lưu trong save, không đổi nếu nạp lại), thay cho tỉ lệ %. Hiện 🔮 chắc thành / chắc một phần / chắc bại dưới lựa chọn; các tự động (săn, tông vụ, cơ duyên) chọn lựa chọn chắc thành và bỏ chắc bại/một phần. Chỉ cho chính kiểm tra của lựa chọn đó (kiểm tra ở cảnh sau, rơi đồ, trận thì không biết). Nhánh bại nặng vẫn không tự chọn. Hé lộ tắt thì mục này không có tác dụng.', 'biết trước kết quả.', 'chỉ hiện tỉ lệ %.', 'Tắt'), () => { CTX_RUN = null; DATA_VER++; safe(xoaHL); }),\n"

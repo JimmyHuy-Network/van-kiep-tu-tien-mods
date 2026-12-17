@@ -6399,6 +6399,11 @@ function huyDongXs(p) {   /* dòng tỉ lệ trong chú giải lựa chọn: có
   if (!p.chac) return el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), so);
   return el('div', 'font-weight:700;color:' + (p.chac === 'ok' ? '#2f7a3a' : p.chac === 'mot' ? '#c46a16' : '#b8322a'), '🔮 ' + huyBietTxt(p).replace('Biết trước: ', 'Chắc chắn: ').replace('chắc chắn ', '') + ' · tỉ lệ gốc ' + so);
 }
+/* Chữ ký các kết quả chắc chắn của sự kiện đang mở: đổi thì dòng 🔮 dưới lựa chọn được vẽ lại (vd chỉ số đổi giữa sự kiện làm ngưỡng vượt số gieo mà nhãn game không đổi). */
+function huyBietSig() {
+  if (!CFG.heLo || !CFG.heLoBiet) return '';
+  return safe(() => { const ev = TT.game.encounterView(); if (!ev || !Array.isArray(ev.choices)) return ''; return '|' + ev.choices.map((c) => { if (!c.chance) return '-'; const p = EV_API.tiLeThat(c); return p && p.chac ? p.chac[0] : '?'; }).join(''); }, '');
+}
 /* ── them/87-hop-tin.js ── */
 /* ===== 8.4.0 (Huy): Hộp tin cập nhật nhanh + tự xóa tin hết đúng =====
    Trước: runChecks (quét sinh tin) chỉ chạy khi có sự kiện game (timePass, travel…) hoặc năm nguyên đổi, nên mua đan / hết thương / xong việc không làm tin đổi;
@@ -6774,7 +6779,7 @@ if (RUI_MAU[rui]) for (let i = 0; i < L.length; i++) if (/^⚔️/.test(L[i][1])
 const kho = rui === 'hiem' || rui === 'tu_dia'; if (kho && !L.some((d) => d[0] === 'danhManh')) L.push(['danhManh', '⚔️ ' + RUI_TEN[rui]]); else if (rui === 'unknown' && L.some((d) => d[2] === 'T')) L.push(['danh', '⚔️ ?']);
 const nB = g ? 0.2 : 0.05; if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };
 const dongChu = (L) => { const f = document.createDocumentFragment(); L.forEach((d, i) => { if (i) f.append(el('span', 'color:#9a8f80', ' · ')); segHL(i ? d[1].replace(/^(💎|🎁|⚔️|⚠️)\s*/, '') : hoaDau(d[1]), d[3] || LC_MAU[d[0]][2], 2, f); }); return f; };
-const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) : ''; };
+const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) + huyBietSig() : ''; };
 const hangMoi = () => [...document.querySelectorAll('.lua-chon-hang')].filter((h) => { if (h.closest('.htt-win') || h.hasAttribute('data-htt-bo')) return false; if (h.getAttribute('data-htt') !== khoaHang(h)) return true;
 if (h.getAttribute('data-htt-co') === '1' && !h.querySelector(':scope > .htt-el, :scope > .htt-eb')) { h._httGo = (h._httGo || 0) + 1; if (h._httGo >= 2) { h.setAttribute('data-htt-bo', '1'); act('mod khác gỡ dấu hé lộ'); return false; } return true; } return false; });
 const QUEN_LUOT = new Set(); CFG.quen = CFG.quen || {};
