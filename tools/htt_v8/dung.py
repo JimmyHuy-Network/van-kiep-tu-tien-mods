@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.11.1'
+VER = '8.12.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -438,6 +438,10 @@ bt('🕊 Không đánh hạc & linh thú hiền', 'boHac',""", 1),
     ('tự săn mới: mod tự tải lại (Dùng ngay) thì săn tiếp', "act('dùng ngay ' + cho); setTimeout(() => location.reload(), 200);", "act('dùng ngay ' + cho); huyMoLai(200);", 1),
     ('tự săn mới: chữ ngưỡng máu', "thì mod rút lui. Mặc định 50%. Để 0 là tắt.", "thì mod xử theo lựa chọn phía trên (mặc định: đánh tới cùng, né con đó). Mặc định 50%. Để 0 là tắt.", 1),
     ('tự săn mới: máu thấp mà đoán thắng', "b.append(nhom('Máu', so(", """b.append(nhom('Máu', one('Máu tụt dưới ngưỡng mà game đoán thắng', 'mauCach', [['danh', 'Đánh tới cùng, né con đó'], ['lui', 'Rút lui']], 'Đánh tới cùng, né con đó (mặc định, theo Mèo 4.32): game đã đoán thắng nên mod đánh tiếp (bỏ chạy tốn linh thạch / đồ và dễ bị đuổi), nhưng lần sau không chọn con đó nữa. Rút lui: bỏ chạy như trước. Chỉ áp cho Tự Săn; Tự Tông Vụ / Cơ Duyên giữ luật riêng.'), so(""", 1),
+    # — 8.12.0 (Huy 2026-12-17): vân tay hàm game mod dùng, báo khi game đổi (them/92-van-tay.js; ý tưởng của Mèo Lão Tổ 4.32, không lấy kênh tắt từ xa) —
+    ('vân tay: thẻ 🧬 trong Cài đặt', "box.append(bl); };", "box.append(bl); safe(() => { const vt = huyVtFold(fold); if (vt) box.append(vt); }); };", 1),
+    ('vân tay: vào gói báo cáo', "gameHam: gameMethods(), core: surfaceNow()", "gameHam: gameMethods(), vanTay: safe(() => huyVtBao(), null), core: surfaceNow()", 1),
+    ('vân tay: vào tệp báo lỗi', "'\\n\\n=== LỖI ĐÃ GHI ===\\n'", "'\\n\\n=== VÂN TAY HÀM GAME ===\\n' + safe(() => JSON.stringify(huyVtBao()), '') + '\\n\\n=== LỖI ĐÃ GHI ===\\n'", 1),
 ]
 
 

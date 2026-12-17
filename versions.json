@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.11.1",
+      "version": "8.12.0",
       "ngay": "2026-12-17",
-      "ghiChu": "📍 Đi tới ở nguồn món: tới nơi thì kiểm lại hàng thật; hết hàng thì báo và lập lại nguồn/build",
+      "ghiChu": "Đi tới nguồn món: tới nơi thì kiểm lại món còn không, hết hàng thì lập lại build. Thêm thẻ vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng. Sửa mô tả mod: ghi rõ phần tải từ GitHub và dùng seed.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.11.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.11.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.0",
       "files": {
-        "main.js": "8635a31707c30adba0369bc6865ec03395899f8da60c2f2ef43188847be2a064",
-        "mod.yaml": "e557a4793d7d55ea95d17a05b1df755844bd7a2ff21a849e30a8527273889d88"
+        "main.js": "e3bc90876f6e4fc030946aad86051b0947f72a0d1db1093668bc309fbf9268a3",
+        "mod.yaml": "5ddbcc1675eb305320399f14ebdfdcf957a6e98b3b2acbc31956dda20e85813e"
       }
     },
     "ma_tu_chi_nam": {
