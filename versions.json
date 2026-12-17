@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.9.1",
       "ngay": "2026-12-17",
-      "ghiChu": "Lý do không lập được build nói rõ các nguồn đã xét; bỏ gợi ý mở tiệm sai chỗ",
+      "ghiChu": "Chép tình trạng: sửa số ô kinh mạch của thể chất (không phải %), gọn hơn (chiêu uy lực cao nhất, mảnh một dòng), báo cảnh giới cao nhất.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.9.1.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.9.1",
       "files": {
-        "main.js": "77c9327b688bc9abd8d19772741d0241369ea86adb3a5919076b4abe664357cb",
+        "main.js": "8019f55d4c984b097a5a8b7c79482787d98774d506a8844891db5374d2a2c38b",
         "mod.yaml": "7e9c440b9ad8a0a9e5f13aaf55cda3560352bc644c910f0016d6794bb7f8df7f"
       }
     },

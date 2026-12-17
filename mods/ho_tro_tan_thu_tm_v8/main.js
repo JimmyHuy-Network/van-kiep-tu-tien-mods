@@ -6801,9 +6801,10 @@ function cpNhanVat(ctx, full) {
   const xt = yen(() => ct.origins.get('origin.' + nv.xuatThan).ten, null); if (xt) L.push('Xuất thân: ' + xt);
   const lcDef = yen(() => ct.linhCan.get('linh_can.' + (nv.linhCan && nv.linhCan.pham)), null);
   if (nv.linhCan) L.push('Linh căn: ' + ((lcDef && lcDef.ten) || nv.linhCan.pham) + ' · hệ ' + ((nv.linhCan.he || []).map(cpHe).join(', ') || '?')
-    + (lcDef ? ' (nhân tốc độ tu ×' + lcDef.toc_do + ', đột phá ' + (lcDef.dot_pha >= 0 ? '+' : '') + Math.round((lcDef.dot_pha || 0) * 100) + '%, tông môn ưu ái ' + (lcDef.tong_mon >= 0 ? '+' : '') + (lcDef.tong_mon || 0) + ')' : ''));
+    + (lcDef ? ' (nhân tốc độ tu ×' + cpN(lcDef.toc_do, 2) + ', đột phá ' + (lcDef.dot_pha >= 0 ? '+' : '') + Math.round((lcDef.dot_pha || 0) * 100) + '%, tông môn ưu ái ' + (lcDef.tong_mon >= 0 ? '+' : '') + (lcDef.tong_mon || 0) + ')' : ''));
   const tc = yen(() => ct.theChat.get(nv.theChat), null);
-  if (tc) { const dt = yen(() => tcDacTinh(tc.dac_tinh, nv.linhCan ? nv.linhCan.he || [] : []).map((x) => x[1]), []) || [];
+  if (tc) { const d0 = { ...(tc.dac_tinh || {}) }; const so = d0.kinh_lo_toi_da; delete d0.kinh_lo_toi_da;   /* kinh_lo_toi_da là SỐ Ô kinh mạch cộng thêm, không phải % */
+    const dt = (yen(() => tcDacTinh(d0, nv.linhCan ? nv.linhCan.he || [] : []).map((x) => x[1]), []) || []).concat(typeof so === 'number' && so ? [(so > 0 ? '+' : '') + cpN(so, 0) + ' ô kinh mạch'] : []);
     L.push('Thể chất: ' + tc.ten + (dt.length ? ' — ' + dt.join(', ') : '') + (tc.mo_ta && full ? ' · ' + cpCat(tc.mo_ta, 160) : '')); }
   if (nv.bloodline) L.push('Huyết mạch: ' + nv.bloodline);
   const need = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
@@ -6814,7 +6815,7 @@ function cpNhanVat(ctx, full) {
   L.push('Đường: ' + (path === 'ta' ? 'TÀ tu' : 'chính đạo') + ' · tâm ma/ma niệm ' + cpN(cs.tam_ma, 1) + (typeof cap === 'number' ? ' (trần khống ma ' + cpN(cap, 0) + ')' : '') + ' · đạo tâm ' + cpN(cs.dao_tam, 1) + (Number(nv.karmaDemon) > 0 ? ' · nghiệp ma ' + cpN(nv.karmaDemon, 1) : '')
     + (Number(nv.thuongThe) > 0 ? ' · THƯƠNG THẾ ' + cpN(nv.thuongThe, 1) : ' · không bị thương'));
   const eff = fn('character/stats', 'effectiveStat'); const defs = yen(() => C('character/statDefs').CHI_SO_STAT_DEFS, []) || [];
-  const cst = defs.map((d) => { const v = eff ? yen(() => eff(nv, d.stat, ct), null) : null; const g = cs[d.stat]; const x = (typeof v === 'number' ? v : g); if (x === undefined || x === null) return null;
+  const cst = defs.filter((d) => d.stat !== 'tam_ma' && d.stat !== 'dao_tam').map((d) => { const v = eff ? yen(() => eff(nv, d.stat, ct), null) : null; const g = cs[d.stat]; const x = (typeof v === 'number' ? v : g); if (x === undefined || x === null) return null;
     return d.label + ' ' + cpN(x, 1) + (typeof g === 'number' && typeof v === 'number' && Math.abs(v - g) > 0.05 ? ' (gốc ' + cpN(g, 1) + ')' : ''); }).filter(Boolean);
   if (cst.length) L.push('Chỉ số: ' + cst.join(' · '));
   L.push('Linh thạch ' + cpN(nv.linhThach, 0) + ' · cống hiến ' + cpN(nv.congHien, 0));
@@ -6852,6 +6853,7 @@ function cpHamGame(ctx, full) {
     if (nv.tieuCanhGioi >= tmax) { const dp = yen(() => g.chuanBiDotPha({ dan: [], thieuDot: 0 }), null); const dd = yen(() => duDoanDotPha(ctx, nv, dp), null);
       L.push('Đột phá lên ' + (nx ? nx.ten : 'cảnh giới kế') + ' nếu xung kích ngay, CHƯA dùng đan (hàm game): ' + (dd ? 'thành ' + cpP(dd.thanh) + (dd.chet > 0 ? ' · chết ' + cpP(dd.chet) : '') + (dd.tau > 0 ? ' · tẩu hỏa ' + cpP(dd.tau) : '') : 'không tính được')
         + (need && nv.tuVi < need ? ' · NHƯNG tu vi chưa đủ' : '')); }
+    else if (!nx) L.push('Đột phá: đã ở đại cảnh giới cao nhất của game (' + realmName(nv.canhGioi, 0).replace(/ Sơ kỳ$/, '') + '), không còn đột phá lên đại cảnh giới; chỉ tích tu vi để lên bậc nhỏ.');
     else if (nx) L.push('Đột phá lên ' + nx.ten + ': tỉ lệ gốc ' + cpP(nx.tiLeDotPha) + ' (đan, đạo tâm, kinh mạch, chỗ bế quan cộng thêm); chỉ xung kích được khi tới Đại viên mãn.'); }
   const sh = yen(() => fn('combat/sheet', 'playerSheet')(nv, ct), null);
   if (sh) L.push('Chiến đấu (hàm game, theo bộ kinh mạch đang dùng): pháp lực ' + cpN(sh.spellPower, 1) + ' · nhục thân ' + cpN(sh.bodyPower, 1) + ' · tốc độ ' + cpN(sh.speed, 1) + ' · linh lực tối đa ' + cpN(sh.spiritMax, 1) + ' (hồi ' + cpN(sh.spiritPerTurn, 1) + '/lượt) · hộ thể ' + (typeof sh.guard === 'number' ? cpP(sh.guard, 1) : '?') + ' · ' + ((sh.skills || []).length) + ' chiêu');
@@ -6867,7 +6869,7 @@ function cpHamGame(ctx, full) {
     const ts = yen(() => gyTong(ctx, T, hu), []) || [];
     if (ts.length) { L.push('🏯 Tông môn hợp tư chất (hợp = trung bình hệ số phái × √hệ số màu; đậu = xác suất đậu tuyển theo hàm game tại tông đó):');
       for (const r of ts.slice(0, full ? 7 : 4)) L.push('  · ' + r.ten + ' (' + (GY_TANG[r.tang] || 'tông') + ', ' + (r.ma ? 'tà/ma' : r.trung ? 'trung lập' : 'chính') + (r.an ? ', ẩn' : '') + ', phái ' + gyPhaiTen(ctx, r.phai) + ') hợp ' + gyX(r.S)
-        + (r.mem ? ' · ĐANG Ở ĐÂY' : r.pd === null ? '' : ' · đậu ~' + cpP(r.pd)) + (r.td ? ' · đang mở tuyển tới năm ' + Math.floor(r.td.denNam) : '') + (r.qg ? ' · ' + r.qg : '') + (r.y != null ? ' · ' + diMat(r.y) : '')); } }
+        + (r.mem ? ' · ĐANG Ở ĐÂY' : r.pd === null ? '' : ' · đậu ~' + cpP(r.pd)) + (r.td ? ' · đang mở tuyển tới năm ' + Math.floor(r.td.denNam) : '') + (r.qg ? ' · ' + r.qg : '') + (r.y != null ? ' · ' + diMat(r.y).replace('khoảng chưa', 'chưa') : '')); } }
   return L;
 }
 
@@ -6881,14 +6883,16 @@ function cpKinhMach(ctx, full) {
   const pc = (KM.manh || []).filter(Boolean); const nBo = Math.max(1, bo.length);
   L.push('Đang dùng Bộ ' + (act0 + 1) + '/' + nBo + (CFG.kmBoRieng !== false ? ' · mục tiêu bộ này: ' + (MT_TEN[yen(() => mauHuong(nv, act0).muc, '')] || '?') : '') + ' · ' + pc.length + ' mảnh gắn:');
   const loaiTen = (it) => (yen(() => loaiName(it.loai), '') || it.loai || '');
-  for (const p of pc) { const it = yen(() => ct.items.get(p.item), null); L.push('  · ' + cpDo(ctx, p.item) + (it ? ' [' + loaiTen(it) + (it.he && it.he.length ? ', hệ ' + it.he.map(cpHe).join('/') : '') + (it.chieu ? ', có chiêu' : '') + ']' : '') + (p.xoay ? ' xoay' + p.xoay : '')); }
-  if (!pc.length) L.push('  (chưa gắn mảnh nào)');
+  if (!full) L.push('  ' + (pc.map((p) => cpDo(ctx, p.item)).join(', ') || '(chưa gắn mảnh nào)'));
+  else for (const p of pc) { const it = yen(() => ct.items.get(p.item), null); L.push('  · ' + cpDo(ctx, p.item) + (it ? ' [' + loaiTen(it) + (it.he && it.he.length ? ', hệ ' + it.he.map(cpHe).join('/') : '') + (it.chieu ? ', có chiêu' : '') + ']' : '') + (p.xoay ? ' xoay' + p.xoay : '')); }
+  if (full && !pc.length) L.push('  (chưa gắn mảnh nào)');
   const km = yen(() => K.tinhKinhMach(nv, ct), null);
   if (km) { const b = km.biDong || {}; const bit = [];
     if (b.toc_do) bit.push('tu luyện +' + cpN(b.toc_do * 100, 1) + '%'); if (b.dot_pha) bit.push('đột phá +' + cpN(b.dot_pha * 100, 1) + '%'); if (b.khang_tam_ma) bit.push('kháng tâm ma +' + cpN(b.khang_tam_ma * 100, 1) + '%');
     if (b.khi_huyet) bit.push('khí huyết +' + cpN(b.khi_huyet * 100, 1) + '%'); if (b.ho_the) bit.push('hộ thể +' + cpN(b.ho_the * 100, 1) + '%'); if (b.an_tuc) bit.push('liễm tức ' + cpN(b.an_tuc, 0));
     L.push('Tổng từ kinh mạch (hàm game): linh lực ' + cpN(km.linhLuc, 1) + (bit.length ? ' · ' + bit.join(' · ') : '') + (km.diemNghich ? ' · điểm nghịch ' + cpN(km.diemNghich, 1) : ''));
-    const ch = (km.chieu || []).map((c) => (cpCat(cpTen(c) || cpTen(c.chieu) || '?', 30)) + ' uy ' + cpN(c.uyLuc, 1) + (c.nap ? ' nạp' + c.nap : '') + (c.dot ? ' đốt' + c.dot : '')); if (ch.length) L.push('Chiêu trên kinh mạch (' + ch.length + '): ' + ch.join(' · ')); }
+    const chAll = (km.chieu || []).slice().sort((p, q) => (Number(q.uyLuc) || 0) - (Number(p.uyLuc) || 0)); const chGh = full ? chAll : chAll.slice(0, 8);
+    const ch = chGh.map((c) => (cpCat(cpTen(c) || cpTen(c.chieu) || '?', 30)) + ' uy ' + cpN(c.uyLuc, 1) + (c.nap ? ' nạp' + c.nap : '') + (c.dot ? ' đốt' + c.dot : '')); if (ch.length) L.push('Chiêu trên kinh mạch (' + chAll.length + (chAll.length > ch.length ? ', ' + ch.length + ' uy lực cao nhất' : '') + '): ' + ch.join(' · ')); }
   // bộ khác (chỉ tên món) khi đầy đủ
   if (full) for (let i = 0; i < bo.length; i++) { if (i === act0) continue; const ps = ((bo[i] && bo[i].pieces) || []).filter(Boolean); L.push('Bộ ' + (i + 1) + (ps.length ? ' (' + ps.length + ' mảnh): ' + ps.map((p) => cpDo(ctx, p.item)).join(', ') : ' chưa xếp')); }
   else if (bo.length > 1) L.push('Có ' + bo.length + ' bộ; bộ khác: ' + bo.map((b, i) => (i === act0 ? null : 'Bộ ' + (i + 1) + ' ' + (((b && b.pieces) || []).length) + ' mảnh')).filter(Boolean).join(', '));
