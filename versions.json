@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.6.0",
-      "ngay": "2026-12-16",
-      "ghiChu": "Tab Dị bảo: thêm Cách lấy đọc từ dữ liệu game (phép thử theo chỉ số của bạn, trận đánh, tỉ lệ nhận món, món rơi chắc ở Triều Khư).",
+      "version": "8.7.0",
+      "ngay": "2026-12-17",
+      "ghiChu": "Hé lộ thêm mức 🔮 Biết trước (công tắc riêng, mặc định tắt): lựa chọn có kiểm tra hiện kết quả chắc chắn thành / một phần / bại tính từ số gieo của game; các tự động chọn chắc thành, bỏ chắc bại.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.6.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.6.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.7.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.7.0",
       "files": {
-        "main.js": "8f6b0de771abd0209a4cc8d41e789f3dabe14477909f5da2f748f9ade498f903",
-        "mod.yaml": "bb6d556ac21791f98f5f60c94e9b1e5262b32bd6eddc2b9d4190b0eb23328979"
+        "main.js": "cc619d97f2b56236c432830a07c35f394c3e43165af4517fffc9cb6eb9529855",
+        "mod.yaml": "8fe8e7826de6d82bb87e2701b23c1144471b61ec4d6bdc8fc60d4aa38f8681a3"
       }
     },
     "ma_tu_chi_nam": {

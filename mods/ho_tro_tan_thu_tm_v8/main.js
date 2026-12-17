@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.6.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.7.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.6.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.7.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -45,7 +45,7 @@ const lsGet = (k, d) => { try { const v = localStorage.getItem(LS + k); return v
 const lsSet = (k, v) => { try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch (_) { /* đầy bộ nhớ: bỏ qua */ } };
 const CFG = Object.assign({ tanThu: 'tu_dong', watch: [], tabs: null, tabsVer: 3, sub: {}, cuon: {}, size: 'm', phim: 'f', phimVer: 4, giuKeo: 3, fabCo: 1, diToi: 'ghim', tb: { canh: true, hen: true, chin: true, tho: true, thuong: true }, loiKemSave: true, thuTu: {}, an: true, fabNghi: 'mo', nhom: '', bieuTuong: 'theo', lookVer: 2, mauIcon: 'mau', coChu: 1, matDo: 'gon', nen: 'dac', boCuc: 'duoi',
 san: { mau: { an_toan: true, ngang_suc: false, hiem: false, tu_dia: false }, dauDan: false, dungThuong: true, dungTuiDay: true, thoMin: 20, chanDuong: 3, gapBienCo: 'an_toan', chay: 'tu', toiDa: 60, uuTienTamHuyet: false },
-reroll: { lc: 1.3, theChat: '', toiDa: 200 }, dinhVi: false, cheDo: 'tan', kieuMay: 'tu', nhe: 'tu', tuDongBo: true, heLo: true, heLoKieu: 'tu', heLoMuc: 'du', sangMap: false, map: { hen: false, canh: false, dibao: false, thu: false }, nhac: true, tab: 'tq', fab: true, fabPos: null, nhacDiBao: true, bao: 'quan', baoLoai: {}, baoVer: 0, dem: 0, loc: 0, demTuDong: false, daChao: '', winPos: null, mute: {} }, lsGet('cfg', {}));
+reroll: { lc: 1.3, theChat: '', toiDa: 200 }, dinhVi: false, cheDo: 'tan', kieuMay: 'tu', nhe: 'tu', tuDongBo: true, heLo: true, heLoKieu: 'tu', heLoMuc: 'du', heLoBiet: false, sangMap: false, map: { hen: false, canh: false, dibao: false, thu: false }, nhac: true, tab: 'tq', fab: true, fabPos: null, nhacDiBao: true, bao: 'quan', baoLoai: {}, baoVer: 0, dem: 0, loc: 0, demTuDong: false, daChao: '', winPos: null, mute: {} }, lsGet('cfg', {}));
 CFG.san = Object.assign({ mau: { an_toan: true, ngang_suc: false, hiem: false, tu_dia: false }, dauDan: false, dungThuong: true, dungTuiDay: true, thoMin: 20, chanDuong: 3, gapBienCo: 'an_toan', chay: 'tu', toiDa: 60, uuTienTamHuyet: false }, CFG.san || {});
 if (CFG.san.gapBienCo === 'lui') CFG.san.gapBienCo = 'an_toan';
 CFG.reroll = Object.assign({ lc: 1.3, theChat: '', toiDa: 200 }, CFG.reroll || {});
@@ -2824,6 +2824,7 @@ body.append(batTat('Nhắc chén trà (tối đa 3 lần cả đời mod)', () =
 nhom('Chơi',
 pick('Hé lộ trong sự kiện hiện', 'heLoKieu', [['tu', 'Tự động'], ['chu', 'Chữ'], ['dau', 'Dấu']], tip4('Chữ: một dòng nhỏ dưới lựa chọn, đọc luôn không cần chạm. Dấu: icon gọn ở mép phải, chạm (máy tính: rê chuột) để xem. Chạm dấu hay dòng chữ không bao giờ chọn lựa chọn.', '', '', 'Tự động: Chữ ở mọi máy'), () => safe(xoaHL)),
 batTat('🧬 Gợi ý Build hợp tư chất', () => CFG.build !== false, (v) => { CFG.build = v; rebuildAll(); }, tip4('Trong mục Nhân vật: gợi ý công pháp, kinh mạch, tông môn hợp linh căn + thể chất của bạn.', '', '', 'Bật')),
+batTat('🔮 Biết trước kết quả may rủi (cần bật Hé lộ)', () => !!CFG.heLoBiet, (v) => { CFG.heLoBiet = v; }, tip4('Lựa chọn có kiểm tra: tính ra kết quả CHẮC CHẮN (thành, một phần hay bại) từ số gieo kế tiếp của game (lưu trong save, không đổi nếu nạp lại), thay cho tỉ lệ %. Hiện 🔮 chắc thành / chắc một phần / chắc bại dưới lựa chọn; các tự động (săn, tông vụ, cơ duyên) chọn lựa chọn chắc thành và bỏ chắc bại/một phần. Chỉ cho chính kiểm tra của lựa chọn đó (kiểm tra ở cảnh sau, rơi đồ, trận thì không biết). Nhánh bại nặng vẫn không tự chọn. Hé lộ tắt thì mục này không có tác dụng.', 'biết trước kết quả.', 'chỉ hiện tỉ lệ %.', 'Tắt'), () => { CTX_RUN = null; DATA_VER++; safe(xoaHL); }),
 pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']], tip4('Gọn: chỉ hiện phần thưởng chắc chắn, cái hại, đối thủ mạnh hơn bạn và tỉ lệ bại cao. Bỏ lựa chọn lặp lại kiểu săn yêu, đánh vừa sức. Đủ: hiện tất cả.', '', '', 'Mặc định Đủ (bật Hé lộ là soi hết)'), () => safe(xoaHL)),
 ...Object.keys(CFG.tat).filter((k) => CD_TEN[k]).map((k) => hang('🔌 ' + CD_TEN[k], 'Đang tắt' + (CFG.tat[k].tu ? ' (tự tắt vì lỗi lặp' + (CFG.tat[k].mod ? ', có thể do mod ' + CFG.tat[k].mod : '') + ')' : ' (bạn đã tắt)') + '. Bấm Bật lại để dùng tiếp.', btn('Bật lại', () => { cdDat(k, false); rebuildAll(); }, 'nut-nho'))),   // 4.4.4
 pick('Khi bấm 📍 Đi tới', 'diToi', [['ghim', 'Ghim'], ['di', 'Đi luôn']], tip4('Ghim: bản đồ bay tới, cắm dấu, nhân vật đứng yên. Đi luôn: game hỏi rồi đi.', '', '', 'Ghim')),
@@ -3582,7 +3583,7 @@ const nodeLC = (pl, p, rui) => { const box = el('div', 'display:grid;gap:2px'); 
 if (pl.dong.some((d) => / → \+/.test(d[1]))) box.append(el('div', S.sub, huyGhiChuHs()));
 if (pl.nam > 0) box.append(el('div', S.sub, '⏳ tu vi ≈ ' + Math.round(pl.nam * 10) / 10 + ' năm tu luyện'));
 if (rui && RUI_TEN[rui] && !pl.dong.some((d) => /^danh/.test(d[0]))) box.append(el('div', 'font-weight:600;color:' + (rui === 'hiem' || rui === 'tu_dia' ? '#b8322a' : rui === 'an_toan' ? '#2f7a3a' : '#c46a16'), '⚔️ Game chấm: ' + RUI_TEN[rui]));
-if (p) box.append(el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), '✅ ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(p.bai * 100) + '%')); return box; };
+if (p) box.append(huyDongXs(p)); return box; };
 const bigOfEffects = (ct, list, out) => { for (const e of list || []) { if (!e || typeof e !== 'object') continue;
 const n = (v) => (typeof v === 'number' ? v : typeof v === 'object' && v ? Number(v.so ?? v.gia_tri ?? v.muc ?? NaN) : NaN);
 if ('tam_ma' in e) { const x = n(e.tam_ma); const mn = maNiem(ctxNow()); if (mn) { if (x >= 5) out.add('+' + x + ' ma niệm'); } else if (x <= (BIG_TT ? -1 : -3)) out.add('−' + Math.abs(x) + ' tâm ma'); else if (x >= 5) out.add('⚠ +' + x + ' tâm ma'); }
@@ -4330,6 +4331,7 @@ function tmMayRui(v, ch, job, g) {
     const p = huyTiLe(c); const ten = tmClean(c.text);   /* 8.3.5: Hé lộ tắt thì chỉ theo nhãn % game hiện */
     if (!p || !Number.isFinite(p.ok)) { ds.push('"' + ten + '": ' + (CFG.heLo ? 'không tính được tỉ lệ' : 'game không ghi số % (Hé lộ tắt nên mod không tự tính)')); continue; }
     const pc = Math.round(p.ok * 100);
+    if (p.chac && p.chac !== 'ok') { ds.push('"' + ten + '": 🔮 biết trước ' + (p.chac === 'mot' ? 'chỉ thành một phần' : 'chắc chắn bại')); continue; }
     if (pc < ng) { ds.push('"' + ten + '": thành ' + pc + '%, dưới ngưỡng ' + ng + '%'); continue; }
     /* 8.3.4 (Huy): nhánh bại có hại mà tỉ lệ thành đạt ngưỡng thì vẫn chọn; hại ở nhánh thành / chắc chắn, hoặc nhánh bại nặng, hoặc không đọc được thì bỏ (huyHaiChac, them/86) */
     const hc = CFG.heLo ? huyHaiChac(v, c) : { hai: false, bai: '' }; if (hc.hai) { ds.push('"' + ten + '": thành ' + pc + '% nhưng có hại không chấp nhận được'); continue; }
@@ -4338,7 +4340,7 @@ function tmMayRui(v, ch, job, g) {
   if (!ds.length && !best) return undefined;
   if (!best) { T.mayLyDo = ds.join(', '); return undefined; }
   const lk = 'may|' + v.id + '|' + best.c.index; AUTO.lap = AUTO.lap || {}; if ((AUTO.lap[lk] = (AUTO.lap[lk] || 0) + 1) > 6) { T.mayLyDo = 'đã chọn "' + tmClean(best.c.text) + '" 6 lần'; return undefined; }
-  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (' + (best.p.nhan ? 'nhãn game ~' + best.pc + '% (Hé lộ tắt, không đoán nhánh bại)' : 'thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '%') + ' · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
+  alog('🎲 ' + tmClean(job.ten) + ': chọn "' + tmClean(best.c.text) + '" (' + (best.p.nhan ? 'nhãn game ~' + best.pc + '% (Hé lộ tắt, không đoán nhánh bại)' : best.p.chac ? '🔮 biết trước: chắc chắn thành, tỉ lệ gốc ' + Math.round((best.p.goc || best.p).ok * 100) + '%' : 'thành ' + best.pc + '%, một phần ' + Math.round(best.p.mot * 100) + '%, bại ' + Math.round(best.p.bai * 100) + '%') + ' · ngưỡng ' + ng + '%' + (best.bai ? ' · bại: ' + best.bai + ', thành đạt ngưỡng nên vẫn chọn' : '') + ').');
   AUTO.mayTran = { id: v.id, nam: safe(() => runNow()?.nam, 0) || 0 };   /* tm3: nhớ để trận sinh ra từ lựa chọn này thì đánh luôn */
   g.choose(best.c.index); return 600; }
 function tongEncounter(v, ch, r, g) {
@@ -4373,7 +4375,7 @@ function tmAnToan(v, ch, choRut) { const ct = safe(() => ctxNow().content, null)
     const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null; if (c.chance && !(p && Number.isFinite(p.ok) && p.ok * 100 >= ngMay)) continue;   /* 8.3.4: lựa chọn may rủi chỉ khi tỉ lệ thành ≥ ngưỡng CFG.tm.nguongMay (không tính được tỉ lệ thì không chọn) */
     const pk = p && Number.isFinite(p.ok) ? p.ok : 1;
     const bac = pl.tier === 'kc' ? 3 : pl.tier === 'loi' ? 2 : pl.tier === 'trong' ? 1 : 0;
-    L.push({ c, d: bac * 10 + pk, why: (bac === 3 ? 'lợi lớn' : bac === 2 ? 'có lợi' : 'không thấy hại') + (c.chance ? ', may rủi thành ~' + Math.round(pk * 100) + '% (đủ ngưỡng ' + ngMay + '%), thất bại cũng không hại' : '') + (c.risk ? ', có trận ' + mucTen(c.risk.level) : '') }); }
+    L.push({ c, d: bac * 10 + pk, why: (bac === 3 ? 'lợi lớn' : bac === 2 ? 'có lợi' : 'không thấy hại') + (c.chance ? (p && p.chac ? ', 🔮 biết trước chắc chắn thành (tỉ lệ gốc ' + Math.round((p.goc || p).ok * 100) + '%)' : ', may rủi thành ~' + Math.round(pk * 100) + '% (đủ ngưỡng ' + ngMay + '%), thất bại cũng không hại') : '') + (c.risk ? ', có trận ' + mucTen(c.risk.level) : '') }); }
   L.sort((a, b) => b.d - a.d); if (L.length) return L[0];
   if (rut && choRut) return { c: rut, why: 'không còn lựa chọn nào an toàn, rút lui (bỏ việc này) cũng không hại', rut: true };
   return null; }
@@ -6366,6 +6368,35 @@ function huyTiLeNhan(c) {
   return null;
 }
 function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ? safe(() => EV_API.tiLeThat(c), null) : null) : huyTiLeNhan(c); }
+
+// 8.7.0 · 🔮 Biết trước (Huy 2026-12-17): với lựa chọn có KIỂM TRA, tính ra kết quả CHẮC CHẮN (thành / một phần / bại) ở thời điểm hiện tại.
+// Theo mã game (kernel/checks.rollCheck): kết quả = số gieo `ctx.rngFor('check:' + idSựKiện).next()` so với tỉ lệ thành t (và t + partialChance(t)).
+// rngFor là dòng ngẫu nhiên BỀN theo khóa, trạng thái nằm trong save (run.rngKeys): số gieo sắp tới không phụ thuộc lựa chọn hay chỉ số, chỉ phụ thuộc
+// trạng thái dòng đó; nạp lại save không đổi. Đọc trên bản sao ctx (TT.game.readCtx) nên không đổi gì trong game. Đã đo trong game: 7/7 đúng.
+// Chỉ có hiệu lực khi Hé lộ bật VÀ công tắc CFG.heLoBiet bật. Chỉ dự đoán lần gieo của chính kiểm tra ở lựa chọn này (kiểm tra lồng ở cảnh sau, rơi đồ, trận: không).
+// Trả về cùng dạng tiLeThat: { ok, mot, bai } thành 1/0/0, 0/1/0 hoặc 0/0/1 + { chac: 'ok'|'mot'|'bai', i, goc: tỉ lệ gốc } để mọi chỗ dùng tỉ lệ (tự chọn, tmMayRui, tmAnToan) tự đúng.
+var HUY_BT = { t: 0, a: null, m: new Map() };
+function huyBietTruoc(p0, m, act0, win) {
+  if (!p0 || !m || !CFG.heLo || !CFG.heLoBiet || !act0 || !act0.id || !HUY_BT) return p0;
+  const now = Date.now(); if (now - HUY_BT.t > 200 || HUY_BT.a !== act0) { HUY_BT.t = now; HUY_BT.a = act0; HUY_BT.m = new Map(); }
+  if (HUY_BT.m.has(m)) return HUY_BT.m.get(m);
+  const kq = safe(() => {
+    const cx = TT.game.readCtx(); if (!cx || typeof cx.rngFor !== 'function') return null;
+    const CK = C('kernel/checks'); const ok = CK.checkChance({ ...cx, enc: act0 }, m.check); if (typeof ok !== 'number' || !isFinite(ok)) return null;
+    const i = cx.rngFor('check:' + act0.id).next(); if (typeof i !== 'number' || !isFinite(i)) return null;
+    const w = typeof win === 'number' ? win : (CK.partialChance ? CK.partialChance(ok) : 0);
+    const chac = i < ok ? 'ok' : i < ok + w ? ('partial' in m ? 'mot' : 'bai') : 'bai';   /* không có nhánh partial → game xử "một phần" như bại (8.3.1) */
+    return { ok: chac === 'ok' ? 1 : 0, mot: chac === 'mot' ? 1 : 0, bai: chac === 'bai' ? 1 : 0, chac, i, goc: p0 };
+  }, null);
+  const r = kq || p0; HUY_BT.m.set(m, r); return r;
+}
+function huyBietTxt(p) { return p.chac === 'ok' ? 'Biết trước: chắc chắn thành' : p.chac === 'mot' ? 'Biết trước: chắc chắn chỉ thành một phần' : 'Biết trước: chắc chắn bại'; }
+function huyBietNgan(p) { return p.chac === 'ok' ? '🔮 chắc thành' : p.chac === 'mot' ? '🔮 chắc một phần' : '🔮 chắc bại'; }
+function huyDongXs(p) {   /* dòng tỉ lệ trong chú giải lựa chọn: có biết trước thì ghi kết quả chắc chắn + tỉ lệ gốc */
+  const q = p.goc || p; const so = '✅ ' + Math.round(q.ok * 100) + '%' + (q.mot > 0 ? ' · ◐ ' + Math.round(q.mot * 100) + '%' : '') + ' · ❌ ' + Math.round(q.bai * 100) + '%';
+  if (!p.chac) return el('div', 'font-weight:600' + (p.bai >= 0.3 ? ';color:#b8322a' : ''), so);
+  return el('div', 'font-weight:700;color:' + (p.chac === 'ok' ? '#2f7a3a' : p.chac === 'mot' ? '#c46a16' : '#b8322a'), '🔮 ' + huyBietTxt(p).replace('Biết trước: ', 'Chắc chắn: ').replace('chắc chắn ', '') + ' · tỉ lệ gốc ' + so);
+}
 /* ── them/87-hop-tin.js ── */
 /* ===== 8.4.0 (Huy): Hộp tin cập nhật nhanh + tự xóa tin hết đúng =====
    Trước: runChecks (quét sinh tin) chỉ chạy khi có sự kiện game (timePass, travel…) hoặc năm nguyên đổi, nên mua đan / hết thương / xong việc không làm tin đổi;
@@ -6710,7 +6741,7 @@ const tiLeThat = EV_API.tiLeThat = (c) => yen(() => { const ev = TT.game.encount
 const goc = []; const seen = new WeakSet(); const walk = (o, d) => { if (!o || typeof o !== 'object' || d > 6 || seen.has(o)) return; seen.add(o); if (o.check && typeof o.text === 'string') goc.push(o); for (const v of Array.isArray(o) ? o : Object.values(o)) walk(v, d + 1); };
 walk(def.choices, 0); walk(def.scenes, 0); const raw = String(c.text || '').replace(/<[^>]*>/g, '').replace(/[\ue000-\uf8ff]/g, '').trim();
 const m = goc.find((g) => new RegExp('^' + g.text.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{[^}]*\\?\}/g, '.+')).test(raw)); if (!m) return null;
-const CK = C('kernel/checks'); const ok = CK.checkChance({ ...ctxNow(), enc: act0 }, m.check); const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return { ok, mot, bai: Math.max(0, 1 - ok - mot) }; }, null);
+const CK = C('kernel/checks'); const ok = CK.checkChance({ ...ctxNow(), enc: act0 }, m.check); const mot = CK.partialChance && 'partial' in m ? CK.partialChance(ok) : 0; return huyBietTruoc({ ok, mot, bai: Math.max(0, 1 - ok - mot) }, m, act0, CK.partialChance ? CK.partialChance(ok) : 0); }, null);
 const chuOf = (s) => norm(String(s || '').replace(/<[^>]*>/g, ' ').replace(/[\ue000-\uf8ff]/g, ' ')).split(/[^a-z\u00c0-\u1ef9]+/i).filter((w) => w.length > 1);
 const khopLC = (txt, list) => { const a = chuOf(txt); if (!a.length) return null; let best = null, bs = 0;
 for (const x of list) { const b = chuOf(x.text); if (!b.length) continue; let pre = 0; while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++; const chung = a.filter((w) => b.includes(w)).length; const sc = pre * 2 + chung - Math.abs(a.length - b.length) * 0.3; if (pre >= 1 && sc > bs) { bs = sc; best = x; } }
@@ -6719,12 +6750,12 @@ const veI = () => { if (document.hidden || CFG.suKienI === false) return; if (!s
 const coCheck = ev.choices.filter((c) => c.available && typeof c.chance === 'string' && c.chance); if (!coCheck.length) return;
 for (const nut of document.querySelectorAll('.lua-chon-nut, .lua-chon-hang')) { if (nut.querySelector('.htt-ec') || (nut.parentElement && nut.parentElement.querySelector(':scope > .htt-ec')) || nut.closest('.htt-win')) continue; const b0 = nut.querySelector('button'); if (!b0) continue;
 const c0 = khopLC(b0.textContent, ev.choices); const c = c0 && coCheck.includes(c0) ? c0 : null; if (!c) continue;
-const pT = safe(() => tiLeThat(c), null); const soP = parseFloat(String(c.chance).replace(',', '.')); const dangLuuY = pT ? pT.bai >= 0.2 : /%/.test(c.chance) ? soP < 80 : /khó|vừa|phó mặc/i.test(c.chance);
+const pT = safe(() => tiLeThat(c), null); const soP = parseFloat(String(c.chance).replace(',', '.')); const dangLuuY = pT ? (pT.bai >= 0.2 || !!pT.chac) : /%/.test(c.chance) ? soP < 80 : /khó|vừa|phó mặc/i.test(c.chance);
 if (!dangLuuY) continue; const host = nut; if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
 const i0 = el('span', 'position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:22px;height:22px;cursor:pointer;color:var(--chu-do,#7a1f1a);font:italic 700 12px/1 Georgia,serif;border:1px solid var(--chu-do,#7a1f1a);border-radius:50%;background:var(--giay,#f3ead6);z-index:2', 'i'); i0.className = 'htt-ec';
 i0.onclick = (e) => { e.stopPropagation(); e.preventDefault(); const nv0 = safe(() => TT.game.state.run.nhanVat, null); const tt0 = Math.round(safe(() => fn('character/stats', 'effectiveStat')(nv0, 'than_thuc', TT.game.env.content), 0) || 0);
 const lab = c.chance; let t = '🧠 Thần thức ' + tt0 + ' · ' + (/%/.test(lab) ? 'game báo thành ' + lab : /phó mặc/.test(lab) ? 'dưới 15: game không cho đoán' : 'game báo "' + lab + '" (dễ ≥70% · vừa 40–69% · khó <40%)');
-if (CFG.heLo) { const p = pT || tiLeThat(c); if (p) t = '✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\n' + t; }
+if (CFG.heLo) { const p00 = pT || tiLeThat(c); const p = p00 && p00.goc ? p00.goc : p00; if (p) t = (p00.chac ? '🔮 ' + huyBietTxt(p00) + ' (tỉ lệ gốc ở dưới)\n' : '') + '✅ Thành ' + Math.round(p.ok * 100) + '%' + (p.mot > 0 ? ' · ◐ Một phần ' + Math.round(p.mot * 100) + '%' : '') + ' · ❌ Bại ' + Math.round(p.bai * 100) + '%\n' + t; }
 showTip(i0, t); act('xem ⓘ sự kiện'); };
 hoverMo(i0, (e) => i0.onclick(e)); host.append(i0); } };
 xoaHL = () => { for (const x of document.querySelectorAll('.htt-eb,.htt-el')) x.remove(); for (const h of document.querySelectorAll('.lua-chon-hang[data-htt]')) { h.removeAttribute('data-htt'); h.removeAttribute('data-htt-co'); h.removeAttribute('data-htt-bo'); h._httGo = 0; } };
@@ -6739,7 +6770,7 @@ const gonHL = () => CFG.heLoMuc !== 'du';
 const dongLoc = (pl, p, rui) => { const g = gonHL(); const L = pl.dong.filter((d) => g ? (d[0] !== 'trong' && d[0] !== 'dv' && d[0] !== 'danh' && d[0] !== 'khoa' && !(d[0] === 'hai' && p && p.bai < 0.2 && d[1].replace(/^⚠️ /, '').split(' · ').every((x) => /nếu bại$/.test(x)))) : (d[0] !== 'khoa' && d[2] !== 'rong'));
 if (RUI_MAU[rui]) for (let i = 0; i < L.length; i++) if (/^⚔️/.test(L[i][1])) L[i] = [L[i][0], L[i][1], L[i][2], RUI_MAU[rui]];
 const kho = rui === 'hiem' || rui === 'tu_dia'; if (kho && !L.some((d) => d[0] === 'danhManh')) L.push(['danhManh', '⚔️ ' + RUI_TEN[rui]]); else if (rui === 'unknown' && L.some((d) => d[2] === 'T')) L.push(['danh', '⚔️ ?']);
-const nB = g ? 0.2 : 0.05; if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };
+const nB = g ? 0.2 : 0.05; if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };
 const dongChu = (L) => { const f = document.createDocumentFragment(); L.forEach((d, i) => { if (i) f.append(el('span', 'color:#9a8f80', ' · ')); segHL(i ? d[1].replace(/^(💎|🎁|⚔️|⚠️)\s*/, '') : hoaDau(d[1]), d[3] || LC_MAU[d[0]][2], 2, f); }); return f; };
 const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) : ''; };
 const hangMoi = () => [...document.querySelectorAll('.lua-chon-hang')].filter((h) => { if (h.closest('.htt-win') || h.hasAttribute('data-htt-bo')) return false; if (h.getAttribute('data-htt') !== khoaHang(h)) return true;
@@ -7170,5 +7201,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.6.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.7.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
