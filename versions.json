@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.9.4",
+      "version": "8.11.1",
       "ngay": "2026-12-17",
       "ghiChu": "📍 Đi tới ở nguồn món: tới nơi thì kiểm lại hàng thật; hết hàng thì báo và lập lại nguồn/build",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.9.4.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.9.4",
+      "release": "Ho-Tro-Tan-Thu-V8-8.11.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.11.1",
       "files": {
-        "main.js": "0341afaebd3dce324daf715c65194d9a9cd091b814cb0a95e8d49188ba8f4429",
-        "mod.yaml": "0b97a9f6a1329e3a8ddb697ff70fe09e37240773c49eb7136610f92c79927f3d"
+        "main.js": "8635a31707c30adba0369bc6865ec03395899f8da60c2f2ef43188847be2a064",
+        "mod.yaml": "e557a4793d7d55ea95d17a05b1df755844bd7a2ff21a849e30a8527273889d88"
       }
     },
     "ma_tu_chi_nam": {
