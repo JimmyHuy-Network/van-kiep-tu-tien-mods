@@ -95,7 +95,7 @@ function huyXuDuoi(g, r) {
   if (nha) { const tenN = safe(() => placeName(ctx, nha.slot), 'nhà');
     if (nha.slot === r.viTri || nha.y === 0) { const y = Math.max(1 / 12, (Number(T.den) || r.nam) - r.nam + 0.02);
       if (beQuanTho(y, 'chờ kẻ đuổi mất dấu')) { alog('🏠 Ở ' + tenN + ' bế quan ' + yrs(y) + ' chờ ' + ten + ' mất dấu, xong quay lại săn tiếp.'); return 800; }
-      autoStop('Bị ' + ten + ' đuổi, đã về ' + tenN + ' nhưng không bế quan chờ được (thọ không đủ hoặc game chặn). Mời đạo hữu tự xử lý.', false, 'duoi'); return 1; }
+      autoStop('Bị ' + ten + ' đuổi, đã về ' + tenN + ' nhưng không bế quan chờ được (lý do ở dòng 🧘 / ⏳ ngay trên: thọ, hạn tông giao hoặc game chặn). Mời đạo hữu tự xử lý.', false, 'duoi'); return 1; }
     if (!safe(() => g.travelBlockReason(nha.slot), null)) { AUTO.veLai = AUTO.veLai || r.viTri;
       alog('🏠 Bị ' + ten + ' đuổi' + (lv ? ' (' + MUC_TEN[lv].split(' · ')[0] + ', trên mức)' : '') + ': về ' + tenN + ' (' + yrs(nha.y) + ') tránh, kẻ đuổi không vào được.'); g.travelTo(nha.slot); return 700; } }
   autoStop('Đang bị ' + ten + ' truy đuổi' + (lv ? ' (' + MUC_TEN[lv].split(' · ')[0] + ', trên mức đánh)' : '') + (CFG.san.veNha === false ? '. "Bị đuổi thì về tông môn / động phủ" đang Tắt' : ctx && ctx.run.tongMon && AUTO.mkBao === ctx.run.tongMon.slot ? '. Không về sư môn vì ma khí đang lộ (dễ bị trục xuất), chưa có động phủ để về tránh' : '. Chưa có tông môn hay động phủ để về tránh') + '. Mời đạo hữu tự xử lý (đánh, hoặc chờ ~' + yrs(Math.max(0, T.den - r.nam)) + ' cho mất dấu; vào thành không cắt được đuổi).', false, 'duoi'); return 1;
