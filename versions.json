@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.10.0",
+      "version": "8.11.0",
       "ngay": "2026-12-17",
-      "ghiChu": "⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)",
+      "ghiChu": "Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.10.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.10.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.11.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.11.0",
       "files": {
-        "main.js": "f0dcfcb5c1ca013d16a78b0a2742b32a3e3dd596d18f43eccec8737c21b62eab",
-        "mod.yaml": "96f407818cccfaa354f46b321f093daefc6316597f6f17809555404bb72460e9"
+        "main.js": "ca00984ac0fdc2fabf2600565e84eaed305c3d08cbb505721a79187452059d8e",
+        "mod.yaml": "cddc3e9bed5292ff928adb10483c21689eaa2429f6f90db7330ed0412c91c44f"
       }
     },
     "ma_tu_chi_nam": {

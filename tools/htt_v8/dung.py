@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.10.0'
+VER = '8.11.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -388,7 +388,56 @@ VA = [
      "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],", 1),
     # — 8.8.0 (Huy 2026-12-17): 📋 Chép tình trạng nhân vật (them/90-chep-tinh-trang.js): tab mới ở nhóm Bản thân, ngay sau Nhân vật. Chỉ đọc, chép vào clipboard để dán cho Claude phân tích —
     ('mục Chép tình trạng', "{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },",
-     "{ k: 'cp', ten: 'Chép tình trạng', ic: 'x_list', v: 'cpv', whole: true },\n{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },", 1),
+     "{ k: 'cp', ten: 'Chép tình trạng', ic: 'x_list', v: 'cpv', whole: true },\n{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },", 1),    # — 8.10.0 (Huy 2026-12-17): Tự Săn lấy từ Mèo 4.32: 🎯 săn món, 👹 né trùm, 🏠 bị đuổi thì về tông / động phủ, 🩸 máu thấp mà đoán thắng thì đánh tới cùng (them/15-tu-san-moi.js) —
+    ('tự săn mới: mặc định', "dungDotPha: true, dungLT: 0 };\nfor (const k in SAN0)", "dungDotPha: true, dungLT: 0, neTrum: true, veNha: true, mauCach: 'danh' };\nfor (const k in SAN0)", 1),
+    ('tự săn mới: bắt đầu lượt mới xóa đếm bỏ chạy / bị đuổi', "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; }", "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; AUTO.chayN = 0; AUTO.duoi = null; AUTO.duoiN = 0; AUTO.veLai = null; }", 1),
+    ('tự săn mới: thắng thì đếm lại số lần bỏ chạy', "AUTO.daDem = true; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", "AUTO.daDem = true; AUTO.mauLog = 0; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", 1),
+    ('tự săn mới: né trùm trong trận', """const d = g.duKienTran();
+if (!d) return autoStop('Không đọc được dự đoán trận.');
+""", """if (huyLaSan() && neTrumXa() && !r.tran.daGiaoChien && (r.tran.dich || []).some((x) => x && x.overlord)) { for (const i of trumIds(r)) { AUTO.skipEnemy[i] = 1; (AUTO.thuaTD = AUTO.thuaTD || {})[i] = 1; } alog('👹 Gặp trùm: bỏ chạy, gạch con này (tắt ở Nâng cao › Né trùm).'); return autoFlee('Gặp trùm', true); }
+const d = g.duKienTran();
+if (!d) return autoStop('Không đọc được dự đoán trận.');
+""", 1),
+    ('tự săn mới: máu thấp mà đoán thắng thì đánh tới cùng, lần sau né', """alog('🩸 Game dự đoán thắng nhưng máu tụt dưới ' + mm + '%: rút lui cho an toàn.'); return CFG.san.chay === 'dung' ? autoStop('Trận này máu dự đoán tụt dưới ' + mm + '%.', false, 'mauMin') : autoFlee(); }""",
+     """if (huyLaSan() && CFG.san.chay !== 'dung' && CFG.san.mauCach !== 'lui') { for (const i of trumIds(r)) AUTO.skipEnemy[i] = 1; if (!AUTO.mauLog) { AUTO.mauLog = 1; alog('🩸 Máu dự đoán tụt dưới ' + mm + '% nhưng game dự đoán thắng: đánh tới cùng, lần sau không chọn con này.'); } } else { alog('🩸 Game dự đoán thắng nhưng máu tụt dưới ' + mm + '%: rút lui cho an toàn.'); return CFG.san.chay === 'dung' ? autoStop('Trận này máu dự đoán tụt dưới ' + mm + '%.', false, 'mauMin') : autoFlee(); } }""", 1),
+    ('tự săn mới: bỏ chạy khi gặp trùm chỉ dùng linh thạch (không ném đồ)', "function autoFlee(lyDo) {", "function autoFlee(lyDo, chiLT) {", 1),
+    ('tự săn mới: chiLT không ném đồ', "if (greed !== 'none') {", "if (greed !== 'none' && !chiLT) {", 1),
+    ('tự săn mới: chiLT dừng, không đốt thọ', "if (lyDo) return autoStop(lyDo + ': bỏ chạy cần đốt thọ (huyết độn), mod không làm. Mời đạo hữu tự đánh tay hoặc tự chọn.', false, 'khongToc');", "if (lyDo) return autoStop(lyDo + (chiLT ? ': không chắc thoát bằng linh thạch (giá thoát ' + num(cost.linhThach) + ', đang có ' + num(lt) + '; hoặc địch không nhận linh thạch). Mod không ném đồ, không đốt thọ. Mời đạo hữu tự đánh tay hoặc tự chọn.' : ': bỏ chạy cần đốt thọ (huyết độn), mod không làm. Mời đạo hữu tự đánh tay hoặc tự chọn.'), false, 'khongToc');", 1),
+    ('tự săn mới: bỏ chạy 3 lần liền thì dừng', "const go = (nem, msg) => { if (AUTO.st) AUTO.st.chay++;", "const go = (nem, msg) => { if (huyChayLien()) return 0; if (AUTO.st) AUTO.st.chay++;", 1),
+    # bị đuổi: kẻ đuổi trong màu cho phép mới quay lại đánh; quá 3 lần thì dừng; không đánh được thì về tông / động phủ chờ mất dấu rồi quay lại chỗ cũ
+    ('tự săn mới: bị đuổi đếm lần', "const tdTen = (td) => (td && td.ten)", "if (r.truyDuoi && huyLaSan() && CFG.san.veNha !== false && huyDuoiQua(r)) return;\nconst tdTen = (td) => (td && td.ten)", 1),
+    ('tự săn mới: chỉ quay lại đánh kẻ đuổi trong màu cho phép', "if (r.truyDuoi && !trongTong && !tdThua(r.truyDuoi) && typeof g.turnOnPursuer === 'function'", "if (r.truyDuoi && !trongTong && !tdThua(r.truyDuoi) && huyDanhTraDuoc(r) && typeof g.turnOnPursuer === 'function'", 1),
+    ('tự săn mới: bị đuổi → về tông / động phủ', """if (r.truyDuoi && !trongTong) return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).' + (AUTO.mode === 'tong' ? ' Tông vụ chỉ làm tiếp khi đang ở trong sơn môn.' : ''));
+""", """if (r.truyDuoi && !trongTong) { if (huyLaSan() && CFG.san.veNha !== false) { const w = huyXuDuoi(g, r); if (w) return w; } return autoStop('Đang bị truy đuổi sau khi bỏ chạy. Mời đạo hữu tự xử lý (đi xa, vào thành, hoặc đánh).' + (AUTO.mode === 'tong' ? ' Tông vụ chỉ làm tiếp khi đang ở trong sơn môn.' : '')); }
+{ const w = huyVeLai(g, r); if (w) return w; }
+""", 1),
+    ('tự săn mới: bị đuổi bắt kịp giữa đường', """return autoStop('Bị đuổi bởi kẻ mạnh hơn (' + (f ? MUC_TEN[f.risk.level] : 'không rõ sức') + '): không đánh trả.""", """{ const w = huyThoatDuoi(v, ch); if (w) return w; }
+return autoStop('Bị đuổi bởi kẻ mạnh hơn (' + (f ? MUC_TEN[f.risk.level] : 'không rõ sức') + '): không đánh trả.""", 1),
+    ('tự săn mới: sự kiện kẻ đuổi bắt kịp', """Đi xa hoặc vào thành giúp mình, xong mod tự săn tiếp.'); }
+""", """Đi xa hoặc vào thành giúp mình, xong mod tự săn tiếp.'); }
+if (huyLaSan() && CFG.san.veNha !== false && safe(() => ctxNow().content.encounters.get(v.id)?.bien_co, null) === 'truy_duoi') {
+const f = ch.filter((c) => c.risk && allowed(c.risk.level)).sort((p, q) => MUC_BAC[p.risk.level] - MUC_BAC[q.risk.level])[0];
+if (f) { alog('⚔ Kẻ đuổi bắt kịp: đánh "' + clean(f.text) + '" (' + MUC_TEN[f.risk.level] + ').'); g.choose(f.index); return 600; }
+{ const w = huyThoatDuoi(v, ch); if (w) return w; } }
+""", 1),
+    # săn món + né trùm khi chọn mục tiêu / bãi
+    ('tự săn mới: lọc mục tiêu (trùm, loài rơi món)', "&& (CFG.san.capMode === 'san' || capOk(t.cg)));", "&& (CFG.san.capMode === 'san' || capOk(t.cg)) && huyHopSan(cx, t.id));", 1),
+    ('tự săn mới: bãi đúng địa hình loài rơi món', "if (!inf || !inf.diaDanh || !inf.diaDanh.hoang_da) continue;", "if (!inf || !inf.diaDanh || !inf.diaDanh.hoang_da) continue; if (!monBai(ctx, slot)) continue;", 1),
+    ('tự săn mới: hết bãi cho món', "if (!best) return autoStop('Đã săn cạn", "if (!best && monSan()) return autoStop('🎯 Quanh chỗ bắt đầu (' + vong.length + ' vùng) không còn bãi có loài rơi ' + itemName(ctx, monSan().id) + ' còn lượt. Nới Phạm vi săn, chờ hồi lượt hoặc bấm Thôi săn món.');\nif (!best) return autoStop('Đã săn cạn", 1),
+    ('tự săn mới: đủ món thì dừng', "const block = g.targetHuntBlock();\nif (!block) {", "{ const m = monSan(); if (m && (Number((nv.tuiDo || {})[m.id]) || 0) >= m.so) { const cx = ctxNow(); const ten = cx ? itemName(cx, m.id) : m.id; CFG.san.mon = null; saveCfg(); return autoStop('🎯 Đã đủ ' + m.so + ' ' + ten + ' trong túi. Dừng săn món.'); } }\nconst block = g.targetHuntBlock();\nif (!block) {", 1),
+    # giao diện
+    ('tự săn mới: nút Tự Săn món này ở bảng nguồn món', "body.append(el('div', S.sub + ';font-weight:700', '⚔️ Nơi săn (quái rơi món):'));", "if (!safe(() => huyNutSanMon(ctx, id, body), false)) body.append(el('div', S.sub + ';font-weight:700', '⚔️ Nơi săn (quái rơi món):'));", 1),
+    ('tự săn mới: thẻ Săn món ở mục Săn yêu', "b.append(banDongSan());", "{ const mn = safe(() => monSanDong(ctx), null); if (mn) b.append(mn); }\nb.append(banDongSan());", 1),
+    ('tự săn mới: công tắc Né trùm, Bị đuổi về nhà', "bt('🕊 Không đánh hạc & linh thú hiền', 'boHac',", """bt('👹 Né trùm', 'neTrum', 'Bật (mặc định): gặp trùm (boss thẻ viền đỏ, ra tay 4 bước mỗi lượt) thì mod không săn, đã vào trận thì bỏ chạy và gạch con đó. Tắt: đánh trùm như boss thường khi game dự đoán thắng. Chỉ áp cho Tự Săn.'),
+bt('🏠 Bị đuổi thì về tông môn / động phủ', 'veNha', 'Theo game: bỏ chạy khỏi yêu thú thường thì không bị đuổi; chỉ tu sĩ, tinh anh, trùm mới bám theo, tối đa 3 năm game hoặc 3 lần đuổi kịp, vào thành KHÔNG cắt được đuổi, chỉ tông môn của mình hoặc nơi mình làm chủ (động phủ) là kẻ đuổi không tới. Bật (mặc định): kẻ đuổi trong mức Đánh tới màu thì quay lại đánh trả (game đoán thua vẫn chạy); trên mức thì về tông môn / động phủ gần nhất bế quan tới khi mất dấu, rồi quay lại chỗ cũ săn tiếp. Bị đuổi kịp giữa đường thì chọn cách thoát không giao chiến có tỉ lệ cao nhất. Bị đuổi quá 3 lần trong một lượt săn thì dừng báo lý do. Không về sư môn khi tới đó có nguy cơ bị lộ ma khí. Tắt, hoặc chưa có tông môn / động phủ: bị đuổi mà không đánh trả được thì dừng.'),
+bt('🕊 Không đánh hạc & linh thú hiền', 'boHac',""", 1),
+    # Huy chọn 2b: tự F5 thì Tự Săn dừng; chỉ chính mod tải lại mới chạy tiếp (them/15: huyModMo, huyMoLai)
+    ('tự săn mới: tải lại tay thì không tự săn tiếp', "if (!CFG.sanDang || AUTO.on) return; const r = runNow(); if (!r || r.ketThuc) return; if (cnBan() || r.realmTrip) { if (++n < 30)",
+     "if (!CFG.sanDang || AUTO.on) return; const r = runNow(); if (!r || r.ketThuc) return; if (CFG.sanDang === 1 && !huyModMo) { CFG.sanDang = 0; saveCfg(); toast('🗡 Đang săn dở · mở Tự Săn, bấm Chạy để săn tiếp'); act('tải lại tay: không tự săn tiếp'); return; } if (cnBan() || r.realmTrip) { if (++n < 30)", 1),
+    ('tự săn mới: mod tự tải lại (hỏi mở lại game) thì săn tiếp', "Không thì bản mới tự áp dụng ở lần mở game sau.')) setTimeout(() => location.reload(), 300);", "Không thì bản mới tự áp dụng ở lần mở game sau.')) huyMoLai(300);", 1),
+    ('tự săn mới: mod tự tải lại (Dùng ngay) thì săn tiếp', "act('dùng ngay ' + cho); setTimeout(() => location.reload(), 200);", "act('dùng ngay ' + cho); huyMoLai(200);", 1),
+    ('tự săn mới: chữ ngưỡng máu', "thì mod rút lui. Mặc định 50%. Để 0 là tắt.", "thì mod xử theo lựa chọn phía trên (mặc định: đánh tới cùng, né con đó). Mặc định 50%. Để 0 là tắt.", 1),
+    ('tự săn mới: máu thấp mà đoán thắng', "b.append(nhom('Máu', so(", """b.append(nhom('Máu', one('Máu tụt dưới ngưỡng mà game đoán thắng', 'mauCach', [['danh', 'Đánh tới cùng, né con đó'], ['lui', 'Rút lui']], 'Đánh tới cùng, né con đó (mặc định, theo Mèo 4.32): game đã đoán thắng nên mod đánh tiếp (bỏ chạy tốn linh thạch / đồ và dễ bị đuổi), nhưng lần sau không chọn con đó nữa. Rút lui: bỏ chạy như trước. Chỉ áp cho Tự Săn; Tự Tông Vụ / Cơ Duyên giữ luật riêng.'), so(""", 1),
 ]
 
 
