@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.9.3",
+      "version": "8.10.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Chép tình trạng: sửa số ô kinh mạch của thể chất (không phải %), gọn hơn (chiêu uy lực cao nhất, mảnh một dòng), báo cảnh giới cao nhất.",
+      "ghiChu": "⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.9.3.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.9.3",
+      "release": "Ho-Tro-Tan-Thu-V8-8.10.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.10.0",
       "files": {
-        "main.js": "af481f67235a5ca84a5130fac7186a9d3955af3ee1538f2cc82d7177e2db8e8b",
-        "mod.yaml": "1dc5b065cfd14a9d32d572ae42c5c3a0e640ee1fd752cb056da5a6f9009a6c64"
+        "main.js": "f0dcfcb5c1ca013d16a78b0a2742b32a3e3dd596d18f43eccec8737c21b62eab",
+        "mod.yaml": "96f407818cccfaa354f46b321f093daefc6316597f6f17809555404bb72460e9"
       }
     },
     "ma_tu_chi_nam": {

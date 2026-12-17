@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.9.3'
+VER = '8.10.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -192,6 +192,25 @@ VA = [
     ('luân hồi: chọn nhanh', "b.append(nhom('Linh căn (chọn một hay nhiều)',", "safe(() => huyRrNhanh(b, ctx, R0, again));\nb.append(nhom('Linh căn (chọn một hay nhiều)',", 1),
     ('luân hồi: mục thêm sau Thể chất', "const est = btn(RR.mauBusy ? '⏳ Đang ước tính… '",
      "safe(() => huyRrMuc(b, ctx, R0, ML, pc, togg, rate, again));\nconst est = btn(RR.mauBusy ? '⏳ Đang ước tính… '", 1),
+    # — 8.10.0 (Huy 2026-12-17): ⚡ Dò nhanh ở Luân hồi (them/52-do-nhanh.js; cách làm của Mèo Lão Tổ, 4.32): lọc nhanh bằng hàm game, chỉ nhận kiếp thật đã dựng lại —
+    ('dò nhanh: rrMake nhận seed cho trước', "const rrMake = (kr, opts0) => { const seed = safe(() => kr.newRunSeed(), null) ?? Math.floor(Math.random() * 2 ** 31);",
+     "const rrMake = (kr, opts0, s0) => { const seed = s0 ?? safe(() => kr.newRunSeed(), null) ?? Math.floor(Math.random() * 2 ** 31);", 1),
+    ('dò nhanh: vòng roll', "while (RR.tried < max && !RR.stop) {\nfor (let k = 0; k < 6 && RR.tried < max; k++) {\n",
+     "let HN = huyRrNhanhVao(kr, opts0, ctx, max); let maxE = HN ? HN.max : max; RR.max = maxE;\n"
+     "while (RR.tried < maxE && !RR.stop) {\n"
+     "if (HN) { const st = huyRrVongNhanh(kr, opts0, ctx, HN.N, maxE); if (st === 'cu') { HN = null; maxE = Math.min(maxE, Math.max(max, 20000)); RR.max = maxE; } }\n"
+     "else for (let k = 0; k < 6 && RR.tried < maxE; k++) {\n", 1),
+    ('dò nhanh: vẽ lại thưa khi chạy nhanh', "if (RR.found) break; safe(after); await tick();\n}\nRR.busy = false;",
+     "if (RR.found) break; if (!HN || huyRrVe()) safe(after); await tick();\n}\nRR.tps = RR.tried / Math.max(0.05, (performance.now() - (RR.t0 || performance.now())) / 1000);\nRR.busy = false;", 1),
+    ('dò nhanh: nhật ký ghi dò nhanh', "act('thử tư chất ' + RR.tried + ' lần' + (RR.found ? ', đạt' : ''));",
+     "act('thử tư chất ' + RR.tried + ' lần' + (RR.nhanh ? ' (dò nhanh)' : '') + (RR.found ? ', đạt' : ''));", 1),
+    ('dò nhanh: mẫu ước tính nhanh', "const opts0 = rrOpts(); const list = [];\nfor (let i = 0; i < 300; i++)",
+     "const opts0 = rrOpts(); const list = [];\nif (huyRrDungNhanh()) { const okN = await huyRrMauNhanh(ctx, after, kr, opts0); if (okN) { RR.mauBusy = false; safe(after); return; } }\nfor (let i = 0; i < 300; i++)", 1),
+    ('dò nhanh: nhãn tiến độ mẫu', "'⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/300'", "'⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/' + (RR.mau?.tong || 300)", 2),
+    ('dò nhanh: nhãn nút ước tính', "'📊 Ước tính tỉ lệ (thử mẫu 300 kiếp)'", "'📊 Ước tính tỉ lệ (' + (huyRrDungNhanh() ? 'mẫu 3000 kiếp, dò nhanh' : 'thử mẫu 300 kiếp') + ')'", 1),
+    ('dò nhanh: công tắc trong Luân hồi', "b.append(nhom('Thử', hang('Thử tối đa (lần)',", "safe(() => huyRrNhanhBat(b, again));\nb.append(nhom('Thử', hang('Thử tối đa (lần)',", 1),
+    ('dò nhanh: hiện tốc độ', "res.append(el('div', S.sub, 'Lượt này: ' + RR.tried + ' lần · Tổng đã thử: ' + num(R0.tong) + ' lần'));",
+     "res.append(el('div', S.sub, 'Lượt này: ' + RR.tried + ' lần · Tổng đã thử: ' + num(R0.tong) + ' lần' + (RR.nhanh ? ' · ⚡ dò nhanh ~' + num(Math.round(RR.tps || 0)) + ' lần/giây' : '') + (RR.max && RR.max !== Infinity && RR.busy ? ' · tối đa ' + num(RR.max) : '')));", 1),
     # 5.0.3 tm4-1645: xuất thân không có mục mua (mở sẵn) thì mk.get(...) là undefined → ném lỗi ×38 vào nhật ký lỗi mỗi lần vẽ.
     ('luân hồi: xuất thân mở sẵn không ném lỗi', "const gia = safe(() => mk.get(muaK).nac[0].gia, null);",
      "const q0 = mk && mk.get ? mk.get(muaK) : null; const gia = q0 && q0.nac && q0.nac[0] ? q0.nac[0].gia : null;", 1),
