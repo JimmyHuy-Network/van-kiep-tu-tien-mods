@@ -15,7 +15,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
      | Mod | Hằng trong main.js | Ví dụ version trong mod.yaml |
      |---|---|---|
      | Hỗ Trợ Tân Thủ 7.x | `VER = '7.2.6'` trong `mods/ho_tro_tan_thu_tm/main.js` | `7.2.6` |
-     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.11.0` |
+     | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.12.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
      | Tự Lưu Save | `const BAN = '0.2.2'` | `0.2.2` |
@@ -66,4 +66,4 @@ Nhánh 8.x (bản gốc đang dùng: 4.13.0) dùng `mods/ho_tro_tan_thu_tm_v8/ma
 2. Sửa `GOC_VER` và tăng `VER` trong `tools/htt_v8/dung.py`, chạy `python tools/htt_v8/dung.py`.
 3. Vá nào báo "gặp 0 lần" là chỗ đó bản gốc đã đổi: mở tệp gốc, tìm đoạn tương ứng, sửa chuỗi cũ / mới của vá đó cho khớp.
 4. Phần thêm (`tools/htt_v8/them/*.js`) được chèn trong lõi, ngay trước `return { id: ID, …`, nên dùng được mọi hàm của lõi.
-5. Bản 8.x hiện có 157 vá và 22 tệp thêm. Một số tính năng của Mèo 4.32 đã được viết lại vào 8.x (nguồn món, ⚡ Dò nhanh, Tự Săn mới); khi lên gốc mới hơn, xem lại để không chạy trùng với bản có sẵn trong gốc.
+5. Bản 8.x hiện có 160 vá và 23 tệp thêm. Một số tính năng của Mèo 4.32 đã được viết lại vào 8.x (nguồn món, ⚡ Dò nhanh, Tự Săn mới); khi lên gốc mới hơn, xem lại để không chạy trùng với bản có sẵn trong gốc.
