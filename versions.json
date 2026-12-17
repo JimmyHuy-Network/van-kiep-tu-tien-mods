@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.7.1",
+      "version": "8.8.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Sửa dòng Hé lộ dài bị cắt mất phần 🔮 Biết trước (nhất là trên điện thoại): 🔮 đứng đầu dòng, không bị cắt và không bị thu gọn thành ….",
+      "ghiChu": "Thêm tab 📋 Chép tình trạng (nhóm Bản thân): chép tư chất, cảnh giới, kinh mạch, đồ, dị bảo và số liệu tính bằng hàm game thành một đoạn chữ để dán nhờ Claude phân tích. Chỉ đọc, không gửi đi đâu.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.7.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.7.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.8.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.8.0",
       "files": {
-        "main.js": "53750dfe4eadbbaad5f3312d236bc5a5815b497b40ffeb47d831b9212a43a5a5",
-        "mod.yaml": "af97e0091af247721944b8dd9b575685244636e3f59dbd78423725dc3d939a60"
+        "main.js": "4a05ce287201375bc70c626a4a4b0df5d650f8ac26908c54d514bc596a4ca035",
+        "mod.yaml": "1c05fbdc2a5431c0d14106fbcc4c268c9158f54aa478559f75d959d03342611e"
       }
     },
     "ma_tu_chi_nam": {
