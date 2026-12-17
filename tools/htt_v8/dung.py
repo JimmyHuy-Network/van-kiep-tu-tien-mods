@@ -367,6 +367,9 @@ VA = [
      "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],",
      "batTat('🔮 Biết trước kết quả may rủi (cần bật Hé lộ)', () => !!CFG.heLoBiet, (v) => { CFG.heLoBiet = v; }, tip4('Lựa chọn có kiểm tra: tính ra kết quả CHẮC CHẮN (thành, một phần hay bại) từ số gieo kế tiếp của game (lưu trong save, không đổi nếu nạp lại), thay cho tỉ lệ %. Hiện 🔮 chắc thành / chắc một phần / chắc bại dưới lựa chọn; các tự động (săn, tông vụ, cơ duyên) chọn lựa chọn chắc thành và bỏ chắc bại/một phần. Chỉ cho chính kiểm tra của lựa chọn đó (kiểm tra ở cảnh sau, rơi đồ, trận thì không biết). Nhánh bại nặng vẫn không tự chọn. Hé lộ tắt thì mục này không có tác dụng.', 'biết trước kết quả.', 'chỉ hiện tỉ lệ %.', 'Tắt'), () => { CTX_RUN = null; DATA_VER++; safe(xoaHL); }),\n"
      "pick('Mức hé lộ', 'heLoMuc', [['gon', 'Gọn'], ['du', 'Đủ']],", 1),
+    # — 8.8.0 (Huy 2026-12-17): 📋 Chép tình trạng nhân vật (them/90-chep-tinh-trang.js): tab mới ở nhóm Bản thân, ngay sau Nhân vật. Chỉ đọc, chép vào clipboard để dán cho Claude phân tích —
+    ('mục Chép tình trạng', "{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },",
+     "{ k: 'cp', ten: 'Chép tình trạng', ic: 'x_list', v: 'cpv', whole: true },\n{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },", 1),
 ]
 
 
