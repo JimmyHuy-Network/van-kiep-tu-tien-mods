@@ -1,7 +1,50 @@
 # V8 — Nhật ký issue và kiểm tra
 
-Cập nhật: 2026-12-11  
-Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, sau khi PR #47 đã merge; PR #48 đang mở, rà soát tương tác chéo, chuẩn bị bản 8.1.13.
+Cập nhật: 2026-12-17  
+Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.11.0 trên `main`.
+
+## Tình trạng ở 8.11.0
+
+Đã kiểm lại ngày 2026-12-17: `node --check` đạt cho cả 6 mod, `phat_hanh.py --kiem` trả `OK`, dựng lại V8 (157 vá, 22 tệp thêm) ra đúng từng byte. Chưa có kiểm thử tự động cho hành vi trong game.
+
+### Đang mở
+
+| # | Vấn đề | Tình trạng |
+|---|---|---|
+| A | Khung cứu hộ 🐱!: "Về bản trước" đọc kho `htt-cap-nhat`, còn bộ cập nhật lưu bản cũ ở kho `vkcn`; tự quay về khi khởi động lỗi không kích hoạt vì không ghi cờ `capnhat`; "Cập nhật bản mới" luôn báo lỗi vì `CN_URL` rỗng | Xác định bằng đọc mã, chưa sửa. Tạm dùng `__VKCN.quayVe('ho_tro_tan_thu_tm_v8')` hoặc cài lại zip |
+| B | Build mục tiêu không xét giá ở bước chọn build, chỉ xét ở thứ tự mua; có thể ra build vượt túi tiền | Giới hạn thiết kế, chưa quyết |
+| C | Điểm build tính khi đủ lực, món mới gắn chỉ có 50% lực nên ban đầu có thể yếu hơn | Chủ ý, cần hiện rõ hơn |
+| D | Build mẫu tự tải có công tắc riêng, mô tả `mod.yaml` ghi "chạy offline" chưa nói tới | Sửa ở bản phát hành kế tiếp |
+| E | Các ca chờ xác nhận trong game: issue 1–5 bên dưới, "Giáp mặt" ra 0 thắng, "+0 tu vi" khi game ghi "+5" | Cần save và nhật ký |
+
+### Đang làm (PR nháp)
+
+- **#69** kiểm lúc tới nơi cho nút 📍 Đi tới ở nguồn món; hết hàng thì lập lại build. Cần test:
+  - [ ] Bấm 📍 ở một nguồn, đi tới nơi, có toast ✅ kèm giá thật.
+  - [ ] Món đã hết thì có toast ⚠ và build lập lại, không chọn lại nguồn đó trong năm.
+  - [ ] Đủ ba loại nguồn: tiệm, đấu giá, bảo khố.
+- **#70** 🧬 vân tay hàm game, báo khi game đổi. Số bản nháp 8.11.0 trùng bản đã phát hành, phải tăng. Xung đột với `main` và với #69. Cần test:
+  - [ ] Bảng băm ổn định giữa các lần tải lại trang.
+  - [ ] Giả lập game đổi bản (sửa mốc đã lưu): báo đúng hàm, thẻ hiện đúng.
+  - [ ] Chạy được trên iPhone.
+
+Cả hai PR chưa test trong game.
+
+### Thay đổi từ 8.3 đến 8.11
+
+| Bản | Nội dung |
+|---|---|
+| 8.3.3 – 8.3.5 | Hé lộ khớp số thật; tự chọn theo ngưỡng thành; sửa chồng chéo tính năng |
+| 8.4.0 | Nút bán trong 🔒 Luôn giữ; Hộp tin quét ngay, tự xóa tin hết đúng |
+| 8.5.0 | 🧭 Hướng tu |
+| 8.6.0 | Dị bảo: Cách lấy đọc từ dữ liệu game |
+| 8.7.0 – 8.7.1 | 🔮 Biết trước (mặc định tắt); sửa dòng bị cắt |
+| 8.8.0, 8.9.3 | 📋 Chép tình trạng; sửa hiển thị |
+| 8.9.0 – 8.9.2 | Nguồn món cho build mục tiêu: nơi đã khám phá, bảo khố tông, đấu giá, giá và khóa thật, kệ các năm tới |
+| 8.10.0 | ⚡ Dò nhanh ở Luân hồi |
+| 8.11.0 | Tự Săn: săn món, né trùm, bị đuổi về tông / động phủ; tự F5 thì dừng |
+
+Các mục từ đây trở xuống là nhật ký của 8.1.x và 8.2.0, giữ nguyên để tra cứu.
 
 File này ghi lại các lỗi người dùng đã báo trong phiên làm việc và các phát hiện khi rà toàn bộ tùy chọn Kinh Mạch. Trạng thái “đã sửa” nghĩa là đã sửa mã và qua kiểm tra tĩnh; chưa đồng nghĩa đã xác nhận trong game.
 
