@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.9.1",
+      "version": "8.10.0",
       "ngay": "2026-12-17",
-      "ghiChu": "Lý do không lập được build nói rõ các nguồn đã xét; bỏ gợi ý mở tiệm sai chỗ",
+      "ghiChu": "⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.9.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.9.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.10.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.10.0",
       "files": {
-        "main.js": "77c9327b688bc9abd8d19772741d0241369ea86adb3a5919076b4abe664357cb",
-        "mod.yaml": "7e9c440b9ad8a0a9e5f13aaf55cda3560352bc644c910f0016d6794bb7f8df7f"
+        "main.js": "f0dcfcb5c1ca013d16a78b0a2742b32a3e3dd596d18f43eccec8737c21b62eab",
+        "mod.yaml": "96f407818cccfaa354f46b321f093daefc6316597f6f17809555404bb72460e9"
       }
     },
     "ma_tu_chi_nam": {
