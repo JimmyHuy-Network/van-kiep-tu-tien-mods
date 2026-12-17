@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.11.0",
+      "version": "8.11.1",
       "ngay": "2026-12-17",
-      "ghiChu": "Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng",
+      "ghiChu": "📍 Đi tới ở nguồn món: tới nơi thì kiểm lại hàng thật; hết hàng thì báo và lập lại nguồn/build",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.11.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.11.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.11.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.11.1",
       "files": {
-        "main.js": "ca00984ac0fdc2fabf2600565e84eaed305c3d08cbb505721a79187452059d8e",
-        "mod.yaml": "cddc3e9bed5292ff928adb10483c21689eaa2429f6f90db7330ed0412c91c44f"
+        "main.js": "8635a31707c30adba0369bc6865ec03395899f8da60c2f2ef43188847be2a064",
+        "mod.yaml": "e557a4793d7d55ea95d17a05b1df755844bd7a2ff21a849e30a8527273889d88"
       }
     },
     "ma_tu_chi_nam": {
