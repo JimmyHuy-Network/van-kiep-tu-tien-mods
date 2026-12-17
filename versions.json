@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.7.0",
+      "version": "8.7.1",
       "ngay": "2026-12-17",
-      "ghiChu": "Hé lộ thêm mức 🔮 Biết trước (công tắc riêng, mặc định tắt): lựa chọn có kiểm tra hiện kết quả chắc chắn thành / một phần / bại tính từ số gieo của game; các tự động chọn chắc thành, bỏ chắc bại.",
+      "ghiChu": "Sửa dòng Hé lộ dài bị cắt mất phần 🔮 Biết trước (nhất là trên điện thoại): 🔮 đứng đầu dòng, không bị cắt và không bị thu gọn thành ….",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.7.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.7.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.7.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.7.1",
       "files": {
-        "main.js": "b6d6742872853f4aa45c7142a5d97659a65dd7fd7dbafe1c4812c98b80268f9e",
-        "mod.yaml": "8fe8e7826de6d82bb87e2701b23c1144471b61ec4d6bdc8fc60d4aa38f8681a3"
+        "main.js": "2a20087482e2db50da13bab75cdf89d46210480676f7654ad0a1b2d65538f285",
+        "mod.yaml": "af97e0091af247721944b8dd9b575685244636e3f59dbd78423725dc3d939a60"
       }
     },
     "ma_tu_chi_nam": {

@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.7.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.7.1 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.7.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.7.1'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -6777,7 +6777,7 @@ const gonHL = () => CFG.heLoMuc !== 'du';
 const dongLoc = (pl, p, rui) => { const g = gonHL(); const L = pl.dong.filter((d) => g ? (d[0] !== 'trong' && d[0] !== 'dv' && d[0] !== 'danh' && d[0] !== 'khoa' && !(d[0] === 'hai' && p && p.bai < 0.2 && d[1].replace(/^⚠️ /, '').split(' · ').every((x) => /nếu bại$/.test(x)))) : (d[0] !== 'khoa' && d[2] !== 'rong'));
 if (RUI_MAU[rui]) for (let i = 0; i < L.length; i++) if (/^⚔️/.test(L[i][1])) L[i] = [L[i][0], L[i][1], L[i][2], RUI_MAU[rui]];
 const kho = rui === 'hiem' || rui === 'tu_dia'; if (kho && !L.some((d) => d[0] === 'danhManh')) L.push(['danhManh', '⚔️ ' + RUI_TEN[rui]]); else if (rui === 'unknown' && L.some((d) => d[2] === 'T')) L.push(['danh', '⚔️ ?']);
-const nB = g ? 0.2 : 0.05; if (p && p.chac) L.push([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };
+const nB = g ? 0.2 : 0.05; if (p && p.chac) L.unshift([p.chac === 'ok' ? 'loi' : p.chac === 'mot' ? 'danh' : 'hai', huyBietNgan(p)]); else if (p && p.bai >= nB) L.push([p.bai >= 0.3 ? 'hai' : 'danh', 'bại ' + Math.round(p.bai * 100) + '%']); return L; };
 const dongChu = (L) => { const f = document.createDocumentFragment(); L.forEach((d, i) => { if (i) f.append(el('span', 'color:#9a8f80', ' · ')); segHL(i ? d[1].replace(/^(💎|🎁|⚔️|⚠️)\s*/, '') : hoaDau(d[1]), d[3] || LC_MAU[d[0]][2], 2, f); }); return f; };
 const khoaHang = (h) => { const b = h.querySelector('button'); return b ? String(b.textContent || '').trim().slice(0, 60) + huyBietSig() : ''; };
 const hangMoi = () => [...document.querySelectorAll('.lua-chon-hang')].filter((h) => { if (h.closest('.htt-win') || h.hasAttribute('data-htt-bo')) return false; if (h.getAttribute('data-htt') !== khoaHang(h)) return true;
@@ -6794,14 +6794,14 @@ const c = khopLC(b0.textContent, ev.choices); if (!c) continue; const d0 = defs.
 if (!d0 && c.available !== false) continue;
 const pl = phanLoaiLC(ct, d0 ? d0.o : null, vars, cg, c.available, c.risk && c.risk.level, def); const M0 = LC_MAU[pl.tier]; const M = pl.tier.startsWith('danh') && RUI_MAU[c.risk && c.risk.level] ? [M0[0], M0[1], RUI_MAU[c.risk.level]] : M0; const p = c.chance && EV_API.tiLeThat ? safe(() => EV_API.tiLeThat(c), null) : null;
 const rui = c.risk && c.risk.level; const L = dongLoc(pl, p, rui); if (!L.length) continue;
-const quan = L.some((d) => d[0] === 'kc' || d[0] === 'hai' || d[0] === 'danhManh'); const qk = ev.id + '|' + sach(c.text).slice(0, 40) + '|' + L.map((d) => d[1]).join('/').slice(0, 80);
+const quan = L.some((d) => d[0] === 'kc' || d[0] === 'hai' || d[0] === 'danhManh' || /^🔮/.test(d[1])); const qk = ev.id + '|' + sach(c.text).slice(0, 40) + '|' + L.map((d) => d[1]).join('/').slice(0, 80);
 if (!QUEN_LUOT.has(qk + '|' + luot)) { QUEN_LUOT.add(qk + '|' + luot); CFG.quen[qk] = (CFG.quen[qk] || 0) + 1; const ks = Object.keys(CFG.quen); if (ks.length > 300) for (const k of ks.slice(0, ks.length - 300)) delete CFG.quen[k]; saveCfg(); }
 const thuGon = !quan && CFG.quen[qk] > 3; hang.setAttribute('data-htt-co', '1');
 const mo = (node) => () => { showTip(node, nodeLC(pl, p, rui)); act('xem dấu lựa chọn'); const bx = TIP; if (bx && !safe(() => matchMedia('(hover: hover) and (pointer: fine)').matches, false)) setTimeout(() => { if (TIP === bx) hideTip(); }, 2000); };
 const kenMod = [...hang.children].some((x) => !x.classList.contains('lua-chon-nut') && !/(^|\s)htt-/.test(String(x.className || '')) && getComputedStyle(x).position === 'absolute');
 if (kieu === 'chu' || kenMod) {
 const r0 = hang.getBoundingClientRect(); const lech = Math.max(6, Math.round(b0.getBoundingClientRect().left - r0.left + (parseFloat(getComputedStyle(b0).paddingLeft) || 10)));
-const ln = el('div', 'margin:0 8px 5px ' + lech + 'px;padding:1px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer;font-weight:400;line-height:1.3;color:' + M[2] + ';' + F(12) + (thuGon ? ';opacity:.6' : '')); ln.className = 'htt-el';
+const ln = el('div', 'margin:0 8px 5px ' + lech + 'px;padding:1px 0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:' + (L.some((d) => /^🔮/.test(d[1])) ? 8 : 2) + ';overflow:hidden;cursor:pointer;font-weight:400;line-height:1.3;color:' + M[2] + ';' + F(12) + (thuGon ? ';opacity:.6' : '')); ln.className = 'htt-el';
 const lk = L.map((d) => d[1]).join('/'); const trung = TRUNG_HL.get(lk); if (!trung) TRUNG_HL.set(lk, hangs.indexOf(hang) + 1);
 if (thuGon) ln.textContent = ((L[0][1].match(/^(💎|🎁|⚔️|⚠️)/) || ['•'])[0]) + ' …'; else if (trung) { ln.textContent = '○ Giống lựa chọn ' + trung; ln.style.opacity = '.6'; ln.style.color = LC_MAU.trong[2]; } else ln.append(dongChu(L));
 giuCham(ln, mo(ln)); hoverMo(ln, mo(ln)); hang.append(ln); continue; }
@@ -7208,5 +7208,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.7.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.7.1", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
