@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.8.0",
+      "version": "8.9.0",
       "ngay": "2026-12-17",
       "ghiChu": "Build mục tiêu: tìm món ở mọi nơi đã khám phá và cả lô đấu giá (dự phòng khi không tiệm nào tới kịp)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.8.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.8.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.9.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.9.0",
       "files": {
-        "main.js": "afd3d43117a2c26669a4eed4b7307f081a6b811e9ed59839356098fc4f98ae38",
-        "mod.yaml": "1c05fbdc2a5431c0d14106fbcc4c268c9158f54aa478559f75d959d03342611e"
+        "main.js": "1bddc05df8fbe78df0fd05932524ad78db9eff7ce59f9e9e5e1bc5a5cb075794",
+        "mod.yaml": "b0d7b0905eae0a2eacd4fcc6c2f4092a18e1890c00a8bde1c5fc440b87e2b30e"
       }
     },
     "ma_tu_chi_nam": {

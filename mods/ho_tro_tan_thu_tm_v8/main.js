@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.8.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.9.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.8.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.9.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -4861,7 +4861,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const kN = khoHam('encounter/shop/market', 'shelfStock'), Gl = khoHam('encounter/director', 'matchesPlace'), laKho = khoHam('encounter/shop/policy', 'isSectTreasury');
     const ds = []; KE.loi = !kN ? 'thiếu hàm shelfStock' : !Gl ? 'thiếu hàm matchesPlace' : '';
     if (kN && Gl) { const shops = [...ctx.content.encounters.values()].filter((u) => u && u.kind === 'cua_hang' && !shopNgauNhien(u) && ((Array.isArray(u.ke_hang) && u.ke_hang.length) || (u.choices || []).some((c) => (c.effects || []).some((ef) => ef && ef.mua))) && !u.an && !u.mat_bi && !/tang_kinh|bao_kho|kho_tong|tong_mon/.test(String(u.id || '')) && !u.tong_mon);   /* tm3-2030: không gọi isSectTreasury nữa (game tự ghi lỗi 'flags' kể cả khi mod bắt lỗi) */   /* tm3-1915: lỗi 'flags' c=42 đến từ đây (safe ghi sổ lỗi) */
-      for (const slot of [...new Set([...Object.keys(r.noiChon || {}), ...(Array.isArray(r.daKhamPha) ? r.daKhamPha : [])])].filter((sl) => safe(() => ctx.world.hasSlot(sl), true)).slice(0, 400)) for (const u of shops) {   /* 8.8.0 (Huy: tự tìm món không cần mở tiệm): quét cả mọi nơi đã khám phá (run.daKhamPha), không chỉ run.noiChon (khởi tạo rỗng, chỉ có nơi có trạng thái riêng) */
+      for (const slot of [...new Set([...Object.keys(r.noiChon || {}), ...(Array.isArray(r.daKhamPha) ? r.daKhamPha : [])])].filter((sl) => safe(() => ctx.world.hasSlot(sl), true)).slice(0, 400)) for (const u of shops) {   /* 8.9.0 (Huy: tự tìm món không cần mở tiệm): quét cả mọi nơi đã khám phá (run.daKhamPha), không chỉ run.noiChon (khởi tạo rỗng, chỉ có nơi có trạng thái riêng) */
          let hop = false; try { hop = !!Gl(ctx, u, slot); } catch (e) { hop = false; } if (!hop) continue;   /* test 13:27: vài tiệm làm matchesPlace ném lỗi (thiếu flags) → bỏ qua lặng lẽ, không ghi log */
         let ke = null; try { ke = kN(ctx, u.id, slot); } catch (e) { ke = null; } ke = Array.isArray(ke) ? ke.slice() : [];
         /* test 13:27: kệ dự đoán khớp 100%, nhưng thiếu hàng cố định của tiệm (choices có hiệu ứng mua, như game shopItemsAt) */
@@ -4877,7 +4877,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     return out; }
   /* tm3 (Huy: "ở cửa hàng khác thì sao biết đường đi"): nơi mua tốt nhất của 1 món = tiệm đã thấy (CFG.kmShops) hoặc tiệm dự đoán; ưu tiên đến kịp trong năm, rồi gần nhất.
      Trả { ten, slot, y (năm đường), gia, dv, loai 'thay'|'du', nam, kip } hoặc null (không còn thấy ở đâu). */
-  /* 8.8.0 (Huy: "tính cả đấu giá, chỉ khi không tới lấy kịp thì mới tìm món thay thế"): lô đấu giá cũng là NGUỒN MUA của build mục tiêu / build mẫu.
+  /* 8.9.0 (Huy: "tính cả đấu giá, chỉ khi không tới lấy kịp thì mới tìm món thay thế"): lô đấu giá cũng là NGUỒN MUA của build mục tiêu / build mẫu.
      Danh mục = hàm thuần của (seed kiếp, nơi, kỳ) như game (encounter/auction.buildAuction, kỳ = periodKey), nên đoán trước được không cần vào sàn. Kỳ đã mở và đã có phiên
      lưu (run.noiChon[nơi].auctionHouse | dauGia, cùng khóa kỳ) thì bỏ lô đã có kết quả. Nơi chỉ tính khi đã khám phá (visible). Đại hội đấu giá (thế cục) chỉ tính khi đã biết.
      Đấu giá KHÔNG chắc thắng (đối thủ trả tới trần của họ): giá ước = trần đối thủ cao nhất, nên chỉ là nguồn DỰ PHÒNG: nguonMon chỉ dùng khi không có tiệm nào tới kịp.
@@ -4907,7 +4907,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   function nguonMon(ctx, id) { if (!ctx) return null; const han = keHan(ctx); const nam = Math.floor(ctx.run.nam); const L = [];
     for (const x of Object.values((CFG.kmShops && CFG.kmShops.seed === seedKey() && CFG.kmShops.ds) || {})) if (x.of && x.of[id] !== undefined) { if (!x.slot) continue; const y = x.slot === ctx.run.viTri ? 0 : travelY(ctx, x.slot); if (x.slot !== ctx.run.viTri && safe(() => G().travelBlockReason(x.slot), null)) continue; L.push({ ten: x.ten, slot: x.slot, y, gia: x.of[id], dv: x.dv, loai: 'thay', nam: x.nam, kip: x.nam === nam && y !== null && y !== undefined && y <= han }); }
     if (CFG.kmDuDoan !== false) for (const x of safe(() => keDuDoan(ctx), []) || []) for (const m of x.mon) if (m.id === id) { const y = x.slot === ctx.run.viTri ? 0 : travelY(ctx, x.slot); const chan = x.slot !== ctx.run.viTri && !!safe(() => G().travelBlockReason(x.slot), null); if (chan) continue; L.push({ ten: x.ten, slot: x.slot, y, gia: m.gia, thay: m.thay, dv: 'linh thạch (ước)', loai: 'du', nam: x.nam, kip: y !== null && y !== undefined && y <= han }); }
-    const L2 = L.filter((x) => x.kip); L2.sort((a1, b1) => ((a1.y ?? 1e9) - (b1.y ?? 1e9)) || (a1.gia - b1.gia)); if (L2[0]) return L2[0]; return safe(() => dgNguon(ctx, id)[0], null) || null; }   /* 8.8.0: không tiệm nào tới kịp → lô đấu giá tới kịp (dự phòng) */   /* Huy: chỉ tiệm tới được (kịp trong năm, có đường, không bị chặn) */
+    const L2 = L.filter((x) => x.kip); L2.sort((a1, b1) => ((a1.y ?? 1e9) - (b1.y ?? 1e9)) || (a1.gia - b1.gia)); if (L2[0]) return L2[0]; return safe(() => dgNguon(ctx, id)[0], null) || null; }   /* 8.9.0: không tiệm nào tới kịp → lô đấu giá tới kịp (dự phòng) */   /* Huy: chỉ tiệm tới được (kịp trong năm, có đường, không bị chặn) */
   const nguonTxt = (n) => !n ? 'không còn tiệm nào tới kịp bán món này' : n.loai === 'dg' ? n.ten + (n.dg.cho ? ' · chờ tới năm ' + Math.floor(n.dg.tu) : ' · đang mở') + ' · còn ' + yrs(n.dg.con) + ' tới hết kỳ · ' + (n.y > 0 ? 'tới ~' + yrs(n.y) : 'đang ở đây') + ' · khởi điểm ' + num(n.dg.bd) + (n.dg.nd > 0 && n.dg.tran > 0 ? ', đối thủ trả tới ~' + num(n.dg.tran) : '') + ' linh thạch · KHÔNG chắc thắng' : n.ten + (n.loai === 'du' && !n.thay && n.gia ? ' · giá chưa thấy, có thể ' + num(Math.round(n.gia * 0.75)) + '–' + num(Math.round(n.gia * 1.55)) : '') + (n.y !== null && n.y !== undefined ? ' · đi ~' + yrs(n.y) : '') + (n.gia ? ' · ' + (n.loai === 'du' ? '~' : '') + num(n.gia) + ' ' + n.dv : '') + (n.loai === 'du' ? ' · dự đoán năm ' + n.nam : n.nam !== undefined && n.nam !== null ? ' · đã thấy năm ' + n.nam : ' · đã thấy') + '';
   const keIds = (ctx) => CFG.kmDuDoan === false ? [] : [...new Set(safe(() => keToi(ctx), []).flatMap((x) => x.mon.map((m) => m.id)))];
   const shopGia = (id) => { const L = []; for (const x of Object.values((CFG.kmShops && CFG.kmShops.seed === seedKey() && CFG.kmShops.ds) || {})) if (x.of[id] !== undefined) L.push({ gia: x.of[id], ten: x.ten, dv: x.dv }); const that = L.sort((a2, b2) => a2.gia - b2.gia)[0];
@@ -7239,5 +7239,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.8.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.9.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
