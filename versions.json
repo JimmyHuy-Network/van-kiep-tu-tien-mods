@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.9.2",
       "ngay": "2026-12-17",
-      "ghiChu": "Nguồn món theo cách Mèo: điều kiện mua thật, giá và khóa thật, bảo khố đủ loại, kệ các năm tới, đấu giá Thế cục sắp mở",
+      "ghiChu": "Build mục tiêu tự tìm nguồn món theo cách Mèo 4.32: điều kiện mua thật, giá/khóa thật, bảo khố, kệ 5/10/20 năm, đấu giá Thế cục",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.9.2.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.9.2",
       "files": {
-        "main.js": "c2e7e79b96dfaad805e378f70a005baafa58abb153d05745d9cee6fe8090ac0a",
+        "main.js": "eb5e7db9af95f85a79073b7040abb39512278cab262d0ab1698cfa8042fc9b55",
         "mod.yaml": "6b0afa3d0889c565ae7e68398c8c2ea1f79b10f9d6901f85a0221318e0165295"
       }
     },
