@@ -221,7 +221,7 @@ async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('�
   try { kq = await muaCombo(ctx, sv); } catch (e) { note(e); } finally { KM_TD.dang = false; MUA.comboDang = false; }
   const B = CFG.kmBuild; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; KM_TD.t = Date.now();
   if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
-  else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : '. Mở một cửa hàng (kể cả Tàng Kinh Các) để mod có hàng mà ghép.')); safe(() => feed('🎯 Lập lại build: ' + ly)); }
+  else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : (kq && kq.xet > 0 ? '. Mod đã tính hàng tiệm, đấu giá, bảo khố tông mình mà chưa có món nào làm cách xếp mạnh hơn.' : '. Chưa thấy món kinh mạch nào mua được: đi khám phá thêm nơi có tiệm hoặc mở một cửa hàng (kể cả Tàng Kinh Các).'))); safe(() => feed('🎯 Lập lại build: ' + ly)); }
   saveCfg(); DATA_VER++; safe(again); }
 
 /* 7.2.2 (Huy: "1 dòng nhỏ báo trạng thái thuần thục của các item"). Chỉ đọc, theo đúng hàm game (character/kinh_mach):
