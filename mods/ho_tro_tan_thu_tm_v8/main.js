@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.10.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.11.0 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.10.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.11.0'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -3295,7 +3295,7 @@ let POP = null;
 function xuatLoi() {
 const parts = Object.keys(NEEDS).map((k) => k + ': ' + (missing(k).length ? 'TẮT (' + missing(k).join(', ') + ')' : 'ổn'));
 let txt = diagText(parts) + '\n\n=== MÁY ===\n' + navigator.userAgent + '\nMàn hình ' + window.innerWidth + '×' + window.innerHeight + ' · tỉ lệ ' + (window.devicePixelRatio || 1)
-+ '\nBản game: ' + safe(() => TT.gameVersion, '?') + ' · Bản mod: ' + VER + '\n\n=== LỖI ĐÃ GHI ===\n' + safe(() => window.__HTT_CN.baoLoi(''), '') + '\n\n=== TỰ KIỂM ===\n' + parts.join('\n') + '\n\n=== PHẦN ĐANG TẮT ===\n' + (Object.entries(DISABLED).map(([k, v2]) => k + ': ' + v2).join('\n') || 'không') + '\n\n=== CÀI ĐẶT MOD ===\n' + safe(() => JSON.stringify(CFG), '');
++ '\nBản game: ' + safe(() => TT.gameVersion, '?') + ' · Bản mod: ' + VER + '\n\n=== VÂN TAY HÀM GAME ===\n' + safe(() => JSON.stringify(huyVtBao()), '') + '\n\n=== LỖI ĐÃ GHI ===\n' + safe(() => window.__HTT_CN.baoLoi(''), '') + '\n\n=== TỰ KIỂM ===\n' + parts.join('\n') + '\n\n=== PHẦN ĐANG TẮT ===\n' + (Object.entries(DISABLED).map(([k, v2]) => k + ': ' + v2).join('\n') || 'không') + '\n\n=== CÀI ĐẶT MOD ===\n' + safe(() => JSON.stringify(CFG), '');
 if (CFG.loiKemSave !== false) txt += '\n\n=== FILE SAVE (nạp bằng Cấu hình → Nạp tiến trình) ===\n' + safe(() => TT.game.exportSave(), '(không lấy được)');
 const d0 = new Date(); const p2 = (n) => String(n).padStart(2, '0'); const name = 'bao-loi-ho-tro-tan-thu-' + d0.getFullYear() + '-' + p2(d0.getMonth() + 1) + '-' + p2(d0.getDate()) + '-' + p2(d0.getHours()) + p2(d0.getMinutes()) + '.txt';
 try { const u = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' })); const l = document.createElement('a'); l.href = u; l.download = name; document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
@@ -3378,7 +3378,7 @@ const gameMethods = () => { const s = new Set(); let o = TT.game; while (o && o 
 function goiBaoCao() { const phan = {}; for (const k of Object.keys(NEEDS)) phan[k] = missing(k);
 return JSON.stringify({ mod: VER, game: safe(() => TT.gameVersion, '?'), api: safe(() => TT.apiVersion, '?'), luc: new Date().toISOString(), may: navigator.userAgent,
 phan, doLai: Object.fromEntries(Object.entries(FNMAP).filter(([, v]) => v).map(([k, v]) => [k, v.m])), thieu: Object.keys(FNMAP).filter((k) => !FNMAP[k]), tat: DISABLED,
-loi: ERR.slice(-30), cham: CHAM.slice(-20), viec: ACT.slice(-40), gameHam: gameMethods(), core: surfaceNow() }, null, 1); }
+loi: ERR.slice(-30), cham: CHAM.slice(-20), viec: ACT.slice(-40), gameHam: gameMethods(), vanTay: safe(() => huyVtBao(), null), core: surfaceNow() }, null, 1); }
 async function taiFileGame(kind) {
 try { let url = null; let name = null;
 if (kind === 'js') { url = [...document.querySelectorAll('script[src]')].map((x) => x.src).find((u) => /\/assets\/index-[^/]+\.js/.test(u)); }
@@ -4026,7 +4026,7 @@ kq.append(r1, xo); }, 'nut-chinh');
 b.append(chepBtn, kq);
 });
 bl.style.marginTop = '6px'; safe(() => { const t = bl.firstChild.children[1].firstChild; t.style.cssText += ';' + F(16); });
-box.append(bl); };
+box.append(bl); safe(() => { const vt = huyVtFold(fold); if (vt) box.append(vt); }); };
 ve(); CNV.ve.push(() => { if (box.isConnected) ve(); }); if (CNV.ve.length > 20) CNV.ve.splice(0, CNV.ve.length - 20); return box;
 }
 const MOI_BAN_44 = ['🏔 Đạt Nhân Gian Chí Tôn thì Việc nên làm, Dự đoán không còn báo đột phá', '💰 Bảng Bán trong Túi đồ giống Bán nhanh của game, chung bộ lọc với Tự Săn, khóa 🔒 từng món', '🧩 Tìm → Bộ đồ: thiếu món nào, kiếm ở đâu, theo dõi bộ', '🔮 Hé lộ: màu theo mức game chấm, lựa chọn nhiều tầng, màn chức năng không hiện dòng trống', '🏆 Xếp hạng: bộ màu riêng, lời bình, nhớ lần tính, nút 🔄 · ảnh nhân vật đúng game', '⬆ Bản mới chỉ hiện nhãn trên thanh tiêu đề, bạn tự chọn cập nhật', '🥚 Trứng chồng: tỉ lệ ấp cả chồng · 📒 Nhật ký bán · mod nhẹ hơn'];
@@ -7115,6 +7115,46 @@ VIEWS.cpv = (a, ctx, again) => {
   a.append(el('div', S.sub, 'Chỉ gồm tình trạng và số liệu lấy từ game. Không có tên nhân vật hay thông tin tài khoản.'));
 };
 window.__HTT_TINHTRANG = (day) => cpDung(!!day);
+/* ── them/92-van-tay.js ── */
+/* ===== 8.11.0 (Huy 2026-12-17): vân tay các hàm game mà V8 dùng, báo khi game đổi =====
+   Ý tưởng lấy từ Hỗ Trợ Tân Thủ 4.32.0 của Mèo Lão Tổ (bamVT / chuanMa / soDung); viết lại theo cấu trúc V8, chỉ lấy phần chẩn đoán tại máy, KHÔNG lấy kênh tắt từ xa (tat.json) hay kênh cập nhật ký số.
+   Mod gốc đã tự khóa phần thiếu hàm (NEEDS / missing) và báo khi game lên bản. Cái thiếu: hàm CÒN nhưng ĐỔI ruột (đổi cách tính, đổi tham số) thì không ai biết cho tới khi sai.
+   Cách làm: với mỗi hàm game mod gọi, lấy mã nguồn (String(f)), chuẩn hóa (bỏ khoảng trắng, đổi tên biến ngắn do trình nén đặt thành "_"), băm FNV. Bảng băm lưu trong máy theo bản game.
+   Lần đầu: chỉ ghi lại làm mốc. Khi game đổi bản: so với mốc cũ → hàm "đổi" / "mất" / "mới", báo trong Hộp tin, ghi trong thẻ 🩹 (Thêm → Cài đặt) và trong báo lỗi, kèm danh sách tính năng dùng hàm đó.
+   KHÔNG tự tắt tính năng chỉ vì băm đổi: sửa nhỏ trong game cũng làm băm đổi, tắt theo đó sẽ tắt oan. Chỉ phần thiếu hàm mới bị khóa (như cũ). Dò: __HTT_VANTAY() (bảng băm hiện tại) và __HTT_VANTAY(true) (quét lại và so với mốc). */
+var HUY_VT_DUNG = {"character/character.drugCapped":["Mod gốc (Mèo)"],"character/character.drugTargetsOf":["Mod gốc (Mèo)"],"character/character.drugUseFactor":["Mod gốc (Mèo)"],"character/character.thoNguyenToiDa":["Chép tình trạng","Mod gốc (Mèo)","Tự Tông Vụ"],"character/character.tocDoTuLuyen":["Chép tình trạng","Luân hồi","Mod gốc (Mèo)"],"character/heal_item.pickHealItem":["Mod gốc (Mèo)"],"character/kinh_mach.doHop":["Mod gốc (Mèo)"],"character/kinh_mach.tinhKinhMach":["Mod gốc (Mèo)"],"character/natal.isNatalDamaged":["Chép tình trạng","Mod gốc (Mèo)"],"character/npc.timDich":["Mod gốc (Mèo)"],"character/npc_place.npcLocation":["Mod gốc (Mèo)"],"character/path.controlCap":["Chép tình trạng","Kinh mạch","Mod gốc (Mèo)"],"character/path.pathOf":["Chép tình trạng","Kinh mạch","Mod gốc (Mèo)"],"character/path.styleOf":["Kinh mạch","Mod gốc (Mèo)"],"character/stats.effectiveStat":["Chép tình trạng","Mod gốc (Mèo)"],"combat/combat.taoRequest":["Tự Tông Vụ"],"combat/loot.tableDropChances":["Mod gốc (Mèo)"],"combat/setup.taoBenDich":["Mod gốc (Mèo)"],"combat/setup.taoBenTa":["Mod gốc (Mèo)"],"combat/sheet.playerSheet":["Chép tình trạng","Mod gốc (Mèo)"],"encounter/choice_risk.combatRisk":["Tự Tông Vụ"],"encounter/director.fadingNodes":["Mod gốc (Mèo)"],"encounter/director.isRelicSource":["Mod gốc (Mèo)"],"encounter/director.viewPlace":["Cơ duyên","Mod gốc (Mèo)"],"encounter/do_hiem.doChenh":["Tự Tông Vụ"],"encounter/do_hiem.mucHiem":["Tự Tông Vụ"],"encounter/encounter.resolveVars":["Tự Tông Vụ"],"familiar/familiar.familiarPower":["Mod gốc (Mèo)"],"index.bacNguoiChoi":["Mod gốc (Mèo)"],"kernel/conditions.checkCondition":["Dị bảo","Mod gốc (Mèo)"],"kernel/context.capViec":["Mod gốc (Mèo)"],"kernel/effects.healTooWeak":["Mod gốc (Mèo)"],"kernel/realms.canhGioi":["Mod gốc (Mèo)"],"kernel/realms.chienLuc":["Dị bảo","Mod gốc (Mèo)"],"kernel/realms.linhThachSpec":["Mod gốc (Mèo)"],"kernel/realms.tenCanhGioi":["Mod gốc (Mèo)"],"kernel/time.namLanhHet":["Mod gốc (Mèo)"],"progress/dong_phu.upgradeCost":["Mod gốc (Mèo)"],"progress/dot_pha.chuanBiDotPha":["Kinh mạch","Mod gốc (Mèo)"],"progress/grade.nurtureBlockReason":["Mod gốc (Mèo)"],"progress/lich_luyen.lichLuyenToiDa":["Mod gốc (Mèo)"],"progress/lich_luyen.namLichLuyenCon":["Mod gốc (Mèo)"],"progress/luan_hoi.xuatThanDaMo":["Mod gốc (Mèo)"],"progress/relics.relicTakenFlag":["Mod gốc (Mèo)"],"progress/relics.relicsOwned":["Chép tình trạng","Dị bảo"],"progress/sect_errand.errandsAt":["Tự Tông Vụ"],"progress/sect_law.dutyGap":["Tự Tông Vụ"],"progress/tong_mon.orderHave":["Tự Tông Vụ"],"progress/tong_mon.sectOrder":["Túi đồ","Tự Tông Vụ"],"world/bounty.bountyRealm":["Tự Tông Vụ"],"world/bounty.viecDangLam":["Tự Tông Vụ"],"world/exposure.detectChance":["Tự Tông Vụ"],"world/faction.sectInfo":["Tự Tông Vụ"],"world/phong_tho.giaBan":["Mod gốc (Mèo)"],"world/spirit_qi.qiSenseRadius":["Mod gốc (Mèo)"],"world/spirit_qi.qiTierOf":["Mod gốc (Mèo)"],"world/spirit_qi.spiritQi":["Mod gốc (Mèo)"],"world/spirit_qi.spiritQiSource":["Mod gốc (Mèo)"],"world/suong.slotDaMo":["Mod gốc (Mèo)"],"world/the_gioi.henKeTiep":["Mod gốc (Mèo)"],"world/the_gioi.knownWaits":["Mod gốc (Mèo)"],"world/travel.travelYears":["Mod gốc (Mèo)"]};
+var HUY_VT_THEM = {"kernel/run.createRun":["Luân hồi"],"kernel/run.drawCountry":["Luân hồi (dò nhanh)"],"kernel/run.randomLinhCan":["Luân hồi (dò nhanh)"],"kernel/run.xuatThanCoThe":["Luân hồi (dò nhanh)"],"kernel/run.startCandidates":["Luân hồi (dò nhanh)"],"kernel/run.newRunSeed":["Luân hồi"],"character/kinh_mach.chonTheChat":["Luân hồi (dò nhanh)"],"character/linh_can.rollElements":["Luân hồi (dò nhanh)"],"character/linh_can.linhCanDef":["Luân hồi (dò nhanh)"],"progress/luan_hoi.birthChoice":["Luân hồi (dò nhanh)"],"encounter/auction.buildAuction":["Canh đồ","Đấu giá"],"encounter/auction.periodKey":["Canh đồ","Đấu giá"],"content/itemSources.itemSources":["Tìm nguồn món"],"encounter/director.matchesPlace":["Canh đồ"],"progress/tong_mon.hangTong":["Nguồn món (bảo khố tông)"],"progress/tong_mon.heSoCongHien":["Hé lộ"],"kernel/checks.checkChance":["Hé lộ"],"kernel/checks.rollCheck":["Hé lộ (Biết trước)"]};
+const huyVtDs = () => { const o = {}; for (const [k, v] of Object.entries(HUY_VT_DUNG)) o[k] = v.slice(); for (const [k, v] of Object.entries(HUY_VT_THEM)) o[k] = (o[k] || []).concat(v);
+  for (const [phan, ds] of Object.entries(NEEDS)) for (const [m, k] of ds) { const n = m + '.' + k; o[n] = (o[n] || []).concat(['Mod gốc: ' + phan]); } return o; };
+const huyVtBam = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '.' + (s.length % 1296).toString(36); };
+const HUY_VT_TU = new Set(['function', 'return', 'const', 'let', 'var', 'new', 'if', 'else', 'for', 'of', 'in', 'do', 'try', 'null', 'true', 'false', 'void', 'this', 'typeof', 'await', 'async', 'throw', 'case', 'break', 'continue', 'switch', 'while', 'delete', 'super', 'yield', 'class', 'get', 'set', 'to', 'at']);
+const huyVtChuan = (f) => String(f).replace(/\s+/g, ' ').replace(/(^|\.\.\.|[^.\w$])([A-Za-z_$][\w$]{0,2})(?![\w$])/g, (a, p, id) => (HUY_VT_TU.has(id) ? a : p + '_'));
+const huyVtLay = (n) => { const i = n.lastIndexOf('.'); const m = n.slice(0, i), k = n.slice(i + 1); return safe(() => (TT.core || {})[m] ? TT.core[m][k] : undefined, undefined); };
+const huyVtBang = () => { const b = {}; for (const n of Object.keys(huyVtDs())) { const v = huyVtLay(n); b[n] = typeof v === 'function' ? huyVtBam(huyVtChuan(v)) : null; } return b; };
+/* so bảng cũ với bảng nay: { doi: [], mat: [], moi: [], ok: n } */
+function huyVtSo(cu, nay) { const r = { doi: [], mat: [], moi: [], ok: 0 }; for (const n of Object.keys(nay)) { const a = cu[n]; const b = nay[n]; if (a === undefined) r.moi.push(n); else if (b === null && a !== null) r.mat.push(n); else if (a !== b && b !== null) r.doi.push(n); else if (b !== null) r.ok++; } return r; }
+const huyVtTinhNang = (ds) => { const D = huyVtDs(); const s = new Set(); for (const n of ds) for (const t of D[n] || []) s.add(t); return [...s]; };
+let HUY_VT = { ver: '', ket: null };
+/* chạy một lần sau khi vào game: lần đầu ghi mốc; game đổi bản thì so */
+function huyVtKiem(ep) { const v = safe(() => TT.gameVersion, '?') || '?'; const nay = huyVtBang(); const cu = lsGet('vt', null);
+  if (!cu || !cu.bang) { lsSet('vt', { ver: v, bang: nay, at: Date.now(), tu: '', ket: null }); HUY_VT = { ver: v, ket: null, moc: true }; return HUY_VT; }
+  if (cu.ver === v && !ep) { HUY_VT = { ver: v, ket: cu.ket || null, tu: cu.tu || '', at: cu.at }; return HUY_VT; }
+  const ket = huyVtSo(cu.bang, nay); const co = cu.ver !== v;
+  if (co) { lsSet('vt', { ver: v, bang: nay, at: Date.now(), tu: cu.ver, ket }); HUY_VT = { ver: v, ket, tu: cu.ver, at: Date.now() };
+    const dsDoi = ket.doi.concat(ket.mat); if (dsDoi.length) { const tn = huyVtTinhNang(dsDoi); notify('mod', 'vt|' + v, 'Game lên ' + v + ': ' + ket.doi.length + ' hàm mod dùng đã đổi' + (ket.mat.length ? ', ' + ket.mat.length + ' hàm mất' : ''), 'Có thể ảnh hưởng: ' + (tn.slice(0, 6).join(', ') || '?') + '. Xem thẻ 🩹 trong Thêm → Cài đặt; thấy gì lạ thì báo lỗi.'); act('vân tay: game ' + cu.ver + ' → ' + v + ', đổi ' + ket.doi.length + ', mất ' + ket.mat.length); } }
+  else HUY_VT = { ver: v, ket, tu: cu.tu || '', at: cu.at, soLai: true };
+  return HUY_VT; }
+setTimeout(() => safe(() => huyVtKiem(false)), 9000);
+/* báo cáo cho báo lỗi / gói chẩn đoán */
+function huyVtBao() { const k = HUY_VT.ket; return { ver: HUY_VT.ver, tu: HUY_VT.tu || '', moc: !!HUY_VT.moc, doi: k ? k.doi : [], mat: k ? k.mat : [], moi: k ? k.moi : [], ok: k ? k.ok : null }; }
+/* thẻ 🩹 trong Thêm → Cài đặt */
+function huyVtFold(fold) { const k = HUY_VT.ket; const n = k ? k.doi.length + k.mat.length : 0; const D = huyVtDs(); const tong = Object.keys(D).length;
+  return fold('htt_van_tay', (n ? '🩹' : '🧬') + ' Hàm game mod dùng' + (n ? ' (' + n + ' đổi)' : ''), n ? 'Game đã đổi ' + n + ' hàm mod đang dùng · chạm để xem' : (HUY_VT.moc || !k ? 'Đã ghi mốc ' + tong + ' hàm · so khi game lên bản' : 'Khớp với bản game trước · chạm để xem'), (b) => {
+    b.append(el('div', S.txt + ';' + F(14), 'Mod ghi "vân tay" ' + tong + ' hàm của game mà nó gọi. Khi game lên bản, hàm nào đổi ruột sẽ báo ở đây để biết tính năng nào cần nghi ngờ. Chỉ để tham khảo: mod KHÔNG tự tắt tính năng chỉ vì vân tay đổi (sửa nhỏ cũng làm đổi); phần thiếu hàm thì vẫn tự khóa như cũ.'));
+    b.append(el('div', S.sub, 'Bản game: ' + (HUY_VT.ver || '?') + (HUY_VT.tu ? ' · so với bản ' + HUY_VT.tu : '') + (k ? ' · khớp ' + k.ok + ' · đổi ' + k.doi.length + ' · mất ' + k.mat.length + ' · mới ' + k.moi.length : ' · chưa có bản cũ để so')));
+    if (k && (k.doi.length || k.mat.length)) { const w = el('div', 'display:grid;gap:3px;margin:4px 0'); for (const [nh, ds] of [['đổi', k.doi], ['mất', k.mat]]) for (const x of ds) w.append(el('div', S.txt + ';' + F(12.5) + ';padding:3px 7px;border-radius:6px;background:' + (nh === 'mất' ? '#fbe9e6' : '#fff4d6'), (nh === 'mất' ? '❌ ' : '⚠️ ') + x + ' · ' + ((D[x] || []).join(', ') || 'không rõ'))); b.append(w); }
+    b.append(row(btn('↻ Quét lại và so với mốc', () => { const r = huyVtKiem(true); toast(r.ket ? 'Đổi ' + r.ket.doi.length + ' · mất ' + r.ket.mat.length + ' · khớp ' + r.ket.ok : 'Đã ghi mốc'); rebuildAll(); }, 'nut-nho'), btn('Đặt lại mốc từ bản này', () => { lsSet('vt', { ver: safe(() => TT.gameVersion, '?'), bang: huyVtBang(), at: Date.now(), tu: '', ket: null }); HUY_VT = { ver: safe(() => TT.gameVersion, '?'), ket: null, moc: true }; toast('Đã đặt mốc mới'); rebuildAll(); }, 'nut-nho'))); }, n ? 'vang' : undefined); }
+safe(() => { window.__HTT_VANTAY = (quet) => quet ? huyVtKiem(true) : huyVtBang(); });
 /* ───── hết phần thêm ───── */
 return {
 id: ID, name: NAME, version: VER, apiVersion: 1,
@@ -7618,5 +7658,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.10.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.11.0", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/

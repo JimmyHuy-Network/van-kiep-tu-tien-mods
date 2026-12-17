@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.10.0'
+VER = '8.11.0'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -389,6 +389,10 @@ VA = [
     # — 8.8.0 (Huy 2026-12-17): 📋 Chép tình trạng nhân vật (them/90-chep-tinh-trang.js): tab mới ở nhóm Bản thân, ngay sau Nhân vật. Chỉ đọc, chép vào clipboard để dán cho Claude phân tích —
     ('mục Chép tình trạng', "{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },",
      "{ k: 'cp', ten: 'Chép tình trạng', ic: 'x_list', v: 'cpv', whole: true },\n{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },", 1),
+    # — 8.11.0 (Huy 2026-12-17): vân tay hàm game mod dùng, báo khi game đổi (them/92-van-tay.js; ý tưởng của Mèo Lão Tổ 4.32, không lấy kênh tắt từ xa) —
+    ('vân tay: thẻ 🧬 trong Cài đặt', "box.append(bl); };", "box.append(bl); safe(() => { const vt = huyVtFold(fold); if (vt) box.append(vt); }); };", 1),
+    ('vân tay: vào gói báo cáo', "gameHam: gameMethods(), core: surfaceNow()", "gameHam: gameMethods(), vanTay: safe(() => huyVtBao(), null), core: surfaceNow()", 1),
+    ('vân tay: vào tệp báo lỗi', "'\\n\\n=== LỖI ĐÃ GHI ===\\n'", "'\\n\\n=== VÂN TAY HÀM GAME ===\\n' + safe(() => JSON.stringify(huyVtBao()), '') + '\\n\\n=== LỖI ĐÃ GHI ===\\n'", 1),
 ]
 
 

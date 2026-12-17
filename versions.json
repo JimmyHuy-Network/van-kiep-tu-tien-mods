@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.10.0",
+      "version": "8.11.0",
       "ngay": "2026-12-17",
-      "ghiChu": "⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)",
+      "ghiChu": "🧬 Vân tay các hàm game mod dùng: báo hàm nào đổi khi game lên bản (ý tưởng của Mèo Lão Tổ 4.32, không lấy kênh tắt từ xa)",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.10.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.10.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.11.0.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.11.0",
       "files": {
-        "main.js": "f0dcfcb5c1ca013d16a78b0a2742b32a3e3dd596d18f43eccec8737c21b62eab",
-        "mod.yaml": "96f407818cccfaa354f46b321f093daefc6316597f6f17809555404bb72460e9"
+        "main.js": "a9e3d1ac796c30e5859d5031b6a33784b111cc3657832db35a65446a7f3dcebc",
+        "mod.yaml": "cddc3e9bed5292ff928adb10483c21689eaa2429f6f90db7330ed0412c91c44f"
       }
     },
     "ma_tu_chi_nam": {
