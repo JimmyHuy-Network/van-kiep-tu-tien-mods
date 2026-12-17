@@ -6409,6 +6409,13 @@ function huyRrNhanhBat(b, again) {
     'Bật (mặc định): mod tự dựng lại phần xuất thân, linh căn, thể chất bằng đúng các hàm của game để thử nhanh hơn nhiều lần (cách làm của Mèo Lão Tổ, 4.32). Trước khi dùng, mod so thử 8 kiếp thật; lệch là tự về cách cũ. Mỗi kết quả đạt đều được tạo lại bằng kiếp thật để chắc chắn. Điều kiện tông / tu vi/năm kiểm trên kiếp thật sau khi qua bước lọc nhanh. Tắt: mỗi lần thử tạo đủ cả kiếp (~15-20 lần/giây).', again));
   b.append(batTat('Tự đủ số lần (khi dò nhanh)', () => CFG.reroll.toiDaTu !== false, (v) => { CFG.reroll.toiDaTu = v; saveCfg(); },
     'Bật (mặc định): khi dò nhanh được, số lần thử tự nâng theo tỉ lệ của phần linh căn / hệ / thể chất (khoảng 5 lần trung bình, đạt ~99%), không dưới Thử tối đa. Điều kiện tông / tu vi/năm không nằm trong phép tính này: chỉ gắt thì đặt Thử tối đa 0 (không giới hạn). Tắt: dừng đúng Thử tối đa.', again)); }
+/* Dò: __HTT_NHANH(n) so n kiếp thật (createRun) với bản dò nhanh trên CÙNG hạt giống: xuất thân, linh căn, hệ, thể chất phải giống hệt. Trả { n, khop, lech, vd, msThat, msNhanh }. */
+safe(() => { window.__HTT_NHANH = async (n) => { n = Math.max(1, Math.min(2000, Number(n) || 200)); const kr = C('kernel/run'); const opts0 = rrOpts(); HUY_NH = { k: '', N: null, ve: 0 };
+  const N = huyRrNhanhSan(kr, opts0); if (!N) return 'dò nhanh không dùng được (xem nhật ký)'; const o = { n, khop: 0, lech: 0, vd: [], msThat: 0, msNhanh: 0 };
+  for (let i = 0; i < n; i++) { const t1 = performance.now(); const x = rrMake(kr, opts0); const t2 = performance.now(); const y = x ? safe(() => N.doan(x.seed), null) : null; const t3 = performance.now(); o.msThat += t2 - t1; o.msNhanh += t3 - t2;
+    if (!x) continue; if (huyGiongNv(y, x.nv)) o.khop++; else { o.lech++; if (o.vd.length < 3) o.vd.push({ seed: x.seed, that: [x.nv.xuatThan, x.nv.theChat, x.nv.linhCan?.pham, (x.nv.linhCan?.he || []).join('+')], nhanh: y && [y.xuatThan, y.theChat, y.linhCan?.pham, (y.linhCan?.he || []).join('+')] }); }
+    if (i % 20 === 19) await tick(); }
+  o.msThat = Math.round(o.msThat); o.msNhanh = Math.round(o.msNhanh * 10) / 10; return o; }; });
 /* ── them/60-dat-lai.js ── */
 // ♻ Đặt lại MỌI cài đặt mod (bản Huy, port từ 5.0.3 tm4-1545). Nút ở Cài đặt → 🔁 Mã cài đặt · chuyển máy.
 // Ghi cài đặt chỉ còn các khóa dữ liệu cần giữ rồi tải lại trang; trong lúc chờ tải lại, saveCfg không ghi đè (vá "đặt lại: saveCfg chờ tải lại").
