@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.9.0",
+      "version": "8.9.1",
       "ngay": "2026-12-17",
-      "ghiChu": "Build mục tiêu: tìm món ở mọi nơi đã khám phá, đấu giá (dự phòng), bảo khố tông của nhân vật, nguồn rơi/gặp trong game; chưa vào tông thì bỏ món bảo khố",
+      "ghiChu": "Lý do không lập được build nói rõ các nguồn đã xét; bỏ gợi ý mở tiệm sai chỗ",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.9.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.9.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.9.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.9.1",
       "files": {
-        "main.js": "52e569debb2be1b75f896d96f8aee6759dd79dd13166570cf122201f25f3ca94",
-        "mod.yaml": "b0d7b0905eae0a2eacd4fcc6c2f4092a18e1890c00a8bde1c5fc440b87e2b30e"
+        "main.js": "77c9327b688bc9abd8d19772741d0241369ea86adb3a5919076b4abe664357cb",
+        "mod.yaml": "7e9c440b9ad8a0a9e5f13aaf55cda3560352bc644c910f0016d6794bb7f8df7f"
       }
     },
     "ma_tu_chi_nam": {
