@@ -4887,7 +4887,6 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
      Kịp = tới nơi (chờ tới đầu kỳ nếu kỳ chưa mở) trước khi hết kỳ và trong CFG.kmDGHan năm (mặc định 3). Tắt: CFG.kmDauGia = false. Dò: __HTT_DG(). */
   const DG = { k: '', ds: [], loi: '', ms: 0 };
   const dgHan = () => (Number(CFG.kmDGHan) > 0 ? Number(CFG.kmDGHan) : 3);
-  const DG_FL = new Proxy({}, { get: (t, k) => (typeof k === 'string' ? { fallen: 0 } : undefined), has: () => true });
   function dgDuDoan(ctx) { if (!ctx || CFG.kmDauGia === false) return []; const r = ctx.run; const han = dgHan();
     const k = seedKey() + '|' + Math.floor(r.nam || 0) + '|' + ((r.daKhamPha || []).length) + '|' + han + '|' + Object.keys(r.noiChon || {}).length + '|' + (CFG.heLo ? 1 : 0) + '|' + ((r.theGioi && r.theGioi.dangDien || []).length); if (DG.k === k) return DG.ds;
     const t0 = Date.now(); const A = C('encounter/auction'); DG.loi = !A || !A.buildAuction || !A.periodKey ? 'thiếu hàm encounter/auction' : ''; const ds = [];
@@ -4898,7 +4897,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       for (const g of safe(() => grandKeys(ctx), []) || []) if ((g.biet || CFG.heLo) && g.enc) jobs.push({ slot: g.slot, enc: g.enc, key: g.key, tu: g.nam, den: typeof g.den === 'number' ? g.den : g.nam + 1, kind: 'dai_hoi', truong: 'dauGia' });
       for (const j of jobs) { const e = ctx.content.encounters.get(j.enc); if (!e || j.den <= r.nam) continue;
         const luu = safe(() => r.noiChon && r.noiChon[j.slot] && r.noiChon[j.slot][j.truong], null); let lots = null;
-        if (luu && luu.key === j.key && Array.isArray(luu.lots)) lots = luu.lots.filter((l) => l && !l.result); else { const b = safe(() => A.buildAuction({ ...ctx, run: { ...r, npc: {}, factionLive: DG_FL } }, e, { slot: j.slot }, j.key), null); lots = b && Array.isArray(b.lots) ? b.lots : null; }   /* như Mèo 4.32: dựng danh mục với npc rỗng + factionLive trung tính để kết quả không lệch theo trạng thái NPC/phe lúc xem */
+        if (luu && luu.key === j.key && Array.isArray(luu.lots)) lots = luu.lots.filter((l) => l && !l.result); else { const b = safe(() => A.buildAuction(ctx, e, { slot: j.slot }, j.key), null); lots = b && Array.isArray(b.lots) ? b.lots : null; }   /* đã đo trong game 0.3.3 (Hắc Huyễn Thành, kỳ 1731): dựng bằng ctx THẬT cho đúng 8/8 lô + trần đối thủ như phiên thật; dựng với npc rỗng + factionLive trung tính như Mèo 4.32 thì khởi điểm đúng nhưng trần đối thủ SAI ở 5/7 lô → không dùng */
         if (!lots || !lots.length) continue;
         ds.push({ ...j, ten: (j.kind === 'dai_hoi' ? 'Đại hội đấu giá' : 'Đấu giá') + ' · ' + placeName(ctx, j.slot), mon: lots.map((l) => ({ id: l.itemId, bd: Number(l.start) || 0, tran: Math.max(0, ...(Array.isArray(l.rivals) ? l.rivals : []).map((x) => Number(x && x.cap) || 0)), nd: (Array.isArray(l.rivals) ? l.rivals : []).length })) }); } }
     DG.k = k; DG.ds = ds; DG.ms = Date.now() - t0; return ds; }
