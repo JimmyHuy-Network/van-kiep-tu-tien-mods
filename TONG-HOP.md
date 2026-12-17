@@ -9,7 +9,7 @@
 | Sản phẩm | 6 mod JavaScript cho game web Vạn Kiếp Tu Tiên |
 | Mod chính | Hỗ Trợ Tân Thủ bản Huy V8, bản **8.11.0** |
 | Gốc | Hỗ Trợ Tân Thủ **4.13.0** của Mèo Lão Tổ, cộng 157 vá và 22 tệp thêm |
-| Tuổi repo | 08/12 đến 17/12/2026, 151 commit, 70 PR (68 đã đóng, 2 đang mở) |
+| Tuổi repo | 08/12 đến 17/12/2026, 151 commit, 2 PR tính năng đang mở |
 | Đang làm | PR #69 (kiểm lúc tới nơi) và PR #70 (vân tay hàm game), cả hai là nháp |
 | Sức khỏe mã | Cả 6 mod đạt kiểm cú pháp, `phat_hanh.py --kiem` trả `OK`, V8 dựng lại ra đúng từng byte |
 | Rủi ro lớn nhất | Không có test tự động cho hành vi trong game; khung cứu hộ khi bản mới lỗi chưa dùng được |
@@ -219,12 +219,12 @@ Danh sách đầy đủ ở Phụ lục A và B.
 - Bấm Đi tới ở một nguồn món, khi tới nơi mod kiểm lại món còn không.
 - Hết hàng thì ghi nhớ, lần lập build sau không chọn lại nguồn đó, rồi lập lại build.
 - Có công tắc `kmKiemToiNoi`, mặc định bật.
-- Đã gộp `main` 8.11.0.
+- Đã gộp `main` 8.11.0. Chưa test trong game.
 
 **PR #70, vân tay hàm game** (nhánh `claude/project-thread-nxhqan`, số bản nháp 8.11.0)
 - Băm mã nguồn các hàm game mà mod dùng, lưu theo bản game.
 - Game lên bản thì báo hàm nào đổi hoặc mất, kèm tính năng liên quan.
-- Chỉ chẩn đoán, không tự tắt tính năng.
+- Chỉ chẩn đoán, không tự tắt tính năng. Chưa test trong game.
 - Số bản nháp trùng với 8.11.0 đã phát hành, **phải tăng số** trước khi gộp.
 
 **Xung đột:** #70 xung đột với `main` ở `dung.py`, `versions.json` và file zip. #69 và #70 cũng xung đột nhau. Cách gỡ: gộp #69 trước, kéo `main` vào #70, đặt `VER` mới, chạy lại `dung.py` và `phat_hanh.py`. Đừng sửa tay `main.js` hay zip.
@@ -239,7 +239,7 @@ Xem mục "Tình trạng ở 8.11.0" trong [NOTES-V8-ISSUES.md](NOTES-V8-ISSUES.
 
 ## 8. Việc còn dở
 
-- [ ] Thử trong game và gộp PR #69.
+- [ ] Thử trong game và gộp PR #69 (danh sách cần test ở `NOTES-V8-ISSUES.md`).
 - [ ] Đổi số bản, gỡ xung đột, thử và gộp PR #70.
 - [ ] Sửa khung cứu hộ và tự quay về bản trước.
 - [ ] Xác nhận các ca chờ trong `NOTES-V8-ISSUES.md` bằng save thật.

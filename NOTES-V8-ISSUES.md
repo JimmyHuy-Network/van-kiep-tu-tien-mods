@@ -19,8 +19,16 @@ Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.11.0 trên `main`.
 
 ### Đang làm (PR nháp)
 
-- **#69** kiểm lúc tới nơi cho nút 📍 Đi tới ở nguồn món; hết hàng thì lập lại build.
-- **#70** 🧬 vân tay hàm game, báo khi game đổi. Số bản nháp 8.11.0 trùng bản đã phát hành, phải tăng. Xung đột với `main` và với #69.
+- **#69** kiểm lúc tới nơi cho nút 📍 Đi tới ở nguồn món; hết hàng thì lập lại build. Cần test:
+  - [ ] Bấm 📍 ở một nguồn, đi tới nơi, có toast ✅ kèm giá thật.
+  - [ ] Món đã hết thì có toast ⚠ và build lập lại, không chọn lại nguồn đó trong năm.
+  - [ ] Đủ ba loại nguồn: tiệm, đấu giá, bảo khố.
+- **#70** 🧬 vân tay hàm game, báo khi game đổi. Số bản nháp 8.11.0 trùng bản đã phát hành, phải tăng. Xung đột với `main` và với #69. Cần test:
+  - [ ] Bảng băm ổn định giữa các lần tải lại trang.
+  - [ ] Giả lập game đổi bản (sửa mốc đã lưu): báo đúng hàm, thẻ hiện đúng.
+  - [ ] Chạy được trên iPhone.
+
+Cả hai PR chưa test trong game.
 
 ### Thay đổi từ 8.3 đến 8.11
 
