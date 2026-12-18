@@ -19,7 +19,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
      | Điều Chỉnh Thu Hoạch | `const VER = '0.3.3'` | `0.3.3` |
      | Tự Lưu Save | `const BAN = '0.2.2'` | `0.2.2` |
-     | Chỉnh Boss Dị Bảo | `const VER = '0.2.0'` | `0.2.0` |
+     | Chỉnh Boss Dị Bảo | `const VER = '0.2.1'` | `0.2.1` |
 
    Mod so số bản theo từng cụm số (`5.0.0` → 5, 0, 0; bản cũ kiểu `4.6.3-tm4-1700` → 4, 6, 3, 4, 1700 nên 5.0.0 mới hơn), nên bản mới phải **lớn hơn** bản cũ, ví dụ `5.0.0` → `5.0.1` hoặc `5.1.0`, `0.9.1` → `0.10.0`. Không tăng số bản thì người chơi không được báo.
 3. **Chạy tool**, kèm ghi chú ngắn hiện trên thẻ báo trong game. Tool yêu cầu chỉ định mod cần phát hành; ví dụ chỉ đóng gói V8 bằng `python tools/phat_hanh.py --mod ho_tro_tan_thu_tm_v8 --ghi-chu ho_tro_tan_thu_tm_v8="Sửa build mẫu V8"`. Nếu thật sự muốn phát hành nhiều mod, lặp `--mod <id>` cho từng mod:

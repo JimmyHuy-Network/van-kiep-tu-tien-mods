@@ -1,7 +1,7 @@
 # V8 — Nhật ký issue và kiểm tra
 
-Cập nhật: 2026-12-17  
-Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.12.0 trên `main`.
+Cập nhật: 2026-12-18  
+Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.12.1 trên `main`.
 
 ## Tình trạng ở 8.12.0
 
@@ -15,6 +15,10 @@ Phạm vi: mod **Hỗ Trợ Tân Thủ V8**, bản 8.12.0 trên `main`.
 | B | Build mục tiêu không xét giá ở bước chọn build, chỉ xét ở thứ tự mua; có thể ra build vượt túi tiền | Giới hạn thiết kế, chưa quyết |
 | C | Điểm build tính khi đủ lực, món mới gắn chỉ có 50% lực nên ban đầu có thể yếu hơn | Chủ ý, cần hiện rõ hơn |
 | D | Các ca chờ xác nhận trong game: issue 1–5 bên dưới, "Giáp mặt" ra 0 thắng, "+0 tu vi" khi game ghi "+5" | Cần save và nhật ký |
+
+### 8.12.1: kiểm trên game 0.3.3
+
+Không đổi tính năng. Chạy V8 trong game 0.3.3 (trình duyệt ẩn trên cloud, không phải máy Huy): nạp không lỗi, không cảnh báo ở Mods, ⚡ Dò nhanh 30/30 khớp, 🧬 vân tay 80/80 hàm còn, 📋 Chép tình trạng chạy. 14 hàm game V8 dùng có đổi mã giữa 0.3.2 và 0.3.3 nhưng tham số vẫn khớp cách gọi (danh sách và kết quả: TONG-HOP mục 6.4). Chưa kiểm các tính năng cần kiếp chơi dài.
 
 ### 8.12.0: đã kiểm và còn chờ xác nhận
 
@@ -42,6 +46,7 @@ Tắt phần kiểm lúc tới nơi: `CFG.kmKiemToiNoi = false`.
 | 8.10.0 | ⚡ Dò nhanh ở Luân hồi |
 | 8.11.0 | Tự Săn: săn món, né trùm, bị đuổi về tông / động phủ; tự F5 thì dừng |
 | 8.12.0 | 📍 Đi tới nguồn món: kiểm lại lúc tới nơi; 🧬 vân tay hàm game; sửa mô tả mod |
+| 8.12.1 | Kiểm trên game 0.3.3, khai `game_version` 0.3.3, không đổi tính năng |
 
 Các mục từ đây trở xuống là nhật ký của 8.1.x và 8.2.0, giữ nguyên để tra cứu.
 

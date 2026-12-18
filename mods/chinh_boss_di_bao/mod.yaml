@@ -1,7 +1,7 @@
 # Mod riêng của Huy: chỉnh sức mạnh các boss gắn với dị bảo (khí huyết, sát thương).
 id: chinh_boss_di_bao
 name: Chỉnh Boss Dị Bảo
-version: 0.2.0
+version: 0.2.1
 api_version: 1
 game_version: "0.3.3"
 author: Huy

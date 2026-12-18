@@ -1,13 +1,13 @@
 # Tổng hợp dự án
 
-> Cập nhật 17/12/2026, theo `main` ở bản V8 8.12.0. Số bản hiện hành: xem `versions.json`.
+> Cập nhật 18/12/2026, theo `main` ở bản V8 8.12.1. Số bản hiện hành: xem `versions.json`.
 
 ## 1. Tóm tắt một trang
 
 | Mục | Hiện trạng |
 |---|---|
 | Sản phẩm | 6 mod JavaScript cho game web Vạn Kiếp Tu Tiên |
-| Mod chính | Hỗ Trợ Tân Thủ bản Huy V8, bản **8.12.0** |
+| Mod chính | Hỗ Trợ Tân Thủ bản Huy V8, bản **8.12.1** |
 | Gốc | Hỗ Trợ Tân Thủ **4.13.0** của Mèo Lão Tổ, cộng 160 vá và 23 tệp thêm |
 | Tuổi repo | Từ 08/12/2026 |
 | Đang làm | Không có PR tính năng nào đang mở; 8.12.0 chờ xác nhận trong kiếp chơi thật |
@@ -20,10 +20,10 @@
 
 | Mod | id | Bản | Ngày | Đổi luật |
 |---|---|---|---|---|
-| Hỗ Trợ Tân Thủ V8 | `ho_tro_tan_thu_tm_v8` | 8.12.0 | 17/12 | Không |
+| Hỗ Trợ Tân Thủ V8 | `ho_tro_tan_thu_tm_v8` | 8.12.1 | 18/12 | Không |
 | Hỗ Trợ Tân Thủ 7.x | `ho_tro_tan_thu_tm` | 7.2.6 | 10/12 | Không |
 | Tự Lưu Save | `tu_luu_save` | 0.2.2 | 16/12 | Không |
-| Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | 0.2.0 | 17/12 | **Có** |
+| Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | 0.2.1 | 18/12 | **Có** |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | 0.3.3 | 18/12 | **Có** |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | 0.9.1 | 08/12 | Không |
 
@@ -222,6 +222,17 @@ Gộp #69, #70, #72 thành một bản để người chơi chỉ bị báo mộ
 - **Vân tay hàm game:** băm mã các hàm game mà mod dùng, lưu theo bản game. Game lên bản thì báo hàm đổi hoặc mất kèm tính năng liên quan. Chỉ chẩn đoán, không tự tắt tính năng.
 - **Mô tả mod:** ghi rõ phần tải từ GitHub và dùng seed.
 
+### 6.4 Kiểm trên game 0.3.3 (18/12/2026)
+
+Huy yêu cầu kiểm mod hộ đạo V8, Tự Lưu Save và Chỉnh Boss Dị Bảo trên game 0.3.3 sau khi Điều Chỉnh Thu Hoạch bị game báo "đã sửa hàm". Làm trên cloud: tải mã game 0.3.3 (`index-*.js`, `/mod/patchable.json`), so với mã 0.3.2, rồi chạy game thật trong trình duyệt ẩn với đúng zip trong `dist/`. **Chưa kiểm trên máy Huy.**
+
+- **Chỉ Điều Chỉnh Thu Hoạch và Chỉnh Boss Dị Bảo dùng `mod.patch`**, nên chỉ hai mod này có thể bị game báo "đã sửa hàm". V8, 7.x, Ma Tu Chỉ Nam chỉ đọc hàm game qua `tt.core`, không bị cảnh báo đó.
+- **V8:** so 100 hàm / hằng mà V8 gọi. 75 giống hệt, 14 hàm đổi (`chonTheChat`, `doHop`, `tinhKinhMach`, `timDich`, `taoRequest`, `tableDropChances`, `taoBenDich`, `taoBenTa`, `viewPlace`, `familiarPower`, `createRun`, `chuanBiDotPha`, `hangTong`, `sectOrder`), 11 mục không nằm trong bảng hàm thay được của game (phần lớn là hằng, chưa so mã được). Với 14 hàm đổi, thứ tự và số tham số vẫn khớp cách V8 gọi (đối chiếu `/mod/patchable.json`); thay đổi là thêm tính năng của game (siêu địch `overlord`, thể chất phẩm thế, rơi phẩm hiếm) hoặc tách hàm phụ (`sectOrder`, `hangTong`).
+- **Chạy thật (V8 8.12.0 và 8.12.1):** mod nạp không lỗi, Mods không hiện cảnh báo; ⚡ Dò nhanh 30/30 kiếp khớp kiếp thật (`createRun`, `chonTheChat`); 🧬 vân tay đủ 80/80 hàm, không hàm nào mất; 📋 Chép tình trạng chạy (tốc độ tu, đột phá, kinh mạch bằng hàm game).
+- **Tự Lưu Save:** không dùng `mod.patch`, chỉ dùng `exportSave` / `importSave` / `state` của game. Trên 0.3.3: `exportSave` trả chuỗi `VKTT1…`, `importSave` nạp lại không lỗi. Không đổi gì, giữ 0.2.2.
+- **Chỉnh Boss Dị Bảo:** chữ ký `taoBenDich(def, content, req, ally, build, peer)` khớp cách mod gọi. Đặt ×2 thì khí huyết boss 32 606 → 65 212 và uy chiêu mạnh nhất 20 588 → 41 176. Thêm `expect` (0.2.1).
+- **Chưa kiểm:** các tính năng V8 cần một kiếp chơi dài (Tự Săn, Tự Tông Vụ, nguồn món, đột phá thật); đánh trận thật với boss đã chỉnh; iPhone Safari.
+
 ---
 
 ## 7. Vấn đề đang tồn tại
@@ -272,6 +283,7 @@ Lấy ghi chú cuối cùng của mỗi số bản. Có số bản chỉ tồn t
 - **8.10.0** (2026-12-17): ⚡ Dò nhanh ở Luân hồi: dựng lại linh căn/thể chất/xuất thân bằng hàm game, kiểm lại bằng kiếp thật (cách làm của Mèo Lão Tổ 4.32)
 - **8.11.0** (2026-12-17): Tự Săn mới từ Mèo 4.32: săn món, né trùm, bị đuổi về tông, máu thấp đánh tới cùng, F5 tay thì dừng
 - **8.12.0** (2026-12-17): Đi tới nguồn món: tới nơi thì kiểm lại món còn không, hết hàng thì lập lại build. Thêm thẻ vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng. Sửa mô tả mod: ghi rõ phần tải từ GitHub và dùng seed.
+- **8.12.1** (2026-12-18): Kiểm trên game 0.3.3, không đổi tính năng: khai `game_version` 0.3.3, sửa mô tả mod (xem mục 6.4).
 
 ### ho_tro_tan_thu_tm
 
@@ -334,6 +346,7 @@ Lấy ghi chú cuối cùng của mỗi số bản. Có số bản chỉ tồn t
 ### chinh_boss_di_bao
 
 - **0.2.0** (2026-12-17): 0.2.0: bảng tự biết bạn đứng ở đâu, boss ở chỗ này lên đầu, boss khác thu gọn.
+- **0.2.1** (2026-12-18): Kiểm trên game 0.3.3: chữ ký `taoBenDich` khớp. Thêm dấu mã nguồn (`expect`) để game lên bản mà hàm đổi thì tự bỏ phần thay (xem mục 6.4).
 
 ### dieu_chinh_thu_hoach
 

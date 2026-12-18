@@ -1,6 +1,6 @@
 # Mod Vạn Kiếp Tu Tiên của Huy
 
-Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3.2; Hướng dẫn Dị bảo, Chỉnh Boss Dị Bảo và Điều Chỉnh Thu Hoạch đã đối chiếu game 0.3.3). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
+Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3.2; Hướng dẫn Dị bảo, Chỉnh Boss Dị Bảo, Điều Chỉnh Thu Hoạch, Tự Lưu Save và Hỗ Trợ Tân Thủ V8 đã đối chiếu và chạy thử trên game 0.3.3; chi tiết ở TONG-HOP mục 6.4). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
 
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
