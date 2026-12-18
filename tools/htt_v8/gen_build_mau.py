@@ -3,10 +3,18 @@ Mod tải tệp này từ repo (data/build-mauV2.json), không cần ra bản mo
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
 Nhớ giữ: schema 2, giai đoạn 1..5, món dạng [id, vai]. Schema 1 vẫn được mod nhận để tương thích dữ liệu cũ.
 'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
-import json,re,sys,unicodedata
+import argparse, hashlib, json, re, unicodedata
 from pathlib import Path
-# Dùng: python tools/htt_v8/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày] [cac_bo_do.xlsx]
-W=Path(sys.argv[1])
+parser = argparse.ArgumentParser(description='Sinh ứng viên V2, không kiểm chứng thắng trận.')
+parser.add_argument('wiki', type=Path)
+parser.add_argument('output', nargs='?', default='data/build-mauV2.json')
+parser.add_argument('date', nargs='?')
+parser.add_argument('xlsx', nargs='?', type=Path)
+parser.add_argument('--game', required=True, help='Phiên bản của dữ liệu wiki đã đối chiếu')
+args = parser.parse_args()
+if not re.fullmatch(r'\d+\.\d+\.\d+', args.game):
+    parser.error('Cần phiên bản game dạng x.y.z')
+W=args.wiki
 if W.is_file():
     DATA=json.loads(W.read_text(encoding='utf-8'))
     L=lambda n: DATA[n]
@@ -150,7 +158,7 @@ for k in OUT:
 
 # Bổ sung đủ set chính thức từ cac_bo_do.xlsx. Set đã có nhãn phái trong wiki giữ
 # combo theo phái ở trên; set không có nhãn được thêm như combo chung để chọn tay.
-BO_DO_XLSX=Path(sys.argv[4]) if len(sys.argv)>4 else None
+BO_DO_XLSX=args.xlsx
 if BO_DO_XLSX:
     try:
         from openpyxl import load_workbook
@@ -242,9 +250,10 @@ for combo in COMBOS.values():
             st['dauGia']=extra
 
 import datetime
-ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
-ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/htt_v8/gen_build_mau.py; rà soát với code game 09/12/2026'
-if BO_DO_XLSX: nguon+='; bộ item từ '+BO_DO_XLSX.name
-json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS,'dauGia':DAU_GIA},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+ra=args.output
+ngay=args.date or datetime.date.today().isoformat()
+payload=json.dumps([items,tm,sets],ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+nguon=f'Wiki Vạn Kiếp Cẩm Nang {args.game}, items/tm/sets SHA256 {hashlib.sha256(payload).hexdigest()}; sinh bằng tools/htt_v8/gen_build_mau.py'
+if BO_DO_XLSX: nguon+='; bộ item SHA256 '+hashlib.sha256(BO_DO_XLSX.read_bytes()).hexdigest()
+json.dump({'schema':2,'game':args.game,'ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS,'dauGia':DAU_GIA},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))

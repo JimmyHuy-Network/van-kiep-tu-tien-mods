@@ -50,3 +50,58 @@ test('fixture cục bộ: đăng ký V8 và không xóa storage ngoài namespace
   assert.equal(await page.evaluate((id) => localStorage.getItem(`mod:${id}:synthetic-new`), modId), 'keep V8');
   assert.deepEqual(errors, []);
 });
+
+test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đổi cảnh giới', async () => {
+  const source = require('node:fs').readFileSync(scriptPath, 'utf8');
+  function block(start, end) {
+    const from = source.indexOf(start);
+    const to = source.indexOf(end, from);
+    assert(from >= 0 && to > from, start);
+    return source.slice(from, to);
+  }
+  const nv = { canhGioi: 1, tuiDo: { owned: 1 }, kinhMach: { manh: [] } };
+  const peers = Array.from({ length: 19 }, (_, i) => 'peer' + i);
+  const items = new Map([
+    ['owned', { pham_cap: 5 }], ['blocked', { pham_cap: 5 }], ['future', { pham_cap: 5, realm: 3 }],
+    ['unlocked', { pham_cap: 4 }], ['low', { pham_cap: 1 }],
+    ...peers.map(id => [id, { pham_cap: 2 }]),
+  ]);
+  const ctx = { run: { nhanVat: nv }, content: { items } };
+  const shop = { offers: [...items.keys()].map(itemId => ({ itemId })) };
+  const MUA = { kq: new Map([['unlocked', { ly: 'cảnh giới' }], ['low', { full: 9 }]]) };
+  // Chạy mã dựng đến lúc chuyển túi giả cho bộ giải. Không giả lập sức chiến đấu.
+  const stop = new Error('solver input');
+  let candidates;
+  const { muaKhoa, muaCombo } = require('node:vm').runInNewContext([
+    block('const muaKhoa =', 'async function muaGiai('),
+    block('const muaKhoaOk =', 'async function muaChay('),
+    '({ muaKhoa, muaCombo })',
+  ].join('\n'), {
+    MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
+    safe: fn => fn(), chanMua: () => false, mauCua: () => null,
+    keIds: () => [], dgIds: () => [], tongKe: () => [],
+    C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
+      id === 'blocked' || (id === 'unlocked' && x.canhGioi < 2) ? 'cảnh giới' : null }),
+    kmMay({ run }) {
+      if (run.nhanVat === nv) return { camMa: () => false };
+      candidates = Object.keys(run.nhanVat.tuiDo).filter(id => id !== 'owned');
+      throw stop;
+    },
+  });
+  MUA.k = muaKhoa(ctx);
+  nv.canhGioi = 2;
+  await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+  assert.deepEqual(candidates, ['unlocked', ...peers]);
+  // Khi khóa khớp, điểm thử hiện hành vẫn được ưu tiên trong giới hạn 20 món.
+  MUA.k = muaKhoa(ctx);
+  MUA.kq.delete('unlocked');
+  await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+  assert.deepEqual(candidates, ['low', 'unlocked', ...peers.slice(0, 18)]);
+  for (const [field, value] of [['trangThai', 'thong'], ['mau', 'hoa']]) {
+    MUA.k = muaKhoa(ctx);
+    nv.kinhMach[field] = [value];
+    await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+    assert.deepEqual(candidates, ['unlocked', ...peers]);
+  }
+  assert.deepEqual(nv.tuiDo, { owned: 1 });
+});

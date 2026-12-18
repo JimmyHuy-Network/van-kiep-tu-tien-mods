@@ -4930,7 +4930,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   const danVien = (o, attr, val, tip) => { o.setAttribute(attr, val); if (safe(() => getComputedStyle(o).position, 'static') === 'static') o.setAttribute('data-htt-don-rel', '1'); if (tip && (!o.getAttribute('title') || o.getAttribute('data-htt-don-tip'))) { o.setAttribute('title', tip); o.setAttribute('data-htt-don-tip', '1'); } };
   const MUA = { k: '', base: null, kq: new Map(), q: [], dang: false, ten: null, ct: null, tt: null };
   const muaKhoa = (ctx) => { const nv = ctx.run.nhanVat; const K = C('character/kinh_mach'); const tui = Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0 && safe(() => K.laManh(ctx.content.items.get(id)), false)).sort().join(',');
-    return seedKey() + '|' + JSON.stringify(nv.kinhMach.manh) + '|' + tui + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmNghich, CFG.kmNghichCD, huyChoMa(), CFG.kmThaoMax].join(','); };
+    return seedKey() + '|' + JSON.stringify([nv.kinhMach.manh, nv.kinhMach.trangThai, nv.kinhMach.mau]) + '|' + tui + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi + '|' + [CFG.kmMuc, CFG.kmDuong, CFG.kmNghich, CFG.kmNghichCD, huyChoMa(), CFG.kmThaoMax].join(','); };
   async function muaGiai(ctx, them) { const nv2 = structuredClone(ctx.run.nhanVat); if (them) nv2.tuiDo[them] = Math.max(1, nv2.tuiDo[them] || 0);
     const M = kmMay({ ...ctx, run: { ...ctx.run, nhanVat: nv2 } }, { kieu: 'nhanh' }); if (!M) return null; const R = await M.giai(M.cheNghich === 'tranh', () => {}, 400); return { R, M }; }
   /* tm3 (Huy, bản b): đánh giá món cửa hàng theo đúng luật gắn của game (itemPlaceError / validPlacements):
@@ -5270,13 +5270,24 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     return box; }
   const gopMon = (x) => (x.dong > 0.0005 ? x.dong : (x.gop || 0));   /* tm3-2000: % góp của 1 bước mua = bước biên (như lũy kế); bước biên ≈ 0 (món chỉ phát huy khi đủ bộ) thì lấy phần góp vào cả build */
   const muaKhoaOk = (ctx) => safe(() => muaKhoa(ctx) === MUA.k, false);
+  function muaUngVien(ctx, sv, K, M0, co, nho) {
+    const ct = ctx.content; const nv = ctx.run.nhanVat;
+    /* Khi lập ngoài tiệm, kết quả thử lẻ có thể thuộc cảnh giới hoặc bộ đồ cũ. */
+    const kq = muaKhoaOk(ctx) ? MUA.kq : new Map();
+    const choGan = (id) => {
+      const it = ct.items.get(id); if (!it) return false;
+      const cgCan = safe(() => K.canhGioiDungManh(it), null);
+      if (typeof cgCan === 'number' && (nv.canhGioi || 0) < cgCan) return false;
+      const x = structuredClone({ tuiDo: { [id]: 1 }, natal: nv.natal, canhGioi: nv.canhGioi, kinhMach: { manh: [] } }); const e = safe(() => K.itemPlaceError(x, it, id, -1), null); return !(e && /cảnh giới|không phải/i.test(e)); };
+    let cands = [...new Set([...(sv.offers || []).filter((o) => !chanMua(o)).map((o) => o.itemId), ...nho])].filter((id) => !co.has(id) && safe(() => K.laManh(ct.items.get(id)), false) && !M0.camMa(id) && !/cảnh giới|game không cho/.test((kq.get(id) || {}).ly || '') && choGan(id));
+    cands.sort((a2, b2) => (((kq.get(b2) || {}).full || 0) - ((kq.get(a2) || {}).full || 0)) || ((ct.items.get(b2)?.pham_cap || 0) - (ct.items.get(a2)?.pham_cap || 0))); { const MAUc = safe(() => mauCua(ctx), null); if (MAUc) { const mc = cands.filter((id) => MAUc.map.has(id)).slice(0, CFG.kmBamMau ? 14 : 8); cands = [...new Set([...mc, ...cands])]; } }   /* tm3: món build mẫu mua được xét trước (tối đa 8 chỗ), còn lại theo sức */ const tongCands = cands.length;
+    return { cands: cands.slice(0, 20), tongCands };
+  }
   async function muaCombo(ctx, sv0) { const sv = sv0 || MUA.sv; if (!sv) return null; const K = C('character/kinh_mach'); const ct = ctx.content; const nv = ctx.run.nhanVat; const M0 = kmMay(ctx, { kieu: 'ky' }); if (!M0) return null;
     const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]);
     const B0c = CFG.kmBuild; let B0 = B0c && B0c.seed === seedKey() && (CFG.kmChot || (B0c.cg === (nv.canhGioi || 0) && B0c.mt === M0.mt)) ? B0c : null;   /* tm3-1700 (Huy): Giữ chốt build → giữ build dù đổi cảnh giới / mục tiêu */
     const nho = [...new Set([...Object.values((CFG.kmShops && CFG.kmShops.seed === seedKey() && CFG.kmShops.ds) || {}).flatMap((x) => Object.keys(x.of)), ...keIds(ctx), ...safe(() => dgIds(ctx), []), ...safe(() => tongKe(ctx).map((x) => x.id).filter((id) => { const t = tongNguon(ctx, id); return !!t && t.kip; }), [])])].filter((id) => safe(() => K.laManh(ct.items.get(id)), false) && !!nguonMon(ctx, id));   /* Huy: chỉ món mua được ở tiệm tới được */   /* + hàng dự đoán ở tiệm chưa mở */
-    const choGan = (id) => { const it = ct.items.get(id); if (!it) return false; const x = structuredClone({ tuiDo: { [id]: 1 }, natal: nv.natal, canhGioi: nv.canhGioi, kinhMach: { manh: [] } }); const e = safe(() => K.itemPlaceError(x, it, id, -1), null); return !(e && /cảnh giới|không phải/i.test(e)); };
-    let cands = [...new Set([...(sv.offers || []).filter((o) => !chanMua(o)).map((o) => o.itemId), ...nho])].filter((id) => !co.has(id) && safe(() => K.laManh(ct.items.get(id)), false) && !M0.camMa(id) && !/cảnh giới|game không cho/.test((MUA.kq.get(id) || {}).ly || '') && choGan(id));
-    cands.sort((a2, b2) => (((MUA.kq.get(b2) || {}).full || 0) - ((MUA.kq.get(a2) || {}).full || 0)) || ((ct.items.get(b2)?.pham_cap || 0) - (ct.items.get(a2)?.pham_cap || 0))); { const MAUc = safe(() => mauCua(ctx), null); if (MAUc) { const mc = cands.filter((id) => MAUc.map.has(id)).slice(0, CFG.kmBamMau ? 14 : 8); cands = [...new Set([...mc, ...cands])]; } }   /* tm3: món build mẫu mua được xét trước (tối đa 8 chỗ), còn lại theo sức */ const tongCands = cands.length; cands = cands.slice(0, 20);
+    const { cands, tongCands } = muaUngVien(ctx, sv, K, M0, co, nho);
     if (B0 && !CFG.kmChot && B0.mua.some((id) => !co.has(id) && !(sv.offers || []).some((o) => o.itemId === id && !chanMua(o)) && !nguonMon(ctx, id))) { B0 = null; }   /* tm3: build cũ còn món không mua được ở đâu nữa (kệ đổi năm / quá xa) → lập lại */
     const thieu = B0 ? B0.mua.filter((id) => !co.has(id) && !M0.camMa(id)) : []; const allC = [...new Set([...cands, ...thieu])];
     const nv2 = structuredClone(nv); nv2.kinhMach.daLinhNgo = [...new Set([...(nv2.kinhMach.daLinhNgo || []), ...allC])]; for (const id of allC) { nv2.tuiDo[id] = Math.max(1, nv2.tuiDo[id] || 0); if (nv2.kinhMach.mastery) delete nv2.kinhMach.mastery[id]; } nv2.kinhMach.mastery = {};   /* Huy chọn "lâu dài thuần": mọi món tính như đã đủ lực */
@@ -5320,7 +5331,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   }
   async function muaChay() { if (MUA.dang) return; MUA.dang = true;
     try { while (MUA.q.length) { const ctx = ctxNow(); if (!ctx) break; const k = muaKhoa(ctx); if (k !== MUA.k) { MUA.k = k; MUA.kq.clear(); }
-        const id = MUA.q.shift(); if (MUA.kq.has(id)) continue; let x = null; try { x = await muaThu(ctx, id); MUA.loi = ''; } catch (e1) { MUA.loi = String((e1 && e1.message) || e1).slice(0, 120); x = { tot: false, ly: 'lỗi khi tính: ' + MUA.loi }; } MUA.kq.set(id, x || { tot: false, ly: 'bộ tính kinh mạch không chạy được (game thiếu hàm kinh mạch)' });
+        const id = MUA.q.shift(); if (MUA.kq.has(id)) continue; let x = null; try { x = await muaThu(ctx, id); MUA.loi = ''; } catch (e1) { MUA.loi = String((e1 && e1.message) || e1).slice(0, 120); x = { tot: false, ly: 'lỗi khi tính: ' + MUA.loi }; } if (MUA.k !== k) continue; MUA.kq.set(id, x || { tot: false, ly: 'bộ tính kinh mạch không chạy được (game thiếu hàm kinh mạch)' });
         safe(vdQuet); await new Promise((ok) => setTimeout(ok, 30)); }
       { const ctx = ctxNow(); const kc = comboKhoa(); if (ctx && MUA.sv && (!MUA.combo || MUA.combo.key !== kc)) { MUA.comboDang = true; safe(vdQuet); let cb = null; try { cb = await muaCombo(ctx); } catch (e2) { cb = { ds: [], ly: 'lỗi: ' + String((e2 && e2.message) || e2).slice(0, 100) }; } MUA.combo = { ...(cb || { ds: [] }), key: kc, seed: seedKey(), cg: (ctx.run.nhanVat.canhGioi || 0) }; MUA.comboDang = false; safe(vdQuet); } }
     } catch (e) { note(e); } finally { MUA.dang = false; MUA.comboDang = false; } }
