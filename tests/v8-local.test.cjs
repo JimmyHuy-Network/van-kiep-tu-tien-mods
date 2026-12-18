@@ -185,3 +185,35 @@ test('So đồ chỉ đọc dùng bộ Chiến đấu có đồ, kiểm hướng
   nv.kinhMach.loadouts[0].pieces = [];
   assert.match(await preview(ctx), /Chưa có bộ/);
 });
+
+test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ kết quả của bộ khác', async () => {
+  const ctx = { run: { nhanVat: { canhGioi:5 } } };
+  let board = 0, reply, rendered, toastText, beforeResolve;
+  const cfg = { kmBuild:null };
+  const mua = {};
+  const helpers = require('node:vm').runInNewContext(modBlock('const huyBuildKey =', '/* 7.2.2 (Huy: "1 dòng') +
+    '\n({huyLapBuild,huyBuildReport})', {
+      CFG:cfg, MUA:mua, KM_TD:{}, DATA_VER:0, document:{querySelector:()=>null}, ctxNow:()=>ctx,
+      boAct:()=>board, muaKhoa:()=> 'run', comboKhoa:()=> 'offers', seedKey:()=> 'seed',
+      muaCombo:async (_ctx,_shop,manual)=>{assert.equal(manual,true); beforeResolve?.(); return reply;},
+      safe:fn=>fn(), toast:text=>{toastText=text;}, act:()=>{}, note:()=>{}, saveCfg:()=>{}, itemName:(_,id)=>id,
+    });
+  const show = () => { rendered=helpers.huyBuildReport(ctx); };
+  reply = { plan:{mua:['kiếm A']}, ds:[{id:'kiếm A'}] };
+  await helpers.huyLapBuild(show);
+  assert.equal(rendered.combo.ds[0].id,'kiếm A');
+  reply = { plan:{mua:['kiếm B']}, ds:[{id:'kiếm B'}] };
+  await helpers.huyLapBuild(show);
+  mua.combo=null; // Background refresh invalidates the shop cache.
+  assert.equal(helpers.huyBuildReport(ctx).combo.ds[0].id,'kiếm B');
+  reply = { ds:[], ly:'không có hàng' };
+  await helpers.huyLapBuild(show);
+  assert.equal(rendered.reason,'không có hàng');
+  assert.equal(rendered.combo.ds[0].id,'kiếm B');
+  beforeResolve=()=>{ board=1; };
+  reply={plan:{mua:['không được lưu']},ds:[{id:'không được lưu'}]};
+  await helpers.huyLapBuild(show);
+  assert.match(toastText,/Đã bỏ kết quả/);
+  assert.equal(helpers.huyBuildReport(ctx),null);
+  assert.equal(cfg.kmBuild.mua[0],'kiếm B');
+});

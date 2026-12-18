@@ -90,9 +90,12 @@ function huyKmView(a, ctx, again) {
         batTat('Tự xếp tự động bám theo build mục tiêu', () => CFG.kmTuDongBamBuild !== false, (v) => { CFG.kmTuDongBamBuild = v; KM_TD.k = ''; }, 'BẬT (mặc định): khi tự xếp tự động chạy, mod giữ các món thuộc build mục tiêu mà bạn đang có. Chỉ thêm món ngoài build vào ô còn trống; món ngoài build không thay món build đã giữ chỉ vì có chỉ số cao hơn. Luật đặt mảnh trong game và lựa chọn Món nghịch vẫn được tôn trọng. TẮT: bỏ ghim build mục tiêu, mod so các tổ hợp đồ đang có theo chỉ số của mục tiêu đã chọn. Nếu “Bám sát build mẫu” còn bật thì điểm ưu tiên mẫu vẫn được tính. Build mục tiêu, gợi ý mua và khóa món vẫn được giữ. Tùy chọn này không ảnh hưởng nút ✨ Tự xếp tốt nhất.'),
         batTat('Nút Tự xếp: tự áp và tìm lại tới khi hết cách tốt hơn', () => !!CFG.kmLap, (v) => { CFG.kmLap = v; }, 'Tắt (mặc định): bấm ✨ Tự xếp tốt nhất thì mod tính 1 lần rồi chờ bạn bấm Áp dụng. Bật: mod tự áp, rồi tính lại từ cách mới, lặp tới khi không còn cách nào tốt hơn (hoặc đủ số vòng bên dưới). Mỗi vòng chỉ áp khi điểm tăng; giới hạn số vòng để tránh chạy mãi. Hoàn tác trả về cách xếp trước vòng đầu. Áp hỏng (vd túi đầy) thì trả lại và dừng.', () => again()),
         CFG.kmLap ? hang('Số vòng tối đa', 'Mỗi vòng = 1 lần tính (Nhanh / Kỹ như trên) + áp. Mặc định 8.', soO(() => Math.round(Number(CFG.kmLapMax) || 8), (v) => { CFG.kmLapMax = Math.round(v); }, 1, 30, 1)) : el('div', 'display:none'))));
+      const manualReport = safe(() => huyBuildReport(ctx), null);
+      const shownCombo = manualReport?.combo || MUA.combo;
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (CFG.kmBuild ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
         kmMoiBox(),
-        (MUA.combo && MUA.combo.ds && MUA.combo.ds.length) ? (() => { const c0 = ctxNow(); const nvP = safe(() => c0.run.nhanVat, null); const coP = (id2) => !!nvP && (((nvP.tuiDo || {})[id2] > 0) || (nvP.kinhMach.manh || []).some((q) => q.item === id2)); const sb = muaSoBuoc(MUA.combo, coP); const box = el('div', S.txt); box.append(el('div', 'font-weight:600', '🎯 Chi tiết kế hoạch · kiểm lại nguồn trước khi mua')); for (const x of MUA.combo.ds) { const so = (sb.get(x.id) || { so: -1 }).so; const n = so < 0 || x.oDay ? null : nguonMon(c0, x.id); const d = el('div', 'margin:3px 0 3px 6px;line-height:1.4'); d.append(el('div', 'font-weight:600', (so < 0 ? '✓ ' : 'Bước ' + SO_TRON[so] + ' ') + x.ten + (so < 0 ? ' (đã có)' : nvP?.kinhMach?.manh?.length && MUA.combo.key === comboKhoa() && muaKhoaOk(c0) ? ' (bước tăng ~' + Math.round(x.dong * 1000) / 10 + '% điểm đủ lực)' : ''))); if (so >= 0) d.append(el('div', 'font-size:11.5px;opacity:.8;padding-left:14px', x.oDay ? 'tiệm lúc tính · kiểm lại giá và tồn kho' : n ? nguonTxt(n) : 'chưa rõ nguồn')); if (n && n.slot && n.slot !== c0.run.viTri) { const b = safe(() => diMon(c0, n, x.id), null); if (b) { b.style.marginLeft = '6px'; d.append(b); } } box.append(d); } box.append(el('div', S.sub, 'Build tự đổi khi tìm được phương án có điểm cao hơn, lên đại cảnh giới, đổi mục tiêu, hoặc khi món còn thiếu không còn mua được ở đâu.')); box.append(el('div', S.sub, 'Chú giải ở cửa hàng: Mua①②… = thứ tự nên mua (① trước), % = lũy kế so với đang gắn khi đủ lực · "(cần món sau)" = mua riêng chưa tăng, chỉ phát huy khi có món ở bước sau · ✓ = đã có · ⬆x% = món lẻ mạnh hơn (chỉ hiện khi chưa có build; có build thì món ngoài build không viền) · 🔒 = build đã chốt · giá có ~ là ước · 💊 viền cam = đan dùng được, "thương" = đan chữa thương, "máu" = đan hồi khí huyết · không bắt buộc mua.')); return box; })() : el('div', 'display:none'),
+        manualReport?.reason ? el('div', S.sub, manualReport.reason) : el('div', 'display:none'),
+        (shownCombo && shownCombo.ds && shownCombo.ds.length) ? (() => { const c0 = ctxNow(); const nvP = safe(() => c0.run.nhanVat, null); const coP = (id2) => !!nvP && (((nvP.tuiDo || {})[id2] > 0) || (nvP.kinhMach.manh || []).some((q) => q.item === id2)); const sb = muaSoBuoc(shownCombo, coP); const box = el('div', S.txt); box.append(el('div', 'font-weight:600', '🎯 Chi tiết kế hoạch · kiểm lại nguồn trước khi mua')); for (const x of shownCombo.ds) { const so = (sb.get(x.id) || { so: -1 }).so; const n = so < 0 || x.oDay ? null : nguonMon(c0, x.id); const d = el('div', 'margin:3px 0 3px 6px;line-height:1.4'); d.append(el('div', 'font-weight:600', (so < 0 ? '✓ ' : 'Bước ' + SO_TRON[so] + ' ') + x.ten + (so < 0 ? ' (đã có)' : nvP?.kinhMach?.manh?.length && shownCombo.key === comboKhoa() && muaKhoaOk(c0) ? ' (bước tăng ~' + Math.round(x.dong * 1000) / 10 + '% điểm đủ lực)' : ''))); if (so >= 0) d.append(el('div', 'font-size:11.5px;opacity:.8;padding-left:14px', x.oDay ? 'tiệm lúc tính · kiểm lại giá và tồn kho' : n ? nguonTxt(n) : 'chưa rõ nguồn')); if (n && n.slot && n.slot !== c0.run.viTri) { const b = safe(() => diMon(c0, n, x.id), null); if (b) { b.style.marginLeft = '6px'; d.append(b); } } box.append(d); } box.append(el('div', S.sub, 'Build tự đổi khi tìm được phương án có điểm cao hơn, lên đại cảnh giới, đổi mục tiêu, hoặc khi món còn thiếu không còn mua được ở đâu.')); box.append(el('div', S.sub, 'Chú giải ở cửa hàng: Mua①②… = thứ tự nên mua (① trước), % = lũy kế so với đang gắn khi đủ lực · "(cần món sau)" = mua riêng chưa tăng, chỉ phát huy khi có món ở bước sau · ✓ = đã có · ⬆x% = món lẻ mạnh hơn (chỉ hiện khi chưa có build; có build thì món ngoài build không viền) · 🔒 = build đã chốt · giá có ~ là ước · 💊 viền cam = đan dùng được, "thương" = đan chữa thương, "máu" = đan hồi khí huyết · không bắt buộc mua.')); return box; })() : el('div', 'display:none'),
         row(btn(CFG.kmBuild ? '🔄 Lập lại build mục tiêu' : '🎯 Lập build mục tiêu', () => { safe(() => huyLapBuild(again)); }, 'nut-nho')),
         batTat('Giữ chốt build mục tiêu', () => !!CFG.kmChot, (v) => { CFG.kmChot = v; MUA.combo = null; KM_TD.bk = ''; }, 'Tắt (mặc định): build tự lập lại khi có build mới có điểm cao hơn, lên đại cảnh giới, đổi mục tiêu hoặc khi món còn thiếu hết nguồn. Bật: build đứng yên, mod chỉ cập nhật thông tin (món đã có ✓, nơi bán, giá, đường đi, thứ tự Mua①②…, khóa món). Món hết nguồn chỉ ghi "không còn tiệm nào tới kịp", không bị thay. Muốn đổi build thì tự bấm "Lập lại build mục tiêu". Việc tự xếp có ghim build hay tối ưu mọi món do tùy chọn "Tự xếp tự động bám theo build mục tiêu" quyết định.'),
         batTat('Tự lập lại build khi có đồ mới', () => !!CFG.kmBuildTuDong, (v) => { CFG.kmBuildTuDong = v; KM_TD.bk = ''; KM_TD.k = ''; }, 'Bật (mặc định): khi túi có món kinh mạch mới (nhặt, mua, nhận thưởng), lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự lập lại build mục tiêu từ đồ đang có + món còn thiếu + hàng ở các cửa hàng đã mở, không cần bấm "Lập lại build". Build cũ được thay khi phương án mới có điểm cao hơn (lên đại cảnh giới / đổi mục tiêu thì lập mới). Tính năng này chạy độc lập, kể cả khi đã tắt tự xếp. Chỉ chạy lúc rảnh, mỗi lần tối đa ~5 giây.'),
@@ -216,14 +219,51 @@ function huyKmView(a, ctx, again) {
 
 /* 7.2.2 (test 7.2.0 / 7.2.1: bấm Lập lại build ngoài cửa hàng → xóa build rồi kẹt "Chưa lập" vì không có hàng để ghép).
    Giờ tính build mới NGAY (hàng tiệm đang mở nếu có, không thì cửa hàng đã thấy + dự đoán), chỉ thay khi lập được; không lập được thì giữ build cũ và báo lý do. */
-async function huyLapBuild(again) { if (KM_TD.dang || MUA.comboDang) { toast('🎯 Mod đang tính kinh mạch, đợi vài giây rồi bấm lại.'); return; } const ctx = ctxNow(); if (!ctx) return;
-  const cu = CFG.kmBuild; const oTiem = !!document.querySelector('.ui-trade') && MUA.sv; const sv = oTiem ? MUA.sv : { offers: [], wallet: 0, currency: 'cong_hien' };
-  act('lập lại build'); toast('🎯 Đang lập lại build mục tiêu (thường 5–12 giây)…'); CFG.kmBuild = null; KM_TD.dang = true; MUA.comboDang = true; let kq = null;
-  try { kq = await muaCombo(ctx, sv); } catch (e) { note(e); } finally { KM_TD.dang = false; MUA.comboDang = false; }
-  const B = CFG.kmBuild; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; KM_TD.t = Date.now();
-  if (B) { const tin = 'Đã lập build mục tiêu mới: ' + B.mua.map((id) => itemName(ctxNow() || ctx, id)).join(', '); toast('🎯 ' + tin); safe(() => feed('🎯 ' + tin)); }
-  else { CFG.kmBuild = cu; const ly = (kq && kq.ly) || 'không có hàng để ghép'; toast('🎯 Chưa lập được build mới: ' + ly + (cu ? '. Giữ build cũ.' : (kq && kq.xet > 0 ? '. Mod đã tính hàng tiệm, đấu giá, bảo khố tông mình mà chưa có món nào làm cách xếp mạnh hơn.' : '. Chưa thấy món kinh mạch nào mua được: đi khám phá thêm nơi có tiệm hoặc mở một cửa hàng (kể cả Tàng Kinh Các).'))); safe(() => feed('🎯 Lập lại build: ' + ly)); }
-  saveCfg(); DATA_VER++; safe(again); }
+const huyBuildKey = ctx => JSON.stringify([boAct(ctx.run.nhanVat), muaKhoa(ctx)]);
+function huyBuildReport(ctx) {
+  const r = MUA.manualBuild;
+  return r && ctx && r.plan === CFG.kmBuild && r.key === huyBuildKey(ctx) ? r : null;
+}
+
+async function huyLapBuild(again) {
+  if (KM_TD.dang || MUA.dang || MUA.comboDang || MUA.manualBusy) {
+    toast('🎯 Mod đang tính kinh mạch, đợi vài giây rồi bấm lại.');
+    return;
+  }
+  const ctx = ctxNow();
+  if (!ctx) return;
+  const old = CFG.kmBuild;
+  const key = huyBuildKey(ctx);
+  const sv = document.querySelector('.ui-trade') && MUA.sv || { offers: [], wallet: 0, currency: 'cong_hien' };
+  act('lập lại build');
+  toast('🎯 Đang lập lại build mục tiêu (thường 5–12 giây)…');
+  KM_TD.dang = MUA.manualBusy = true;
+  let result;
+  try { result = await muaCombo(ctx, sv, true); }
+  catch (error) { note(error); }
+  finally { KM_TD.dang = MUA.manualBusy = false; KM_TD.t = Date.now(); }
+  const now = ctxNow();
+  if (!now || huyBuildKey(now) !== key || CFG.kmBuild !== old) {
+    toast('🎯 Đã bỏ kết quả vì bộ kinh mạch hoặc trạng thái đã đổi.');
+    return;
+  }
+  if (result?.plan && result.ds.length) {
+    CFG.kmBuild = result.plan;
+    MUA.manualBuild = { plan: result.plan, key, combo: result };
+    MUA.combo = { ...result, key: comboKhoa(), seed: seedKey(), cg: now.run.nhanVat.canhGioi || 0 };
+    KM_TD.bk = '';
+    KM_TD.k = '';
+    saveCfg();
+    toast('🎯 Đã lập build mục tiêu mới: ' + result.plan.mua.map(id => itemName(now, id)).join(', '));
+  } else {
+    const reason = result?.ly || 'Không tính được danh sách, hãy thử lại.';
+    const previous = huyBuildReport(now);
+    MUA.manualBuild = { plan: old, key, combo: previous?.combo || MUA.combo, reason };
+    toast('🎯 Chưa lập được build mới: ' + reason + (old ? ' · Giữ build cũ.' : ''));
+  }
+  DATA_VER++;
+  safe(again);
+}
 
 /* 7.2.2 (Huy: "1 dòng nhỏ báo trạng thái thuần thục của các item"). Chỉ đọc, theo đúng hàm game (character/kinh_mach):
    masteryOf (chưa có = 1 = đủ lực), masteryTier (Sơ khuy / Nhập môn / Tiểu thành / Đại thành), isPerfectMastery (đủ lực + gắn ≥ 500 năm = Viên mãn ×1,1),

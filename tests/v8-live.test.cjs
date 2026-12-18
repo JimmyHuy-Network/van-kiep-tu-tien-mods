@@ -59,6 +59,62 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.getByRole('button',{name:'Tu hành',exact:true}).waitFor({timeout:15000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:15000});
+    if (process.env.V8_TEST_REPEAT === '1') {
+      const fixtureConfig = await page.evaluate(async () => {
+        const g=game, r=g.state.run, nv=r.nhanVat;
+        nv.canhGioi=5; nv.tieuCanhGioi=3; nv.tuVi=8200;
+        nv.kinhMach.trangThai.fill('thong');
+        const id='item.vo_minh_kiem';
+        delete nv.tuiDo[id]; nv.kinhMach.manh=[];
+        const save = await g.exportSave();
+        const error = await g.importSave(save);
+        if(error) throw Error(String(error));
+        const key='mod:ho_tro_tan_thu_tm_v8:cfg';
+        const cfg=JSON.parse(localStorage.getItem(key)||'{}');
+        Object.assign(cfg,{kmMuc:'chien',kmTuDong:false,kmBuildTuDong:false,kmDuDoan:false,kmDauGia:false,
+          kmBuild:null,kmShops:{seed:String(r.seed)+'|'+String(r.namBatDau),ds:{fixture:{
+            slot:r.viTri,nam:Math.floor(r.nam),ten:'Tiệm thử',of:{[id]:100},dv:'linh thạch'
+          }}}});
+        localStorage.setItem(key,JSON.stringify(cfg));
+        return {key,cfg};
+      });
+      await page.addInitScript(({key,cfg})=>localStorage.setItem(key,JSON.stringify(cfg)),fixtureConfig);
+
+      await page.reload();
+      await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:20000});
+      const self=page.getByRole('button',{name:'Bản thân',exact:true});
+      if(!await self.isVisible()) await page.keyboard.press('f');
+      await self.click({timeout:10000});
+      await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click',{}, {timeout:8000});
+
+      const list = page.getByText(/Chi tiết kế hoạch/).first();
+      const item = page.getByText(/^Bước .+ Vô Minh Kiếm/).first();
+      const initial = page.getByRole('button', { name: /Lập build mục tiêu$/ });
+      if (!await initial.isVisible()) {
+        await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+      }
+      await initial.dispatchEvent('click', {}, { timeout: 8000 });
+      await list.waitFor({ timeout: 20000 });
+      await item.waitFor({ timeout: 5000 });
+      const timestamp = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t;
+      const initialTime = await page.evaluate(timestamp);
+      await page.getByRole('button', { name: /Lập lại build mục tiêu$/ }).dispatchEvent('click', {}, { timeout: 8000 });
+      await page.waitForFunction(old => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t > old,
+        initialTime, { timeout: 20000 });
+      await list.waitFor({ timeout: 5000 });
+      await item.waitFor({ timeout: 5000 });
+      // Switch away and back so the assertions see a newly rendered panel.
+      await page.getByRole('button', { name: 'Tu hành', exact: true }).click();
+      await page.getByRole('button', { name: 'Bản thân', exact: true }).click();
+      await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
+      if (!await list.isVisible()) {
+        await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+      }
+      await list.waitFor({ timeout: 5000 });
+      await item.waitFor({ timeout: 5000 });
+      assert.deepEqual(errors, []);
+      return;
+    }
     const fixture = await page.evaluate(() => {
       const g=game, nv=g.state.run.nhanVat, ct=g.env.content;
       const funcs = key => {
