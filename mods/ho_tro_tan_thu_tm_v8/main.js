@@ -5766,19 +5766,36 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     }
     return [...lines, 'Nên kiếm tiếp · chưa đủ bằng chứng để khuyên mua.'].join('\n');
   }
+  let KM_MOI = null;
   function kmMoiBox() {
     const box = el('div', 'white-space:pre-line;line-height:1.5');
     const out = el('div', '');
+    out.setAttribute('data-htt-km-preview', '');
+    const currentKey = () => safe(() => kmMoiKhoa(ctxNow()), null);
+    const render = () => {
+      const key = currentKey();
+      if (KM_MOI && key === KM_MOI.key) out.textContent = KM_MOI.text;
+    };
     const button = btn('So đồ có sẵn · chỉ xem', async () => {
-      button.disabled = true;
-      out.textContent = 'Đang thử cách xếp…';
+      if (KM_MOI?.pending) return;
+      const key = currentKey();
+      if (!key) return;
+      const request = { key, pending: true, text: 'Đang thử cách xếp…' };
+      KM_MOI = request;
+      render();
       try {
-        const ctx = ctxNow(), key = kmMoiKhoa(ctx);
-        const text = await kmMoiXem(ctx);
-        out.textContent = key === kmMoiKhoa(ctxNow()) ? text : 'Trạng thái đã đổi, hãy thử lại.';
-      } catch { out.textContent = 'Chưa đủ dữ liệu để so sánh.'; }
-      finally { button.disabled = false; }
+        const text = await kmMoiXem(ctxNow());
+        request.text = key === currentKey() ? text : 'Trạng thái đã đổi, hãy thử lại.';
+      } catch { request.text = 'Chưa đủ dữ liệu để so sánh.'; }
+      finally {
+        request.pending = false;
+        // A periodic refresh may have replaced the original panel during the search.
+        if (key === currentKey()) {
+          for (const node of document.querySelectorAll('[data-htt-km-preview]')) node.textContent = request.text;
+        } else if (out.isConnected) out.textContent = request.text;
+      }
     }, 'nut-nho');
+    render();
     box.append(button, out);
     return box;
   }

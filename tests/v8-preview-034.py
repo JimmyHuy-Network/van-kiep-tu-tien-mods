@@ -67,16 +67,18 @@ async preview => {
   const views = {purchase:30,moves:true};
   const scores = {[a.item]:10,[b.item]:20};
   const deps = {CFG,
-    boAct:()=>1,boDs:n=>n.kinhMach.loadouts,mauHuong:()=>({muc:'chien'}),
+    safe:(fn, fallback)=>{try{return fn()}catch{return fallback}},boAct:()=>1,boDs:n=>n.kinhMach.loadouts,mauHuong:()=>({muc:'chien'}),
     seedKey:()=>1,muaKhoa:()=>'',ctxNow:()=>ctx,num:String,itemName:(_,id)=>id,
     nguonMon:()=>({loai:'du',ten:'Tiệm thử'}),
-    kmMay:()=>({K,mt:'chien',camMa:()=>false,chon:async()=>({tot:views.moves,R:{plan:[b]}}),
+    kmMay:()=>({K,mt:'chien',camMa:()=>false,chon:async()=>{await new Promise(resolve=>setTimeout(resolve,100));return {tot:views.moves,R:{plan:[b]}}},
       tinh:n=>({...K.tinhKinhMach(n,ct), fixtureId:n.kinhMach.manh[0].item}),diemThat:p=>scores[p.fixtureId]??views.purchase}),
     el:tag=>document.createElement(tag),
     btn:(title,click)=>Object.assign(document.createElement('button'),{textContent:title,onclick:click})
   };
   const build = new Function(...Object.keys(deps), preview+'; return kmMoiBox()');
-  document.body.append(build(...Object.values(deps)));
+  const draw=()=>build(...Object.values(deps));
+  document.body.append(draw());
+  window.redrawPreview=()=>document.body.replaceChildren(draw());
   window.fixture = {views, c:c.item, before:JSON.stringify(nv), unchanged:()=>JSON.stringify(nv)===window.fixture.before};
 }
 """
@@ -89,6 +91,7 @@ with sync_playwright() as pw:
     page.evaluate(fixture, preview)
     button = page.get_by_role('button', name='So đồ có sẵn · chỉ xem')
     button.click()
+    page.evaluate('redrawPreview()')
     page.get_by_text('tiệm dự đoán', exact=False).wait_for(timeout=3000)
     text = page.locator('body').inner_text()
     assert 'Bộ 2 trống. Mốc Bộ 1' in text and 'Gắn ngay' in text and 'còn hàng' not in text and '%' not in text, text

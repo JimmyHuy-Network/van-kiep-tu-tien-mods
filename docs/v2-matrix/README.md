@@ -70,3 +70,11 @@ git archive 01260ec mods/ho_tro_tan_thu_tm_v8 | tar -x -C /tmp/v8-01260ec
 V8_TEST_GAME_VERSION=0.3.4 V8_TEST_ZIP=/tmp/v8-01260ec/V8-test.zip npm run test:live
 python tests/v8-preview-034.py "$GAME_JS" "$REACT_JS" "$CONTENT34"
 ```
+
+## Kiểm chiến dịch live trên ứng viên 8.12.2
+
+Trên web chính thức 0.3.4, nút Khởi đầu tự chuyển vào chiến dịch sau phần giới thiệu. Playwright dùng hồ sơ sạch, tạo Bộ 1 có một mảnh đã kiểm vị trí bằng hàm game và đặt Bộ 2 trống làm bộ đang dùng. Trong màn mod, chọn Chiến đấu, mở Build mục tiêu và bấm So đồ có sẵn. Bản thử đầu tính đúng mốc nhưng kết quả biến mất khi panel vẽ lại. Bản sửa giữ kết quả qua lần vẽ lại với cùng trạng thái. Trên ứng viên cuối, panel hiển thị “Bộ 2 trống. Mốc Bộ 1 · 263,61 / 263,61” và “Chưa cần đổi”.
+
+```sh
+V8_TEST_CAMPAIGN=1 V8_TEST_ZIP="$PWD/dist/ho_tro_tan_thu_tm_v8.zip" npm run test:live
+```

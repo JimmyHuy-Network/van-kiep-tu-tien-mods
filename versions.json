@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.2",
       "ngay": "2026-12-18",
-      "ghiChu": "Game 0.3.4 · Cập nhật Build mẫu V2, thêm So đồ có sẵn và đối chiếu với bộ Chiến đấu đã xếp khi bộ chọn còn trống.",
+      "ghiChu": "Xem trước Build mục tiêu và dữ liệu đối chứng game 0.3.4",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.2.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.2",
       "files": {
-        "main.js": "9ce864a77e365ec7d144b9379aaf8b04094dbb1469590a0e1fc644a54f96030c",
+        "main.js": "5a8622fb26103d6235296a795cdcb13f5bb3c2422cd48a9bbf311abe71695200",
         "mod.yaml": "04b67803535c2dd29c0afdded535ff7359bb58e864cd35d15c3d5d8085b88760"
       }
     },
