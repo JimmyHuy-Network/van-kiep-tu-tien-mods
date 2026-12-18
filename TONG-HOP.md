@@ -24,7 +24,7 @@
 | Hỗ Trợ Tân Thủ 7.x | `ho_tro_tan_thu_tm` | 7.2.6 | 10/12 | Không |
 | Tự Lưu Save | `tu_luu_save` | 0.2.2 | 16/12 | Không |
 | Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | 0.2.0 | 17/12 | **Có** |
-| Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | 0.3.2 | 08/12 | **Có** |
+| Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | 0.3.3 | 18/12 | **Có** |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | 0.9.1 | 08/12 | Không |
 
 "Đổi luật" nghĩa là game khóa Tỉ thí khi mod bật.
@@ -33,7 +33,7 @@
 - **Hỗ Trợ Tân Thủ 7.x:** nhánh cũ, dữ liệu build riêng. Các bản 7.2.7 đến 7.2.10 đã viết nhưng chưa vào `main`; nội dung được chuyển sang V8 8.2.0.
 - **Tự Lưu Save:** xuất save `.vkt` theo chu kỳ vào IndexedDB. Có ghim bản, check point, mã kiếp và chơi lại seed.
 - **Chỉnh Boss Dị Bảo:** nhân khí huyết và sát thương của 17 boss gắn với dị bảo, từ ×0,1 đến ×10.
-- **Điều Chỉnh Thu Hoạch:** nhân tỉ lệ rơi, cống hiến, linh thạch, tu vi, tối đa ×10.
+- **Điều Chỉnh Thu Hoạch:** nhân tỉ lệ rơi, cống hiến, linh thạch, tu vi, tối đa ×10. Dùng `mod.patch` 8 hàm; từ 0.3.3 mỗi hàm có dấu mã nguồn (`expect`) lấy từ `/mod/patchable.json` của game 0.3.3.
 - **Ma Tu Chỉ Nam:** xếp hạng 5 phái tà theo tư chất, gợi ý món và tông ma đạo.
 
 Repo còn có tài liệu `huong-dan/di-bao-huong-dan-game-0.3.3.md`: cách lấy 34 dị bảo.
@@ -338,6 +338,7 @@ Lấy ghi chú cuối cùng của mỗi số bản. Có số bản chỉ tồn t
 ### dieu_chinh_thu_hoach
 
 - **0.3.2** (2026-12-08): Thêm kiểm bản mới từ GitHub (tắt được trong màn Mods). Tính năng giữ nguyên 0.3.1.
+- **0.3.3** (2026-12-18): Hợp game 0.3.3. Game báo "đã sửa drawLoot, drawJackpot, tableDropChances": đối chiếu mã 0.3.2 với 0.3.3 thì chữ ký ba hàm không đổi (ctx, bảng, mốc địch, ngân sách / muc, scale, tally, khóa rng), game chỉ thêm dòng rơi phẩm hiếm (`pham_hiem`) và hệ số rơi yêu tài (`withBeastPartChance`), nên không cần đổi cách nhân. Thêm `expect` cho cả 8 hàm; `game_version` 0.3.3. Kiểm trong game 0.3.3 (trình duyệt ẩn, không phải máy Huy): bản 0.3.2 hiện ⚠, bản 0.3.3 hết ⚠, 8/8 hàm nối; ×3 rơi đồ thì số món rút 82 → 224, rơi hiếm 1 → 9, bảng tỉ lệ 0,51 → 0,88.
 
 ### ma_tu_chi_nam
 

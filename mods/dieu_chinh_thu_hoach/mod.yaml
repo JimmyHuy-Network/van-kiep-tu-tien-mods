@@ -1,9 +1,9 @@
 # Mod riêng của Huy: chỉnh hệ số rơi đồ, cống hiến, linh thạch.
 id: dieu_chinh_thu_hoach
 name: Điều Chỉnh Thu Hoạch
-version: 0.3.2
+version: 0.3.3
 api_version: 1
-game_version: "0.3.2"
+game_version: "0.3.3"
 author: Huy
 description: |
   Nhân hệ số cho tỉ lệ rơi đồ, cống hiến, linh thạch và tu vi nhận được (mặc định ×1, tối đa ×10). Có công tắc tắt toàn bộ.
