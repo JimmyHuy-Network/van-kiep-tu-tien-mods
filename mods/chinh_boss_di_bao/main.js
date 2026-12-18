@@ -1,26 +1,36 @@
 // Chỉnh Boss Dị Bảo — mod riêng của Huy cho Vạn Kiếp Tu Tiên (đối chiếu mã game 0.3.3).
-// Chỉnh KHÍ HUYẾT và SÁT THƯƠNG của các boss gắn với dị bảo. Mặc định ×1, có công tắc tắt toàn bộ.
+// Chỉnh sức mạnh boss (mặc định ×1) và tỉ lệ rơi Dị Bảo (tỉ lệ cố định hoặc hệ số), với hai công tắc độc lập.
 // Cách làm: mod.patch bọc core/combat/setup · taoBenDich (hàm dựng đơn vị địch của game; dungDich, ải, bí cảnh đều đi qua đây).
 //   • Khí huyết: nhân khiHuyet, khiHuyetToiDa, khiHuyetThapNhat của đơn vị vừa dựng.
 //   • Sát thương: nhân uy của từng chiêu và spellPower, giống cách game tự chỉnh địch "gương" (dungDich).
 //   • Chỉ áp cho đơn vị địch (không phải đồng minh / triệu hồi) có id thuộc danh sách boss dị bảo. Không đụng tỉ lệ rơi, phần thưởng, save.
-//   • Danh sách boss đọc từ dữ liệu game: địch có roi_di_bao, địch rơi món có tag di_bao, địch trong sự kiện có dị bảo.
+//   • Danh sách boss đọc từ dữ liệu game; điều chỉnh rơi không đổi đồ thường, quà chắc chắn hay điều kiện mở khóa.
 //   • 0.2.0: bảng tự biết bạn đang đứng ở đâu (run.viTri): boss gắn với chỗ này lên đầu, boss hợp địa hình xếp kế, boss khác thu gọn.
 // Mod này ĐỔI LUẬT: game tự khóa Tỉ thí khi mod đang bật trong màn Mods. Không che giấu điều đó.
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.2.1';
+  const VER = '0.3.1';
+  const TEN = 'Boss & Rơi Dị Bảo';
   let TT = null; let MOD = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
   const doc = () => { try { const v = JSON.parse(localStorage.getItem(LS) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; } };
-  const CFG = Object.assign({ bat: true, hp: 1, dmg: 1, rieng: {}, viTri: true }, doc());
+  const CU = doc();
+  const daCoRoi = ['roi', 'roiBat'].some((key) => Object.prototype.hasOwnProperty.call(CU, key));
+  const CFG = Object.assign({ bat: true, hp: 1, dmg: 1, rieng: {}, viTri: true, roiBat: true, roi: 3, roiMode: daCoRoi ? 'nhan' : 'co_dinh', roiPhanTram: 30 }, CU);
+  if (CFG.roiMode !== 'nhan' && CFG.roiMode !== 'co_dinh') CFG.roiMode = daCoRoi ? 'nhan' : 'co_dinh';
   if (!CFG.rieng || typeof CFG.rieng !== 'object') CFG.rieng = {};
   const saveCfg = () => { try { localStorage.setItem(LS, JSON.stringify(CFG)); } catch (_) { /* bỏ qua */ } };
   const safe = (f, d) => { try { const v = f(); return v === undefined ? d : v; } catch (e) { if (LOI.length < 30) LOI.push(String((e && e.message) || e).slice(0, 200)); return d; } };
   const HS_MIN = 0.1; const HS_MAX = 10;
   const kep = (v) => { v = Number(v); return isFinite(v) ? Math.max(HS_MIN, Math.min(HS_MAX, Math.round(v * 100) / 100)) : 1; };
+
+  const kepRoi = (v) => { v = Number(v); return Number.isFinite(v) ? Math.max(1, Math.min(100, Math.round(v * 100) / 100)) : 3; };
+  const heSoRoi = () => CFG.roiBat ? kepRoi(CFG.roi) : 1;
+  const kepPhanTram = (v) => { v = Number(v); return Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v * 10) / 10)) : 30; };
+  const roiX = (p, k) => Math.min(1, p * k);
+  const phanTramCoDinh = () => CFG.roiBat && CFG.roiMode === 'co_dinh' ? kepPhanTram(CFG.roiPhanTram) / 100 : null;
   const so = (n) => Math.round(Number(n) || 0).toLocaleString('vi-VN');
   const content = () => safe(() => TT.game.env.content, null) || safe(() => TT.game.readCtx().content, null);
 
@@ -51,9 +61,15 @@
   // ═════ 2. Thay hàm dựng địch bằng mod.patch (chỉ gọi được ở pha boot) ═════
   const PATCH = []; const TD = { lan: 0, theo: new Map() };
   const GOC = { tao: null, cache: new Map() };
-  // Dấu mã nguồn (hash) hàm taoBenDich trong game 0.3.3, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn đã kiểm với game 0.3.4, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay hàm này (kèm thông báo) thay vì để mod chạy sai.
-  const DAU = { 'core/combat/setup · taoBenDich': '29a6ccdd' };
+  const DAU = {
+    'core/combat/setup · taoBenDich': '29a6ccdd',
+    'core/kernel/effects · applyEffects': '7815aa4a',
+    'core/kernel/effects · effectCondition': '63f4f908',
+    'core/kernel/conditions · checkCondition': '9977b323',
+    'core/tower/climb · towerRelicChance': 'a06f7e86',
+  };
   function thay(path, name, f) { try { const expect = DAU[path + ' · ' + name]; MOD.patch(path, name, f, expect ? { expect } : undefined); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
   // Nhân khí huyết / sát thương lên đơn vị địch vừa dựng. Chiêu sao chép ra mảng mới để không đụng dữ liệu dùng chung.
   function nhan(u, kh, kd) {
@@ -61,6 +77,96 @@
     if (kd !== 1) { if (typeof u.spellPower === 'number') u.spellPower *= kd; if (Array.isArray(u.chieu)) u.chieu = u.chieu.map((c) => (c && typeof c.uy === 'number' ? { ...c, uy: c.uy * kd } : c)); }
     return u;
   }
+  // 0.3.4: bảy sự kiện dùng điều kiện ngẫu nhiên chung để bật cờ phát Dị Bảo.
+  // Chỉ sửa cờ đúng tên + đúng sự kiện + đúng tỉ lệ gốc. Không sửa dữ liệu gốc,
+  // không gắn dữ liệu phụ vào pending effects hay save, không đổi thứ tự điều kiện.
+  const ROI_SU_KIEN = new Map([
+    ['ev.di_bao_kiem_dai', { duoc_bao: 0.07 }],
+    ['ev.di_bao_tan_phong', { duoc_bao: 0.07, duoc_kich: 0.07 }],
+    ['ev.di_bao_van_dan_trung', { duoc_bao: 0.07 }],
+    ['ev.di_bao_dan_coc', { duoc_bao: 0.03 }],
+    ['ev.di_bao_xich_trung', { duoc_bao: 0.07 }],
+    ['ev.di_bao_van_son', { duoc_bao: 0.07 }],
+    ['ev.di_bao_kim_dao_dien', { duoc_bao: 0.03 }],
+  ]);
+  const CO_DI_BAO = new Set(['duoc_bao', 'duoc_kich']);
+  const DAU_CO = new WeakMap();
+  const DANG_ROI_BOSS = new WeakSet();
+  const laTiLe = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0 && n < 1;
+  const chinhNgauNhien = (cond, p, tiLe) => cond && cond.ngau_nhien === p
+    ? { ...cond, ngau_nhien: tiLe } : cond;
+  function datPatchRoi() {
+    // Game dùng luồng RNG riêng cho hiệu ứng roi_di_bao. Nhân đúng một lần sau
+    // hệ số độ khó, rồi để chính game tung xúc xắc và chọn món như cũ.
+    thay('core/kernel/effects', 'applyEffects', (goc) => function (effects, ctx) {
+      const k = heSoRoi(), pCoDinh = phanTramCoDinh();
+      if ((pCoDinh === null && k === 1) || !ctx || typeof ctx.rngFor !== 'function' || DANG_ROI_BOSS.has(ctx) ||
+          !Array.isArray(effects) || !effects.some((a) => a && laTiLe(a.roi_di_bao))) return goc.apply(this, arguments);
+      const rngFor = ctx.rngFor;
+      const field = Object.getOwnPropertyDescriptor(ctx, 'rngFor');
+      ctx.rngFor = function (key) {
+        const rng = rngFor.call(this, key);
+        if (key !== 'effect:' + (ctx.enc?.id ?? 'effect') + ':roi_di_bao' || !rng || typeof rng.chance !== 'function') return rng;
+        return new Proxy(rng, {
+          get(host, prop) {
+            if (prop === 'chance') return (p) => host.chance(pCoDinh ?? roiX(p, k));
+            const value = Reflect.get(host, prop, host);
+            return typeof value === 'function' ? value.bind(host) : value;
+          },
+        });
+      };
+      DANG_ROI_BOSS.add(ctx);
+      try { return goc.apply(this, arguments); } finally {
+        DANG_ROI_BOSS.delete(ctx);
+        if (field) Object.defineProperty(ctx, 'rngFor', field);
+        else delete ctx.rngFor;
+      }
+    });
+    // Đánh dấu trên bản sao điều kiện trả về, không sửa Effect (kể cả
+    // hiệu ứng đã chờ từ trước khi thắng trận).
+    thay('core/kernel/effects', 'effectCondition', (goc) => function (effect) {
+      const cond = goc.apply(this, arguments);
+      const f = effect?.flag;
+      if ((phanTramCoDinh() === null && heSoRoi() === 1) || f?.pham_vi !== 'node' || !CO_DI_BAO.has(f.ten) ||
+          !cond || typeof cond !== 'object' ||
+          !('ngau_nhien' in cond || Array.isArray(cond.all) && cond.all.some((x) => x && 'ngau_nhien' in x))) return cond;
+      const out = { ...cond };
+      DAU_CO.set(out, f.ten);
+      return out;
+    });
+    thay('core/kernel/conditions', 'checkCondition', (goc) => function (cond, ctx) {
+      const k = heSoRoi(), pCoDinh = phanTramCoDinh();
+      if ((pCoDinh === null && k === 1) || !cond || typeof cond !== 'object') return goc.apply(this, arguments);
+      if (laTiLe(cond.relic_chance)) {
+        if (pCoDinh === null) {
+          // Chế độ nhân: game vẫn xét Bảo lục và áp cơ hội lần đầu như cũ.
+          return goc.call(this, { ...cond, relic_chance: roiX(cond.relic_chance, k) }, ctx);
+        }
+        // 0.3.4: checkCondition duyệt theo thứ tự thuộc tính. Lượt
+        // relic_chance vẫn lấy đúng một số từ đúng luồng 'cond', nhưng
+        // so trực tiếp với tỉ lệ cuối đã chọn thay vì nhân bonus Bảo lục.
+        for (const [key, value] of Object.entries(cond)) {
+          if (key === 'relic_chance') {
+            if (ctx.rngFor(ctx.enc ? 'cond:' + ctx.enc.id : 'cond').next() >= pCoDinh) return false;
+          } else if (!goc.call(this, { [key]: value }, ctx)) return false;
+        }
+        return true;
+      }
+      const co = DAU_CO.get(cond);
+      const p = co && ROI_SU_KIEN.get(ctx?.enc?.id)?.[co];
+      if (!p) return goc.apply(this, arguments);
+      const tiLe = pCoDinh ?? roiX(p, k);
+      let next = chinhNgauNhien(cond, p, tiLe);
+      if (Array.isArray(next.all)) next = { ...next, all: next.all.map((c) => chinhNgauNhien(c, p, tiLe)) };
+      return goc.call(this, next, ctx);
+    });
+    // Chỉ hàm rơi Dị Bảo ở thủ quan Vô Nhai Uyên; tầng chưa đủ vẫn bằng 0.
+    thay('core/tower/climb', 'towerRelicChance', (goc) => function () {
+      const p = goc.apply(this, arguments), k = heSoRoi();
+      return laTiLe(p) ? phanTramCoDinh() ?? roiX(p, k) : p;
+    });
+  }
+
   function datPatch() {
     // taoBenDich(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký theo /mod/patchable.json của game 0.3.3). ally = true: đồng minh / triệu hồi (không chỉnh).
     thay('core/combat/setup', 'taoBenDich', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
@@ -82,7 +188,7 @@
   }
 
   // ═════ Dò: __CBD_DO() trong F12, kết quả tự chép vào bộ nhớ tạm ═════
-  window.__CBD_DO = () => { const out = { mod: VER, game: safe(() => TT.gameVersion, null), cfg: CFG, patch: PATCH, boss: BOSS.ds.map((b) => b.nhom + ':' + b.id + ':' + b.cg + ':' + b.muc), da_ap: TD.lan, theo: [...TD.theo.entries()], loi: LOI.slice(-10) };
+  window.__CBD_DO = () => { const out = { mod: VER, che_do_roi_di_bao: CFG.roiMode, ti_le_co_dinh: phanTramCoDinh(), he_so_roi_di_bao: heSoRoi(), game: safe(() => TT.gameVersion, null), cfg: CFG, patch: PATCH, boss: BOSS.ds.map((b) => b.nhom + ':' + b.id + ':' + b.cg + ':' + b.muc), da_ap: TD.lan, theo: [...TD.theo.entries()], loi: LOI.slice(-10) };
     const s = JSON.stringify(out, null, 1); safe(() => navigator.clipboard.writeText(s)); return out; };
 
   // ═════ Giao diện ═════
@@ -164,15 +270,46 @@
   function render(host) {
     host.replaceChildren(); safe(quet); HOST = host;
     const wrap = el('div', 'display:grid;gap:8px;padding:6px;max-width:600px;font-family:inherit'); host.append(wrap);
-    const top = el('div', 'display:flex;gap:6px;align-items:center'); top.append(el('div', S.h + ';flex:1', '👹 Chỉnh Boss Dị Bảo ' + VER), btn('⟳', () => { GOC.cache = new Map(); render(host); })); wrap.append(top);
+    const top = el('div', 'display:flex;gap:6px;align-items:center'); top.append(el('div', S.h + ';flex:1', '👹 ' + TEN + ' ' + VER), btn('⟳', () => { GOC.cache = new Map(); render(host); })); wrap.append(top);
 
     const c0 = card(null);
     const sw = el('label', 'display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!CFG.bat; cb.onchange = () => { CFG.bat = cb.checked; doi(host); };
-    sw.append(cb, el('span', null, CFG.bat ? 'Đang bật' : 'Đang tắt: boss giữ sức mạnh gốc')); c0.append(sw);
+    sw.append(cb, el('span', null, CFG.bat ? 'Bật chỉnh sức mạnh boss' : 'Đã tắt: boss giữ sức mạnh gốc')); c0.append(sw);
     c0.append(hangChung(host, 'hp', '❤ Khí huyết boss', 'Chung cho mọi boss dị bảo bên dưới. Hệ số cuối của từng boss = chung × riêng. Từ ×' + HS_MIN + ' đến ×' + HS_MAX + '.'));
     c0.append(hangChung(host, 'dmg', '⚔ Sát thương boss', 'Nhân uy mọi chiêu của boss (kể cả chiêu hồi máu / hộ thể tính theo sức chiêu), giống cách game tự chỉnh địch gương.'));
     c0.append(btn('↺ Về mặc định (×1 hết, xóa hệ số riêng)', () => { CFG.hp = 1; CFG.dmg = 1; CFG.rieng = {}; doi(host); }));
     wrap.append(c0);
+
+    const cr = card('💎 Tỉ lệ rơi Dị Bảo');
+    const sRoi = el('label', 'display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer');
+    const onRoi = el('input'); onRoi.type = 'checkbox'; onRoi.checked = !!CFG.roiBat;
+    onRoi.onchange = () => { CFG.roiBat = onRoi.checked; doi(host); };
+    sRoi.append(onRoi, el('span', S.t, 'Bật tăng tỉ lệ rơi (riêng với chỉnh boss)')); cr.append(sRoi);
+    const cheDo = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
+    cheDo.append(btn('Tỉ lệ cố định (%)', () => { CFG.roiMode = 'co_dinh'; doi(host); }, CFG.roiMode === 'co_dinh'),
+      btn('Nhân tỉ lệ gốc (×)', () => { CFG.roiMode = 'nhan'; doi(host); }, CFG.roiMode === 'nhan'));
+    cr.append(cheDo);
+    const barRoi = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
+    const fixed = CFG.roiMode === 'co_dinh';
+    const current = fixed ? kepPhanTram(CFG.roiPhanTram) : kepRoi(CFG.roi);
+    const oRoi = el('input', 'width:72px;font-size:16px');
+    oRoi.type = 'number'; oRoi.min = fixed ? '0' : '1'; oRoi.max = '100'; oRoi.step = '0.1'; oRoi.value = String(current);
+    oRoi.setAttribute('aria-label', fixed ? 'Tỉ lệ rơi Dị Bảo, phần trăm' : 'Hệ số rơi Dị Bảo');
+    const setRoi = (v) => { if (fixed) CFG.roiPhanTram = kepPhanTram(v); else CFG.roi = kepRoi(v); doi(host); };
+    oRoi.onchange = () => setRoi(oRoi.value);
+    barRoi.append(el('span', S.t, fixed ? 'Tỉ lệ thực (%)' : 'Hệ số ×'), oRoi);
+    for (const v of fixed ? [0, 10, 30, 50, 75, 100] : [1, 3, 5, 10, 50, 100]) {
+      barRoi.append(btn(fixed ? v + '%' : '×' + v, () => setRoi(v), current === v));
+    }
+    cr.append(barRoi);
+    if (fixed) ln(cr, CFG.roiBat ? 'Mỗi lượt gieo đủ điều kiện có đúng ' + current.toLocaleString('vi-VN') + '% cơ hội. Không nhân thêm độ khó hay bonus lần đầu.' : 'Đang tắt: dùng tỉ lệ gốc của game.', S.sub);
+    else {
+      const pct = (p) => (Math.round(1000 * roiX(p, heSoRoi())) / 10).toLocaleString('vi-VN') + '%';
+      ln(cr, 'Ví dụ tỉ lệ gốc 2% → ' + pct(0.02) + '; 7% → ' + pct(0.07) + '. Vẫn áp dụng hệ số của game, tối đa 100%.', S.sub);
+    }
+    ln(cr, 'Áp dụng cho boss rơi Dị Bảo ngẫu nhiên, sự kiện có lượt gieo Dị Bảo và thủ quan Vô Nhai Uyên đủ tầng. Giữ nguyên điều kiện thắng, tầng, nguồn còn món và giới hạn lượt.', S.sub);
+    ln(cr, '100% vẫn phải thỏa điều kiện nhận; 0% không xóa phần thưởng chắc chắn. Không nhân số món, không đổi đồ thường. Tắt để về tỉ lệ gốc.', S.sub);
+    wrap.append(cr);
 
     if (!BOSS.ds.length) { const c = card(null); ln(c, 'Chưa đọc được danh sách boss: game chưa nạp dữ liệu. Bấm ⟳ hoặc tải lại trang.', S.do); wrap.append(c); }
 
@@ -241,12 +378,12 @@
   }
 
   (window.tuTienMods || (window.tuTienMods = [])).push({
-    id: ID, name: 'Chỉnh Boss Dị Bảo', version: VER, apiVersion: 1,
-    boot(tt, mod) { TT = tt; MOD = mod; datPatch(); },
+    id: ID, name: TEN, version: VER, apiVersion: 1,
+    boot(tt, mod) { TT = tt; MOD = mod; datPatch(); datPatchRoi(); },
     ready(tt, mod) {
       TT = tt; const ui = (mod && mod.ui) || tt.ui;
       const icon = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#f3e6c8" stroke="#a06a00" stroke-width="2"/><path d="M9 21l7-14 7 14M12 17h8" stroke="#5a2a1a" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>');
-      safe(() => ui.addPanel({ id: ID + '_panel', title: 'Boss Dị Bảo', icon, mount(host) { render(host); theoDoi(); } }));
+      safe(() => ui.addPanel({ id: ID + '_panel', title: TEN, icon, mount(host) { render(host); theoDoi(); } }));
       setTimeout(() => safe(quet), 800);
     },
   });
@@ -416,5 +553,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.2.1", "Chỉnh Boss Dị Bảo");
+})("chinh_boss_di_bao", "0.3.1", "Boss & Rơi Dị Bảo");
 /*@HET CAP_NHAT*/
