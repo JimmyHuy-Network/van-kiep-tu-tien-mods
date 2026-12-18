@@ -78,3 +78,11 @@ Trên web chính thức 0.3.4, nút Khởi đầu tự chuyển vào chiến d�
 ```sh
 V8_TEST_CAMPAIGN=1 V8_TEST_ZIP="$PWD/dist/ho_tro_tan_thu_tm_v8.zip" npm run test:live
 ```
+
+## Kiểm hồi quy Lập lại build mục tiêu
+
+Chạy trên game chính thức với Chromium sạch. Test tạo chiến dịch tổng hợp, dùng nguồn tiệm đã thấy giả lập cho Vô Minh Kiếm và không mua đồ. ZIP 8.12.2 hiện thông báo đã lập nhưng không có danh sách. Test cho bản sửa bấm Lập build mục tiêu, bấm Lập lại build mục tiêu, chờ mốc thời gian mới rồi mở lại Kinh mạch để kiểm vẫn thấy chi tiết và dòng món.
+
+```sh
+V8_TEST_REPEAT=1 V8_TEST_CAMPAIGN=1 V8_TEST_ZIP="$PWD/dist/ho_tro_tan_thu_tm_v8.zip" npm run test:live
+```
