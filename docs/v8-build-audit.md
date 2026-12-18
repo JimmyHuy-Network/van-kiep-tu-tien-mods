@@ -1,5 +1,6 @@
 # Kiểm tra Build V8 ngày 18/12/2026
 
+Bản kiểm tra sau đây dùng mốc 0.3.3. Xem [ma trận 0.3.4](v2-matrix/README.md) cho dữ liệu mới nhất.
 [Game](https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/) và [wiki](https://wiki-myriad-fate.vuhaiquan2k1.workers.dev/?lang=vi) đều trả HTTP 200 qua TLS. Game hiện 0.3.3 trong Cấu hình và khai báo cùng bản trong bundle. Wiki ghi 0.3.3. Mốc này chỉ bao gồm dữ liệu đóng gói. Yêu cầu nền của game tới máy chủ nội dung riêng báo `net::ERR_TUNNEL_CONNECTION_FAILED`. Chưa đối chiếu các bản vá động.
 
 | Dữ liệu | SHA256 |

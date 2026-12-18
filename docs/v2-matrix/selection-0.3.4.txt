@@ -1,0 +1,46 @@
+am 1 baseline
+am 3 baseline
+am 5 candidate
+am_sat 2 candidate
+am_sat 3 candidate
+doc 4 candidate
+doc 5 candidate
+hop_hoan 2 baseline
+hop_hoan 4 baseline
+hop_hoan 5 baseline
+khoi_loi 2 candidate
+kiem 3 baseline
+kiem 4 candidate
+kiem 5 candidate
+ma 1 baseline
+ma 2 baseline
+ma 3 baseline
+ma 4 baseline
+ma 5 baseline
+ma_hop_hoan 2 baseline core
+ma_hop_hoan 5 baseline core
+ngu_thu 2 baseline
+ngu_thu 3 baseline
+phu 1 baseline
+phu 2 baseline
+set_am_bach_nguyet_cam_am 3 baseline core
+set_doc_bich_lan_ham_oc 4 baseline core
+set_doc_duong_co_phe_linh 4 baseline core
+set_doc_duong_co_phe_linh 5 baseline core
+set_doc_thien_ngoc_han_oc 4 baseline core
+set_doc_thien_ngoc_han_oc 5 baseline core
+set_hop_hoan_uyen_uong_oat_phach 4 baseline core
+set_hop_hoan_uyen_uong_oat_phach 5 baseline core
+set_kiem_phong_suong_kiem_y 3 baseline core
+set_kiem_phong_suong_kiem_y 5 baseline core
+set_kiem_thanh_van_van_kiem 3 baseline core
+set_kiem_tu_truc_kinh_hong 3 baseline core
+set_kiem_tu_truc_kinh_hong 5 baseline core
+set_ma_huyet_lang_phe_nguyet 2 baseline core
+set_ma_huyet_lang_phe_nguyet 3 baseline core
+set_ma_huyet_lang_phe_nguyet 5 baseline core
+set_ma_huyet_sat_phan_thien 2 baseline core
+set_ma_huyet_sat_phan_thien 5 baseline core
+thi 3 candidate
+tran 4 candidate
+tran 5 candidate
