@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.1",
+      "version": "8.12.2",
       "ngay": "2026-12-18",
-      "ghiChu": "Kiểm trên game 0.3.3 (không đổi tính năng): khai game_version 0.3.3, sửa mô tả mod.",
+      "ghiChu": "Game 0.3.4 · Cập nhật Build mẫu V2, thêm So đồ có sẵn và đối chiếu với bộ Chiến đấu đã xếp khi bộ chọn còn trống.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.1.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.1",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.2.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.2",
       "files": {
-        "main.js": "963a0b0bc74e4e5d83b9549675801823f4053d7f879ca378b25e92a9eb15eb68",
-        "mod.yaml": "53f45a04f7a8566c01cb378ba949a95a1cccb6ee0e4d4298dfd692a99e16d41a"
+        "main.js": "9ce864a77e365ec7d144b9379aaf8b04094dbb1469590a0e1fc644a54f96030c",
+        "mod.yaml": "04b67803535c2dd29c0afdded535ff7359bb58e864cd35d15c3d5d8085b88760"
       }
     },
     "ma_tu_chi_nam": {
