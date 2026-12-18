@@ -1,6 +1,6 @@
 // Điều Chỉnh Thu Hoạch — mod riêng của Huy cho Vạn Kiếp Tu Tiên.
 // Nhân hệ số cho: tỉ lệ rơi đồ, cống hiến nhận được, linh thạch nhận được. Mặc định ×1, có công tắc tắt toàn bộ.
-// Cách làm (đã đối chiếu mã game 0.3.2): dùng mod.patch, API thay hàm chính thức của game. Không sửa file save.
+// Cách làm (đã đối chiếu mã game 0.3.3): dùng mod.patch, API thay hàm chính thức của game. Không sửa file save.
 //   • Linh thạch / cống hiến: bọc hàm cộng của game, chỉ nhân khoản dương. Tiêu tiền, bán đồ, nộp đồ, quyên không bị nhân.
 //   • Rơi đồ: bọc các hàm rơi đồ sau trận (rút thêm lần), cộng xác suất rơi riêng của quái (en.roi if.ngau_nhien) trong dữ liệu game, nhớ gốc để trả lại.
 //   • Công tắc tắt hoặc ×1: mọi hàm chạy đúng bản gốc. Tắt mod trong màn Mods: game bỏ hẳn phần thay.
@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const ID = 'dieu_chinh_thu_hoach';
-  const VER = '0.3.2';
+  const VER = '0.3.3';
   let TT = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
@@ -41,7 +41,7 @@
   }
 
   // ═════ 2. Thay hàm game bằng mod.patch (API chính thức, chỉ gọi được ở pha boot) ═════
-  // Đọc từ mã game 0.3.2 (index-3GImXjLC.js):
+  // Đọc từ mã game 0.3.3 (index-C1QnKXkp.js; 0.3.3 thêm dòng rơi phẩm hiếm pham_hiem và hệ số rơi yêu tài withBeastPartChance, chữ ký các hàm dưới đây không đổi):
   //   core/kernel/effects · addStones(ctx, n)        mọi khoản linh thạch qua hiệu ứng / thưởng / rơi trận / bổng lộc / việc treo thưởng. Bán đồ, đấu giá, rút tiền cộng thẳng nên không đi qua đây.
   //   core/progress/tong_mon · doiCongHien(ctx, n)   mọi khoản cống hiến qua hiệu ứng / tông vụ. Nộp đồ, quyên linh thạch cộng thẳng nên không đi qua đây.
   //   core/combat/loot · drawLoot / drawJackpot / dropBeastCore / tableDropChances   đồ rơi sau trận.
@@ -49,7 +49,15 @@
   const PATCH = []; let MOD = null;
   const lan = (e, key, p) => { if (p >= 1) return true; if (p <= 0) return false; const r = safe(() => e.rngFor('tlr:' + key), null); return r && typeof r.chance === 'function' ? !!r.chance(p) : Math.random() < p; };
   const soLan = (e, key, k) => Math.floor(k) + (lan(e, key, k - Math.floor(k)) ? 1 : 0);   // ×2,5 → 2 hoặc 3 lần
-  function thay(path, name, f) { try { MOD.patch(path, name, f); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
+  // Dấu mã nguồn (hash) của từng hàm trong game 0.3.3, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // game lên bản mà hàm đổi thì game tự BỎ phần thay của hàm đó (kèm thông báo) thay vì để mod chạy sai trên hàm lạ.
+  const DAU = {
+    'core/kernel/effects · addStones': '626905a1', 'core/progress/tong_mon · doiCongHien': 'aa65716c',
+    'core/kernel/effects · addTuViAutoBreak': '48a328fe', 'core/character/character · addTuVi': 'f16b2f80',
+    'core/combat/loot · drawLoot': '031cf63f', 'core/combat/loot · drawJackpot': '3925b813',
+    'core/combat/loot · dropBeastCore': 'dfa44a8e', 'core/combat/loot · tableDropChances': 'd12efb97',
+  };
+  function thay(path, name, f) { try { const expect = DAU[path + ' · ' + name]; MOD.patch(path, name, f, expect ? { expect } : undefined); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
   function datPatch() {
     thay('core/kernel/effects', 'addStones', (goc) => function (e, n) { const k = hs('lt'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.lt += m - n; n = m; } return goc.call(this, e, n); });
     thay('core/progress/tong_mon', 'doiCongHien', (goc) => function (e, n) { const k = hs('ch'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.ch += m - n; n = m; } return goc.call(this, e, n); });
@@ -60,10 +68,10 @@
       const m = n * k; TD.them.tv += m - n; trongBQ++; try { return goc.call(this, e, m); } finally { trongBQ--; } });
     thay('core/character/character', 'addTuVi', (goc) => function (e, n) { const k = hs('tv'); if (trongBQ || !(typeof n === 'number' && n > 0) || k === 1) return goc.apply(this, arguments);
       const m = n * k; TD.them.tv += m - n; return goc.call(this, e, m); });
-    // drawLoot(ctx, bảng, địch, ngân sách, còn lại, tally, khóa rng) → [{id, so}]: rút thêm lần (mỗi lần dùng luồng rng riêng)
+    // drawLoot(ctx, bảng, mốc địch, ngân sách, còn lại, tally, khóa rng) → [{id, so}]: rút thêm lần (mỗi lần dùng luồng rng riêng)
     thay('core/combat/loot', 'drawLoot', (goc) => function (e, n, t, i, r, o, a) { const k = hs('roi'); if (k === 1) return goc.apply(this, arguments);
       const l = soLan(e, 'loot', k); const out = []; for (let j = 0; j < l; j++) { const x = goc.call(this, e, n, t, i, r, o, j ? a + ':tlr' + j : a); if (Array.isArray(x)) out.push(...x); } return out; });
-    // drawJackpot(..., hệ số r ở vị trí 5, ...): r nhân thẳng vào cơ hội rơi hiếm
+    // drawJackpot(ctx, bảng, mốc địch, muc, scale, tally, khóa rng): scale (vị trí 5) nhân thẳng vào cơ hội rơi hiếm
     thay('core/combat/loot', 'drawJackpot', (goc) => function (e, n, t, i, r, o, a) { const k = hs('roi'); return goc.call(this, e, n, t, i, k === 1 ? r : r * k, o, a); });
     thay('core/combat/loot', 'dropBeastCore', (goc) => function (e) { const k = hs('roi'); if (k === 1) return goc.apply(this, arguments); const l = soLan(e, 'core', k); let v; for (let j = 0; j < l; j++) v = goc.apply(this, arguments); return v; });
     // Bảng tỉ lệ (các mod khác như Hộ Đạo đọc để hiện % rơi): cho khớp với số lần rút
@@ -307,5 +315,5 @@
     Object.assign(R, api);
     return api;
   }
-})("dieu_chinh_thu_hoach", "0.3.2", "Điều Chỉnh Thu Hoạch");
+})("dieu_chinh_thu_hoach", "0.3.3", "Điều Chỉnh Thu Hoạch");
 /*@HET CAP_NHAT*/

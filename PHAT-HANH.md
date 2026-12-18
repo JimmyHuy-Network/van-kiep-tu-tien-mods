@@ -17,7 +17,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
      | Hỗ Trợ Tân Thủ 7.x | `VER = '7.2.6'` trong `mods/ho_tro_tan_thu_tm/main.js` | `7.2.6` |
      | Hỗ Trợ Tân Thủ 8.x | `VER` trong `tools/htt_v8/dung.py` | Ví dụ `8.12.0` |
      | Ma Tu Chỉ Nam | `const VER = '0.9.1'` | `0.9.1` |
-     | Điều Chỉnh Thu Hoạch | `const VER = '0.3.2'` | `0.3.2` |
+     | Điều Chỉnh Thu Hoạch | `const VER = '0.3.3'` | `0.3.3` |
      | Tự Lưu Save | `const BAN = '0.2.2'` | `0.2.2` |
      | Chỉnh Boss Dị Bảo | `const VER = '0.2.0'` | `0.2.0` |
 
@@ -47,6 +47,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 - Không đưa lên repo: tệp save `.vkt`, mã game (`index-*.js`), dữ liệu wiki thô, ảnh chụp màn hình có thông tin cá nhân. `.gitignore` đã chặn sẵn các tệp thường gặp.
 - Nhiều nhánh cùng sửa V8: gộp từng PR một. PR sau kéo `main` về, đặt `VER` lớn hơn bản vừa phát hành, rồi chạy lại `dung.py` và `phat_hanh.py`. Xung đột ở `main.js`, `versions.json`, `dist/*.zip` thì dựng lại, không gỡ tay.
 - Đổi số bản hoặc tính năng thì xem lại README, `NOTES-V8-ISSUES.md` và `TONG-HOP.md`. Số bản hiện hành lấy ở `versions.json`.
+- **Game lên bản và hiện cảnh báo "Bản game mới đã sửa … mà mod này thay"** (màn Mods → Lỗi, cảnh báo): đó là game so dấu mã nguồn các hàm mod đã `mod.patch` với lần chạy trước. Việc cần làm: (1) tải mã game mới (`index-*.js`, và `/mod/patchable.json` ở cùng host: có `hash` và `params` từng hàm), (2) so từng hàm bị nêu với bản cũ: chữ ký, thứ tự tham số, kiểu trả về, (3) sửa mod nếu lệch, (4) cập nhật `DAU` (hash) và `game_version` trong mod, (5) **tăng số bản mod** (cảnh báo gắn với số bản mod: bản mới thì game ghi lại dấu mới và cảnh báo hết). Chỉ đổi `game_version` mà không tăng số bản thì cảnh báo vẫn còn. Mod nên truyền `{ expect: hash }` vào `mod.patch`: hash khác lúc chạy thì game tự bỏ phần thay hàm đó và báo, không để mod chạy sai.
 - Workflow lỗi bước "Kiểm" nghĩa là quên chạy tool sau khi sửa: chạy lại bước 3 rồi đẩy tiếp.
 
 ## Build mẫu (không cần ra bản mod)

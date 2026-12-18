@@ -1,13 +1,13 @@
 # Mod Vạn Kiếp Tu Tiên của Huy
 
-Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3.2, Hướng dẫn Dị bảo và mod Chỉnh Boss Dị Bảo đã đối chiếu game 0.3.3). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
+Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3.2; Hướng dẫn Dị bảo, Chỉnh Boss Dị Bảo và Điều Chỉnh Thu Hoạch đã đối chiếu game 0.3.3). Mỗi mod nằm trong một thư mục `mods/<id>/` gồm `main.js` + `mod.yaml`, đúng như gói zip cài vào game.
 
 | Mod | id | Làm gì | Đổi luật? |
 |---|---|---|---|
 | Hỗ Trợ Tân Thủ (bản Huy, 7.x) | `ho_tro_tan_thu_tm` | Nhánh 7.x riêng, bản cuối 7.2.6; dựng trên bản gốc 4.13.0 của Mèo Lão Tổ, thêm 🏯 Tự Tông Vụ, Tự Cơ Duyên, Kinh mạch nâng cao, 💊 Tự mua đan (mặc định tắt). Tính năng mới nay vào nhánh 8.x | Không |
 | Hỗ Trợ Tân Thủ (bản Huy, 8.x) | `ho_tro_tan_thu_tm_v8` | Nhánh đang phát triển, ID riêng, dựng trên bản gốc 4.13.0. Xem mục [Tính năng nhánh 8.x](#tính-năng-nhánh-8x) | Không |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
-| Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
+| Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1). Từ 0.3.3: hợp game 0.3.3, khai dấu mã nguồn các hàm thay để game tự bỏ hàm nào đổi | **Có**: game khóa Tỉ thí khi mod bật |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt; Khôi phục / Tải về, 📌 ghim bản, check point, mã kiếp và chơi lại seed | Không |
 | Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | Nhân khí huyết và sát thương của 17 boss gắn với dị bảo, chung hoặc riêng từng boss (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
 
