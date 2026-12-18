@@ -56,3 +56,17 @@ Chỉ tính mẫu có FIT ở cả ba cách thử. Dữ liệu từng ca có tro
 Tổng 224.086 trận, gồm 93.906 thắng, 129.309 thua và 871 hết hiệp. Không ghi nhận thoát hay chưa phân loại ở ma trận này. 988/1.170 phương án có ít nhất một mảnh đặt được. Bao phủ 46 boss trong catalog gốc, 171 địch có chiêu công uy từ 2, 397 có chiêu khống chế và 95 có hồi phục hoặc hồi sinh. Hai seed cho mỗi đối thủ là phép đối chứng hữu hạn.
 
 Chọn 11 ô mẫu phái có thêm trận thắng mà giữ mọi trận thắng cũ trong cách xếp thuận. Giữ mẫu phái cũ ở 15 ô khác và giữ lõi cũ ở 20 ô combo có hồi quy. [Quyết định từng ô](selection-0.3.4.txt) dùng chính thứ tự xếp đã thử. Phương án đảo giúp đo độ nhạy với cách xếp. Mức tăng của từng trường hợp chỉ áp dụng cho kèo và bố trí thử.
+
+## ZIP thử và kiểm giao diện V8
+
+Đã dựng ZIP riêng từ `01260ec` bằng hai tệp `main.js` và `mod.yaml` tại commit đó. SHA256 `ad5aa5d1e3069a85c5f0889b4c6d0517603507653cfa91d3a9a8f2bcd4dea85d`. Playwright Chromium hồ sơ sạch nhập ZIP qua Mods trên game chính thức 0.3.4, bấm Tải lại và thấy ID V8 đăng ký. Manifest trong ZIP vẫn khai 0.3.3. Kết quả đăng ký không xác minh mọi tính năng tương thích 0.3.4.
+
+Ba tình huống xem trước chạy trong Chromium ngoại tuyến. Test gọi giao diện nút thật của mod, dùng bundle và catalog 0.3.4 để kiểm vị trí và kết nối mảnh. Điểm, kệ dự đoán và lời giải sở hữu là fixture tổng hợp để kiểm hành vi hiển thị. Đạt kiểm tra dùng Bộ 1 làm mốc khi Bộ 2 trống, phân biệt kệ dự đoán, loại gợi ý mua kém đồ sở hữu và giữ nguyên nhân vật thử. Chưa kiểm đường mở màn Build mục tiêu và bấm nút trong một phiên chiến dịch live.
+
+```sh
+mkdir -p /tmp/v8-01260ec
+git archive 01260ec mods/ho_tro_tan_thu_tm_v8 | tar -x -C /tmp/v8-01260ec
+(cd /tmp/v8-01260ec/mods/ho_tro_tan_thu_tm_v8 && zip -X -q ../../V8-test.zip main.js mod.yaml)
+V8_TEST_GAME_VERSION=0.3.4 V8_TEST_ZIP=/tmp/v8-01260ec/V8-test.zip npm run test:live
+python tests/v8-preview-034.py "$GAME_JS" "$REACT_JS" "$CONTENT34"
+```
