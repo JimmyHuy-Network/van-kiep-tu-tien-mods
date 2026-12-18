@@ -1,13 +1,13 @@
-# Mod riêng của Huy: chỉnh sức mạnh các boss gắn với dị bảo (khí huyết, sát thương).
+# Mod riêng của Huy: chỉnh sức mạnh boss và tỉ lệ rơi Dị Bảo.
 id: chinh_boss_di_bao
-name: Chỉnh Boss Dị Bảo
-version: 0.2.1
+name: Boss & Rơi Dị Bảo
+version: 0.3.1
 api_version: 1
-game_version: "0.3.3"
+game_version: "0.3.4"
 author: Huy
 description: |
   Chỉnh khí huyết và sát thương của 17 boss gắn với dị bảo (8 boss Hóa Thần Đại viên mãn rơi dị bảo ngẫu nhiên, 2 boss lõi Triều Khư, 7 boss sự kiện dị bảo). Có hệ số chung, hệ số riêng từng boss, mặc định ×1, có công tắc tắt. Bảng tự biết bạn đang đứng ở đâu: boss gắn với chỗ này lên đầu, boss khác thu gọn.
-  Chỉ đổi sức mạnh boss khi dựng trận (dùng mod.patch của game); không đổi tỉ lệ rơi dị bảo, không đổi phần thưởng, không sửa save. Tỉ lệ rơi/thu hoạch do mod Điều Chỉnh Thu Hoạch lo.
+  Tỉ lệ rơi Dị Bảo độc lập: chọn tỉ lệ cố định 0–100% (mặc định 30% khi cài mới) hoặc nhân tỉ lệ gốc ×1–×100. Áp dụng cho boss rơi ngẫu nhiên, lượt gieo riêng trong sự kiện và thủ quan Vô Nhai Uyên đủ tầng. Không đổi phần thưởng chắc chắn, đồ thường, điều kiện mở khóa hay save.
   Mod ĐỔI LUẬT: game khóa Tỉ thí khi mod bật.
 options:
   - key: kiem_ban_moi
