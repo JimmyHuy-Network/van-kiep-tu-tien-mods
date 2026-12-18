@@ -8,10 +8,21 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from audit_v2 import audit, DEFAULT
+from audit_v2 import audit, DEFAULT, compare_content
 
 
 class Coverage(unittest.TestCase):
+    def test_public_catalog_parity(self):
+        item = dict(id='a', loai='phap_khi', hinh=['XX'], tag=['chi_khai_bao'],
+                    thuoc='sect', chieu={'phi': 3})
+        wiki = dict(id='a', l='phap_khi', hinh=['XX'], th='sect', ch={'phi': 3})
+        path = '/content/items/test.yaml'
+        self.assertEqual(compare_content({path: [item]}, {'a': wiki}), (1, {'a'}))
+        for rows in ([], [item, item], [dict(item, hinh=['X'])], [dict(item, thuoc='other')],
+                     [dict(item, tag=['other'])], [dict(item, chieu={'phi': 2})]):
+            with self.assertRaises(ValueError):
+                compare_content({path: rows}, {'a': wiki})
+
     def test_current_data(self):
         self.assertEqual(len(list(audit(json.loads(DEFAULT.read_bytes())))), 5)
 

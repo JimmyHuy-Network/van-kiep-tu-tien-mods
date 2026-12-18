@@ -51,14 +51,15 @@ test('fixture cục bộ: đăng ký V8 và không xóa storage ngoài namespace
   assert.deepEqual(errors, []);
 });
 
-test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đổi cảnh giới', async () => {
+function modBlock(start, end) {
   const source = require('node:fs').readFileSync(scriptPath, 'utf8');
-  function block(start, end) {
-    const from = source.indexOf(start);
-    const to = source.indexOf(end, from);
-    assert(from >= 0 && to > from, start);
-    return source.slice(from, to);
-  }
+  const from = source.indexOf(start);
+  const to = source.indexOf(end, from);
+  assert(from >= 0 && to > from, start);
+  return source.slice(from, to);
+}
+
+test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đổi cảnh giới', async () => {
   const nv = { canhGioi: 1, tuiDo: { owned: 1 }, kinhMach: { manh: [] } };
   const peers = Array.from({ length: 19 }, (_, i) => 'peer' + i);
   const items = new Map([
@@ -73,8 +74,8 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
   const stop = new Error('solver input');
   let candidates;
   const { muaKhoa, muaCombo } = require('node:vm').runInNewContext([
-    block('const muaKhoa =', 'async function muaGiai('),
-    block('const muaKhoaOk =', 'async function muaChay('),
+    modBlock('const muaKhoa =', 'async function muaGiai('),
+    modBlock('const muaKhoaOk =', 'async function muaChay('),
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
@@ -104,4 +105,43 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
     assert.deepEqual(candidates, ['unlocked', ...peers]);
   }
   assert.deepEqual(nv.tuiDo, { owned: 1 });
+});
+
+test('Build đã chốt: tính lại nền đủ lực và phân biệt bước biên với điểm bỏ món', async () => {
+  const nv = { tuiDo: { owned: 1 }, kinhMach: { manh: [], mastery: { owned: 1 } } };
+  const ctx = { run: { nhanVat: nv }, content: { items: new Map() } };
+  const mua = ['a', 'b'];
+  const plan = ['owned', ...mua].map(item => ({ item }));
+  // Điểm giả định chỉ để kiểm tra phép tính của mod. Cặp a+b mới cho thêm điểm.
+  const scores = { '': 10, owned: 20, 'owned,a': 20, 'owned,b': 20, 'owned,a,b': 50 };
+  const solver = {
+    mt: 'test', base: 999, camMa: () => false, cs: () => ({}),
+    tinh({ kinhMach }) {
+      assert.deepEqual(Object.keys(kinhMach.mastery), []);
+      return scores[kinhMach.manh.map(q => q.item).join(',')];
+    },
+    diem: x => x + 10, diemThat: x => x,
+    giai: () => assert.fail('Không chạy lại solver khi giữ chốt'),
+  };
+  const { muaCombo, gopMon } = require('node:vm').runInNewContext([
+    modBlock('const gopMon =', 'async function muaChay('),
+    '({ muaCombo, gopMon })',
+  ].join('\n'), {
+    CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
+    structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
+    kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
+    safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
+    keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
+    itemName: (_, id) => id,
+  });
+  const shop = { offers: mua.map(itemId => ({ itemId, unitPrice: 1 })) };
+  const empty = await muaCombo(ctx, shop);
+  assert.equal(empty.gain, 4); // (50 - 10) / 10
+  assert.equal(empty.ds[0].dong, 0);
+  assert.equal(gopMon(empty.ds[0]), 1.5); // (60 - 30) / 20 với điểm chọn
+  assert.equal(gopMon(empty.ds[1]), 3); // (50 - 20) / 10 với điểm thật
+  assert.equal(empty.ds[1].luyKe, empty.gain);
+  nv.kinhMach.manh = [{ item: 'owned' }];
+  assert.equal((await muaCombo(ctx, shop)).gain, 1.5); // (50 - 20) / 20
+  assert.deepEqual(nv.kinhMach.mastery, { owned: 1 });
 });
