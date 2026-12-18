@@ -9,7 +9,7 @@ Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1). Từ 0.3.3: hợp game 0.3.3, khai dấu mã nguồn các hàm thay để game tự bỏ hàm nào đổi | **Có**: game khóa Tỉ thí khi mod bật |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt; Khôi phục / Tải về, 📌 ghim bản, check point, mã kiếp và chơi lại seed | Không |
-| Chỉnh Boss Dị Bảo | `chinh_boss_di_bao` | Nhân khí huyết và sát thương của 17 boss gắn với dị bảo, chung hoặc riêng từng boss (mặc định ×1) | **Có**: game khóa Tỉ thí khi mod bật |
+| Boss & Rơi Dị Bảo | `chinh_boss_di_bao` | Chỉnh sức mạnh boss và tỉ lệ rơi Dị Bảo độc lập (0–100% hoặc nhân tỉ lệ gốc). [Cách dùng](docs/boss-va-roi-di-bao.md) | **Có**: game khóa Tỉ thí khi mod bật |
 
 Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) hoặc trang [Releases](../../releases).
 

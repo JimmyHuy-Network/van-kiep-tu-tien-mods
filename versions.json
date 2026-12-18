@@ -69,16 +69,16 @@
       }
     },
     "chinh_boss_di_bao": {
-      "ten": "Chỉnh Boss Dị Bảo",
-      "version": "0.2.1",
+      "ten": "Boss & Rơi Dị Bảo",
+      "version": "0.3.1",
       "ngay": "2026-12-18",
-      "ghiChu": "Kiểm trên game 0.3.3: chữ ký taoBenDich khớp. Thêm dấu mã nguồn (expect): game lên bản mà hàm đổi thì tự bỏ phần thay thay vì chạy sai.",
+      "ghiChu": "Tùy chỉnh tỉ lệ rơi Dị Bảo thực 0–100% hoặc nhân tỉ lệ gốc.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.2.1.zip",
-      "tag": "chinh_boss_di_bao-v0.2.1",
+      "release": "Chinh-Boss-Di-Bao-0.3.1.zip",
+      "tag": "chinh_boss_di_bao-v0.3.1",
       "files": {
-        "main.js": "2e9057a360a5d8c9e848ff6187aac95d98cf18e953c60836211247175924461d",
-        "mod.yaml": "3d68f88ac5ef2c1266623486cc5cf7a6b067094dfb13c176c5b605dd61ac0bbc"
+        "main.js": "c70fe77a91d23c4dcefed1f20d5f8fe1e7a5edda27cfe53b29a320484da5f504",
+        "mod.yaml": "8dd416bb98fd40fdcc2c9603f2456e2d3da7a6bd47842835503fd347ba226f38"
       }
     }
   }

@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "check:v8": "python3 tests/check-v8-build.py",
-    "test": "node --test tests/v8-local.test.cjs",
+    "test": "node --test tests/v8-local.test.cjs tests/relic-drop-local.test.cjs",
     "test:live": "node --test tests/v8-live.test.cjs"
   },
   "devDependencies": {
