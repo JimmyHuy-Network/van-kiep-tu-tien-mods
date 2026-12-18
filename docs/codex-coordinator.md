@@ -37,3 +37,11 @@ không bỏ qua để tính đạt. Bước này không thay thế test gameplay
 
 Có thể đặt `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` khi máy đã có Chromium
 tương thích; mặc định dùng bản do Playwright cài.
+
+### Checklist xử lý lỗi Playwright offline
+
+- [ ] Nếu thiếu module `playwright`, chạy `npm ci --ignore-scripts` ở gốc repo. Fixture chạy offline, nhưng bước cài đặt có thể cần mạng nếu chưa có cache.
+- [ ] Nếu Chromium không khởi động, kiểm tra đường dẫn và quyền thực thi của `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. Bỏ biến nếu trỏ sai. Khi có mạng, chạy `npx playwright install --with-deps chromium` nếu thiếu trình duyệt hoặc thư viện hệ thống. Khi offline, có thể dùng `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v chromium)" npm test` nếu máy đã có Chromium tương thích.
+- [ ] Nếu trang không tải, kiểm tra `context.route` trong [test cục bộ](../tests/v8-local.test.cjs). Playwright trả HTML tại `https://v8-smoke.invalid/` và chặn các yêu cầu khác. Không cần sửa DNS hay chuyển sang game thật.
+- [ ] Nếu có `pageerror` hoặc assertion sai, chạy `npm run check:v8` và đối chiếu log với đăng ký mod, phiên bản trong `mod.yaml` và dữ liệu giả trong `localStorage`. V7 và dữ liệu ngoài V8 phải được giữ nguyên. Tải lại trang phải giữ dữ liệu V8 mới.
+- [ ] Chạy lại `npm test` sau khi xử lý. Ghi SHA, lệnh, phiên bản Chromium và lỗi đầu tiên đã lọc thông tin riêng tư. Nếu bị chặn trước khi chạy fixture, ghi rõ chưa kiểm chứng và báo riêng kết quả `npm run check:v8`.
