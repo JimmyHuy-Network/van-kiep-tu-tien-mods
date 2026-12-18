@@ -79,9 +79,9 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       return [L.activeLoadout(nv),L.loadoutsOf(nv).map(x=>x.pieces.length),nv.kinhMach.manh.length];
     });
     assert.deepEqual(fixture,[1,[1,0],0]);
-    await page.getByRole('button',{name:'Tu hành',exact:true}).click();
-    await page.getByText('→ Kinh mạch',{exact:true}).dispatchEvent("click",{},{timeout:8000});
-    const settings=page.getByText("⚙ Cách xếp",{exact:true});
+    await page.getByRole('button', { name: 'Bản thân', exact: true }).click({ timeout: 8000 });
+    await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {}, { timeout: 8000 });
+    const settings = page.getByText(/Cách xếp$/).first();
     const combat=page.getByRole("button",{name:"Chiến đấu",exact:true}).last();
     if(!await combat.isVisible()) await settings.dispatchEvent("click",{},{timeout:5000});
     await combat.dispatchEvent("click",{},{timeout:5000});
