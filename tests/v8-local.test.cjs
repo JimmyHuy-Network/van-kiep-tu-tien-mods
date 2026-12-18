@@ -145,3 +145,43 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
   assert.equal((await muaCombo(ctx, shop)).gain, 1.5); // (50 - 20) / 20
   assert.deepEqual(nv.kinhMach.mastery, { owned: 1 });
 });
+
+test('So đồ chỉ đọc dùng bộ Chiến đấu có đồ, kiểm hướng, nguồn và điểm ngay lúc gắn', async () => {
+  const piece = item => ({ item, x: 0, y: 0, xoay: 0 });
+  const nv = { tuiDo: { a: 1, b: 1 }, kinhMach: { manh: [], mastery: {}, daLinhNgo: ['a'],
+    loadouts: [{ pieces: [piece('a')] }, { pieces: [] }] } };
+  const ctx = { run: { nhanVat: nv }, content: { items: new Map(['a','b','c'].map(id => [id, { id }])) } };
+  const B = { seed: 1, mt: 'chien', plan: [piece('c')] };
+  const before = structuredClone({ nv, B });
+  let source = null, immediate = 12;
+  const M = {
+    mt: 'chien', camMa: () => false,
+    K: { itemPlaceError: () => null, validPlacements: (_, __, id) => [piece(id)], namLinhNgo: () => 1 },
+    chon: async () => ({ tot: true, R: { plan: [piece('b')] } }),
+    tinh({ kinhMach: k }) {
+      const id = k.manh[0].item;
+      return { manh: [{ thong: true }], d: id === 'a' ? 10 : id === 'b' ? (k.mastery.b === 0 ? immediate : 20) : 30 };
+    },
+    diemThat: x => x.d,
+  };
+  const preview = require('node:vm').runInNewContext(
+    modBlock('const kmKhoaManh =', 'function kmMoiBox(') + '\nkmMoiXem', {
+      CFG: { kmBuild: B, kmChot: true }, structuredClone, boAct: () => 1, boDs: n => n.kinhMach.loadouts,
+      mauHuong: () => ({ muc: 'chien' }), kmMay: () => M, num: String,
+      itemName: (_, id) => id, seedKey: () => 1, nguonMon: () => source,
+    });
+  const text = await preview(ctx);
+  assert.match(text, /Bộ 2 trống.*Mốc Bộ 1 · 10 \/ 10/);
+  assert.match(text, /Gắn ngay.*12 \/ 20.*\nTháo a\nGắn b/);
+  assert.doesNotMatch(text, /%|Nên kiếm tiếp · c ·/);
+  assert.deepEqual({ nv, B }, before);
+  source = { loai: 'dg', ten: 'X' };
+  assert.match(await preview(ctx), /Nên kiếm tiếp · c ·.*không chắc thắng/);
+  B.plan[0].xoay = 1;
+  immediate = 9;
+  assert.doesNotMatch(await preview(ctx), /Gắn ngay|Nên kiếm tiếp · c ·/);
+  B.plan = [piece('c'), piece('c')];
+  assert.doesNotMatch(await preview(ctx), /Nên kiếm tiếp · c ·/);
+  nv.kinhMach.loadouts[0].pieces = [];
+  assert.match(await preview(ctx), /Chưa có bộ/);
+});
