@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.0",
-      "ngay": "2026-12-17",
-      "ghiChu": "Đi tới nguồn món: tới nơi thì kiểm lại món còn không, hết hàng thì lập lại build. Thêm thẻ vân tay hàm game, báo khi game lên bản làm đổi hàm mod dùng. Sửa mô tả mod: ghi rõ phần tải từ GitHub và dùng seed.",
+      "version": "8.12.1",
+      "ngay": "2026-12-18",
+      "ghiChu": "Kiểm trên game 0.3.3 (không đổi tính năng): khai game_version 0.3.3, sửa mô tả mod.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.0.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.0",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.1.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.1",
       "files": {
-        "main.js": "e3bc90876f6e4fc030946aad86051b0947f72a0d1db1093668bc309fbf9268a3",
-        "mod.yaml": "5ddbcc1675eb305320399f14ebdfdcf957a6e98b3b2acbc31956dda20e85813e"
+        "main.js": "963a0b0bc74e4e5d83b9549675801823f4053d7f879ca378b25e92a9eb15eb68",
+        "mod.yaml": "53f45a04f7a8566c01cb378ba949a95a1cccb6ee0e4d4298dfd692a99e16d41a"
       }
     },
     "ma_tu_chi_nam": {
@@ -70,15 +70,15 @@
     },
     "chinh_boss_di_bao": {
       "ten": "Chỉnh Boss Dị Bảo",
-      "version": "0.2.0",
-      "ngay": "2026-12-17",
-      "ghiChu": "0.2.0: bảng tự biết bạn đứng ở đâu, boss ở chỗ này lên đầu, boss khác thu gọn.",
+      "version": "0.2.1",
+      "ngay": "2026-12-18",
+      "ghiChu": "Kiểm trên game 0.3.3: chữ ký taoBenDich khớp. Thêm dấu mã nguồn (expect): game lên bản mà hàm đổi thì tự bỏ phần thay thay vì chạy sai.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.2.0.zip",
-      "tag": "chinh_boss_di_bao-v0.2.0",
+      "release": "Chinh-Boss-Di-Bao-0.2.1.zip",
+      "tag": "chinh_boss_di_bao-v0.2.1",
       "files": {
-        "main.js": "2e0dfe2c3217ef34a93c1ed48e62e1e9a158466f6c161019429e77a034f95875",
-        "mod.yaml": "951b6cd840c0109e201d10aa10a7d7f68cf912834de6fea7485c753363d3ad78"
+        "main.js": "2e9057a360a5d8c9e848ff6187aac95d98cf18e953c60836211247175924461d",
+        "mod.yaml": "3d68f88ac5ef2c1266623486cc5cf7a6b067094dfb13c176c5b605dd61ac0bbc"
       }
     }
   }

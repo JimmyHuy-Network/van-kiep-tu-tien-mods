@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.2.0';
+  const VER = '0.2.1';
   let TT = null; let MOD = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
@@ -51,7 +51,10 @@
   // ═════ 2. Thay hàm dựng địch bằng mod.patch (chỉ gọi được ở pha boot) ═════
   const PATCH = []; const TD = { lan: 0, theo: new Map() };
   const GOC = { tao: null, cache: new Map() };
-  function thay(path, name, f) { try { MOD.patch(path, name, f); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
+  // Dấu mã nguồn (hash) hàm taoBenDich trong game 0.3.3, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // game lên bản mà hàm đổi thì game tự BỎ phần thay hàm này (kèm thông báo) thay vì để mod chạy sai.
+  const DAU = { 'core/combat/setup · taoBenDich': '29a6ccdd' };
+  function thay(path, name, f) { try { const expect = DAU[path + ' · ' + name]; MOD.patch(path, name, f, expect ? { expect } : undefined); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
   // Nhân khí huyết / sát thương lên đơn vị địch vừa dựng. Chiêu sao chép ra mảng mới để không đụng dữ liệu dùng chung.
   function nhan(u, kh, kd) {
     if (kh !== 1) { for (const k of ['khiHuyet', 'khiHuyetToiDa', 'khiHuyetThapNhat']) if (typeof u[k] === 'number') u[k] = Math.max(1, Math.round(u[k] * kh)); }
@@ -59,7 +62,7 @@
     return u;
   }
   function datPatch() {
-    // taoBenDich(def, content, ctx, laDongMinh, khóa rng, …) → đơn vị địch. laDongMinh = true: đồng minh / triệu hồi (không chỉnh).
+    // taoBenDich(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký theo /mod/patchable.json của game 0.3.3). ally = true: đồng minh / triệu hồi (không chỉnh).
     thay('core/combat/setup', 'taoBenDich', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
       const u = goc.apply(this, arguments);
       if (!CFG.bat || i || !u || typeof u !== 'object') return u;
@@ -413,5 +416,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.2.0", "Chỉnh Boss Dị Bảo");
+})("chinh_boss_di_bao", "0.2.1", "Chỉnh Boss Dị Bảo");
 /*@HET CAP_NHAT*/
