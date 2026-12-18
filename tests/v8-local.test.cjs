@@ -50,3 +50,138 @@ test('fixture cục bộ: đăng ký V8 và không xóa storage ngoài namespace
   assert.equal(await page.evaluate((id) => localStorage.getItem(`mod:${id}:synthetic-new`), modId), 'keep V8');
   assert.deepEqual(errors, []);
 });
+
+function modBlock(start, end) {
+  const source = require('node:fs').readFileSync(scriptPath, 'utf8');
+  const from = source.indexOf(start);
+  const to = source.indexOf(end, from);
+  assert(from >= 0 && to > from, start);
+  return source.slice(from, to);
+}
+
+test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đổi cảnh giới', async () => {
+  const nv = { canhGioi: 1, tuiDo: { owned: 1 }, kinhMach: { manh: [] } };
+  const peers = Array.from({ length: 19 }, (_, i) => 'peer' + i);
+  const items = new Map([
+    ['owned', { pham_cap: 5 }], ['blocked', { pham_cap: 5 }], ['future', { pham_cap: 5, realm: 3 }],
+    ['unlocked', { pham_cap: 4 }], ['low', { pham_cap: 1 }],
+    ...peers.map(id => [id, { pham_cap: 2 }]),
+  ]);
+  const ctx = { run: { nhanVat: nv }, content: { items } };
+  const shop = { offers: [...items.keys()].map(itemId => ({ itemId })) };
+  const MUA = { kq: new Map([['unlocked', { ly: 'cảnh giới' }], ['low', { full: 9 }]]) };
+  // Chạy mã dựng đến lúc chuyển túi giả cho bộ giải. Không giả lập sức chiến đấu.
+  const stop = new Error('solver input');
+  let candidates;
+  const { muaKhoa, muaCombo } = require('node:vm').runInNewContext([
+    modBlock('const muaKhoa =', 'async function muaGiai('),
+    modBlock('const muaKhoaOk =', 'async function muaChay('),
+    '({ muaKhoa, muaCombo })',
+  ].join('\n'), {
+    MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
+    safe: fn => fn(), chanMua: () => false, mauCua: () => null,
+    keIds: () => [], dgIds: () => [], tongKe: () => [],
+    C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
+      id === 'blocked' || (id === 'unlocked' && x.canhGioi < 2) ? 'cảnh giới' : null }),
+    kmMay({ run }) {
+      if (run.nhanVat === nv) return { camMa: () => false };
+      candidates = Object.keys(run.nhanVat.tuiDo).filter(id => id !== 'owned');
+      throw stop;
+    },
+  });
+  MUA.k = muaKhoa(ctx);
+  nv.canhGioi = 2;
+  await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+  assert.deepEqual(candidates, ['unlocked', ...peers]);
+  // Khi khóa khớp, điểm thử hiện hành vẫn được ưu tiên trong giới hạn 20 món.
+  MUA.k = muaKhoa(ctx);
+  MUA.kq.delete('unlocked');
+  await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+  assert.deepEqual(candidates, ['low', 'unlocked', ...peers.slice(0, 18)]);
+  for (const [field, value] of [['trangThai', 'thong'], ['mau', 'hoa']]) {
+    MUA.k = muaKhoa(ctx);
+    nv.kinhMach[field] = [value];
+    await assert.rejects(muaCombo(ctx, shop), err => err === stop);
+    assert.deepEqual(candidates, ['unlocked', ...peers]);
+  }
+  assert.deepEqual(nv.tuiDo, { owned: 1 });
+});
+
+test('Build đã chốt: tính lại nền đủ lực và phân biệt bước biên với điểm bỏ món', async () => {
+  const nv = { tuiDo: { owned: 1 }, kinhMach: { manh: [], mastery: { owned: 1 } } };
+  const ctx = { run: { nhanVat: nv }, content: { items: new Map() } };
+  const mua = ['a', 'b'];
+  const plan = ['owned', ...mua].map(item => ({ item }));
+  // Điểm giả định chỉ để kiểm tra phép tính của mod. Cặp a+b mới cho thêm điểm.
+  const scores = { '': 10, owned: 20, 'owned,a': 20, 'owned,b': 20, 'owned,a,b': 50 };
+  const solver = {
+    mt: 'test', base: 999, camMa: () => false, cs: () => ({}),
+    tinh({ kinhMach }) {
+      assert.deepEqual(Object.keys(kinhMach.mastery), []);
+      return scores[kinhMach.manh.map(q => q.item).join(',')];
+    },
+    diem: x => x + 10, diemThat: x => x,
+    giai: () => assert.fail('Không chạy lại solver khi giữ chốt'),
+  };
+  const { muaCombo, gopMon } = require('node:vm').runInNewContext([
+    modBlock('const gopMon =', 'async function muaChay('),
+    '({ muaCombo, gopMon })',
+  ].join('\n'), {
+    CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
+    structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
+    kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
+    safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
+    keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
+    itemName: (_, id) => id,
+  });
+  const shop = { offers: mua.map(itemId => ({ itemId, unitPrice: 1 })) };
+  const empty = await muaCombo(ctx, shop);
+  assert.equal(empty.gain, 4); // (50 - 10) / 10
+  assert.equal(empty.ds[0].dong, 0);
+  assert.equal(gopMon(empty.ds[0]), 1.5); // (60 - 30) / 20 với điểm chọn
+  assert.equal(gopMon(empty.ds[1]), 3); // (50 - 20) / 10 với điểm thật
+  assert.equal(empty.ds[1].luyKe, empty.gain);
+  nv.kinhMach.manh = [{ item: 'owned' }];
+  assert.equal((await muaCombo(ctx, shop)).gain, 1.5); // (50 - 20) / 20
+  assert.deepEqual(nv.kinhMach.mastery, { owned: 1 });
+});
+
+test('So đồ chỉ đọc dùng bộ Chiến đấu có đồ, kiểm hướng, nguồn và điểm ngay lúc gắn', async () => {
+  const piece = item => ({ item, x: 0, y: 0, xoay: 0 });
+  const nv = { tuiDo: { a: 1, b: 1 }, kinhMach: { manh: [], mastery: {}, daLinhNgo: ['a'],
+    loadouts: [{ pieces: [piece('a')] }, { pieces: [] }] } };
+  const ctx = { run: { nhanVat: nv }, content: { items: new Map(['a','b','c'].map(id => [id, { id }])) } };
+  const B = { seed: 1, mt: 'chien', plan: [piece('c')] };
+  const before = structuredClone({ nv, B });
+  let source = null, immediate = 12;
+  const M = {
+    mt: 'chien', camMa: () => false,
+    K: { itemPlaceError: () => null, validPlacements: (_, __, id) => [piece(id)], namLinhNgo: () => 1 },
+    chon: async () => ({ tot: true, R: { plan: [piece('b')] } }),
+    tinh({ kinhMach: k }) {
+      const id = k.manh[0].item;
+      return { manh: [{ thong: true }], d: id === 'a' ? 10 : id === 'b' ? (k.mastery.b === 0 ? immediate : 20) : 30 };
+    },
+    diemThat: x => x.d,
+  };
+  const preview = require('node:vm').runInNewContext(
+    modBlock('const kmKhoaManh =', 'function kmMoiBox(') + '\nkmMoiXem', {
+      CFG: { kmBuild: B, kmChot: true }, structuredClone, boAct: () => 1, boDs: n => n.kinhMach.loadouts,
+      mauHuong: () => ({ muc: 'chien' }), kmMay: () => M, num: String,
+      itemName: (_, id) => id, seedKey: () => 1, nguonMon: () => source,
+    });
+  const text = await preview(ctx);
+  assert.match(text, /Bộ 2 trống.*Mốc Bộ 1 · 10 \/ 10/);
+  assert.match(text, /Gắn ngay.*12 \/ 20.*\nTháo a\nGắn b/);
+  assert.doesNotMatch(text, /%|Nên kiếm tiếp · c ·/);
+  assert.deepEqual({ nv, B }, before);
+  source = { loai: 'dg', ten: 'X' };
+  assert.match(await preview(ctx), /Nên kiếm tiếp · c ·.*không chắc thắng/);
+  B.plan[0].xoay = 1;
+  immediate = 9;
+  assert.doesNotMatch(await preview(ctx), /Gắn ngay|Nên kiếm tiếp · c ·/);
+  B.plan = [piece('c'), piece('c')];
+  assert.doesNotMatch(await preview(ctx), /Nên kiếm tiếp · c ·/);
+  nv.kinhMach.loadouts[0].pieces = [];
+  assert.match(await preview(ctx), /Chưa có bộ/);
+});

@@ -3,29 +3,56 @@ Mod tải tệp này từ repo (data/build-mauV2.json), không cần ra bản mo
 Sau khi sửa tay hoặc sinh lại: chạy tool, đẩy lên main là xong (mod tự tải trong 6 giờ, hoặc bấm Tải lại).
 Nhớ giữ: schema 2, giai đoạn 1..5, món dạng [id, vai]. Schema 1 vẫn được mod nhận để tương thích dữ liệu cũ.
 'ung' = ứng viên rộng theo phái/giai đoạn, 'it' = {id: [hệ, điểm chiêu, % tu luyện, hộ thân, cờ k=kiếm b=thể t=tà, điểm đột phá]}; vai 'dp' = ứng viên mục tiêu Đột phá để mod chọn theo tư chất."""
-import json,re,sys,unicodedata
+import argparse, hashlib, json, re, unicodedata
 from pathlib import Path
-# Dùng: python tools/htt_v8/gen_build_mau.py <tệp wiki JSON hoặc thư mục wiki-data/json> [data/build-mauV2.json] [ngày] [cac_bo_do.xlsx]
-W=Path(sys.argv[1])
+parser = argparse.ArgumentParser(description='Sinh ứng viên V2, không kiểm chứng thắng trận.')
+parser.add_argument('wiki', type=Path)
+parser.add_argument('output', nargs='?', default='data/build-mauV2.json')
+parser.add_argument('date', nargs='?')
+parser.add_argument('xlsx', nargs='?', type=Path)
+parser.add_argument('--game', required=True, help='Phiên bản của dữ liệu wiki đã đối chiếu')
+parser.add_argument('--require-shapes', action='store_true', help='Từ chối ứng viên thiếu hình trong catalog đầy đủ')
+parser.add_argument('--places', type=Path, help='dia-danh.json cùng bản game để tra mã tông/gia tộc')
+args = parser.parse_args()
+if not re.fullmatch(r'\d+\.\d+\.\d+', args.game):
+    parser.error('Cần phiên bản game dạng x.y.z')
+W=args.wiki
 if W.is_file():
     DATA=json.loads(W.read_text(encoding='utf-8'))
+    if DATA.get('ver', {}).get('game', args.game) != args.game:
+        parser.error('Phiên bản wiki khác --game')
     L=lambda n: DATA[n]
 else:
     L=lambda n: json.load(open(W/f'{n}.json',encoding='utf-8'))
 items=L('items'); tm=L('tm'); sets=L('sets')
-byname={i['t']:i for i in items}
-sects=tm['list']
-def sect_of(i):
-    if 'th' not in i: return None
-    _,f,tg,n=i['th'].split(':'); ph=i.get('ph') or []
-    for s in sects:
-        if s['f']==f and s['tg']==tg and i['t'].startswith(' '.join(s['t'].split()[:2])): return s['t']
-    c=[s for s in sects if s['f']==f and s['tg']==tg and s['ph'] in ph]
-    return c[0]['t'] if len(c)==1 else 'tông ẩn?'
+byid={i['id']:i for i in items}
+if len(byid)!=len(items):
+    parser.error('ID vật phẩm trùng trong wiki')
+byname={}
+set_names={name for group in sets for name in group['mon']}
+for i in items:
+    if i['t'] not in set_names: continue
+    if i['t'] in byname or i['l'] not in ('cong_phap','phap_khi'):
+        parser.error(f"Món bộ không xác định duy nhất hoặc sai loại: {i['t']}")
+    byname[i['t']]=i
+if set_names-byname.keys():
+    parser.error(f'Món bộ không có trong wiki: {sorted(set_names-byname.keys())}')
+places={}
+if args.places:
+    for place in json.loads(args.places.read_bytes()):
+        if place['loai'] not in ('tong_mon','gia_toc'): continue
+        if place['id'] in places: parser.error('Trùng ID địa danh '+place['id'])
+        places[place['id']]=place
+    missing={i['th'] for i in items if i.get('th')}-places.keys()
+    if missing: parser.error(f'Thiếu địa danh: {sorted(missing)}')
+
 def src(i):
     out=[];ev=0
-    s=sect_of(i)
-    if s: out.append('Bảo khố '+s)
+    if i.get('th'):
+        place=places.get(i['th'])
+        if not place: out.append('Chưa rõ nơi sở thuộc '+i['th'])
+        elif place['loai']=='tong_mon': out.append('Bảo khố '+place['ten']+'; chưa xác nhận kệ')
+        else: out.append('Gia tộc '+place['ten'])
     for x in i.get('s',[]):
         if x.startswith('Sự kiện') and re.search(r'đấu giá|dau gia',x,re.I): out.append(x.replace('Sự kiện: ','Đấu giá: '))
         elif x.startswith('Sự kiện'): ev+=1
@@ -87,7 +114,7 @@ for k in PH:
         for x in ds:
             if x[0] in seen: continue
             seen.add(x[0]); d2.append(x)
-            i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
+            i=byid[x[0]]; SRC[x[0]]=src(i)
         if d2: OUT[k][cg]=d2
         # 2026-12-09 (Huy: tính tư chất): ứng viên rộng hơn để mod chọn lại theo màu kinh mạch + thể chất của nhân vật
         u=[]
@@ -101,7 +128,7 @@ for k in PH:
         for x in u:
             if (x[0],x[1]) in sn: continue
             sn.add((x[0],x[1])); u2.append(x)
-            i=next(j for j in items if j['id']==x[0]); SRC[x[0]]=src(i)
+            i=byid[x[0]]; SRC[x[0]]=src(i)
             IT[x[0]]=[i['h'],round(score(i),3),tl(i),defv(i),''.join(f for f,ok in (('k','kiem' in (i.get('tag') or [])),('b','the' in (i.get('tag') or []) or 'the' in (i.get('ph') or [])),('t',bool(set(i.get('tag') or [])&TA))) if ok),dpv(i)]
         UNG.setdefault(k,{})[cg]=u2
 
@@ -148,9 +175,11 @@ for k in OUT:
             if core2 or alt: stages[str(cg)]={'core':core2,'alternatives':alt}
         if stages: COMBOS[cid]={'id':cid,'ten':TEN_PHAI.get(k,k)+' · '+s['t'],'phai':k,'huong':'','giaiDoan':stages}
 
-# Bổ sung đủ set chính thức từ cac_bo_do.xlsx. Set đã có nhãn phái trong wiki giữ
+# Lấy đủ bộ wiki, có thể bổ sung từ cac_bo_do.xlsx. Set đã có nhãn phái trong wiki giữ
 # combo theo phái ở trên; set không có nhãn được thêm như combo chung để chọn tay.
-BO_DO_XLSX=Path(sys.argv[4]) if len(sys.argv)>4 else None
+set_rows={s['t']: [(n,byname[name]['id']) for n,name in enumerate(s['mon'])]
+          for s in sets}
+BO_DO_XLSX=args.xlsx
 if BO_DO_XLSX:
     try:
         from openpyxl import load_workbook
@@ -165,33 +194,36 @@ if BO_DO_XLSX:
     required=('Bộ','Món số','ID vật phẩm')
     if any(name not in col for name in required):
         raise SystemExit(f'{BO_DO_XLSX}: sheet "Chi tiết món" thiếu cột {required}')
-    set_rows={}
     for row in ws.iter_rows(min_row=2,values_only=True):
         name=row[col['Bộ']]
         if not name: continue
         iid=row[col['ID vật phẩm']]
-        if iid not in {i['id'] for i in items}:
+        if iid not in byid or byid[iid]['l'] not in ('cong_phap','phap_khi'):
             raise SystemExit(f'{BO_DO_XLSX}: món {iid} trong bộ {name} không có trong wiki item catalog')
+        if name in {s['t'] for s in sets}:
+            if byid[iid]['t'] not in next(s['mon'] for s in sets if s['t']==name):
+                parser.error(f'Bộ {name} trong XLSX khác wiki: {iid}')
+            continue
         order=row[col['Món số']]
         set_rows.setdefault(str(name),[]).append((int(order or 0),iid))
-    have={c['ten'].split(' · ',1)[-1] for c in COMBOS.values() if c['id'].startswith('set_')}
-    byid={i['id']:i for i in items}
-    for name,rows in set_rows.items():
-        if name in have: continue
-        slug=unicodedata.normalize('NFKD',name).encode('ascii','ignore').decode('ascii').lower()
-        cid='set_chung_'+re.sub(r'[^a-z0-9]+','_',slug).strip('_')
-        stages={}
-        for cg,cs in STAGES.items():
-            core=[]
-            for _,iid in sorted(rows):
-                item=byid[iid]
-                if item.get('c',99)<=max(cs):
-                    core.append([iid,'bo:'+name])
-                    SRC[iid]=src(item)
-                    IT[iid]=[item['h'],round(score(item),3),tl(item),defv(item),''.join(f for f,ok in (('k','kiem' in (item.get('tag') or [])),('b','the' in (item.get('tag') or []) or 'the' in (item.get('ph') or [])),('t',bool(set(item.get('tag') or [])&TA))) if ok),dpv(item)]
-            if core: stages[str(cg)]={'core':core,'alternatives':[]}
-        if stages: COMBOS[cid]={'id':cid,'ten':'Combo chung · '+name,'phai':'*','huong':'','giaiDoan':stages}
     wb.close()
+have={c['ten'].split(' · ',1)[-1] for c in COMBOS.values() if c['id'].startswith('set_')}
+for name,rows in set_rows.items():
+    if name in have: continue
+    slug=unicodedata.normalize('NFKD',name).encode('ascii','ignore').decode('ascii').lower()
+    cid='set_chung_'+re.sub(r'[^a-z0-9]+','_',slug).strip('_')
+    stages={}
+    for cg,cs in STAGES.items():
+        core=[]
+        for _,iid in sorted(rows):
+            item=byid[iid]
+            if item.get('c',99)<=max(cs):
+                core.append([iid,'bo:'+name])
+                SRC[iid]=src(item)
+                IT[iid]=[item['h'],round(score(item),3),tl(item),defv(item),''.join(f for f,ok in (('k','kiem' in (item.get('tag') or [])),('b','the' in (item.get('tag') or []) or 'the' in (item.get('ph') or [])),('t',bool(set(item.get('tag') or [])&TA))) if ok),dpv(item)]
+        if core: stages[str(cg)]={'core':core,'alternatives':[]}
+    if stages: COMBOS[cid]={'id':cid,'ten':'Combo chung · '+name,'phai':'*','huong':'','giaiDoan':stages}
+
 
 # Dị bảo dùng được trong kinh mạch được gắn vào combo tương ứng. Chỉ chọn
 # công pháp / pháp khí; đan dược, trữ vật, phương tiện, dị hỏa và đồ dùng khác
@@ -242,9 +274,16 @@ for combo in COMBOS.values():
             st['dauGia']=extra
 
 import datetime
-ra=sys.argv[2] if len(sys.argv)>2 else 'data/build-mauV2.json'
-ngay=sys.argv[3] if len(sys.argv)>3 else datetime.date.today().isoformat()
-nguon='Wiki Vạn Kiếp Cẩm Nang 0.3.2, sinh bằng tools/htt_v8/gen_build_mau.py; rà soát với code game 09/12/2026'
-if BO_DO_XLSX: nguon+='; bộ item từ '+BO_DO_XLSX.name
-json.dump({'schema':2,'game':'0.3.2','ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS,'dauGia':DAU_GIA},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+ra=args.output
+ngay=args.date or datetime.date.today().isoformat()
+payload=json.dumps([items,tm,sets],ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+nguon=f'Wiki Vạn Kiếp Cẩm Nang {args.game}, items/tm/sets SHA256 {hashlib.sha256(payload).hexdigest()}; sinh bằng tools/htt_v8/gen_build_mau.py'
+if BO_DO_XLSX: nguon+='; bộ item SHA256 '+hashlib.sha256(BO_DO_XLSX.read_bytes()).hexdigest()
+if args.places: nguon+='; dia-danh SHA256 '+hashlib.sha256(args.places.read_bytes()).hexdigest()
+if args.require_shapes:
+    for iid in IT:
+        shape=byid[iid].get('hinh')
+        if not shape or not any(cell!='.' for row in shape for cell in row):
+            parser.error(f'Món thiếu hình kinh mạch: {iid}')
+json.dump({'schema':2,'game':args.game,'ngay':ngay,'nguon':nguon,'mau':OUT,'src':SRC,'ung':UNG,'it':IT,'combos':COMBOS,'dauGia':DAU_GIA},open(ra,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(ra, {k:len(v) for k,v in OUT.items()}, 'combos', list(COMBOS))
