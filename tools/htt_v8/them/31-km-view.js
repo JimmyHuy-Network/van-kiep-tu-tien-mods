@@ -93,6 +93,8 @@ function huyKmView(a, ctx, again) {
       const manualReport = safe(() => huyBuildReport(ctx), null);
       const shownCombo = manualReport?.combo || MUA.combo;
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (CFG.kmBuild ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
+        huyDkBox(ctx, huyDuongCuaBo(ctx), null, true, mauHuong(nv, boAct(nv)).muc),
+        el('div', S.sub, 'Đổi hướng của bộ trong mục Build mẫu bên dưới.'),
         kmMoiBox(),
         manualReport?.reason ? el('div', S.sub, manualReport.reason) : el('div', 'display:none'),
         (shownCombo && shownCombo.ds && shownCombo.ds.length) ? (() => { const c0 = ctxNow(); const nvP = safe(() => c0.run.nhanVat, null); const coP = (id2) => !!nvP && (((nvP.tuiDo || {})[id2] > 0) || (nvP.kinhMach.manh || []).some((q) => q.item === id2)); const sb = muaSoBuoc(shownCombo, coP); const box = el('div', S.txt); box.append(el('div', 'font-weight:600', '🎯 Chi tiết kế hoạch · kiểm lại nguồn trước khi mua')); for (const x of shownCombo.ds) { const so = (sb.get(x.id) || { so: -1 }).so; const n = so < 0 || x.oDay ? null : nguonMon(c0, x.id); const d = el('div', 'margin:3px 0 3px 6px;line-height:1.4'); d.append(el('div', 'font-weight:600', (so < 0 ? '✓ ' : 'Bước ' + SO_TRON[so] + ' ') + x.ten + (so < 0 ? ' (đã có)' : nvP?.kinhMach?.manh?.length && shownCombo.key === comboKhoa() && muaKhoaOk(c0) ? ' (bước tăng ~' + Math.round(x.dong * 1000) / 10 + '% điểm đủ lực)' : ''))); if (so >= 0) d.append(el('div', 'font-size:11.5px;opacity:.8;padding-left:14px', x.oDay ? 'tiệm lúc tính · kiểm lại giá và tồn kho' : n ? nguonTxt(n) : 'chưa rõ nguồn')); if (n && n.slot && n.slot !== c0.run.viTri) { const b = safe(() => diMon(c0, n, x.id), null); if (b) { b.style.marginLeft = '6px'; d.append(b); } } if (so >= 0) d.append(huyMoNguon(x.id)); box.append(d); } box.append(el('div', S.sub, 'Build tự đổi khi tìm được phương án có điểm cao hơn, lên đại cảnh giới, đổi mục tiêu, hoặc khi món còn thiếu không còn mua được ở đâu.')); box.append(el('div', S.sub, 'Chú giải ở cửa hàng: Mua①②… = thứ tự nên mua (① trước), % = lũy kế so với đang gắn khi đủ lực · "(cần món sau)" = mua riêng chưa tăng, chỉ phát huy khi có món ở bước sau · ✓ = đã có · ⬆x% = món lẻ mạnh hơn (chỉ hiện khi chưa có build; có build thì món ngoài build không viền) · 🔒 = build đã chốt · giá có ~ là ước · 💊 viền cam = đan dùng được, "thương" = đan chữa thương, "máu" = đan hồi khí huyết · không bắt buộc mua.')); return box; })() : el('div', 'display:none'),
@@ -174,6 +176,7 @@ function huyKmView(a, ctx, again) {
           const d0 = dpOf(nv.kinhMach.manh), d1 = dpOf(plan); if (!d0 || !d1 || typeof d1.tiLe !== 'number') return; const tm = (d) => d && d.tamMa ? ' · tâm ma ' + ({ thuong: 'thường', tinh_anh: 'tinh anh', boss: 'mạnh' }[d.tamMa.muc] || d.tamMa.muc) : '';
           the.append(el('div', S.txt + ';font-weight:700;color:var(--chu-do,#7a1f1a)', '🎯 Tỉ lệ đột phá ' + Math.round((d0.tiLe || 0) * 100) + '% → ' + Math.round(d1.tiLe * 100) + '%' + tm(d1) + (d1.chan ? ' · chưa đột phá được: ' + d1.chan : '')));
           if (typeof G().dotPha === 'function' && !d1.chan) the.append(row(btn('🧘 Mở màn Đột phá của game', () => { act('mở đột phá'); WIN.close(); safe(() => G().dotPha()); }, 'nut-phu'))); });
+        if (C0.gainCore) the.append(el('div', S.sub, 'Ưu tiên mở thêm điều kiện vận hành của hướng đã chọn.'));
         if (C0.boMa.length) the.append(el('div', S.txt + ';color:#b8322a;font-weight:700', '🚫 Tháo đồ ma đạo: ' + C0.boMa.map((id) => itemName(ctx, id)).join(', ') + ' (mang ma khí về sơn môn dễ bị trục xuất).'));
         const nS = sau?.diemNghich || 0;
         if (nS > 0) the.append(el('div', S.txt + ';color:#8a5a00', '⚠ Còn ' + nS + ' điểm nghịch: mỗi lượt đánh ' + Math.round(Math.min(0.4, 0.04 * nS) * 100) + '% bị phản phệ (lượt đó không sinh linh lực, mất 5% khí huyết)' + (giuNghich ? '. Mod giữ lại vì bỏ nghịch thì mất ' + giuNghich.mat + '. Muốn bỏ hẳn: ⚙ Cách xếp → Luôn tránh.' : '.')));
@@ -186,7 +189,7 @@ function huyKmView(a, ctx, again) {
         Object.assign(KM_GIU, { k: kmKhoa, tom, out, KQ }); if (!tom.isConnected) again();
       }, 'nut-chinh');
       const apDung = (plan, cuList) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return; }
-        const e0 = kmApDung(plan); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList)); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return; } const loi = 0;   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */   /* tm3-1945: tháo từng mảnh, không tháo hết */
+        const e0 = kmApDung(plan); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return; } const loi = 0;   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */   /* tm3-1945: tháo từng mảnh, không tháo hết */
         CFG.kmCu = cuList; saveCfg(); act('áp kinh mạch'); CTX_RUN = null; DATA_VER++;
         const tin = 'Xếp xong ' + (KQ ? KQ.bo : '') + (KQ && KQ.ds.length ? ' · ' + KQ.ds.join(', ') : '') + (KQ && KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (loi ? ' · ' + loi + ' mảnh không gắn được' : '');
         toast('✓ ' + tin); safe(() => feed('🧘 ' + tin)); again(); };
@@ -197,10 +200,10 @@ function huyKmView(a, ctx, again) {
         try { while (v < maxV) { const c = ctxNow(); if (!c) { ly = 'mất dữ liệu game'; break; } const b2 = safe(() => K.banViec(c), null); if (b2 || inTrip()) { ly = (b2 || 'đang ở bí cảnh') + ', dừng'; break; }
             const M2 = kmMay(c); if (!M2) { ly = 'không tính được'; break; } if (d0 === null) d0 = M2.diemThat(M2.moc);
             const C2 = await M2.chon(tien); const R2 = C2.R; const dM = M2.diem(M2.moc);
-            const ich = C2.boMa.length > 0 || C2.hetNghich || R2.d > dM + 1e-6;
+            const ich = C2.gainCore || C2.boMa.length > 0 || C2.hetNghich || R2.d > dM + 1e-6;
             if (!C2.tot || !ich) { ly = v ? 'không còn cách xếp nào tốt hơn' : 'cách đang xếp đã tốt nhất'; break; }
             const truoc = c.run.nhanVat.kinhMach.manh.map((p) => ({ ...p })); const e0 = kmApDung(R2.plan);
-            if (typeof e0 === 'string' || (e0 && e0.loi)) { safe(() => kmApDung(truoc)); ly = 'vòng ' + (v + 1) + ' áp hỏng (' + (typeof e0 === 'string' ? e0 : e0.loi + ' mảnh' + (KM_LOI ? ', ' + KM_LOI : '')) + '), đã trả về cách trước vòng đó'; break; }
+            if (typeof e0 === 'string' || (e0 && e0.loi)) { safe(() => kmApDung(truoc, { phucHoi: true })); ly = 'vòng ' + (v + 1) + ' áp hỏng (' + (typeof e0 === 'string' ? e0 : e0.loi + ' mảnh' + (KM_LOI ? ', ' + KM_LOI : '')) + '), đã trả về cách trước vòng đó'; break; }
             v++; CTX_RUN = null; DATA_VER++; const c3 = ctxNow(); dN = safe(() => { const M3 = kmMay(c3); return M3.diemThat(M3.moc); }, dN);
             await new Promise((r) => setTimeout(r, 50)); }
           if (v >= maxV) ly = 'đủ ' + maxV + ' vòng (tăng số vòng ở ⚙ Cách xếp nếu muốn tìm tiếp)';

@@ -79,7 +79,7 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
-    safe: fn => fn(), chanMua: () => false, mauCua: () => null,
+    safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo: () => null,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
     C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
       id === 'blocked' || (id === 'unlocked' && x.canhGioi < 2) ? 'cảnh giới' : null }),
@@ -131,6 +131,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
+    huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null,
     keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
     itemName: (_, id) => id,
   });
@@ -169,6 +170,7 @@ test('So đồ chỉ đọc dùng bộ Chiến đấu có đồ, kiểm hướng
       CFG: { kmBuild: B, kmChot: true }, structuredClone, boAct: () => 1, boDs: n => n.kinhMach.loadouts,
       mauHuong: () => ({ muc: 'chien' }), kmMay: () => M, num: String,
       itemName: (_, id) => id, seedKey: () => 1, nguonMon: () => source,
+      huyDuongCuaBo: () => null, huyBuildDieuKien: () => ({ids: []}),
     });
   const text = await preview(ctx);
   assert.match(text, /Bộ 2 trống.*Mốc Bộ 1 · 10 \/ 10/);
@@ -354,4 +356,41 @@ test('Tự Săn Hồ Bì xác nhận menu theo ID, chỉ bắt đầu khi bấm 
   await render().click();
   assert.equal(starts, 1);
   assert.match(notices.at(-1), /Đã đổi kiếp/);
+});
+
+test('Build dùng chung: đúng loại, chỉ tính mảnh Thông, và giữ yêu cầu đang hoạt động', () => {
+  const vm = require('node:vm');
+  const item = (id, kind, type = 'tam_phap') => ({id, type, ngu_linh:{loai:kind}});
+  const items = new Map(Object.entries({
+    beast:item('beast','thu'), alt:item('alt','thu'), ghost:item('ghost','hon'),
+    passive:item('passive','thu','phap_khi'),
+  }));
+  const nv = {tuiDo:{beast:1,alt:1},kinhMach:{manh:[]},familiars:[]};
+  const ctx = {run:{nhanVat:nv},content:{items}};
+  const build = vm.runInNewContext([
+    modBlock('const HUY_KHE =', '/* ── them/29-build-hien-thi.js'),
+    modBlock('function huyDuongCuaBo(', '/* ── them/30-kinh-mach.js'),
+    '({huyBuildDieuKien,huyDkGiuManh,huyDkNguonChac,huyDkHang})',
+  ].join('\n'), {
+    C(name) {
+      if (name === 'character/kinh_mach') return {loaiManh:i=>i.type,tinhKinhMach:n=>({manh:n.kinhMach.manh})};
+      return {};
+    },
+    safe(fn, fallback) { try { return fn(); } catch { return fallback; } },
+    G:()=>({shopView:()=>null}), tongNguon:()=>null,
+  });
+  const layout = (...manh) => ({manh});
+  const active = item => ({item,thong:true});
+  const missing = build.huyBuildDieuKien(ctx,'ngu_thu',nv,layout());
+  assert.equal(missing.ok,false);
+  assert.deepEqual([...missing.ids],['beast','alt']);
+  assert.equal(build.huyBuildDieuKien(ctx,'ngu_thu',nv,layout(active('ghost'),active('passive'),{item:'beast',thong:false})).ok,false);
+  const current = build.huyBuildDieuKien(ctx,'ngu_thu',nv,layout(active('beast')));
+  assert.equal(current.ok,true);
+  assert.equal(build.huyDkGiuManh(current,missing),false);
+  assert.equal(build.huyDkGiuManh(current,current),true);
+  assert.equal(build.huyDkHang(layout(active('beast'),active('alt')),[new Set(missing.ids)]),1);
+  assert.equal(build.huyDkNguonChac(ctx,'beast',{offers:[{itemId:'beast',fake:true}]}),'');
+  assert.equal(build.huyDkNguonChac(ctx,'beast',{offers:[{itemId:'beast',lockCode:'sold_out'}]}),'');
+  assert.match(build.huyDkNguonChac(ctx,'beast',{offers:[{itemId:'beast'}],title:'Tiệm thử'}),/Kệ đang mở/);
 });
