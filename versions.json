@@ -80,6 +80,19 @@
         "main.js": "c70fe77a91d23c4dcefed1f20d5f8fe1e7a5edda27cfe53b29a320484da5f504",
         "mod.yaml": "8dd416bb98fd40fdcc2c9603f2456e2d3da7a6bd47842835503fd347ba226f38"
       }
+    },
+    "he_thong_ho_dao": {
+      "ten": "Hệ Thống Hộ Đạo",
+      "version": "0.1.0",
+      "ngay": "2026-12-19",
+      "ghiChu": "Bản thử quà khởi đầu và nhiệm vụ Hộ Đạo",
+      "zip": "dist/he_thong_ho_dao.zip",
+      "release": "He-Thong-Ho-Dao-0.1.0.zip",
+      "tag": "he_thong_ho_dao-v0.1.0",
+      "files": {
+        "main.js": "89d91765c4f5b25d705f6b9a632bb6f02a445cb5d1fbb4d355952aa89d51bfea",
+        "mod.yaml": "ec378ee60223f9c1262f342d06843ab3c8b94555de8cb24593f790a8d322781c"
+      }
     }
   }
 }
