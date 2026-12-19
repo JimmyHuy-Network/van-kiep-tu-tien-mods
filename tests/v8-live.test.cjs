@@ -112,6 +112,31 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       }
       await list.waitFor({ timeout: 5000 });
       await item.waitFor({ timeout: 5000 });
+      if (process.env.V8_TEST_SOURCES === '1') {
+        const source = item.locator('xpath=..').getByText('Tra tất cả nguồn', { exact:true });
+        await source.dispatchEvent('click', {}, { timeout:8000 });
+        await page.getByText(/Đã thấy năm .*Tiệm thử.*100 linh thạch/).first().waitFor({ timeout:8000 });
+        const heLo = page.getByRole('button', { name:/Hé lộ/ }).first();
+        if (await heLo.getAttribute('aria-pressed') !== 'true') await heLo.dispatchEvent('click');
+        await page.getByRole('button', { name:'Thêm', exact:true }).last().click();
+        const guide = page.getByRole('button', { name:'Hướng dẫn', exact:true }).last();
+        if (await guide.isVisible()) await guide.click();
+        const preview = page.getByText(/Hé lộ · Tỷ lệ và phẩm đột phá/).first();
+        const blocked = page.getByText(/Chưa đủ điều kiện.*đỉnh nhân giới/i).first();
+        if (!await blocked.isVisible()) await preview.dispatchEvent('click', {}, { timeout:8000 });
+        await blocked.waitFor({ timeout:8000 });
+        await page.evaluate(() => {
+          const nv = game.state.run.nhanVat;
+          nv.canhGioi = 1;
+          nv.tieuCanhGioi = 3;
+          nv.tuVi = 9000;
+        });
+        if (await blocked.isVisible()) await preview.dispatchEvent('click');
+        await preview.dispatchEvent('click');
+        const success = page.getByText(/Tỷ lệ thành công theo bản xem trước.*Phẩm nếu thành công/s).first();
+        await success.waitFor({ timeout:8000 });
+        console.log(await success.innerText());
+      }
       assert.deepEqual(errors, []);
       return;
     }

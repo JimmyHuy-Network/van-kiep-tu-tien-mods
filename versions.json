@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.3",
-      "ngay": "2026-12-18",
-      "ghiChu": "Giữ danh sách món sau khi lập lại Build mục tiêu.",
+      "version": "8.12.5",
+      "ngay": "2026-12-19",
+      "ghiChu": "Tra nguồn Build mục tiêu và xem tỷ lệ, phẩm đột phá trong Hé lộ.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.3.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.3",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.5.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.5",
       "files": {
-        "main.js": "904d6240f26a57e2fd9f7e61c2dd92d02d15fb4b674d8ee11e1bf0c50bfb788a",
-        "mod.yaml": "61b8cb15ef252aa21decfb255bdc76f6095668480156147de5495984f25be063"
+        "main.js": "832a252e61f58a79b3746cea40e136be49599b99fdeb8e7e0ce03aece32837d4",
+        "mod.yaml": "36ecee7a65eee24620d10df8c5c5555e27f32682f19e0613c9e5afbd894b1abf"
       }
     },
     "ma_tu_chi_nam": {
