@@ -69,9 +69,21 @@ function rrNhanh(ctx, k, kemTong) { const R0 = CFG.reroll; const U = (BUILD_MAU.
   R0.nhanh = { k, ten, he: heChon.map((h) => (HE_TEN[h] || h) + ' ' + Math.round(share[h] * 100) + '%'), tc: diem.map((x) => x.ten + ' (' + x.ly.join(', ') + ')'), tong: !!kemTong, n, heDp, tcDp, pham: chon.ls.map((x) => x.ten + ' ×' + x.toc_do), tlLc, pTong, tuMin, muc: chon.ten, tlTc: (() => { const tong = TC.reduce((t, x) => t + Number(x.ti_le), 0) || 1; return diem.reduce((t, x) => t + Number((TC.find((y) => y.id === x.id) || {}).ti_le || 0), 0) / tong; })() };
   saveCfg(); return R0.nhanh; }
 function huyRrNhanh(b, ctx, R0, again) {
-        { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; let kem = !!(NH && NH.tong);
-          const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { rrNhanh(ctx, v, kem); act('roll: chọn nhanh ' + v); again(); }),
-            batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => { kem = v; R0.nhanh = NH ? { ...NH, tong: v } : NH; if (NH) rrNhanh(ctx, NH.k, v); if (!v) { R0.tmCo = ''; saveCfg(); } again(); }, 'Tắt (mặc định): chỉ điền hệ linh căn và thể chất. Bật: thêm điều kiện "Phải có tông khởi đầu" thuộc phái đó (hiếm, roll lâu hơn nhiều).'),
+        { const ks = Object.keys(BUILD_MAU.mau || {}); const NH = R0.nhanh; const kem = !!(NH && NH.tong);
+          const coTongPhai = k => Object.hasOwn(RR_PHAI, k);
+          const boTongTuChonNhanh = () => {
+            if (kem && R0.tmCo === 'co' && !R0.tmPhe && !(R0.tmTen || []).length &&
+                (R0.tmPhai || []).length === 1 && R0.tmPhai[0] === NH.k) {
+              R0.tmCo = '';
+              R0.tmPhai = [];
+            }
+          };
+          const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { if (!coTongPhai(v)) boTongTuChonNhanh(); rrNhanh(ctx, v, kem && coTongPhai(v)); act('roll: chọn nhanh ' + v); again(); }),
+            NH && coTongPhai(NH.k) ? batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => {
+              if (v) rrNhanh(ctx, NH.k, true);
+              else { boTongTuChonNhanh(); R0.nhanh = { ...NH, tong: false }; saveCfg(); }
+              again();
+            }, 'Bật để thêm điều kiện Phải có tông khởi đầu cùng phái.') : null,
             el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 0.01 ? (p * 100).toFixed(4).replace('.', ',') : p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa = 0 (không giới hạn, bấm CHẠY ROLL lần nữa để dừng)'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay ở Yêu cầu chi tiết để nới.'
               : 'Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó. Không giới hạn số lần thử, roll có thể rất lâu.'),
             NH ? el('div', S.sub + ';color:#a56a00', '⚠ Chọn nhanh đặt Thử tối đa = 0 (không giới hạn): roll chạy tới khi đạt, có thể rất lâu. Muốn giới hạn thì sửa ô Thử tối đa bên dưới.') : null);

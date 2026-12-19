@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.12.3'
+VER = '8.12.4'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -171,7 +171,7 @@ VA = [
     ('luân hồi: mô tả có tu vi/năm, tông', "return (d?.ten || nv.linhCan?.pham || '?') + ' (' + (nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + ') · ' + (tc?.ten || nv.theChat || '?'); };",
      "const td = rrTd(nv); return (d?.ten || nv.linhCan?.pham || '?') + ' (' + (nv.linhCan?.he || []).map((h) => HE_TEN[h] || h).join('–') + ') · ' + (tc?.ten || nv.theChat || '?')"
      " + (() => { const t = nv.__tvn || nv.tvn; return t && t.v !== null ? ' · tu luyện ' + num(t.v, 1) + ' tu vi/năm' : (td !== null ? ' · tốc độ ×' + num(td, 2) : ''); })()"
-     " + (() => { const t = nv.__tm || nv.tm; return t ? (t.co ? ' · 🏯 ' + (t.ten || 'có tông') + (t.ma === true ? ' (ma)' : t.ma === false ? ' (chính)' : '') : ' · không tông') : ''; })(); };", 1),
+     " + (() => { const t = nv.__tm || nv.tm; return t ? (t.co ? ' · 🏯 ' + (t.ten || 'có tông') + (t.ma === true ? ' (tà/ma)' : t.phe === 'chinh' ? ' (chính)' : t.phe === 'trung_lap' ? ' (trung lập)' : ' (chưa rõ phe)') : ' · không tông') : ''; })(); };", 1),
     ('luân hồi: kiếp thử ghi tông, tu vi/năm', "const run = safe(() => kr.createRun(TT.game.env, structuredClone(TT.state().meta), { ...opts0, seed }), null); return run ?",
      "const run = safe(() => kr.createRun(TT.game.env, structuredClone(TT.state().meta), { ...opts0, seed }), null); if (run) safe(() => { run.nhanVat.__tm = rrTm(run); run.nhanVat.__tvn = rrTvn(run); }); return run ?", 1),
     ('luân hồi: thử tối đa 0 = không giới hạn', "const max = Math.max(1, Math.min(5000, Number(CFG.reroll.toiDa) || 200));",
@@ -208,6 +208,15 @@ VA = [
      "const opts0 = rrOpts(); const list = [];\nif (huyRrDungNhanh()) { const okN = await huyRrMauNhanh(ctx, after, kr, opts0); if (okN) { RR.mauBusy = false; safe(after); return; } }\nfor (let i = 0; i < 300; i++)", 1),
     ('dò nhanh: nhãn tiến độ mẫu', "'⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/300'", "'⏳ Đang ước tính… ' + (RR.mau?.done || 0) + '/' + (RR.mau?.tong || 300)", 2),
     ('dò nhanh: nhãn nút ước tính', "'📊 Ước tính tỉ lệ (thử mẫu 300 kiếp)'", "'📊 Ước tính tỉ lệ (' + (huyRrDungNhanh() ? 'mẫu 3000 kiếp, dò nhanh' : 'thử mẫu 300 kiếp') + ')'", 1),
+    ('luân hồi: (v) => togg(R0.he, v)', '(v) => togg(R0.he, v)', '(v) => { togg(R0.he, v); again(); }', 1),
+    ("luân hồi: hang('Cách xét hệ',", "hang('Cách xét hệ',", "R0.he.length ? hang('Cách xét hệ',", 1),
+    ('luân hồi: })), R0.he.length ? row(x', "})), R0.he.length ? row(xoa('he'))", "})) : null, R0.he.length ? row(xoa('he'))", 1),
+    ('luân hồi: R0.toiDa = v; }, 0, 10000', 'R0.toiDa = v; }, 0, 1000000)', 'const doi = (Number(R0.toiDa) === 0) !== (v === 0); R0.toiDa = v; if (doi) again(); }, 0, 1000000)', 1),
+    ('luân hồi: CFG.reroll.doKho = v; RR.', 'CFG.reroll.doKho = v; RR.mau = null; saveCfg();', 'CFG.reroll.doKho = v; RR.mau = null; saveCfg(); again();', 1),
+    ("luân hồi: b.append(batTat('Chọn xuấ", "b.append(batTat('Chọn xuất thân kiếp sau'", "if (['hardcore', 'oneLife'].includes(rrOpts().difficulty)) { b.append(el('div', S.sub, 'Độ khó này không dùng Thiên Mệnh khi tạo kiếp.')); return; }\nif (Number(m.moKhoa?.['mo_khoa.chon_xuat_than']) > 0) b.append(batTat('Chọn xuất thân kiếp sau'", 1),
+    ('luân hồi: if (CFG.reroll.xtChon) { ', 'if (CFG.reroll.xtChon) { const KQ', "if (CFG.reroll.xtChon || !(Number(m.moKhoa?.['mo_khoa.chon_xuat_than']) > 0)) { const KQ", 1),
+    ('luân hồi: const coQ = !!(m.moKhoa |', 'const coQ = !!(m.moKhoa || {})[KQ];', 'const coQ = Number(m.moKhoa?.[KQ]) > 0;', 1),
+    ("luân hồi: const XT = fn('progress/l", "const XT = fn('progress/luan_hoi', 'xuatThanDaMo');", "if (!coQ) { b.append(w); return; }\nconst XT = fn('progress/luan_hoi', 'xuatThanDaMo');", 1),
     ('dò nhanh: công tắc trong Luân hồi', "b.append(nhom('Thử', hang('Thử tối đa (lần)',", "safe(() => huyRrNhanhBat(b, again));\nb.append(nhom('Thử', hang('Thử tối đa (lần)',", 1),
     ('dò nhanh: hiện tốc độ', "res.append(el('div', S.sub, 'Lượt này: ' + RR.tried + ' lần · Tổng đã thử: ' + num(R0.tong) + ' lần'));",
      "res.append(el('div', S.sub, 'Lượt này: ' + RR.tried + ' lần · Tổng đã thử: ' + num(R0.tong) + ' lần' + (RR.nhanh ? ' · ⚡ dò nhanh ~' + num(Math.round(RR.tps || 0)) + ' lần/giây' : '') + (RR.max && RR.max !== Infinity && RR.busy ? ' · tối đa ' + num(RR.max) : '')));", 1),

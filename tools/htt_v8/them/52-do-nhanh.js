@@ -88,6 +88,7 @@ async function huyRrMauNhanh(ctx, after, kr, opts0) { const N = safe(() => huyRr
 function huyRrNhanhBat(b, again) {
   b.append(batTat('⚡ Dò nhanh', () => CFG.reroll.nhanh !== false, (v) => { CFG.reroll.nhanh = v; RR.mau = null; saveCfg(); },
     'Bật (mặc định): mod tự dựng lại phần xuất thân, linh căn, thể chất bằng đúng các hàm của game để thử nhanh hơn nhiều lần (cách làm của Mèo Lão Tổ, 4.32). Trước khi dùng, mod so thử 8 kiếp thật; lệch là tự về cách cũ. Mỗi kết quả đạt đều được tạo lại bằng kiếp thật để chắc chắn. Điều kiện tông / tu vi/năm kiểm trên kiếp thật sau khi qua bước lọc nhanh. Tắt: mỗi lần thử tạo đủ cả kiếp (~15-20 lần/giây).', again));
+  if (CFG.reroll.nhanh === false || Number(CFG.reroll.toiDa) === 0) return;
   b.append(batTat('Tự đủ số lần (khi dò nhanh)', () => CFG.reroll.toiDaTu !== false, (v) => { CFG.reroll.toiDaTu = v; saveCfg(); },
     'Bật (mặc định): khi dò nhanh được, số lần thử tự nâng theo tỉ lệ của phần linh căn / hệ / thể chất (khoảng 5 lần trung bình, đạt ~99%), không dưới Thử tối đa. Điều kiện tông / tu vi/năm không nằm trong phép tính này: chỉ gắt thì đặt Thử tối đa 0 (không giới hạn). Tắt: dừng đúng Thử tối đa.', again)); }
 /* Dò: __HTT_NHANH(n) so n kiếp thật (createRun) với bản dò nhanh trên CÙNG hạt giống: xuất thân, linh căn, hệ, thể chất phải giống hệt. Trả { n, khop, lech, vd, msThat, msNhanh }. */
