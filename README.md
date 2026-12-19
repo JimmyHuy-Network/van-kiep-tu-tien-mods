@@ -13,6 +13,8 @@ Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3
 
 Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) hoặc trang [Releases](../../releases).
 
+**Bản thử Hệ Thống Hộ Đạo 0.1** có gói riêng để cài từ tệp. [Cách cài và kiểm thử](docs/he-thong-ho-dao.md).
+
 ## Tính năng nhánh 8.x
 
 - **Tự động:** Tự Săn (săn món, né trùm, bị đuổi thì về tông môn / động phủ), Tự Tông Vụ, Tự Cơ Duyên. Mod tự dừng khi gặp điều kiện bạn đặt; tự bấm F5 thì Tự Săn dừng.

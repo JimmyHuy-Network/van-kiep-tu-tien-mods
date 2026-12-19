@@ -1,0 +1,16 @@
+id: he_thong_ho_dao
+name: Hệ Thống Hộ Đạo
+version: 0.1.0
+api_version: 1
+game_version: 0.3.4
+author: Huy
+description: |
+  Đinh! Xem quà khởi đầu và nhận nhiệm vụ hộ đạo theo từng kiếp.
+  Chọn hướng tu, tìm món hợp và tự xếp kinh mạch để hoàn thành nhiệm vụ.
+options:
+  - key: kiem_ban_moi
+    label: Kiểm bản mới từ GitHub
+    hint: Hiện thông báo khi có phiên bản mới. Chỉ cài khi bấm Cập nhật.
+    type: bool
+    default: true
+script: main.js
