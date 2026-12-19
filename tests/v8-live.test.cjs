@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { statSync } = require('node:fs');
 
 test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: process.env.V8_TEST_RESTORE ? 170000 : 90000 }, async (t) => {
@@ -59,12 +59,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:25000});
-    const practice = page.getByRole('button',{name:'Tu hành',exact:true});
-    if (!await practice.isVisible()) await page.keyboard.press('f');
-    await practice.waitFor({timeout:20000}).catch(async error => {
-      const body = (await page.locator('body').innerText()).slice(-500);
-      throw Error('Không vào được bảng V8 sau Khởi đầu · ' + body, {cause:error});
-    });
+    await openV8Panel(page);
     if (process.env.V8_TEST_HUNT === '1') {
       const fixture = await page.evaluate(() => {
         const g = game, r = g.state.run;
@@ -171,7 +166,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         if(error) throw Error(String(error));
         const key='mod:ho_tro_tan_thu_tm_v8:cfg';
         const cfg=JSON.parse(localStorage.getItem(key)||'{}');
-        Object.assign(cfg,{kmMuc:'chien',kmTuDong:false,kmBuildTuDong:false,kmDuDoan:false,kmDauGia:false,
+        Object.assign(cfg,{kmMuc:'chien',kmBoRieng:true,kmTuDong:false,kmBuildTuDong:false,kmDuDoan:false,kmDauGia:false,
           kmBuild:null,kmShops:{seed:String(r.seed)+'|'+String(r.namBatDau),ds:{fixture:{
             slot:r.viTri,nam:Math.floor(r.nam),ten:'Tiệm thử',of:{[id]:100},dv:'linh thạch'
           }}}});
@@ -184,12 +179,12 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await page.reload();
       await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:20000});
       const self=page.getByRole('button',{name:'Bản thân',exact:true});
-      if(!await self.isVisible()) await page.keyboard.press('f');
-      await self.click({timeout:10000});
+      if(!await self.isVisible()) await openV8Panel(page);
+      await self.dispatchEvent('click', {}, {timeout:10000});
       await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click',{}, {timeout:8000});
 
-      const list = page.getByText(/Chi tiết kế hoạch/).first();
-      const item = page.getByText(/^Bước .+ Vô Minh Kiếm/).first();
+      const list = page.getByText(/Chi tiết kế hoạch/).filter({visible:true}).first();
+      const item = page.getByText(/^Bước .+ Vô Minh Kiếm/).filter({visible:true}).first();
       const initial = page.getByRole('button', { name: /Lập build mục tiêu$/ });
       if (!await initial.isVisible()) {
         await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
@@ -198,26 +193,30 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await list.waitFor({ timeout: 20000 });
       await item.waitFor({ timeout: 5000 });
       const timestamp = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t;
-      const initialTime = await page.evaluate(timestamp);
-      await page.getByRole('button', { name: /Lập lại build mục tiêu$/ }).dispatchEvent('click', {}, { timeout: 8000 });
-      await page.waitForFunction(old => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t > old,
-        initialTime, { timeout: 20000 });
-      await list.waitFor({ timeout: 5000 });
-      await item.waitFor({ timeout: 5000 });
-      // Switch away and back so the assertions see a newly rendered panel.
-      await page.getByRole('button', { name: 'Tu hành', exact: true }).click();
-      await page.getByRole('button', { name: 'Bản thân', exact: true }).click();
-      await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
-      if (!await list.isVisible()) {
-        await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+      if (process.env.V8_TEST_RESTORE !== 'baseline') {
+        const initialTime = await page.evaluate(timestamp);
+        await page.getByRole('button', { name: /Lập lại build mục tiêu$/ }).dispatchEvent('click', {}, { timeout: 8000 });
+        await page.waitForFunction(old => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t > old,
+          initialTime, { timeout: 20000 });
+        // Switch away and back so the assertions see a newly rendered panel.
+        await page.getByRole('button', { name: 'Tu hành', exact: true }).dispatchEvent('click');
+        await page.getByRole('button', { name: 'Bản thân', exact: true }).dispatchEvent('click');
+        await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
+        if (!await list.isVisible()) {
+          await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+        }
+        await list.waitFor({timeout:10000}).catch(async error => {
+          const body = (await page.locator('body').innerText()).split('\n')
+            .filter(line => /Lập|Build mục tiêu|Vô Minh Kiếm|Điều kiện vận hành/.test(line)).slice(-16);
+          throw Error('Thiếu danh sách sau Lập lại · ' + body.join(' | '), {cause:error});
+        });
+        await item.waitFor({ timeout: 5000 });
       }
-      await list.waitFor({ timeout: 5000 });
-      await item.waitFor({ timeout: 5000 });
       if (process.env.V8_TEST_RESTORE) {
         const cfg = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg'));
         const redraw = async () => {
           const self = page.getByRole('button',{name:'Bản thân',exact:true});
-          if (!await self.isVisible()) await page.keyboard.press('f');
+          if (!await self.isVisible()) await openV8Panel(page);
           const idle = page.getByRole('button',{name:'Tu hành',exact:true});
           if (await idle.isVisible()) await idle.dispatchEvent('click');
           await self.dispatchEvent('click');
@@ -226,12 +225,16 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
             await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click');
         };
         const switchTo = async index => {
-          await page.evaluate(index => game.switchLoadout(index), index);
-          await page.waitForFunction(index => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBoAct === index, index);
+          const button = page.getByRole('button',{name:'Đổi sang Bộ ' + (index + 1),exact:true});
+          if (!await button.isVisible())
+            await page.getByText(/Bộ kinh mạch · đang dùng Bộ/).first().dispatchEvent('click');
+          await button.dispatchEvent('click');
+          await page.waitForFunction(index => game.state.run.nhanVat.kinhMach.activeLoadout === index &&
+            JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBoAct === index,index,{timeout:12000});
           await redraw();
         };
         const saved = await page.evaluate(timestamp);
-        console.log('Đã lập và Lập lại kế hoạch tổng hợp');
+        console.log('Đã có kế hoạch tổng hợp', saved);
         await switchTo(1);
         assert.equal(await item.count(), 0);
         assert.equal(await page.evaluate(cfg).then(c => c.kmBuild?.t), undefined);
@@ -255,7 +258,9 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         await redraw();
         await item.waitFor({timeout:8000});
         console.log('Reload giữ đúng danh sách');
-        assert.doesNotMatch(await item.innerText(), /100 linh thạch/);
+        const restored = page.locator('[data-htt-saved-plan="0"]');
+        assert.match(await restored.innerText(), /Chưa xác minh nguồn hoặc giá/);
+        assert.doesNotMatch(await restored.innerText(), /100 linh thạch/);
         await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
         await page.getByText(/Chưa lập được build mới/).first().waitFor({timeout:20000});
         assert.equal(await page.evaluate(timestamp), saved);

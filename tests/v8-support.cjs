@@ -24,4 +24,13 @@ async function browserFor(t) {
   return browser;
 }
 
-module.exports = { browserFor, gameUrl, manifestField, modId, scriptPath, zipPath };
+async function openV8Panel(page) {
+  const menu = page.getByRole('button', { name: 'Tu hành', exact: true });
+  if (await menu.isVisible()) return;
+  const launcher = page.getByRole('button', { name: 'Hỗ Trợ Tân Thủ', exact: true });
+  await launcher.waitFor({ timeout: 15000 });
+  if (!await menu.isVisible()) await launcher.click({ force: true, timeout: 5000 });
+  await menu.waitFor({ timeout: 15000 });
+}
+
+module.exports = { openV8Panel, browserFor, gameUrl, manifestField, modId, scriptPath, zipPath };
