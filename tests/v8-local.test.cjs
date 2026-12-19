@@ -341,7 +341,7 @@ test('Tự Săn Hồ Bì xác nhận menu theo ID, chỉ bắt đầu khi bấm 
     el: (_tag, _style, text) => ({ text, rows: [], append(...rows) { this.rows.push(...rows); } }),
     btn: (text, click) => ({ text, click }),
     placeName: () => 'Hư Sơn', tenQuoc: (_ctx, slot) => slot === locations[0] ? 'Quốc A' : 'Quốc B',
-    travelY: () => 1.5, diMat: years => years + ' năm', goBtn: () => null, line: text => ({ text }),
+    travelBetween: () => 1.5, diMat: years => years + ' năm', goBtn: () => null, line: text => ({ text }),
   });
   const sources = new Map([[item, [{ kind: 'enemy', from: fox.id }]]]);
   const render = () => {

@@ -62,30 +62,44 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     if (process.env.V8_TEST_HUNT === '1') {
       const fixture = await page.evaluate(() => {
         const g = game, r = g.state.run;
-        const ids = ['enemy.bach_linh_ho', 'enemy.xich_vi_au_ho'];
-        r.nhanVat.canhGioi = 2;
+        const [names, get] = __tuTienPatch['core/content/itemSources'];
+        const itemSources = get()[names.split(',').indexOf('itemSources')];
+        const ids = itemSources(g.env.content).get('item.ho_bi')
+          .filter(row => /^enemy(?:_rare)?$/.test(row.kind)).map(row => row.from.match(/enemy\.[a-z0-9_]+/)?.[0]);
+        if (!ids.length) throw Error('Game catalog has no Hồ Bì enemy sources');
+        r.nhanVat.canhGioi = 5;
         r.nhanVat.tieuCanhGioi = 3;
+        r.nhanVat.tuVi = 0;
         const mapSlots = g.env.world.slots.map(slot => slot.id);
-        let negative, positive;
+        let negative, positive, fallback;
         for (const slot of mapSlots) {
           r.viTri = slot;
           if (g.targetHuntBlock()) continue;
           const targets = g.huntTargets();
-          const fox = targets.find(t => ids.includes(t.id));
+          const drops = targets.filter(t => ids.includes(t.id));
+          const fox = drops.find(t => !g.env.content.enemies.get(t.id)?.overlord &&
+            ['an_toan', 'ngang_suc'].includes(g.huntRisk(t.id, false)?.level));
           if (fox && !positive) positive = { slot, fox: fox.id };
-          if (!fox && targets.length && !negative) negative = slot;
+          if (!drops.length && targets.length && !negative) negative = {slot};
+          if (!fallback && targets.some(t => !ids.includes(t.id)))
+            fallback = {slot, menu: targets.filter(t => !ids.includes(t.id))};
           if (positive && negative) break;
         }
-        if (!positive || !negative) throw Error('Map has no usable positive/negative native menu pair');
-        r.daKhamPha = [...new Set([...r.daKhamPha, negative, positive.slot])];
-        r.viTri = negative;
+        negative ||= fallback;
+        if (!positive || !negative) throw Error('Map has no usable positive/negative menu pair: ' + JSON.stringify({positive, negative, ids}));
+        if (negative.menu) {
+          const huntTargets = g.huntTargets.bind(g);
+          g.huntTargets = () => r.viTri === negative.slot ? negative.menu : huntTargets();
+        }
+        r.daKhamPha = [...new Set([...r.daKhamPha, negative.slot, positive.slot])];
+        r.viTri = negative.slot;
         window.testHuntCalls = [];
         const hunt = g.targetedHunt.bind(g);
         g.targetedHunt = (id, ...args) => {
           window.testHuntCalls.push(id);
           return hunt(id, ...args);
         };
-        return { negative, positive };
+        return { negative, positive, ids };
       });
       await page.getByRole('button', {name:'Tài vật',exact:true}).last().click();
       await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
@@ -107,7 +121,11 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
           if (!hunt || !document.body.innerText.includes(expected)) return false;
           hunt.click();
           return true;
-        }, {view, expected}, {timeout:8000, polling:200});
+        }, {view, expected}, {timeout:8000, polling:200}).catch(async error => {
+          const relevant = (await page.locator('body').innerText()).split('\n')
+            .filter(line => /Hồ Bì|Nơi săn|Tự Săn|Săn yêu tại đây|chưa xác nhận/.test(line)).slice(-18);
+          throw Error(`${view}: thiếu nút hoặc trạng thái “${expected}” (${relevant.join(' | ')})`, {cause:error});
+        });
       };
       const absent = 'Menu Săn yêu tại đây chưa có quái rơi món này';
       await useHunt('Tìm', absent);
@@ -123,7 +141,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await useHunt('Canh', 'có trong menu Săn yêu hiện tại');
       await page.waitForFunction(() => window.testHuntCalls.length > 0, null, {timeout:8000});
       const calls = await page.evaluate(() => window.testHuntCalls);
-      assert(calls.every(id => ['enemy.bach_linh_ho','enemy.xich_vi_au_ho'].includes(id)), calls.join(', '));
+      assert(calls.every(id => fixture.ids.includes(id)), calls.join(', '));
       assert.deepEqual(errors, []);
       console.log('Săn yêu 0.3.4:', fixture, calls);
       return;

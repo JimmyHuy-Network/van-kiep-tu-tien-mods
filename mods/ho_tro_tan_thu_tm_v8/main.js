@@ -4605,7 +4605,7 @@ function huyNoiSan(ctx, id, body, srcs, interactive) {
     const terrain = en.dia_hinh || [];
     const slots = ctx.run.daKhamPha.filter(slot =>
       terrain.length && safe(() => ctx.world.info(slot).diaHinh.some(d => terrain.includes(d)), false));
-    const candidates = slots.map(slot => ({ slot, y: slot === current ? 0 : travelY(ctx, slot) }))
+    const candidates = slots.map(slot => ({ slot, y: slot === current ? 0 : travelBetween(ctx, current, slot) }))
       .filter(x => x.y != null).sort((a, b) => a.y - b.y).slice(0, 2);
     if (candidates.length) for (const x of candidates) body.append(line(
       en.ten + ' · ' + huyTenBaiSan(ctx, x.slot) + ' · ' + (x.y === 0 ? 'đang ở đây (0)' : diMat(x.y)) +
