@@ -1,0 +1,63 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { browserFor, gameUrl, modId: v8 } = require('./v8-support.cjs');
+
+const id = 'he_thong_ho_dao';
+const autosave = 'tu_luu_save';
+
+async function install(page, ids) {
+  const button = name => page.getByRole('button', { name, exact: true });
+  const response = await page.goto(gameUrl, { waitUntil: 'domcontentloaded' });
+  assert(response.ok());
+  assert.equal(new URL(page.url()).origin, new URL(gameUrl).origin);
+  await button('Vào game').click();
+  await page.getByText('Bỏ qua', { exact: true }).first().click();
+  await page.getByText('Cấu hình', { exact: true }).last().click();
+  assert.match(await page.locator('body').innerText(), /0\.3\.4/);
+  await page.getByRole('button', { name: /(?:^|\s)Mods(?:\s|$)/i }).first().click();
+  for (const mod of ids) {
+    const file = path.resolve(__dirname, '../dist', mod + '.zip');
+    const manifest = readFileSync(path.resolve(__dirname, '../mods', mod, 'mod.yaml'), 'utf8');
+    const name = manifest.match(/^name: (.+)/m)[1].trim();
+    const version = manifest.match(/^version: (.+)/m)[1].trim();
+    const buffer = readFileSync(file);
+    console.log(mod, version, createHash('sha256').update(buffer).digest('hex'));
+    await page.getByRole('button', { name: /Cài mod$/ }).click();
+    const chooser = page.waitForEvent('filechooser');
+    await button('Chọn tệp .zip / .js').click();
+    await (await chooser).setFiles({ name: path.basename(file), mimeType: 'application/zip', buffer });
+    await page.getByText('Cài ' + name + '?', { exact: true }).waitFor();
+    await button('Cài').last().click();
+    await page.getByText(name + version, { exact: true }).first().waitFor();
+  }
+  await button('Tải lại').last().click();
+  await page.waitForFunction(ids => ids.every(id => window.tuTienMods?.some(m => m.id === id)), ids);
+  const skip = page.getByText('Bỏ qua', { exact: true }).first();
+  if (await skip.isVisible()) await skip.click();
+  await button('Khởi đầu').click();
+  await page.waitForFunction(() => !!window.game?.state?.run?.nhanVat);
+}
+
+// Disposable runs only. External updater requests and third-party assets are blocked.
+for (const scenario of ['beginner', 'advanced', 'full']) {
+  test('Hộ Đạo 0.3.4 · ' + scenario, { timeout: 150000 }, async t => {
+    const browser = await browserFor(t);
+    const context = await browser.newContext({ locale: 'vi-VN', serviceWorkers: 'block' });
+    await context.route('**/*', route => new URL(route.request().url()).origin === new URL(gameUrl).origin
+      ? route.continue() : route.abort());
+    const page = await context.newPage();
+    page.setDefaultTimeout(18000);
+    const errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    const ids = scenario === 'advanced' ? [v8, autosave, id] : [id];
+    await install(page, ids);
+    await page.getByRole('button', { name: 'Tu hành', exact: true }).waitFor();
+    const field = key => page.locator('[data-hd="' + key + '"]');
+    const reload = async () => {
+      await page.reload();
+      await page.waitForFunction(ids => window.game?.state?.run?.nhanVat &&
+        ids.every(id => window.tuTienMods?.some(m => m.id === id)), ids);
+    };
