@@ -15,6 +15,8 @@ Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) h
 
 **Bản thử Hệ Thống Hộ Đạo 0.1** có gói riêng để cài từ tệp. [Cách cài và kiểm thử](docs/he-thong-ho-dao.md).
 
+**Chỉnh Chỉ Số Nhân Vật 0.1** cộng hoặc trừ năm chỉ số cơ bản theo từng kiếp. [Cách cài và sử dụng](docs/chinh-chi-so-nhan-vat.md).
+
 ## Tính năng nhánh 8.x
 
 - **Tự động:** Tự Săn (săn món, né trùm, bị đuổi thì về tông môn / động phủ), Tự Tông Vụ, Tự Cơ Duyên. Mod tự dừng khi gặp điều kiện bạn đặt; tự bấm F5 thì Tự Săn dừng.
