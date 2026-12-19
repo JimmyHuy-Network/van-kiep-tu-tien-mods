@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.12.4'
+VER = '8.12.5'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -399,6 +399,10 @@ VA = [
     ('mục Chép tình trạng', "{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },",
      "{ k: 'cp', ten: 'Chép tình trạng', ic: 'x_list', v: 'cpv', whole: true },\n{ k: 'km', ten: 'Kinh mạch', ic: 'x_swirl', v: 'km', whole: true },", 1),    # — 8.10.0 (Huy 2026-12-17): Tự Săn lấy từ Mèo 4.32: 🎯 săn món, 👹 né trùm, 🏠 bị đuổi thì về tông / động phủ, 🩸 máu thấp mà đoán thắng thì đánh tới cùng (them/15-tu-san-moi.js) —
     ('tự săn mới: mặc định', "dungDotPha: true, dungLT: 0 };\nfor (const k in SAN0)", "dungDotPha: true, dungLT: 0, neTrum: true, veNha: true, mauCach: 'danh' };\nfor (const k in SAN0)", 1),
+    ('săn món: bỏ lượt tiếp tục nếu đã đổi kiếp', "function autoStart(tiep, mode) {",
+     "function autoStart(tiep, mode) {\nif (tiep && CFG.sanDang === 1 && huySanMonDungNeuDoiKiep()) return;", 1),
+    ('săn món: chặn trước nhịp tự động đầu tiên của kiếp khác', "function autoTick() {\nif (!AUTO.on) return;",
+     "function autoTick() {\nif (!AUTO.on) return;\nif (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);", 1),
     ('tự săn mới: bắt đầu lượt mới xóa đếm bỏ chạy / bị đuổi', "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; }", "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; AUTO.chayN = 0; AUTO.duoi = null; AUTO.duoiN = 0; AUTO.veLai = null; }", 1),
     ('tự săn mới: thắng thì đếm lại số lần bỏ chạy', "AUTO.daDem = true; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", "AUTO.daDem = true; AUTO.mauLog = 0; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", 1),
     ('tự săn mới: né trùm trong trận', """const d = g.duKienTran();
@@ -435,7 +439,14 @@ if (f) { alog('⚔ Kẻ đuổi bắt kịp: đánh "' + clean(f.text) + '" (' +
     ('tự săn mới: hết bãi cho món', "if (!best) return autoStop('Đã săn cạn", "if (!best && monSan()) return autoStop('🎯 Quanh chỗ bắt đầu (' + vong.length + ' vùng) không còn bãi có loài rơi ' + itemName(ctx, monSan().id) + ' còn lượt. Nới Phạm vi săn, chờ hồi lượt hoặc bấm Thôi săn món.');\nif (!best) return autoStop('Đã săn cạn", 1),
     ('tự săn mới: đủ món thì dừng', "const block = g.targetHuntBlock();\nif (!block) {", "{ const m = monSan(); if (m && (Number((nv.tuiDo || {})[m.id]) || 0) >= m.so) { const cx = ctxNow(); const ten = cx ? itemName(cx, m.id) : m.id; CFG.san.mon = null; saveCfg(); return autoStop('🎯 Đã đủ ' + m.so + ' ' + ten + ' trong túi. Dừng săn món.'); } }\nconst block = g.targetHuntBlock();\nif (!block) {", 1),
     # giao diện
-    ('tự săn mới: nút Tự Săn món này ở bảng nguồn món', "body.append(el('div', S.sub + ';font-weight:700', '⚔️ Nơi săn (quái rơi món):'));", "if (!safe(() => huyNutSanMon(ctx, id, body), false)) body.append(el('div', S.sub + ';font-weight:700', '⚔️ Nơi săn (quái rơi món):'));", 1),
+    ('săn món: Tìm mở cùng nơi săn', "const on = CFG.watch.includes(it.id);\nif (on) c.append(el('div', S.sub, 'Đang canh 🐾'));",
+     "safe(() => noiSan(ctx, it.id, c, srcMap(ctx), true));\nconst on = CFG.watch.includes(it.id);\nif (on) c.append(el('div', S.sub, 'Đang canh 🐾'));", 1),
+    ('săn món: Canh đồ có nút săn', "safe(() => noiSan(ctx, id, body, srcs));",
+     "safe(() => noiSan(ctx, id, body, srcs, true));", 1),
+    ('săn món: tránh hành tẩu phụ khi đang canh mục tiêu', "if (!conSan && !AUTO.baoTui",
+     "if (!(huyLaSan() && monSan()) && !conSan && !AUTO.baoTui", 1),
+    ('săn món: dừng tại chỗ khi menu không có mục tiêu hợp lệ', "AUTO.tired[r.viTri] = r.nam;\n}\nconst ctx = ctxNow();",
+     "AUTO.tired[r.viTri] = r.nam;\n}\nif (huyLaSan() && monSan()) { const cx = ctxNow(); const m = monSan(); const q = cx ? huyMenuSan(cx, monDich(cx, m.id).ds, g) : null; return autoStop(q?.reason || 'Không còn mục tiêu tại đây qua bộ lọc an toàn. Dừng săn món, không tự đi bãi chưa xác nhận.', false, 'sanMon'); }\nconst ctx = ctxNow();", 1),
     ('tự săn mới: thẻ Săn món ở mục Săn yêu', "b.append(banDongSan());", "{ const mn = safe(() => monSanDong(ctx), null); if (mn) b.append(mn); }\nb.append(banDongSan());", 1),
     ('tự săn mới: công tắc Né trùm, Bị đuổi về nhà', "bt('🕊 Không đánh hạc & linh thú hiền', 'boHac',", """bt('👹 Né trùm', 'neTrum', 'Bật (mặc định): gặp trùm (boss thẻ viền đỏ, ra tay 4 bước mỗi lượt) thì mod không săn, đã vào trận thì bỏ chạy và gạch con đó. Tắt: đánh trùm như boss thường khi game dự đoán thắng. Chỉ áp cho Tự Săn.'),
 bt('🏠 Bị đuổi thì về tông môn / động phủ', 'veNha', 'Theo game: bỏ chạy khỏi yêu thú thường thì không bị đuổi; chỉ tu sĩ, tinh anh, trùm mới bám theo, tối đa 3 năm game hoặc 3 lần đuổi kịp, vào thành KHÔNG cắt được đuổi, chỉ tông môn của mình hoặc nơi mình làm chủ (động phủ) là kẻ đuổi không tới. Bật (mặc định): kẻ đuổi trong mức Đánh tới màu thì quay lại đánh trả (game đoán thua vẫn chạy); trên mức thì về tông môn / động phủ gần nhất bế quan tới khi mất dấu, rồi quay lại chỗ cũ săn tiếp. Bị đuổi kịp giữa đường thì chọn cách thoát không giao chiến có tỉ lệ cao nhất. Bị đuổi quá 3 lần trong một lượt săn thì dừng báo lý do. Không về sư môn khi tới đó có nguy cơ bị lộ ma khí. Tắt, hoặc chưa có tông môn / động phủ: bị đuổi mà không đánh trả được thì dừng.'),
@@ -466,6 +477,13 @@ def dung():
             loi.append(f'vá "{ten}": gặp {c} lần, cần {n}')
             continue
         s = s.replace(cu, moi)
+    dau_san = "const SAN_MEMO = new Map(); const HIEM_EN = new Set();"
+    cuoi_san = "function nodeHits(ctx) {"
+    if s.count(dau_san) == s.count(cuoi_san) == 1:
+        a, b = s.index(dau_san), s.index(cuoi_san)
+        s = s[:a] + "function noiSan(ctx, id, body, srcs, interactive) { huyNoiSan(ctx, id, body, srcs, interactive); }\n" + s[b:]
+    else:
+        loi.append('không thấy khối nơi săn cũ')
     them = sorted((HTT / 'them').glob('*.js'))
     khoi = '\n'.join('/* ── them/' + p.name + ' ── */\n' + p.read_text(encoding='utf-8').replace('\r\n', '\n').rstrip('\n') for p in them)
     moc = "\nreturn {\nid: ID, name: NAME, version: VER, apiVersion: 1,\n"
