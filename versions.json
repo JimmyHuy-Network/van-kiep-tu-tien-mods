@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.4",
+      "version": "8.12.5",
       "ngay": "2026-12-19",
-      "ghiChu": "Ẩn bộ lọc Luân hồi không có tác dụng và đọc đúng phe tông khởi đầu.",
+      "ghiChu": "Tra nguồn và xác nhận mục tiêu săn theo menu Săn yêu",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.4.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.4",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.5.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.5",
       "files": {
-        "main.js": "cc93767030c881069466ebdf58e8db470960e30ab9f3c4175f18b001cf8d9995",
-        "mod.yaml": "09e96a1fd5839db28ca0900051af3f2f2880360a412ee244c3cb96337c1e832c"
+        "main.js": "5e83f76727b9847bc3dbf5792aa60a646b7e831d558fab466582fe3931cc27a9",
+        "mod.yaml": "36ecee7a65eee24620d10df8c5c5555e27f32682f19e0613c9e5afbd894b1abf"
       }
     },
     "ma_tu_chi_nam": {

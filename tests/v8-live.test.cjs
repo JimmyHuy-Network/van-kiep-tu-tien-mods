@@ -59,6 +59,96 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.getByRole('button',{name:'Tu hành',exact:true}).waitFor({timeout:15000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:15000});
+    if (process.env.V8_TEST_HUNT === '1') {
+      const fixture = await page.evaluate(() => {
+        const g = game, r = g.state.run;
+        const [names, get] = __tuTienPatch['core/content/itemSources'];
+        const itemSources = get()[names.split(',').indexOf('itemSources')];
+        const ids = itemSources(g.env.content).get('item.ho_bi')
+          .filter(row => /^enemy(?:_rare)?$/.test(row.kind)).map(row => row.from.match(/enemy\.[a-z0-9_]+/)?.[0]);
+        if (!ids.length) throw Error('Game catalog has no Hồ Bì enemy sources');
+        r.nhanVat.canhGioi = 5;
+        r.nhanVat.tieuCanhGioi = 3;
+        r.nhanVat.tuVi = 0;
+        const mapSlots = g.env.world.slots.map(slot => slot.id);
+        let negative, positive, fallback;
+        for (const slot of mapSlots) {
+          r.viTri = slot;
+          if (g.targetHuntBlock()) continue;
+          const targets = g.huntTargets();
+          const drops = targets.filter(t => ids.includes(t.id));
+          const fox = drops.find(t => !g.env.content.enemies.get(t.id)?.overlord &&
+            ['an_toan', 'ngang_suc'].includes(g.huntRisk(t.id, false)?.level));
+          if (fox && !positive) positive = { slot, fox: fox.id };
+          if (!drops.length && targets.length && !negative) negative = {slot};
+          if (!fallback && targets.some(t => !ids.includes(t.id)))
+            fallback = {slot, menu: targets.filter(t => !ids.includes(t.id))};
+          if (positive && negative) break;
+        }
+        negative ||= fallback;
+        if (!positive || !negative) throw Error('Map has no usable positive/negative menu pair: ' + JSON.stringify({positive, negative, ids}));
+        if (negative.menu) {
+          const huntTargets = g.huntTargets.bind(g);
+          g.huntTargets = () => r.viTri === negative.slot ? negative.menu : huntTargets();
+        }
+        r.daKhamPha = [...new Set([...r.daKhamPha, negative.slot, positive.slot])];
+        r.viTri = negative.slot;
+        window.testHuntCalls = [];
+        const hunt = g.targetedHunt.bind(g);
+        g.targetedHunt = (id, ...args) => {
+          window.testHuntCalls.push(id);
+          return hunt(id, ...args);
+        };
+        return { negative, positive, ids };
+      });
+      await page.getByRole('button', {name:'Tài vật',exact:true}).last().click();
+      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
+      const input = page.getByPlaceholder('Tìm món, sự kiện, tông môn, nơi…');
+      await input.fill('Hồ Bì');
+      const useHunt = async (view, expected) => {
+        await page.waitForFunction(({view, expected}) => {
+          const clickKey = view + '|' + expected;
+          if (window.testHuntUiClick === clickKey) return true;
+          const visible = node => node.getClientRects().length > 0;
+          let hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+          if (!hunt) {
+            const label = [...document.querySelectorAll(view === 'Tìm' ? 'div' : 'span')]
+              .find(node => visible(node) && node.childElementCount === 0 && node.textContent === 'Hồ Bì');
+            const open = view === 'Tìm'
+              ? [...(label?.parentElement.parentElement.querySelectorAll('button') || [])].find(b => b.textContent === '▸')
+              : label;
+            open?.click();
+            hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+          }
+          if (!hunt || !document.body.innerText.includes(expected)) return false;
+          window.testHuntUiClick = clickKey;
+          hunt.click();
+          return true;
+        }, {view, expected}, {timeout:8000, polling:200}).catch(async error => {
+          const relevant = (await page.locator('body').innerText()).split('\n')
+            .filter(line => /Hồ Bì|Nơi săn|Tự Săn|Săn yêu tại đây|chưa xác nhận/.test(line)).slice(-18);
+          throw Error(`${view}: thiếu nút hoặc trạng thái “${expected}” (${relevant.join(' | ')})`, {cause:error});
+        });
+      };
+      const absent = 'Menu Săn yêu tại đây chưa có quái rơi món này';
+      await useHunt('Tìm', absent);
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await page.getByTitle('Canh món này: Mèo báo đấu giá, quái mang món').first().dispatchEvent('click');
+      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      await useHunt('Canh', absent);
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await page.evaluate(slot => { game.state.run.viTri = slot; }, fixture.positive.slot);
+      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
+      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await useHunt('Canh', 'có trong menu Săn yêu hiện tại');
+      await page.waitForFunction(() => window.testHuntCalls.length > 0, null, {timeout:8000});
+      const calls = await page.evaluate(() => window.testHuntCalls);
+      assert(calls.every(id => fixture.ids.includes(id)), calls.join(', '));
+      assert.deepEqual(errors, []);
+      console.log('Săn yêu 0.3.4:', fixture, calls);
+      return;
+    }
     if (process.env.V8_TEST_REPEAT === '1') {
       const fixtureConfig = await page.evaluate(async () => {
         const g=game, r=g.state.run, nv=r.nhanVat;
@@ -112,6 +202,18 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       }
       await list.waitFor({ timeout: 5000 });
       await item.waitFor({ timeout: 5000 });
+      if (process.env.V8_TEST_SOURCES === '1') {
+        const source = item.locator('xpath=..').getByText('Tra tất cả nguồn', { exact:true });
+        await source.dispatchEvent('click', {}, { timeout:8000 });
+        await page.getByText(/Đã thấy năm .*Tiệm thử.*100 linh thạch/).first().waitFor({ timeout:8000 });
+        const heLo = page.getByRole('button', { name:/Hé lộ/ }).first();
+        if (await heLo.getAttribute('aria-pressed') !== 'true') await heLo.dispatchEvent('click');
+        await page.getByRole('button', { name:'Thêm', exact:true }).last().click();
+        const guide = page.getByRole('button', { name:'Hướng dẫn', exact:true }).last();
+        if (await guide.isVisible()) await guide.click();
+        await page.getByText(/Hướng dẫn sử dụng|Bắt đầu nhanh|Giới thiệu/i).first().waitFor({ timeout:8000 });
+        assert.equal(await page.getByText(/Hé lộ · Tỷ lệ và phẩm đột phá/).count(), 0);
+      }
       assert.deepEqual(errors, []);
       return;
     }

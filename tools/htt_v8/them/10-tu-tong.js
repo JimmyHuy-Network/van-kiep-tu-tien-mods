@@ -196,9 +196,10 @@ function tmBoViec(r, g) { const B = tmBoDs(); const ds = r.viecNhan || []; let d
   return 500; }
 function tongReset(r) { AUTO.tm = { n: 0, tt: 0, moBang: 0, dong: 0, vaoNode: {}, ch0: Number(r && r.nhanVat && r.nhanVat.congHien) || 0, baoGap: false, vuaMo: false }; }
 /* Tông vụ / Cơ Duyên dùng cùng bộ máy với Tự Săn; chặn xung đột với auto ở mod khác bằng cùng xác nhận của Tự Săn. */
-async function huyAutoStart(mode, again) { const k = modTuDongKhac(); if (k.length && !CFG.dungMeo) {
+async function huyAutoStart(mode, again, beforeStart) { const k = modTuDongKhac(); if (k.length && !CFG.dungMeo) {
   if (!(await hoiChac('Đang có mod ' + k.join(', ') + ' cũng tự động', 'Chạy cả hai sẽ giành nhau. Dùng tự động của Hỗ Trợ Tân Thủ V8 (hãy tắt tự động ở mod kia)?'))) return false;
   CFG.dungMeo = true; saveCfg(); }
+  if (beforeStart && !beforeStart()) return false;
   if (AUTO.on) autoStop('Đạo hữu chuyển chế độ tự động.', true); autoStart(false, mode); if (again) again(); return true; }
 const tmBoard = (v, r) => Array.isArray(v.thuongTruc) || /treo|bang|board|bounty/i.test(String((r.active && r.active.waiting && r.active.waiting.kind) || v.waiting || ''));
 
