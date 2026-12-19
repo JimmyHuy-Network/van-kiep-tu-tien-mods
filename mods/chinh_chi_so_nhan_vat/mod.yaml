@@ -1,0 +1,16 @@
+id: chinh_chi_so_nhan_vat
+name: Chỉnh Chỉ Số Nhân Vật
+version: 0.1.0
+api_version: 1
+game_version: 0.3.4
+author: Huy
+description: |
+  Cộng hoặc trừ Ngộ tính, Thần thức, Khí vận, Thân pháp và Căn cốt cho kiếp đang chơi.
+  Mức chỉnh được lưu riêng trong trình duyệt. Mở bảng của mod để áp dụng hoặc về mặc định.
+options:
+  - key: kiem_ban_moi
+    label: Kiểm bản mới từ GitHub
+    hint: Hiện thông báo khi có phiên bản mới. Chỉ cài khi bấm Cập nhật.
+    type: bool
+    default: true
+script: main.js
