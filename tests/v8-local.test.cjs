@@ -218,26 +218,6 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
   assert.equal(cfg.kmBuild.mua[0],'kiếm B');
 });
 
-test('Hé lộ dùng preview thật, gộp xác suất phẩm và hiện lý do chặn', () => {
-  let prepared = { len:2, tiLe:0.7, pham:['ha','trung'] };
-  const render = require('node:vm').runInNewContext(
-    modBlock('function huyHeLoDotPha(ctx)', 'function huyHeLoDotPhaBox()') + '\nhuyHeLoDotPha', {
-      C: key => key === 'balance/breakthrough' ? { GRADE_ROLL: [[-1,0.2],[0,0.6],[1,0.2]] } :
-        { chuanHoa: (_ctx,opts) => opts, bacPhamGoc: () => 0, rolledGrade: (_base,shift) => shift > 0 ? 'trung' : 'ha' },
-      G: () => ({ chuanBiDotPha: () => prepared }),
-      safe: (fn, otherwise) => {try{return fn()}catch{return otherwise}},
-      num:String,
-    });
-  const ctx = {run:{nhanVat:{}}};
-  assert.match(render(ctx), /70%.*\nPhẩm nếu thành công · Hạ đến Trung.*\n.*Hạ 80% · Trung 20%/);
-  prepared = { chan:'Đã tới đỉnh nhân giới' };
-  assert.match(render(ctx), /^Chưa đủ điều kiện.*đỉnh nhân giới/);
-  prepared = { len:1, tiLe:0.8 };
-  assert.match(render(ctx), /Luyện Khí dùng phẩm Trung/);
-  prepared = { len:2, tiLe:0.6 };
-  assert.match(render(ctx), /Chưa xác định phẩm/);
-});
-
 test('Tra nguồn phân biệt tiệm từng thấy, kỳ đấu giá và bảo khố thiếu quyền', () => {
   const ctx = { run:{nam:5.5,viTri:'here',tongMon:{slot:'s',capBac:1}} };
   const item = 'item';

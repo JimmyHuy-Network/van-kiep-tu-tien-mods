@@ -211,21 +211,8 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         await page.getByRole('button', { name:'Thêm', exact:true }).last().click();
         const guide = page.getByRole('button', { name:'Hướng dẫn', exact:true }).last();
         if (await guide.isVisible()) await guide.click();
-        const preview = page.getByText(/Hé lộ · Tỷ lệ và phẩm đột phá/).first();
-        const blocked = page.getByText(/Chưa đủ điều kiện.*đỉnh nhân giới/i).first();
-        if (!await blocked.isVisible()) await preview.dispatchEvent('click', {}, { timeout:8000 });
-        await blocked.waitFor({ timeout:8000 });
-        await page.evaluate(() => {
-          const nv = game.state.run.nhanVat;
-          nv.canhGioi = 1;
-          nv.tieuCanhGioi = 3;
-          nv.tuVi = 9000;
-        });
-        if (await blocked.isVisible()) await preview.dispatchEvent('click');
-        await preview.dispatchEvent('click');
-        const success = page.getByText(/Tỷ lệ thành công theo bản xem trước.*Phẩm nếu thành công/s).first();
-        await success.waitFor({ timeout:8000 });
-        console.log(await success.innerText());
+        await page.getByText(/Hướng dẫn sử dụng|Bắt đầu nhanh|Giới thiệu/i).first().waitFor({ timeout:8000 });
+        assert.equal(await page.getByText(/Hé lộ · Tỷ lệ và phẩm đột phá/).count(), 0);
       }
       assert.deepEqual(errors, []);
       return;

@@ -850,7 +850,7 @@ const GROUPS = [   /* 4.12: xếp lại theo chủ mod — Bản thân (mình đ
 { k: 'db', ten: 'Dị bảo', ic: 'i_db', v: 'dibao', whole: true },
 { k: 'ct', ten: 'Chế tạo', ic: 'i_ct', v: 'ct', whole: true } ] },
 { k: 'them', ten: 'Thêm', ic: 'bk', gi: 'build', items: [
-{ k: 'hd', ten: 'Hướng dẫn', ic: 'i_hd', parts: [['bk', ['bk_cn'], '_gap'], ['tq', ['tq_moi'], '_gap'], ['gt', ['gt_tour', 'gt_helo_dp', 'gt_codi', 'gt_hd', 'gt_moi']]] },
+{ k: 'hd', ten: 'Hướng dẫn', ic: 'i_hd', parts: [['bk', ['bk_cn'], '_gap'], ['tq', ['tq_moi'], '_gap'], ['gt', ['gt_tour', 'gt_codi', 'gt_hd', 'gt_moi']]] },
 { k: 'gt', ten: 'Cài đặt', ic: 'i_gt', parts: [['gt', ['gt_kiep', 'gt_an', 'gt_luu', 'gt_dev'], '_main']] },
 { k: 'mat', ten: 'Bảo vệ mắt', ic: 'i_kinh', v: 'mat', whole: true },
 { k: 'uh', ten: 'Ủng Hộ', ic: 'i_uh', v: 'uh', whole: true } ] },
@@ -2796,7 +2796,6 @@ const b = btn(CFG.heLo ? 'Tắt' : 'Bật', async () => { if (!CFG.heLo && !(awa
 datHeLo(!CFG.heLo); act('hé lộ ' + CFG.heLo); again(); }, CFG.heLo ? 'nut-phu' : 'nut-chinh');
 const c = theThe('#6a3d8a', '🔮 Hé lộ: ' + (CFG.heLo ? 'Bật' : 'Tắt'), CFG.heLo ? 'Đang hiện cả thứ game giấu. Chỉ kiếp này, sang kiếp mới tự tắt.' : 'Chỉ hiện những gì nhân vật đã biết. Bật để thấy dị bảo, bí cảnh, sự kiện game giấu (chỉ kiếp này).', b);
 c.id = 'htt-the-helo'; if (CFG.nhayHeLo) { CFG.nhayHeLo = 0; setTimeout(() => safe(() => { c.scrollIntoView({ block: 'center', behavior: 'smooth' }); c.style.animation = 'htt-rung 0.6s 3'; c.style.boxShadow = '0 0 0 3px #b894d8'; }), 250); } return c; };
-if (CFG.heLo) a.append(huyHeLoDotPhaBox());
 a.append(section('gt_tour', '🐾 Bắt đầu nhanh', (b) => {
 const B = [['Nút mèo', 'Chạm để mở / đóng mod. Có dấu ! là có việc cần làm: chạm là tới đúng chỗ. Kéo nút để dời. Máy tính: phím ' + (CFG.phim || 'F').toUpperCase() + '.'],
 ['5 nhóm', 'Tu luyện · Tự động · Tìm đồ · Hồng Trần · Thêm. Chạm đúp thanh tiêu đề để đưa khung về giữa. Chạm nhóm, rồi chạm mục ở hàng trên. Thêm → Hướng dẫn → Mod có gì: danh sách chức năng, chạm là tới.'],
@@ -7032,59 +7031,6 @@ HUY_KHOI.push(() => { setInterval(() => safe(() => { const r = runNow(); if (!r 
 function haiBanKiem() { const co7 = !!(window.tuTienMods || []).some((m) => m && m.id === 'ho_tro_tan_thu_tm'); if (!co7) return;
   safe(() => notify('mod', 'hai-ban-7-8', 'Đang bật cả Hỗ Trợ Tân Thủ 7.x lẫn V8', 'Chỉ bản đứng trên trong Cấu hình → Mods chạy (hiện là V8); bản 7.x nằm im nên không giành nhau. Nên tắt bản không dùng cho gọn.', { lv: 'vang' })); }
 HUY_KHOI.push(() => { setTimeout(() => safe(haiBanKiem), 4000); });
-/* ── them/86-he-lo-dot-pha.js ── */
-// Read the native breakthrough preview. No action or random draw is performed.
-function huyHeLoDotPha(ctx) {
-  if (!ctx?.run?.nhanVat) return 'Chưa vào kiếp.';
-  const opts = { dan: [], thieuDot: 0 };
-  const engine = C('progress/dot_pha');
-  const p = safe(() => G().chuanBiDotPha(opts), null);
-  if (!p) return 'Chưa đọc được bản xem trước đột phá của game.';
-  if (p.chan) return 'Chưa đủ điều kiện · ' + (typeof p.chan === 'string' ? p.chan : 'xem màn Đột phá của game.');
-  if (!Number.isFinite(p.tiLe) || p.tiLe < 0 || p.tiLe > 1) return 'Chưa xác định tỷ lệ thành công.';
-  const pct = x => num(x * 100, 1) + '%';
-  const lines = ['Tỷ lệ thành công theo bản xem trước · ' + pct(p.tiLe)];
-  if (p.tiLeBiQuay != null && Number.isFinite(p.tiLeBiQuay))
-    lines.push('Nếu bị quấy · ' + pct(p.tiLeBiQuay));
-  if (p.tamMa) lines.push('Có tâm ma kiếp · kết quả trận gặp tâm ma có thể đổi cơ hội.');
-  const labels = { ha: 'Hạ', trung: 'Trung', thuong: 'Thượng', hoan_my: 'Hoàn mỹ' };
-  if (p.len === 1) lines.push('Luyện Khí dùng phẩm Trung khi thành công, không có dải phẩm chọn được.');
-  else if (Array.isArray(p.pham) && p.pham.length === 2 && p.pham.every(x => labels[x])) {
-    const [low, high] = p.pham;
-    lines.push('Phẩm nếu thành công · ' + (low === high ? labels[low] : labels[low] + ' đến ' + labels[high]));
-    // 0.3.4 quality weights are public balance data. Use native grade rounding and caps.
-    const byGrade = safe(() => {
-      const normalized = engine.chuanHoa(ctx, opts);
-      const base = engine.bacPhamGoc(ctx, normalized);
-      if (!Number.isInteger(base) || engine.rolledGrade(base, -1, normalized.capGrade) !== low ||
-          engine.rolledGrade(base, 1, normalized.capGrade) !== high) return null;
-      const weights = C('balance/breakthrough').GRADE_ROLL;
-      if (!Array.isArray(weights) || !weights.length) return null;
-      const result = {};
-      let sum = 0;
-      for (const [shift, weight] of weights) {
-        if (!Number.isInteger(shift) || !Number.isFinite(weight) || weight < 0) return null;
-        sum += weight;
-        const grade = engine.rolledGrade(base, shift, normalized.capGrade);
-        if (!labels[grade]) return null;
-        result[grade] = (result[grade] || 0) + weight;
-      }
-      return Math.abs(sum - 1) < 1e-9 ? result : null;
-    }, null);
-    if (byGrade) lines.push('Tỷ lệ phẩm trong các lần thành công · ' +
-      Object.entries(byGrade).map(([grade, weight]) => labels[grade] + ' ' + pct(weight)).join(' · '));
-  } else lines.push('Chưa xác định phẩm cho lần đột phá này.');
-  lines.push('Theo nhân vật và nơi hiện tại, chưa dùng đan, thiêu đốt, trận pháp thêm hay hạ trần phẩm.');
-  lines.push('Bản xem trước không cung cấp kết quả chắc chắn của lần bấm kế tiếp.');
-  return lines.join('\n');
-}
-
-function huyHeLoDotPhaBox() {
-  return section('gt_helo_dp', '🔮 Hé lộ · Tỷ lệ và phẩm đột phá', box => {
-    box.append(el('div', S.txt + ';white-space:pre-line',
-      safe(() => huyHeLoDotPha(ctxNow()), 'Chưa đọc được bản xem trước đột phá.')));
-  }, false, 'Đọc bản xem trước của game');
-}
 /* ── them/86-he-lo-so.js ── */
 // 8.3.0 · Hé lộ trong sự kiện: số hiện ra khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch, và hiện danh vọng theo phe.
 // Các hàm này được gọi từ phanLoaiLC (vá trong dung.py). Dùng `function` để hoisting: phanLoaiLC có thể chạy trước khi tệp này chạy hết lúc khởi động.

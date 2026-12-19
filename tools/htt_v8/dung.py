@@ -318,10 +318,6 @@ VA = [
     ('hộp tin: ngưỡng vắng', "else if (x.live && x.miss >= 3) {", "else if (x.live && x.miss >= HUY_MISS) {", 1),
     ('hộp tin: điều kiện còn đúng', "for (const x of L) { if (/^co\\|[^|]+\\|/.test(x.k)) { x.gone = true; continue; }",
      "for (const x of L) { { const ly = safe(() => huyTinHet(x, nam), ''); if (ly) { HUY_TK.xoa++; HUY_TK.lyDo[ly] = (HUY_TK.lyDo[ly] || 0) + 1; x.gone = true; continue; } } if (/^co\\|[^|]+\\|/.test(x.k)) { x.gone = true; continue; }", 1),
-    ('hé lộ: đăng ký mục đột phá ở Hướng dẫn', "['gt_tour', 'gt_codi', 'gt_hd', 'gt_moi']",
-     "['gt_tour', 'gt_helo_dp', 'gt_codi', 'gt_hd', 'gt_moi']", 1),
-    ('hé lộ: thêm xem trước đột phá ở Hướng dẫn', "a.append(section('gt_tour',",
-     "if (CFG.heLo) a.append(huyHeLoDotPhaBox());\na.append(section('gt_tour',", 1),
     # — 8.3.0 · Hé lộ trong sự kiện: số khớp thực tế khi bật mod Điều Chỉnh Thu Hoạch + danh vọng (them/86-he-lo-so.js) —
     # Hệ số tu vi / linh thạch / cống hiến đọc từ cấu hình thật của mod đó (huyHs): không có mod hoặc tắt thì giữ nguyên số gốc.
     ('hé lộ: ô danh vọng', "const R = { loi: [], loiT: [], hai: [], danh: [], big: false,", "const R = { loi: [], loiT: [], hai: [], danh: [], dv: [], big: false,", 1),

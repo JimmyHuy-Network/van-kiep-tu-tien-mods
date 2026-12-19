@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.5",
       "ngay": "2026-12-19",
-      "ghiChu": "Tra nguồn, xem trước đột phá và xác nhận mục tiêu săn tại chỗ",
+      "ghiChu": "Tra nguồn và xác nhận mục tiêu săn theo menu Săn yêu",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.5.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.5",
       "files": {
-        "main.js": "944161e53d34481eaf45d31103b580189ec75cb9f659c0641cc013a08d9aa741",
+        "main.js": "5e83f76727b9847bc3dbf5792aa60a646b7e831d558fab466582fe3931cc27a9",
         "mod.yaml": "36ecee7a65eee24620d10df8c5c5555e27f32682f19e0613c9e5afbd894b1abf"
       }
     },
