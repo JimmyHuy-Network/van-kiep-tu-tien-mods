@@ -25,3 +25,12 @@ node --test tests/v8-build-path-live.cjs
 ```
 
 Ca Playwright dùng game chính thức và chiến dịch tổng hợp Chromium. Kiểm điều kiện mảnh của bộ và đội hình được phép ra sân cần tách riêng khỏi mô phỏng thắng trận.
+
+## Danh sách Build mục tiêu
+
+Danh sách lấy món từ kế hoạch còn lưu của bộ và kiếp hiện tại. Khi đổi bộ, tải lại hoặc Lập lại không tìm được cách mới, mod đọc lại túi và nguồn thay vì giữ kết quả tính ở bộ cũ. Giá tại kệ đang mở được đọc lại. Dấu “đã thấy” chỉ là lịch sử và không dùng giá cũ làm giá mua đề xuất. **Tra tất cả nguồn** vẫn cho xem dữ liệu tham khảo. Khi đã có đủ món, danh sách đánh dấu đã có để người chơi biết còn cần xếp món nào.
+
+```sh
+node --test tests/v8-build-combat-live.cjs
+V8_TEST_CAMPAIGN=1 V8_TEST_REPEAT=1 V8_TEST_RESTORE=1 V8_TEST_ZIP="$PWD/dist/ho_tro_tan_thu_tm_v8.zip" npm run test:live
+```

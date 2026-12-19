@@ -131,7 +131,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
-    huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null,
+    huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
     keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
     itemName: (_, id) => id,
   });
@@ -211,7 +211,8 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
   reply = { ds:[], ly:'không có hàng' };
   await helpers.huyLapBuild(show);
   assert.equal(rendered.reason,'không có hàng');
-  assert.equal(rendered.combo.ds[0].id,'kiếm B');
+  assert.equal(rendered.combo,null);
+  assert.equal(rendered.plan.mua[0],'kiếm B');
   beforeResolve=()=>{ board=1; };
   reply={plan:{mua:['không được lưu']},ds:[{id:'không được lưu'}]};
   await helpers.huyLapBuild(show);

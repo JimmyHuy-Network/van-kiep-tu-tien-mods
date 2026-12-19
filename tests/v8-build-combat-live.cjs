@@ -60,7 +60,6 @@ test('V8: hiệu ứng Phù, Trận, Nho và Huyết qua ZIP trên game thật',
     await skip.or(page.getByRole("button",{name:"Khởi đầu",exact:true})).first().waitFor();
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
-    await page.getByRole('button',{name:'Tu hành',exact:true}).waitFor({timeout:15000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:15000});
     const result = await page.evaluate(() => {
       const api = key => {

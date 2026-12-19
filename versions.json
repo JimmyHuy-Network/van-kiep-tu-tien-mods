@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.6",
       "ngay": "2026-12-19",
-      "ghiChu": "Điều kiện vận hành chung cho Build mẫu V2 và Build mục tiêu",
+      "ghiChu": "Điều kiện vận hành build và khôi phục danh sách kế hoạch theo bộ",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.6.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.6",
       "files": {
-        "main.js": "d1a1bc89de4cc34c0d6f0422dcbddf673c498123857c4ca628b81bebe0500a6a",
+        "main.js": "a9c1c1b5792a800a56b2c26b823fe5ef35cb9ebc260968c1d4c4043e4f95650d",
         "mod.yaml": "f67cc1b8c9158e95beb638a9aaf0ad9a0faf78aacb84631eb180c70dffe32448"
       }
     },
