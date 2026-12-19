@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { statSync } = require('node:fs');
 
-test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: process.env.V8_TEST_RESTORE ? 170000 : 90000 }, async (t) => {
+test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: process.env.V8_TEST_RESTORE ? 240000 : 90000 }, async (t) => {
   // No storageState, external account, or save data. The uploaded file is either the release ZIP or an explicit test ZIP.
   // Do not disable TLS verification; an unavailable game is a failed verification, not a pass.
   const testZip = process.env.V8_TEST_ZIP || zipPath;
@@ -242,8 +242,13 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         console.log('Đã đổi bộ A → B → A');
         assert.equal(await page.evaluate(timestamp), saved);
         if (process.env.V8_TEST_RESTORE === 'baseline') {
-          assert.equal(await item.count(), 0, '8.12.5 loses the rendered list after switching back');
-          console.log('8.12.5: saved plan persisted but item list vanished after A → B → A');
+          console.log('8.12.5 số dòng sau A → B → A:', await item.count());
+          await page.reload();
+          await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat);
+          await redraw();
+          assert.equal(await page.evaluate(timestamp), saved);
+          assert.equal(await item.count(), 0, '8.12.5 loses the rendered list after reloading');
+          console.log('8.12.5: saved plan persisted but item list vanished after reload');
           return;
         }
         await item.waitFor({timeout:8000});

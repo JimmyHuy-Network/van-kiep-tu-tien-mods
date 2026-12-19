@@ -34,3 +34,7 @@ Danh sách lấy món từ kế hoạch còn lưu của bộ và kiếp hiện t
 node --test tests/v8-build-combat-live.cjs
 V8_TEST_CAMPAIGN=1 V8_TEST_REPEAT=1 V8_TEST_RESTORE=1 V8_TEST_ZIP="$PWD/dist/ho_tro_tan_thu_tm_v8.zip" npm run test:live
 ```
+
+Đối chứng Ngự thú giữ cả Linh thú ô riêng và Bách Thú Linh Bài ở cùng vị trí. So bốn trạng thái gồm không gắn, đúng tâm pháp Thông, sai loại và đúng loại chưa Thông. Test đọc cả quyết định Kết khế và danh sách đồng hành trong trận do game tạo. Test Phù, Trận, Nho và Huyết chạy các hàm hiệu ứng gốc trên trận tổng hợp.
+
+Để đối chiếu danh sách với bản phát hành trước, lấy ZIP V8 8.12.5 từ commit `9921b50` và chạy lệnh trên với `V8_TEST_MOD_VERSION=8.12.5 V8_TEST_RESTORE=baseline` cùng `V8_TEST_ZIP` trỏ tới ZIP đó.
