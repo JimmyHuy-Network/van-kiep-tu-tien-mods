@@ -257,3 +257,53 @@ test('Tra nguồn phân biệt tiệm từng thấy, kỳ đấu giá và bảo 
   assert.match(result,/125 CH.*cần bậc 2/);
   assert.match(result,/khởi điểm 80 linh thạch.*170 linh thạch.*không chắc thắng.*không đến kịp/);
 });
+
+test('Luân hồi phân biệt chính, trung lập và tà, giữ lựa chọn con khi đổi điều kiện tông', () => {
+  const cfg = { reroll:{tmCo:'co',tmPhe:'chinh',tmPhai:['kiem']} };
+  const places = {
+    a:{loai:'tong_mon',ten:'Tông A',phai:'kiem',chinh_ma:'chinh'},
+    b:{loai:'tong_mon',ten:'Tông B',phai:'kiem',chinh_ma:'trung_lap'},
+    c:{loai:'tong_mon',ten:'Tông C',phai:'thi',chinh_ma:'ta'},
+    d:{loai:'gia_toc',ten:'Nhà D',phai:'kiem',chinh_ma:'chinh'},
+  };
+  const { rrTm, rrTmMatch } = require('node:vm').runInNewContext(
+    modBlock('var RR_PHAI =', '/* Huy: coi linh khí') + '\n({rrTm,rrTmMatch})', {
+      CFG:cfg, ctxNow:()=>({run:{banDo:'actual'},world:{slots:Object.keys(places).map(id=>({id})),info:id=>({diaDanh:places[id]})}}),
+      safe:(f,fallback)=>{try{return f()}catch{return fallback}}, C:()=>({}),
+    });
+  const read = (slot,banDo='actual') => rrTm({banDo,flags:{mon_phai:slot}});
+  assert.equal(rrTmMatch(read('a')),true);
+  for(const id of ['b','c','d']) assert.equal(rrTmMatch(read(id)),false);
+  assert.equal(rrTmMatch(read('a','other')),false);
+  cfg.reroll.tmTen=['Tông A'];
+  cfg.reroll.tmPhe='ma';
+  assert.equal(rrTmMatch(read('c')),true);
+  cfg.reroll.tmCo='khong';
+  assert.equal(rrTmMatch(rrTm({})),true);
+  assert.equal(rrTmMatch(read('c')),false);
+  cfg.reroll.tmCo='';
+  assert.equal(rrTmMatch(read('a')),true);
+  cfg.reroll.tmCo='co';
+  assert.equal(rrTmMatch(read('a')),false);
+  assert.equal(rrTmMatch(read('c')),true);
+  cfg.reroll.tmPhe='chinh';
+  assert.equal(rrTmMatch(read('a')),true);
+  assert.deepEqual(cfg.reroll.tmPhai,['kiem']);
+  assert.deepEqual(cfg.reroll.tmTen,['Tông A']);
+});
+
+test('Luân hồi chỉ hiện Tự đủ số lần khi dò nhanh và có giới hạn', () => {
+  const cfg = {reroll:{nhanh:true,toiDa:200,toiDaTu:false}};
+  const render = require('node:vm').runInNewContext(
+    modBlock('function huyRrNhanhBat(', '/* Dò: __HTT_NHANH') + '\nhuyRrNhanhBat',
+    {CFG:cfg,batTat:(label,get)=>[label,get()]});
+  const rows = () => {const result=[]; render({append:(x)=>result.push(x)}); return result;};
+  assert.equal(rows().length,2);
+  cfg.reroll.toiDa=0;
+  assert.equal(rows().length,1);
+  cfg.reroll.toiDa=200;
+  cfg.reroll.nhanh=false;
+  assert.equal(rows().length,1);
+  cfg.reroll.nhanh=true;
+  assert.equal(rows()[1][1],false);
+});
