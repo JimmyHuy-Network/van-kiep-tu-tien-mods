@@ -4,7 +4,8 @@
   "scripts": {
     "check:v8": "python3 tests/check-v8-build.py",
     "test": "node --test tests/v8-local.test.cjs tests/relic-drop-local.test.cjs tests/ho-dao-local.test.cjs",
-    "test:live": "node --test tests/v8-live.test.cjs"
+    "test:live": "node --test tests/v8-live.test.cjs",
+    "test:ho-dao:live": "node --test tests/ho-dao-live.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
