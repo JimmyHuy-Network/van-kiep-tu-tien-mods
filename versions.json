@@ -85,12 +85,12 @@
       "ten": "Hệ Thống Hộ Đạo",
       "version": "0.1.0",
       "ngay": "2026-12-19",
-      "ghiChu": "Bản thử Hệ Thống Hộ Đạo",
+      "ghiChu": "Bản thử quà khởi đầu và nhiệm vụ Hộ Đạo",
       "zip": "dist/he_thong_ho_dao.zip",
       "release": "He-Thong-Ho-Dao-0.1.0.zip",
       "tag": "he_thong_ho_dao-v0.1.0",
       "files": {
-        "main.js": "a2e77c0020ba87760a6fb93a811bc9ce71a3100b11e386c659282d153fecc9f7",
+        "main.js": "89d91765c4f5b25d705f6b9a632bb6f02a445cb5d1fbb4d355952aa89d51bfea",
         "mod.yaml": "ec378ee60223f9c1262f342d06843ab3c8b94555de8cb24593f790a8d322781c"
       }
     }

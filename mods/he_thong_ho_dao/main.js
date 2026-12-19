@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const ID = 'he_thong_ho_dao';
+  const VER = '0.1.0';
   const presets = [['Nhẹ',1,1,1], ['Chuẩn',2,1,2], ['Bá đạo',3,2,3], ['Nghịch thiên',5,3,4]];
   const stages = ['Quà tân thủ', 'Nhập đạo', 'Chọn hướng tu', 'Hoàn thiện build', 'Đã hoàn thành'];
   const paths = { kiem:'Kiếm tu', the:'Thể tu', phat:'Phật tu', khi:'Khí tu', phu:'Phù tu', tran:'Trận tu', dan:'Đan tu', am:'Nhạc tu', tu_do:'Tự do' };
@@ -24,12 +25,20 @@
     }
     return [...scores].sort((a,b)=>b[1]-a[1])[0]?.[0] || 'tu_do';
   }
+  const excludedTags = new Set(['di_bao','rieng_bi_canh','chi_khai_bao','nghich','ma','thi','quy','hop_hoan','doc']);
+  function eligibleGift(nv, item, cap) {
+    return !!item && gear(item) && Number.isInteger(item.canh_gioi) && item.canh_gioi <= nv.canhGioi &&
+      int(item.pham_cap,cap) && !item.thuoc && !item.tag?.some(tag => excludedTags.has(tag));
+  }
   function gift(nv, ct, config, path) {
-    const pool = [...ct.items.values()].filter(i => gear(i) && i.canh_gioi <= nv.canhGioi &&
-      int(i.pham_cap,config.cap) && !i.thuoc && !i.tag?.some(k => ['di_bao','rieng_bi_canh','chi_khai_bao','nghich','ma','thi','quy','hop_hoan','doc'].includes(k)));
+    const pool = [...ct.items.values()].filter(item => eligibleGift(nv,item,config.cap));
     const score = i => (i.tag?.includes(path)?20:0) + (affinity(nv,i)?10:0) + (!owned(nv,i.id)?5:0) + i.pham_cap;
     const best = pool.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id))[0];
     return best && {id:best.id, stat:config.stat, qty:config.qty};
+  }
+  function active(nv,ct,id) {
+    const km = api('kinh_mach')?.tinhKinhMach;
+    return !!km && km(nv,ct).manh.some(m => m.thong && (m.item?.id || m.item)===id);
   }
   function fit(nv,ct,path) {
     const km = api('kinh_mach');
@@ -37,14 +46,20 @@
     const ids = Object.keys(nv.tuiDo).filter(id => owned(nv,id)>0 && gear(ct.items.get(id)||{}));
     const rank = id => (ct.items.get(id).tag?.includes(path)?2:0) + Number(affinity(nv,ct.items.get(id)));
     for (const id of ids.sort((a,b)=>rank(b)-rank(a))) {
-      const p = km.validPlacements(nv,ct,id,[0,1,2,3])[0];
-      if (p) return {id,x:p.x,y:p.y,rotation:p.xoay,count:pieces(nv).filter(x=>x.item===id).length};
+      if (pieces(nv).some(x=>x.item===id)) continue;
+      for (const p of km.validPlacements(nv,ct,id,[0,1,2,3])) {
+        const sim = {...nv,kinhMach:{...nv.kinhMach,manh:[...pieces(nv),p]}};
+        if (active(sim,ct,id)) return {id,x:p.x,y:p.y,rotation:p.xoay,count:0};
+      }
     }
     return null;
   }
   function read(raw) {
     if (raw === undefined) return {v:1,stage:0,config:preset(1)};
-    if (raw?.v!==1 || !int(raw.stage,4) || !check(raw.config) || !int(raw.config.preset+1,4) ||
+    if (raw?.v!==1 || !int(raw.stage,4) || !check(raw.config) || !Number.isInteger(raw.config.preset) || !int(raw.config.preset+1,4) ||
+        !raw.last?.id || !int(raw.last.stat,5) || !int(raw.last.qty,3) ||
+        (raw.stage===4 && raw.task) || (raw.stage>=3 && !Object.hasOwn(paths,raw.path)) ||
+        (raw.stage===3 && raw.task && !raw.task.target?.id) ||
         (raw.task && (!int(raw.task.gift?.stat,5) || !int(raw.task.gift.qty,3) || !raw.task.gift.id)))
       throw Error('Không đọc được tiến độ. Đã khóa nhận thưởng.');
     return raw;
@@ -53,14 +68,20 @@
     const nv = ctx.run.nhanVat, ct = ctx.content, s = data.stage;
     const p = data.task || {gift:gift(nv,ct,config,path), path, target:s===3 ? fit(nv,ct,path) : null};
     const accept = s>0 && !data.task;
+    const bounds = data.task ? data.config : config;
     let reason = '';
     if (ctx.run.ketThuc || ctx.run.tran || ctx.run.active || ctx.run.realmTrip || ctx.enc?.hang)
       reason = 'Hãy trở lại bản đồ ngoài trận và sự kiện.';
-    else if (!p.gift || !ct.items.has(p.gift.id)) reason = 'Thiếu dữ liệu quà.';
+    else if (!p.gift) reason = 'Thiếu dữ liệu quà.';
+    else if (!eligibleGift(nv,ct.items.get(p.gift.id),bounds.cap) || p.gift.stat!==bounds.stat ||
+        p.gift.qty!==bounds.qty || !Object.hasOwn(paths,p.path))
+      reason = 'Quà không còn khớp giới hạn hoặc dữ liệu khi chốt. Đã khóa nhận thưởng.';
     else if (s===3 && !p.target) reason = 'Chưa tìm thấy mảnh trong túi đặt vừa. Hãy mở hoặc dọn ô kinh mạch rồi cập nhật.';
     else if (!accept && s===1 && nv.canhGioi<1) reason = 'Cần đạt Luyện Khí.';
-    else if (!accept && s===3 && pieces(nv).filter(x=>x.item===p.target.id).length<=p.target.count)
-      reason = 'Hãy tự gắn thêm mảnh đã chọn rồi cập nhật.';
+    else if (!accept && s===3 && !owned(nv,p.target.id) && !pieces(nv).some(x=>x.item===p.target.id))
+      reason = 'Mảnh đã chốt không còn trong túi. Hãy kiếm lại mảnh để tiếp tục.';
+    else if (!accept && s===3 && (!pieces(nv).some(x=>x.item===p.target.id) || !active(nv,ct,p.target.id)))
+      reason = 'Hãy tự gắn mảnh đã chọn vào ô đã thông rồi cập nhật.';
     else if (!accept && !api('tui_do').conCho(nv,ct,p.gift.id)) reason = 'Túi đầy. Hãy dọn chỗ rồi cập nhật.';
     return {p,accept,reason};
   }
@@ -70,7 +91,7 @@
     if (!cmd || cmd.token!==token || cmd.used) return 'khong_tick';
     cmd.used = true;
     const nv = ctx.run.nhanVat, d = read(mod.data());
-    if (ctx.run.seed!==cmd.seed || d.stage===4 || JSON.stringify(d)!==cmd.before || !check(cmd.config)) return 'khong_tick';
+    if (ctx.run.seed!==cmd.seed || ctx.run.kiep!==cmd.life || d.stage===4 || JSON.stringify(d)!==cmd.before || !check(cmd.config)) return 'khong_tick';
     const {p,accept,reason} = plan(ctx,d,cmd.config,cmd.path);
     if (reason || JSON.stringify(p)!==cmd.preview) return 'khong_tick';
     const next = {...d,config:cmd.config};
@@ -111,7 +132,7 @@
       try {
         const state=tt.state(), run=state.run;
         if (!run || run.ketThuc) {status.textContent='Hãy vào một kiếp đang chơi.';return;}
-        if (!registered || uncertain || state.saveFailed || !tt.game.modAction || !api('stats')?.changeStat || !api('tui_do')?.nhanVaoTui || !api('tui_do')?.conCho)
+        if (!registered || uncertain || state.saveFailed || state.saveLock || tt.game.locked || !tt.game.modAction || !api('stats')?.changeStat || !api('tui_do')?.nhanVaoTui || !api('tui_do')?.conCho)
           throw Error('Chưa xác nhận được API hoặc trạng thái lưu. Đã khóa nhận thưởng.');
         const d=read(run.modData?.[ID]), nv=run.nhanVat, ct=tt.game.env.content;
         const key=JSON.stringify([run.seed,run.kiep]);
@@ -132,6 +153,7 @@
         input('preset','Mức hỗ trợ',presets.map(a=>a[0]),config.preset,v=>{config=preset(+v);});
         for (const [k,label,n] of [['stat','Điểm Ngộ tính',5],['qty','Số món',3],['cap','Trần phẩm',4]])
           input(k,label,Object.fromEntries(Array.from({length:n},(_,j)=>[j+1,k==='cap'?grades[j+1]:String(j+1)])),config[k],v=>{config[k]=+v;});
+        add('div','limits','Tối đa +5 Ngộ tính, 3 bản cùng món, phẩm Địa. Quà không vượt cảnh giới hiện tại.');
         input('relic','Cho phép Dị Bảo · chưa có nhiệm vụ Dị Bảo trong bản này',null,config.relic,v=>{config.relic=v;});
         if (d.stage===2 && !d.task) {
           add('div','suggest','Gợi ý theo hệ và trang bị · '+paths[suggest(nv,ct)]);
@@ -141,8 +163,8 @@
         if (d.stage===1) add('div','goal','Đạt cảnh giới Luyện Khí.');
         if (d.stage===0 && nv.canhGioi>=1) add('div','skip','Đã đạt Luyện Khí. Bỏ qua thưởng Nhập đạo.');
         const {p,accept,reason}=plan({run,content:ct},d,config,path);
-        if (p.target) add('div','target','Trong túi · '+ct.items.get(p.target.id).ten+' · thử cột '+(p.target.x+1)+', hàng '+(p.target.y+1)+', xoay '+p.target.rotation+'. Tự gắn vào bộ đang dùng.');
-        if (p.gift) add('div','preview',(d.task?'Đã chốt · ':'Xem trước · ')+describe(p.gift));
+        if (p.target) add('div','target',(owned(nv,p.target.id)?'Trong túi · ':'Mảnh đã chốt · ')+(ct.items.get(p.target.id)?.ten || p.target.id)+' · thử cột '+(p.target.x+1)+', hàng '+(p.target.y+1)+', xoay '+p.target.rotation+'. Tự gắn vào bộ đang dùng.');
+        if (p.gift && ct.items.has(p.gift.id)) add('div','preview',(d.task?'Đã chốt · ':'Xem trước · ')+describe(p.gift));
         if (d.task) add('div','fixed','Điều chỉnh chỉ áp dụng cho nhiệm vụ tiếp theo.');
         if (reason) add('div','reason',reason);
         const button=add('button',accept?'accept':'claim',accept?'Nhận nhiệm vụ':d.stage?'Nhận thưởng':'Nhận quà tân thủ');
@@ -150,13 +172,13 @@
         button.onclick=()=>{
           if (button.disabled || pending || uncertain || !host.contains(button)) return;
           button.disabled=true;
-          const cmd={token:'stage-'+d.stage,seed:run.seed,before:JSON.stringify(d),preview:JSON.stringify(p),path,config:{...config}};
+          const cmd={token:'stage-'+d.stage,seed:run.seed,life:run.kiep,before:JSON.stringify(d),preview:JSON.stringify(p),path,config:{...config}};
           pending=cmd;
           try {
-            if (!tt.state().saveFailed) tt.game.modAction(ID,'quest',cmd.token);
+            if (!tt.state().saveFailed && !tt.state().saveLock && !tt.game.locked) tt.game.modAction(ID,'quest',cmd.token);
             const after=tt.state();
             if (cmd.expected && JSON.stringify(after.run?.modData?.[ID])===cmd.expected && !after.saveFailed)
-              message=accept?'Đã chốt nhiệm vụ và phần thưởng.':'Đinh! Đã nhận '+describe(p.gift);
+              message=accept?'Đã chốt nhiệm vụ và phần thưởng.':'Đinh! Đã nhận '+describe(p.gift)+' trong kiếp này. Game tự lưu.';
             else if (cmd.expected || after.error || after.saveFailed) uncertain=true;
             else message='Chưa thực hiện. Kiểm tra lại điều kiện và bản lưu.';
           } catch { uncertain=true; }
@@ -167,9 +189,9 @@
     draw();
   }
   (window.tuTienMods ||= []).push({
-    id:ID,name:'Hệ Thống Hộ Đạo',version:'0.1.0',apiVersion:1,
+    id:ID,name:'Hệ Thống Hộ Đạo',version:VER,apiVersion:1,
     boot(game,mod) {tt=game; if (mod?.addAction) {mod.addAction('quest',action);registered=true;}},
-    ready(game,mod) {tt=game; (mod?.ui || tt.ui).addPanel({id:ID+'_panel',title:'Hệ Thống Hộ Đạo',icon:'🛡️',mount});}
+    ready(game,mod) {tt=game; (mod?.ui || tt.ui).addPanel({id:ID+'_panel',title:'Hệ Thống Hộ Đạo',icon:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 2L29 7V16Q27 25 16 30Q5 25 3 16V7Z" fill="#17645e" stroke="#ecc77b"/><path d="M16 6L19 14L24 16L19 18L16 26L13 18L8 16L13 14Z" fill="#ffe1a7"/></svg>'),mount});}
   });
 })();
 /*@CAP_NHAT v1 · Kiểm bản mới từ GitHub. Khối này do tools/phat_hanh.py chép từ shared/cap-nhat.js: sửa ở shared/ rồi chạy lại tool, đừng sửa tay trong main.js.*/
