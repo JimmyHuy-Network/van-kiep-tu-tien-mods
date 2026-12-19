@@ -5729,14 +5729,18 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       (safe(() => K.canhGioiDungManh(ct.items.get(id)), Infinity) ?? 0) <= nv.canhGioi && huyDkNguonChac(ctx, id, sv));
     cands = [...new Set([...availableCore, ...cands.filter(id => !core.has(id))])].slice(0, 20);
     if (B0 && !CFG.kmChot && B0.mua.some((id) => !co.has(id) && !(sv.offers || []).some((o) => o.itemId === id && !chanMua(o)) && !nguonMon(ctx, id))) { B0 = null; }   /* tm3: build cũ còn món không mua được ở đâu nữa (kệ đổi năm / quá xa) → lập lại */
-    if (B0 && (!huyDkGiuManh(currentDk, huyDkTheoPlan(ctx, path, B0.plan)) ||
-      B0.mua.some(id => core.has(id) && !co.has(id) && !availableCore.includes(id)))) B0 = null;
+    if (B0 && currentDk && (!huyDkGiuManh(currentDk, huyDkTheoPlan(ctx, path, B0.plan)) ||
+      B0.mua.some(id => core.has(id) && !co.has(id) && !availableCore.includes(id)))) {
+      if (CFG.kmChot) return { ds: [], tong: 0, gain: 0,
+        ly: 'Build đã chốt cần kiểm lại mảnh bắt buộc hoặc nguồn; chưa đổi kế hoạch.' };
+      B0 = null;
+    }
     const thieu = B0 ? B0.mua.filter((id) => !co.has(id) && !M0.camMa(id)) : []; const allC = [...new Set([...cands, ...thieu])];
     const nv2 = structuredClone(nv); nv2.kinhMach.daLinhNgo = [...new Set([...(nv2.kinhMach.daLinhNgo || []), ...allC])]; for (const id of allC) { nv2.tuiDo[id] = Math.max(1, nv2.tuiDo[id] || 0); if (nv2.kinhMach.mastery) delete nv2.kinhMach.mastery[id]; } nv2.kinhMach.mastery = {};   /* Huy chọn "lâu dài thuần": mọi món tính như đã đủ lực */
     const M = kmMay({ ...ctx, run: { ...ctx.run, nhanVat: nv2 } }, { kieu: 'ky' }); const sim = structuredClone(nv2); const gop = (plan) => { sim.kinhMach.manh = plan.map((q) => ({ ...q })); const km = safe(() => M.tinh(sim), null); return km ? M.diem(km) : -1e12; }; const gopT = (plan) => { sim.kinhMach.manh = plan.map((q) => ({ ...q })); const km = safe(() => M.tinh(sim), null); return km ? M.diemThat(km) : -1e12; };   /* tm4: gop = điểm chọn (có cộng bám mẫu), gopT = sức thật để hiện % */
     const nvF = structuredClone(nv); nvF.kinhMach.mastery = {}; const d0 = M.diem(M.tinh(nvF)); const den = Math.max(1, Math.abs(d0)); const d0T = M.diemThat(M.tinh(nvF)); const denT = Math.max(1, Math.abs(d0T));
     let B = B0, doi = null;
-    if (allC.length && !(CFG.kmChot && B0)) { const R = await M.giai(M.cheNghich === 'tranh', () => {}, 5000); const resultDk = huyDkTheoPlan(ctx, path, R.plan);
+    if (allC.length && !(CFG.kmChot && B0)) { const R = await M.giai(M.cheNghich === 'tranh', () => {}, 5000); const resultDk = currentDk ? huyDkTheoPlan(ctx, path, R.plan) : null;
       const dNew = huyDkGiuManh(currentDk, resultDk) ? gop(R.plan) : -1e12; const dB = B0 ? gop(B0.plan) : -1e12;
       const gainCore = huyDkNhom(resultDk).filter(g => g.active?.length).length -
         huyDkNhom(currentDk).filter(g => g.active?.length).length;
@@ -6265,7 +6269,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   }
   function kmApDung(plan, { phucHoi = false } = {}) { const K = C('character/kinh_mach'); const ctx = ctxNow(); const b2 = safe(() => K.banViec(ctx), null); if (b2) return b2;
     const path = ctx ? huyDuongCuaBo(ctx) : null;
-    const current = ctx && !phucHoi ? huyBuildDieuKien(ctx, path) : null;
+    const current = ctx && !phucHoi && mauHuong(ctx.run.nhanVat, boAct(ctx.run.nhanVat)).muc === 'chien' ? huyBuildDieuKien(ctx, path) : null;
     const pinned = new Set(huyDkGhim(current));
     if (pinned.size && !huyDkGiuManh(current, huyDkTheoPlan(ctx, path, plan)))
       return 'Giữ cách đang gắn vì cách mới sẽ làm mất mảnh bắt buộc đang Thông.';
