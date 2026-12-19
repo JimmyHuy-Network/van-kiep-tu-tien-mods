@@ -33,12 +33,12 @@
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.5",
       "ngay": "2026-12-19",
-      "ghiChu": "Tra nguồn vật phẩm và xem xác suất đột phá.",
+      "ghiChu": "Tra nguồn, xem trước đột phá và xác nhận mục tiêu săn tại chỗ",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.5.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.5",
       "files": {
-        "main.js": "7c1c92cba403ee04cb54e51c8c61aee22fa604db6ed289d291d28341a5559353",
+        "main.js": "be564d4086d16a60d00625b3a1719eb3db7e5fc8cadb82b47690214af2ff18ad",
         "mod.yaml": "36ecee7a65eee24620d10df8c5c5555e27f32682f19e0613c9e5afbd894b1abf"
       }
     },

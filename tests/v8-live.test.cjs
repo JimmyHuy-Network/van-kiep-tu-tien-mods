@@ -59,6 +59,75 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.getByRole('button',{name:'Tu hành',exact:true}).waitFor({timeout:15000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:15000});
+    if (process.env.V8_TEST_HUNT === '1') {
+      const fixture = await page.evaluate(() => {
+        const g = game, r = g.state.run;
+        const ids = ['enemy.bach_linh_ho', 'enemy.xich_vi_au_ho'];
+        r.nhanVat.canhGioi = 2;
+        r.nhanVat.tieuCanhGioi = 3;
+        const mapSlots = g.env.world.slots.map(slot => slot.id);
+        let negative, positive;
+        for (const slot of mapSlots) {
+          r.viTri = slot;
+          if (g.targetHuntBlock()) continue;
+          const targets = g.huntTargets();
+          const fox = targets.find(t => ids.includes(t.id));
+          if (fox && !positive) positive = { slot, fox: fox.id };
+          if (!fox && targets.length && !negative) negative = slot;
+          if (positive && negative) break;
+        }
+        if (!positive || !negative) throw Error('Map has no usable positive/negative native menu pair');
+        r.daKhamPha = [...new Set([...r.daKhamPha, negative, positive.slot])];
+        r.viTri = negative;
+        window.testHuntCalls = [];
+        const hunt = g.targetedHunt.bind(g);
+        g.targetedHunt = (id, ...args) => {
+          window.testHuntCalls.push(id);
+          return hunt(id, ...args);
+        };
+        return { negative, positive };
+      });
+      await page.getByRole('button', {name:'Tài vật',exact:true}).last().click();
+      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
+      const input = page.getByPlaceholder('Tìm món, sự kiện, tông môn, nơi…');
+      await input.fill('Hồ Bì');
+      const useHunt = async (view, expected) => {
+        await page.waitForFunction(({view, expected}) => {
+          const visible = node => node.getClientRects().length > 0;
+          let hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+          if (!hunt) {
+            const label = [...document.querySelectorAll(view === 'Tìm' ? 'div' : 'span')]
+              .find(node => visible(node) && node.childElementCount === 0 && node.textContent === 'Hồ Bì');
+            const open = view === 'Tìm'
+              ? [...(label?.parentElement.parentElement.querySelectorAll('button') || [])].find(b => b.textContent === '▸')
+              : label;
+            open?.click();
+            hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+          }
+          if (!hunt || !document.body.innerText.includes(expected)) return false;
+          hunt.click();
+          return true;
+        }, {view, expected}, {timeout:8000, polling:200});
+      };
+      const absent = 'Menu Săn yêu tại đây chưa có quái rơi món này';
+      await useHunt('Tìm', absent);
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await page.getByTitle('Canh món này: Mèo báo đấu giá, quái mang món').first().dispatchEvent('click');
+      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      await useHunt('Canh', absent);
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await page.evaluate(slot => { game.state.run.viTri = slot; }, fixture.positive.slot);
+      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
+      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
+      await useHunt('Canh', 'có trong menu Săn yêu hiện tại');
+      await page.waitForFunction(() => window.testHuntCalls.length > 0, null, {timeout:8000});
+      const calls = await page.evaluate(() => window.testHuntCalls);
+      assert(calls.every(id => ['enemy.bach_linh_ho','enemy.xich_vi_au_ho'].includes(id)), calls.join(', '));
+      assert.deepEqual(errors, []);
+      console.log('Săn yêu 0.3.4:', fixture, calls);
+      return;
+    }
     if (process.env.V8_TEST_REPEAT === '1') {
       const fixtureConfig = await page.evaluate(async () => {
         const g=game, r=g.state.run, nv=r.nhanVat;

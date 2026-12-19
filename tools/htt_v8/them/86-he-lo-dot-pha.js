@@ -40,7 +40,7 @@ function huyHeLoDotPha(ctx) {
       Object.entries(byGrade).map(([grade, weight]) => labels[grade] + ' ' + pct(weight)).join(' · '));
   } else lines.push('Chưa xác định phẩm cho lần đột phá này.');
   lines.push('Theo nhân vật và nơi hiện tại, chưa dùng đan, thiêu đốt, trận pháp thêm hay hạ trần phẩm.');
-  lines.push('Đây là xác suất, kết quả cụ thể xem ở màn Đột phá sau khi chọn điều kiện.');
+  lines.push('Bản xem trước không cung cấp kết quả chắc chắn của lần bấm kế tiếp.');
   return lines.join('\n');
 }
 

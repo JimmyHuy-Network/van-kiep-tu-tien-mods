@@ -307,3 +307,71 @@ test('Luân hồi chỉ hiện Tự đủ số lần khi dò nhanh và có giớ
   cfg.reroll.nhanh=true;
   assert.equal(rows()[1][1],false);
 });
+
+test('Tự Săn Hồ Bì xác nhận menu theo ID, chỉ bắt đầu khi bấm và bỏ mục tiêu khi đổi kiếp', async () => {
+  const vm = require('node:vm');
+  const item = 'item.ho_bi';
+  const fox = { id: 'enemy.bach_linh_ho', ten: 'Bạch Linh Hồ', dia_hinh: ['son'] };
+  const locations = ['hu-son-a', 'hu-son-b'];
+  let life = 'test-life', menu = [{ id: 'enemy.da_vien', ten: 'Dã Viên' }], starts = 0, confirmation;
+  const notices = [];
+  const ctx = {
+    run: { viTri: locations[0], daKhamPha: locations, nhanVat: { tuiDo: {} } },
+    content: { enemies: new Map([[fox.id, fox]]) },
+    world: { info: () => ({ diaHinh: ['son'] }) },
+  };
+  const cfg = { san: { mau: { safe: true } }, sanDang: 0 };
+  const auto = { on: false };
+  const body = { rows: [], append(...rows) { this.rows.push(...rows); } };
+  const api = vm.runInNewContext(modBlock('function huyMenuSan(', '/* thẻ "🎯 Săn món"') +
+    ';({ huyNoiSan, huySanMonDungNeuDoiKiep })', {
+    CFG: cfg, AUTO: auto, S: { txt: '', sub: '' },
+    G: () => ({ targetHuntBlock: () => null, huntTargets: () => menu, huntRisk: () => ({ level: 'safe' }) }),
+    safe: (fn, fallback) => { try { return fn(); } catch { return fallback; } },
+    ctxNow: () => ctx, seedKey: () => life,
+    monDich: () => ({ ds: new Set([fox.id]) }),
+    allowed: () => true, huyHopSan: () => true, huyLaSan: () => true,
+    monSan: () => cfg.san.mon,
+    monDat: (_ctx, id, so) => { cfg.san.mon = { id, so, seed: life }; },
+    saveCfg() {}, autoSync() {}, toast: text => notices.push(text),
+    huyAutoStart: async (_mode, _sync, ready) => {
+      if (confirmation) await confirmation();
+      if (ready()) { starts++; auto.on = true; cfg.sanDang = 1; }
+    },
+    el: (_tag, _style, text) => ({ text, rows: [], append(...rows) { this.rows.push(...rows); } }),
+    btn: (text, click) => ({ text, click }),
+    placeName: () => 'Hư Sơn', tenQuoc: (_ctx, slot) => slot === locations[0] ? 'Quốc A' : 'Quốc B',
+    travelY: () => 1.5, diMat: years => years + ' năm', goBtn: () => null, line: text => ({ text }),
+  });
+  const sources = new Map([[item, [{ kind: 'enemy', from: fox.id }]]]);
+  const render = () => {
+    body.rows = [];
+    api.huyNoiSan(ctx, item, body, sources, true);
+    return body.rows[0].rows[1];
+  };
+  const blocked = render();
+  assert.equal(starts, 0);
+  assert(body.rows.some(x => x.text?.includes('Hư Sơn · Quốc A · hu-son-a · đang ở đây (0)')));
+  assert(body.rows.some(x => x.text?.includes('Hư Sơn · Quốc B · hu-son-b · 1.5 năm')));
+  assert(body.rows.some(x => x.text?.includes('chưa xác nhận có quái')));
+  await blocked.click();
+  assert.equal(starts, 0);
+  assert.match(notices.at(-1), /Menu Săn yêu tại đây chưa có quái/);
+  menu = [fox];
+  const ready = render();
+  assert(body.rows.some(x => x.text?.includes('có trong menu Săn yêu hiện tại')));
+  assert.equal(starts, 0);
+  await ready.click();
+  assert.equal(starts, 1);
+  assert.equal(cfg.san.mon.id, item);
+  assert.match(render().text, /Dừng săn/);
+  life = 'next-life';
+  assert.equal(api.huySanMonDungNeuDoiKiep(), true);
+  assert.equal(cfg.san.mon, null);
+  assert.equal(cfg.sanDang, 0);
+  auto.on = false;
+  confirmation = () => { life = 'third-life'; };
+  await render().click();
+  assert.equal(starts, 1);
+  assert.match(notices.at(-1), /Đã đổi kiếp/);
+});
