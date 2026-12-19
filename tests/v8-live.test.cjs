@@ -107,6 +107,8 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await input.fill('Hồ Bì');
       const useHunt = async (view, expected) => {
         await page.waitForFunction(({view, expected}) => {
+          const clickKey = view + '|' + expected;
+          if (window.testHuntUiClick === clickKey) return true;
           const visible = node => node.getClientRects().length > 0;
           let hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
           if (!hunt) {
@@ -119,6 +121,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
             hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
           }
           if (!hunt || !document.body.innerText.includes(expected)) return false;
+          window.testHuntUiClick = clickKey;
           hunt.click();
           return true;
         }, {view, expected}, {timeout:8000, polling:200}).catch(async error => {
