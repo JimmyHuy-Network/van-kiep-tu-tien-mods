@@ -93,7 +93,7 @@ function huyKmView(a, ctx, again) {
       const manualReport = safe(() => huyBuildReport(ctx), null);
       const shownCombo = huyBuildDaLuu(ctx, manualReport);
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (shownCombo ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
-        huyDkBox(ctx, huyDuongCuaBo(ctx), null, true, mauHuong(nv, boAct(nv)).muc),
+        huyDkBox(ctx, huyDuongCuaBo(ctx), null, true),
         el('div', S.sub, 'Đổi hướng của bộ trong mục Build mẫu bên dưới.'),
         kmMoiBox(),
         manualReport?.reason ? el('div', S.sub, manualReport.reason) : el('div', 'display:none'),

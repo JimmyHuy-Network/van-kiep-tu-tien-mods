@@ -21,20 +21,20 @@ function huyDkNguonChac(ctx, id, shop) {
     return 'Bảo khố đủ bậc · ' + treasury.ten;
   return '';
 }
-function huyDkBox(ctx, path, plan, target, muc = 'chien') {
+function huyDkBox(ctx, path, plan, target) {
   const nv = ctx.run.nhanVat;
   const box = el('div', 'display:grid;gap:4px');
   box.setAttribute('data-htt-build-path', '');
-  const key = String(path || '').replace(/^school\./, '');
-  const ten = safe(() => ctx.content.schools.get('school.' + key)?.ten, null) || ({trung:'Ngự trùng',linh_thu:'Linh thú ô riêng'})[key] || key;
-  box.append(el('strong', '', 'Điều kiện vận hành' + (ten ? ' · ' + ten.replace(/^school\./, '') : '')));
-  const state = (plan ? huyDkTheoPlan(ctx, path, plan) : huyBuildDieuKien(ctx, path));
-  if (muc !== 'chien') box.append(el('div', S.sub, 'Đây là bộ ' + MT_TEN[muc] + '. Điều kiện dưới đây dùng khi đem bộ này vào trận.'));
-  if (!state) return box;
-  box.append(el('div', S.txt, state.text));
-  if (state.ready === false) box.append(el('div', S.sub, 'Chưa đủ điều kiện để vòng chơi vận hành. Món bổ trợ không thay được điều kiện còn thiếu.'));
-  for (const text of state.external || []) box.append(el('div', S.sub, text));
+  const state = plan ? huyDkTheoPlan(ctx, path, plan) : huyBuildDieuKien(ctx, path);
   const groups = huyDkNhom(state);
+  if (groups.some(group => !group.active?.length))
+    box.append(el('div', S.txt, 'Thiếu mảnh bắt buộc đang Thông.'));
+  else if (state?.ready === false)
+    box.append(el('div', S.txt, 'Còn thiếu điều kiện vận hành ngoài kinh mạch.'));
+  box.append(btn('Xem cách chơi trong Lộ trình', () => {
+    HUY_HUONG_XEM = path;
+    moMuc(['td', 'mt']);
+  }, 'nut-nho'));
   const shop = safe(() => G().shopView(), null);
   for (const group of groups) {
     const detail = el('details', '');

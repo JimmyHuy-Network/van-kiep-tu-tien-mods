@@ -1,14 +1,35 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
-const { statSync } = require('node:fs');
+const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { readFileSync } = require('node:fs');
+
+async function checkMobile(guide, label) {
+  const metrics = await guide.evaluate(root => {
+    const rect = root.getBoundingClientRect();
+    return {
+      viewport: [innerWidth, innerHeight],
+      bounds: [rect.left, rect.right],
+      overflow: root.scrollWidth - root.clientWidth,
+      clipped: [...root.querySelectorAll('button, summary, label, strong')].filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.width && (r.left < -1 || r.right > innerWidth + 1 ||
+          (el.clientWidth && el.scrollWidth > el.clientWidth + 1));
+      }).map(el => el.textContent.trim().slice(0,80)),
+    };
+  });
+  assert.deepEqual(metrics.viewport, [390,844]);
+  assert(metrics.bounds[0] >= -1 && metrics.bounds[1] <= 391, JSON.stringify(metrics));
+  assert(metrics.overflow <= 1, JSON.stringify(metrics));
+  assert.deepEqual(metrics.clipped, []);
+  assert.match(await guide.innerText(), label);
+}
 
 test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', { timeout: 480000 }, async (t) => {
   // No storageState, external account, or save data. The uploaded file is either the release ZIP or an explicit test ZIP.
   // Do not disable TLS verification; an unavailable game is a failed verification, not a pass.
   const testZip = process.env.V8_TEST_ZIP || zipPath;
-  assert(statSync(testZip).isFile());
-  console.log(require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(testZip)).digest('hex'));
+  const buffer = readFileSync(testZip);
+  console.log(require('node:crypto').createHash('sha256').update(buffer).digest('hex'));
   const browser = await browserFor(t);
   const context = await browser.newContext({ locale: 'vi-VN' });
   await context.route("**/*", r => new URL(r.request().url()).origin === new URL(gameUrl).origin ? r.continue() : r.abort());
@@ -39,7 +60,7 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
   await page.getByRole('button', { name: /Cài mod$/ }).click({ timeout: 12000 });
   const fileChooser = page.waitForEvent('filechooser', { timeout: 12000 });
   await Promise.all([
-    fileChooser.then((chooser) => chooser.setFiles(testZip)),
+    fileChooser.then((chooser) => chooser.setFiles({ name: 'ho_tro_tan_thu_tm_v8.zip', mimeType: 'application/zip', buffer })),
     page.getByRole('button', { name: 'Chọn tệp .zip / .js', exact: true }).click({ timeout: 12000 }),
   ]);
   await page.getByText(`Cài ${manifestField('name')}?`, { exact: true }).waitFor({ timeout: 12000 });
@@ -61,6 +82,16 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:60000});
+    await page.setViewportSize({width:390,height:844});
+    // Keep the automatic optimizer from changing the deliberately inactive fixture.
+    await openV8Panel(page);
+    await page.getByRole('button',{name:'Bản thân',exact:true}).click();
+    await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click');
+    const auto = page.locator('.hud-cau-hinh-hang').filter({hasText:'Tự xếp khi có cách tốt hơn'}).locator('button.htt-gat');
+    if (!await auto.isVisible()) await page.getByText(/Cách xếp$/).first().dispatchEvent('click');
+    if (await auto.getAttribute('aria-pressed') === 'true') await auto.dispatchEvent('click');
+    assert.equal(await auto.getAttribute('aria-pressed'),'false');
+    await page.getByRole('button',{name:'Tu hành',exact:true}).click();
     const setup = async scenario => page.evaluate(scenario => {
       const kind = scenario === 'inactive' ? 'thu' : scenario;
       const c = game.env.content, nv = game.state.run.nhanVat;
@@ -130,7 +161,7 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
     for (const kind of cases) {
       const state = await setup(kind);
       assert.equal(await page.evaluate(async () => (await game.importSave(await game.exportSave())) || null),null);
-      if (!await page.getByRole('button',{name:'Bản thân',exact:true}).isVisible()) await page.keyboard.press('f');
+      await openV8Panel(page);
       await page.getByRole('button', {name:'Bản thân',exact:true}).click();
       await page.getByRole('button', {name:'Kinh mạch',exact:true}).dispatchEvent('click');
       const picker = page.locator('select:has(option[value="phai:ngu_thu"])').first();
@@ -143,22 +174,41 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
         await fold.dispatchEvent('click',{}, {timeout:4000});
       await boxes.nth(1).waitFor({timeout:8000});
       assert.equal(await boxes.count(), 2);
+      const shortcut = 'Xem cách chơi trong Lộ trình';
       for (const box of await boxes.all()) {
         const text = await box.innerText();
-        assert.match(text, /Điều kiện vận hành/);
-        assert.match(text, /Linh thú ở ô riêng/);
-        assert.match(text, kind === 'thu' ? /Ngự thú · đã thông/ :
-          kind === 'hon' ? /Ngự thú · cần kiếm/ : /Ngự thú · đã có, cần gắn/);
-        const detail = box.locator('details').first();
+        assert.match(text, kind === 'thu' ? /đã Thông/i : /Thiếu mảnh bắt buộc đang Thông|chưa Thông/i);
+        assert.doesNotMatch(text,/Bước tiếp theo|Linh thú ở ô riêng/);
+        const detail = box.locator('details').filter({hasText:'Tâm pháp mở Kết khế'}).first();
         if (!await detail.evaluate(el => el.open)) await detail.locator('summary').first().dispatchEvent('click');
         const lines = await detail.innerText();
-        if (kind === 'hon') assert.match(lines, /chưa xác minh có hàng/);
-        else assert(lines.includes(state.name + (kind === 'thu' ? ' · đang Thông' : ' · đang có')), lines);
+        if (kind === 'hon') assert.match(lines,/chưa xác minh có hàng/);
+        else assert(lines.includes(state.name + (kind === 'thu' ? ' · đang Thông' : ' · đang có')),lines);
+        assert.equal(await box.getByRole('button',{name:shortcut}).count(),1);
       }
-      console.log('UI validated',kind);
-      await picker.selectOption('phai:kiem');
-      await boxes.filter({hasText:'Lối đánh trực tiếp'}).nth(1).waitFor({timeout:6000});
-      await page.getByRole('button', {name:'Tu hành',exact:true}).click();
+      if (kind === null) {
+        await page.getByRole('button',{name:'Tu hành',exact:true}).click();
+        await page.getByRole('button',{name:'Lộ trình',exact:true}).dispatchEvent('click');
+      } else {
+        await boxes.first().getByRole('button',{name:shortcut}).dispatchEvent('click');
+      }
+      const guide = page.locator('[data-htt-path-guide]:visible');
+      await guide.waitFor({timeout:12000});
+      await checkMobile(guide, /Cách chơi theo hướng tu/);
+      const flame = page.locator('[data-htt-flame-guide]:visible');
+      await checkMobile(flame, /Dị hỏa/i);
+      const content = await guide.innerText();
+      assert.match(content,/Bước tiếp theo/);
+      assert.match(content,/Linh thú ở ô riêng/);
+      assert.match(content,kind === 'thu' ? /Ngự thú · đã thông/ :
+        kind === 'hon' ? /Ngự thú · cần kiếm/ : /Ngự thú · đã có, cần gắn/);
+      const select = guide.getByRole('combobox',{name:'Hướng tu để xem'});
+      assert.equal(await select.inputValue(),'ngu_thu');
+      await select.selectOption('kiem');
+      assert.match(await guide.innerText(), /Lối đánh trực tiếp/);
+      await select.selectOption('ngu_thu');
+      await checkMobile(guide,/Ngự thú/);
+      console.log('UI validated at 390x844',kind);
     }
     assert.deepEqual(errors, []);
   }

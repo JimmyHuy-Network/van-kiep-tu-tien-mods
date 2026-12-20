@@ -32,13 +32,13 @@
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.6",
-      "ngay": "2026-12-19",
-      "ghiChu": "Điều kiện vận hành build và khôi phục danh sách kế hoạch theo bộ",
+      "ngay": "2026-12-20",
+      "ghiChu": "Hướng tu và Dị hỏa trong Lộ trình; giữ kế hoạch Build mục tiêu",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.6.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.6",
       "files": {
-        "main.js": "a9c1c1b5792a800a56b2c26b823fe5ef35cb9ebc260968c1d4c4043e4f95650d",
+        "main.js": "b82d2c44990d053eb5d940e7b92073af8e1ade93b266b0caf1757c893b467076",
         "mod.yaml": "f67cc1b8c9158e95beb638a9aaf0ad9a0faf78aacb84631eb180c70dffe32448"
       }
     },

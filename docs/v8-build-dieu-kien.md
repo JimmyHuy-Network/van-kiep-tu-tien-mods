@@ -1,6 +1,6 @@
 # Điều kiện vận hành Build mẫu V2 và Build mục tiêu V8
 
-Hai bảng dùng cùng hướng của bộ đang xem. Chọn hướng hoặc combo trong **Build mẫu**. Build mục tiêu đọc lựa chọn của bộ đang dùng. Dữ liệu V2 giữ nguyên. Hướng có trong game nhưng thiếu mẫu V2 chỉ hiện phần kiểm điều kiện và dùng điểm chung.
+Hai bảng dùng cùng hướng của bộ đang xem. Mở **Tu hành → Lộ trình** để đọc cơ chế và bước tiếp theo. Hai bảng Build giữ cảnh báo ngắn, món và nguồn. Chọn hướng hoặc combo trong **Build mẫu**. Build mục tiêu đọc lựa chọn của bộ đang dùng. Dữ liệu V2 giữ nguyên. Hướng có trong game nhưng thiếu mẫu V2 chỉ hiện phần kiểm điều kiện và dùng điểm chung.
 
 | Hướng | Điều kiện trong phần kiểm |
 | --- | --- |
@@ -11,7 +11,7 @@ Hai bảng dùng cùng hướng của bộ đang xem. Chọn hướng hoặc com
 | Nho | Kiểm chiêu giới ngôn và chặn theo chính khí. Cần đối phương phạm luật mới có hiệu lực. |
 | Huyết | Kiểm chiêu huyết nguyên, huyết tế hoặc tiêu hao trạng thái. Cảnh báo nhánh Huyết, tài nguyên và điều kiện trong trận. |
 | Kiếm, Thể, Phật, Âm, Đan, Khí, Độc, Thích khách và pháp hệ | Cách xếp đánh trực tiếp không thêm một mảnh bắt buộc chung. Ngự trùng là lựa chọn riêng nếu muốn dùng đồng hành loại trùng. |
-| Ma, Hợp hoan và hướng chưa rõ | Điểm chung và ghi rõ chưa xác minh điều kiện riêng. |
+| Ma, Hợp hoan | Lộ trình báo chặn ma niệm theo chiêu hiện có. Điểm chung khi chưa xác minh điều kiện riêng khác. |
 
 Món đúng loại trong túi và nguồn đang đối chiếu được đứng trước gợi ý chưa xác minh. Kệ cũ, kệ dự đoán và đấu giá dự đoán xuất hiện dưới **Cách kiếm**, chưa đủ để đưa món bắt buộc vào kế hoạch mua. Tự xếp bỏ phương án làm mất mảnh bắt buộc đang Thông, kể cả khi điểm cao hơn. Điểm hiển thị vẫn là điểm mod.
 
@@ -38,3 +38,5 @@ V8_TEST_CAMPAIGN=1 V8_TEST_REPEAT=1 V8_TEST_RESTORE=1 V8_TEST_ZIP="$PWD/dist/ho_
 Đối chứng Ngự thú giữ cả Linh thú ô riêng và Bách Thú Linh Bài ở cùng vị trí. So bốn trạng thái gồm không gắn, đúng tâm pháp Thông, sai loại và đúng loại chưa Thông. Test đọc cả quyết định Kết khế và danh sách đồng hành trong trận do game tạo. Test Phù, Trận, Nho và Huyết chạy các hàm hiệu ứng gốc trên trận tổng hợp.
 
 Để đối chiếu danh sách với bản phát hành trước, lấy ZIP V8 8.12.5 từ commit `9921b50` và chạy lệnh trên với `V8_TEST_MOD_VERSION=8.12.5 V8_TEST_RESTORE=baseline` cùng `V8_TEST_ZIP` trỏ tới ZIP đó.
+
+Xem thêm [bảng đối chiếu Lộ trình và Dị hỏa](v8-lo-trinh-kiem-chung.md).

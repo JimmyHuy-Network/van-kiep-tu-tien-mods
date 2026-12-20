@@ -35,6 +35,8 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('lộ trình: cách chơi theo hướng tu', "goalBlock(a, ctx, dp, next, max);",
+     "goalBlock(a, ctx, dp, next, max);\na.append(huyLoTrinhHuong(ctx));\nsafe(() => a.append(huyLoTrinhDiHoa(ctx)));", 1),
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
     ('id ngoài', "const VA_ID = 'ho_tro_tan_thu_hd';\nconst VER_GOC = '" + GOC_VER + "';",
      "const VA_ID = 'ho_tro_tan_thu_tm_v8';\nconst VER = '" + VER + "'; const VER_GOC = VER; const GOC_MEO = '" + GOC_VER + "';", 1),

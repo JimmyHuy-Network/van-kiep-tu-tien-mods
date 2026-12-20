@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { statSync } = require('node:fs');
 
 test('V8: hiệu ứng Phù, Trận, Nho và Huyết qua ZIP trên game thật', { timeout: 150000 }, async (t) => {
@@ -102,6 +102,68 @@ test('V8: hiệu ứng Phù, Trận, Nho và Huyết qua ZIP trên game thật',
     assert.deepEqual(result.rules,[['dich','no_heal']]);
     assert.equal(result.blood,400);
     assert.equal(result.bloodCap,result.blood);
+    const flames = await page.evaluate(async () => {
+      const g = game, ct = g.env.content, nv = g.state.run.nhanVat;
+      const api = key => {
+        const [names, get] = __tuTienPatch['core/' + key];
+        return Object.fromEntries(names.split(',').map((n,i) => [n,get()[i]]));
+      };
+      const F = api('character/fire'), K = api('character/kinh_mach');
+      const id = 'item.huyen_am_hac_hoa';
+      nv.canhGioi = 5;
+      nv.linhCan = {pham:'thien',he:['hoa']};
+      nv.theChat = 'the_chat.kiem_cot';
+      nv.tuiDo[id] = 1;
+      nv.fire = {id, tier:1, refined:false};
+      const bagOnly = !!F.activeFire(nv, ct);
+      nv.fire.refined = true;
+      const fire = F.activeFire(nv, ct);
+      const probe = (he, active = fire) => {
+        const out = F.buffSkillWithFire({he, dang:'cong', uy:100}, active);
+        return [Math.round(out.uy * 10) / 10, out.pierce || 0];
+      };
+      const pure = probe(['hoa']), dark = probe(['am']), mixed = probe(['hoa','am']), neutral = probe(['vo_sac']);
+      const compatible = ['item.thai_duong_chan_hoa','item.niet_ban_phuong_hoa'].map(id =>
+        probe(['hoa'], F.describeFire(nv, ct, {id,tier:1,refined:true}))[0]);
+      const km = nv.kinhMach = K.taoKinhMach(ct.theChat.get(nv.theChat), nv.linhCan,
+        {int:()=>42,pick:a=>a[0],shuffle:a=>a},ct.linhCan.get('linh_can.thien'));
+      km.trangThai.fill('thong');
+      for (const item of ct.items.values()) {
+        if (!item.chieu || item.he?.join() !== 'hoa' || item.canh_gioi > 5 || !K.laManh(item)) continue;
+        nv.tuiDo[item.id] = Math.max(1,nv.tuiDo[item.id] || 0);
+        const p = K.validPlacements(nv,ct,item.id,[0,1,2,3]).find(p => {
+          km.manh = [p];
+          return K.tinhKinhMach(nv,ct).manh[0]?.thong;
+        });
+        if (p) { km.manh = [p]; break; }
+        km.manh = [];
+      }
+      if (!km.manh.length) throw Error('Không tìm thấy chiêu thuần Hỏa gắn Thông cho fixture');
+      const error = await g.importSave(await g.exportSave());
+      if (error) throw Error(String(error));
+      return {bagOnly,pure,dark,mixed,neutral,compatible,
+        schools:[...ct.schools.keys()].map(id=>id.replace(/^school\./,''))};
+    });
+    assert.equal(flames.bagOnly,false);
+    assert.deepEqual(flames.pure,[100,0]);
+    assert(flames.dark[0]>100 && flames.dark[1]>0);
+    assert.deepEqual(flames.mixed,flames.dark);
+    assert(flames.neutral[0]>100 && flames.neutral[0]<flames.dark[0] && flames.neutral[1]===0);
+    assert(flames.compatible.every(x=>x>100));
+    await openV8Panel(page);
+    await page.getByRole('button',{name:'Tu hành',exact:true}).dispatchEvent('click');
+    await page.getByRole('button',{name:'Lộ trình',exact:true}).dispatchEvent('click');
+    const guide = page.locator('[data-htt-path-guide]:visible');
+    const options = await guide.getByLabel('Hướng tu để xem').locator('option').evaluateAll(xs=>xs.map(x=>x.value));
+    assert.deepEqual(flames.schools.filter(id=>!options.includes(id)),[]);
+    const diHoa = page.locator('[data-htt-flame-guide]:visible');
+    await diHoa.getByText(/Đã luyện hóa · Huyền Âm Hắc Hỏa/).waitFor({timeout:10000});
+    assert.match(await diHoa.innerText(), /Chiêu uy cao đang xét.*Hỏa/);
+    assert.match(await diHoa.innerText(), /Huyền Âm Hắc Hỏa · không cộng uy chiêu này/);
+    const more = diHoa.locator('summary').filter({hasText:'Huyền Âm Hắc Hỏa'});
+    await more.dispatchEvent('click');
+    await diHoa.getByText(/Khe núi hút gió/).waitFor({timeout:8000});
+    await diHoa.getByText(/Có thể rơi từ Nhiếp Hồn Trưởng Lão/).waitFor({timeout:8000});
     assert.deepEqual(errors,[]);
   }
 });

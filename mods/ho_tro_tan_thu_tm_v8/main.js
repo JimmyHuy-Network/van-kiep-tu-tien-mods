@@ -2753,6 +2753,8 @@ const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null); c
 const dp = safe(() => TT.game.chuanBiDotPha({ dan: [], thieuDot: 0 }), null);
 const eff = (k) => safe(() => fn('character/stats', 'effectiveStat')(nv, k, ctx.content), nv.chiSo?.[k]);
 goalBlock(a, ctx, dp, next, max);
+a.append(huyLoTrinhHuong(ctx));
+safe(() => a.append(huyLoTrinhDiHoa(ctx)));
 const tips = [];
 const lt = nv.linhThach || 0;
 if (lt < 500) tips.push(['vang', 'Linh thạch ít: ' + num(lt), 'Kiếm thêm: bán đồ dư ở phường thị, nhận việc treo thưởng vừa sức, nhận bổng lộc tông môn. Giữ lại một phần cho bế quan và đan đột phá.']);
@@ -5122,20 +5124,20 @@ function huyDkNguonChac(ctx, id, shop) {
     return 'Bảo khố đủ bậc · ' + treasury.ten;
   return '';
 }
-function huyDkBox(ctx, path, plan, target, muc = 'chien') {
+function huyDkBox(ctx, path, plan, target) {
   const nv = ctx.run.nhanVat;
   const box = el('div', 'display:grid;gap:4px');
   box.setAttribute('data-htt-build-path', '');
-  const key = String(path || '').replace(/^school\./, '');
-  const ten = safe(() => ctx.content.schools.get('school.' + key)?.ten, null) || ({trung:'Ngự trùng',linh_thu:'Linh thú ô riêng'})[key] || key;
-  box.append(el('strong', '', 'Điều kiện vận hành' + (ten ? ' · ' + ten.replace(/^school\./, '') : '')));
-  const state = (plan ? huyDkTheoPlan(ctx, path, plan) : huyBuildDieuKien(ctx, path));
-  if (muc !== 'chien') box.append(el('div', S.sub, 'Đây là bộ ' + MT_TEN[muc] + '. Điều kiện dưới đây dùng khi đem bộ này vào trận.'));
-  if (!state) return box;
-  box.append(el('div', S.txt, state.text));
-  if (state.ready === false) box.append(el('div', S.sub, 'Chưa đủ điều kiện để vòng chơi vận hành. Món bổ trợ không thay được điều kiện còn thiếu.'));
-  for (const text of state.external || []) box.append(el('div', S.sub, text));
+  const state = plan ? huyDkTheoPlan(ctx, path, plan) : huyBuildDieuKien(ctx, path);
   const groups = huyDkNhom(state);
+  if (groups.some(group => !group.active?.length))
+    box.append(el('div', S.txt, 'Thiếu mảnh bắt buộc đang Thông.'));
+  else if (state?.ready === false)
+    box.append(el('div', S.txt, 'Còn thiếu điều kiện vận hành ngoài kinh mạch.'));
+  box.append(btn('Xem cách chơi trong Lộ trình', () => {
+    HUY_HUONG_XEM = path;
+    moMuc(['td', 'mt']);
+  }, 'nut-nho'));
   const shop = safe(() => G().shopView(), null);
   for (const group of groups) {
     const detail = el('details', '');
@@ -5182,6 +5184,193 @@ function huyDkHang(km, groups) {
 }
 function huyDkThemPhai(ctx) {
   return [...[...(ctx.content.schools?.keys() || [])].filter(id => id.startsWith('school.')).map(id => id.slice(7)), 'trung', 'linh_thu'];
+}
+/* ── them/29-lo-trinh-di-hoa.js ── */
+const HUY_HAC_HOA = 'item.huyen_am_hac_hoa';
+function huySoDiHoa(he, fire, api) {
+  if (!fire || !Array.isArray(he) || !he.length) return null;
+  const hit = api.buffSkillWithFire({ he, dang: 'cong', uy: 100 }, fire);
+  return { uy: Number(hit.uy) - 100, xuyen: Number(hit.pierce || 0) * 100 };
+}
+function huyNguonHacHoa(ctx) {
+  const ct = ctx.content;
+  const event = ct.encounters?.get('ev.di_hoa_huyen_am');
+  const enemy = ct.enemies?.get('enemy.nhiep_hon_truong_lao');
+  const has = (effects = []) => effects.some(e => e.add_item === HUY_HAC_HOA ||
+    e.chance?.success?.some(x => x.add_item === HUY_HAC_HOA));
+  const rows = [];
+  if (event?.choices?.some(c => has(c.effects) || has(c.chance?.success)))
+    rows.push('Cơ duyên ' + event.ten + ' · hoang dã núi/rừng · Kết Đan–Nguyên Anh.');
+  if (enemy?.roi?.some(x => x.roi_quy === HUY_HAC_HOA))
+    rows.push('Có thể rơi từ ' + enemy.ten + ' theo bảng rơi quý của game.');
+  return rows;
+}
+function huyLoTrinhDiHoa(ctx) {
+  const box = el('div', 'display:grid;gap:4px;min-width:0;overflow-wrap:anywhere');
+  box.setAttribute('data-htt-flame-guide', '');
+  box.append(el('strong', '', 'Dị hỏa'));
+  const ct = ctx.content, nv = ctx.run.nhanVat, api = C('character/fire');
+  const unit = safe(() => C('combat/setup').taoBenTa(nv, ct), null);
+  const skill = (unit?.chieu || []).filter(s => s.id !== 'fire_fusion' && s.he?.length &&
+    ['cong', 'khong_che'].includes(s.dang)).sort((a,b) => b.uy - a.uy)[0];
+  if (!skill || !api.activeFire || !api.describeFire || !api.buffSkillWithFire) {
+    box.append(el('div', S.sub, 'Chưa đọc được hệ của chiêu chủ lực để so Dị hỏa.'));
+    return box;
+  }
+  const he = skill.he;
+  const txt = result => !result?.uy ? 'không cộng uy chiêu này' :
+    '+' + num(result.uy, 1) + '% uy' + (result.xuyen > 0 ? ' · +' + num(result.xuyen, 1) + ' điểm % xuyên' : '');
+  box.append(el('div', S.sub, 'Chiêu uy cao đang xét · ' + (skill.ten || skill.id) + ' · ' +
+    he.map(h => MAU_HE[h] || h).join(' / ')));
+  const active = safe(() => api.activeFire(nv, ct), null);
+  box.append(el('div', S.txt, active ? 'Đã luyện hóa · ' + active.item.ten + ' · ' +
+    txt(huySoDiHoa(he, active, api)) : 'Chưa có Dị hỏa đang hiệu lực. Chỉ cầm trong túi chưa cộng uy từ Dị hỏa.'));
+  const choices = [...ct.items.values()].filter(item => item.loai === 'di_hoa' && item.canh_gioi <= nv.canhGioi &&
+    item.pham_cap < 8 && item.id !== active?.item.id)
+    .map(item => ({item, result: safe(() => huySoDiHoa(he, api.describeFire(nv, ct, {
+      id:item.id, tier:1, refined:true,
+    }), api), null)})).filter(x => x.result?.uy > 0)
+    .sort((a,b) => Number((nv.tuiDo?.[b.item.id] || 0) > 0) - Number((nv.tuiDo?.[a.item.id] || 0) > 0) ||
+      b.result.uy - a.result.uy);
+  for (const {item,result} of choices.slice(0,2)) {
+    const detail = el('details', '');
+    detail.append(el('summary', '', item.ten + ' · ' + (nv.tuiDo?.[item.id] > 0 ? 'có trong túi' : 'đúng cảnh giới') +
+      ' · nếu luyện hóa bậc 1: ' + txt(result)));
+    detail.addEventListener('toggle', () => {
+      if (!detail.open || detail.children.length > 1) return;
+      const sources = safe(() => nguonGameBox(ctx, item.id), null);
+      if (sources) detail.append(sources);
+    });
+    box.append(detail);
+  }
+  const huyen = ct.items.get(HUY_HAC_HOA);
+  if (huyen?.he?.includes('am') && huyen.kieu_di_hoa === 'soul' &&
+      he.some(h => ['hoa','am','vo_sac'].includes(h))) {
+    const detail = el('details', '');
+    const trial = safe(() => huySoDiHoa(he, api.describeFire(nv, ct, {
+      id:HUY_HAC_HOA, tier:1, refined:true,
+    }), api), null);
+    detail.append(el('summary', '', huyen.ten + ' · ' + (PHAM[huyen.pham_cap] || '') + ' · Ám'));
+    detail.append(el('div', S.sub, 'Đốt hồn thêm xuyên cho chiêu công hoặc khống chế khớp Ám. Chiêu đa hệ có Ám vẫn khớp. Chiêu Vô sắc nhận một phần cộng uy, còn chiêu thuần Hỏa không nhận cộng uy từ ngọn lửa Ám nguyên bản.'));
+    if (trial) detail.append(el('div', S.sub, 'Với chiêu đang xét, sau luyện hóa bậc 1 · ' + txt(trial) + '.'));
+    for (const row of huyNguonHacHoa(ctx)) detail.append(el('div', S.sub, row));
+    box.append(detail);
+  }
+  return box;
+}
+/* ── them/29-lo-trinh-huong.js ── */
+let HUY_HUONG_XEM = null;
+const HUY_HUONG_BUOC = {
+  phu: 'Gắn chiêu đặt ấn đang Thông, chuẩn bị phù công kích được ấn, rồi dùng phù khi ấn còn trên địch.',
+  tran: 'Chuẩn bị trận bàn đúng loại hoặc đủ số trận mà chiêu yêu cầu. Dựng trận trước khi dùng chiêu hưởng lợi.',
+  nho: 'Gắn chiêu giới ngôn đang Thông, kiểm tra chính khí rồi đặt giới ngôn. Đối phương phải phạm luật để hiệu ứng phát huy.',
+  ma_huyet: 'Kiểm tra nhánh Huyết, huyết nguyên và khí huyết. Chọn chiêu phù hợp với tài nguyên và trạng thái trên địch.',
+  linh_thu: 'Mở Ngự linh và gắn Linh thú vào ô riêng. Kiểm tra ngự lực chung và giới hạn trận.',
+};
+function huyTenHuong(ctx, path) {
+  const key = String(path || '').replace(/^school\./, '');
+  return ctx.content.schools?.get('school.' + key)?.ten ||
+    ({trung:'Ngự trùng',linh_thu:'Linh thú ô riêng'})[key] || key;
+}
+function huyLoTrinhHuong(ctx) {
+  const box = el('div', 'display:grid;gap:6px;min-width:0;overflow-wrap:anywhere');
+  box.setAttribute('data-htt-path-guide', '');
+  box.append(el('strong', '', 'Cách chơi theo hướng tu'));
+  const select = el('select', 'width:100%;max-width:100%;min-height:36px');
+  select.setAttribute('aria-label', 'Hướng tu để xem');
+  const paths = [...new Set(huyDkThemPhai(ctx))];
+  const current = String(huyDuongCuaBo(ctx) || '').replace(/^school\./, '');
+  for (const key of ['', ...paths]) {
+    const option = el('option', '', key ? huyTenHuong(ctx, key) : 'Theo bộ đang dùng');
+    option.value = key;
+    select.append(option);
+  }
+  const hint = String(HUY_HUONG_XEM || '').replace(/^school\./, '');
+  HUY_HUONG_XEM = null;
+  select.value = paths.includes(hint) ? hint : paths.includes(current) ? current : '';
+  const body = el('div', 'display:grid;gap:4px;min-width:0');
+  const draw = () => {
+    const key = select.value || current;
+    const state = huyBuildDieuKien(ctx, key);
+    body.replaceChildren(el('div', S.txt, state.text));
+    if (state.ready === false) body.append(el('div', S.sub, 'Còn thiếu điều kiện vận hành.'));
+    for (const text of state.external || []) body.append(el('div', S.sub, text));
+    let next = HUY_HUONG_BUOC[key];
+    if (key === 'ma' || key === 'hop_hoan') {
+      const demon = safe(() => huyLoTrinhMa(ctx, key), null);
+      if (demon) {
+        body.replaceChildren(...demon.rows.map(text => el('div', S.txt, text)));
+        next = demon.next;
+      }
+    }
+    if (HUY_KHE[key]) {
+      next = state.ok ? 'Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.' :
+        state.owned?.length ? 'Gắn một tâm pháp đúng loại vào ô đã thông. Sau đó mở Ngự linh → Kết khế.' :
+          'Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.';
+      body.append(el('div', S.sub, 'Trận bắt buộc có thể giới hạn đồng hành.'));
+    }
+    if (!next) next = state.known ? 'Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.' :
+      'Dùng mẫu đồ để tham khảo và đối chiếu hiệu ứng hiển thị trong game.';
+    body.append(el('div', S.txt, 'Bước tiếp theo · ' + next));
+  };
+  select.onchange = draw;
+  box.append(select, body);
+  const support = safe(() => huyLoTrinhBoTro(ctx), null);
+  if (support) box.append(support);
+  draw();
+  return box;
+}
+
+function huyLoTrinhMa(ctx, key) {
+  const nv = ctx.run.nhanVat;
+  const unit = C('combat/setup').taoBenTa?.(nv, ctx.content);
+  const api = C('combat/demonBattle');
+  if (!unit?.demon || !api.demonBlock) return null;
+  const skills = (unit.chieu || []).filter(s => s.evil === key ||
+    (key === 'ma' && s.evil === 'nghich' && (s.nap || s.dot || s.maHoa)));
+  if (!skills.length) return {
+    rows: ['Chưa có chiêu ' + (key === 'ma' ? 'Ma' : 'Hợp hoan') + ' đang hiệu lực trong bộ này.'],
+    next: 'Xem Build mẫu để chọn chiêu đúng hướng và gắn Thông. Chưa xác minh còn yêu cầu riêng nào khác.',
+  };
+  const gated = skills.filter(s => s.nap || s.dot || s.maHoa);
+  const rows = [];
+  if (gated.length) {
+    const rowsBlocked = [...new Set(gated.map(s => api.demonBlock({ta:unit}, s)).filter(Boolean).map(String))];
+    rows.push('Chiêu nạp/đốt phụ thuộc ma niệm. ' + (rowsBlocked.length ? rowsBlocked.join(' · ') :
+      'Chiêu đang qua kiểm tra ma niệm lúc vào trận.'));
+    if (unit.demon.path === 'ta') rows.push('Ma niệm lúc vào trận · ' + num(unit.demon.value, 1) + '/' + num(unit.demon.cap, 1) + '.');
+  }
+  if (gated.length !== skills.length) rows.push('Có chiêu của hướng này không cần nạp/đốt ma niệm.');
+  const next = gated.length ? 'Nếu chơi vòng nạp/đốt, chọn chiêu nạp cùng chiêu đốt và kiểm trần ma niệm. Chọn chiêu đang dùng được khi chưa đủ tài nguyên.' :
+    'So chiêu đang dùng, linh lực và hiệu ứng khống chế. Chưa xác minh điều kiện riêng khác.';
+  return {rows, next};
+}
+
+function huyLoTrinhBoTro(ctx) {
+  const nv = ctx.run.nhanVat, ct = ctx.content, rows = [];
+  const damaged = nv.natal && safe(() => C('character/natalStats').isNatalDamaged(nv), false);
+  if (damaged) rows.push('Bản mệnh · ' + itemName(ctx, nv.natal.item) + ' đang tổn thương. Kiểm tra Pháp bảo để sửa trước khi dựa vào nó trong trận.');
+  const intent = safe(() => C('progress/intent').activeIntent(nv), null);
+  if (intent) {
+    const api = C('progress/intent');
+    const effect = safe(() => api.intentBuffText(intent.key, intent.tier), '');
+    if (effect) rows.push('Ý cảnh đang hiệu lực · ' + api.intentName(intent.key) + ' · ' + effect);
+  }
+  const km = safe(() => C('character/kinh_mach').tinhKinhMach(nv, ct), null);
+  const pieces = (km?.manh || []).filter(m => m.thong)
+    .map(m => ({...m, item: ct.items.get(m.item?.id || m.item)})).filter(m => m.item);
+  const progress = safe(() => C('character/itemSet').setProgress(pieces, ct), []);
+  for (const {setId,count} of progress.slice(0,3)) {
+    const set = ct.itemSets.get(setId);
+    const next = Object.keys(set?.bac || {}).map(Number).filter(n => n > count).sort((a,b) => a-b)[0];
+    if (next) rows.push('Bộ ' + (set.ten || setId) + ' · ' + count + ' món Thông. Thông thêm ' +
+      (next - count) + ' món khác trong bộ để tới mốc ' + next + '.');
+  }
+  if (!rows.length) return null;
+  const section = el('details', 'min-width:0');
+  section.append(el('summary', '', 'Yếu tố bổ trợ đang liên quan'));
+  for (const row of rows) section.append(el('div', S.sub, row));
+  return section;
 }
 /* ── them/30-kinh-mach.js ── */
 /* ===== 7.1.0: Kinh mạch nâng cao (port từ 5.0.3, khối km_tu): bộ giải kmMay, tự xếp, áp từng bước theo hàm game, bộ kinh mạch,
@@ -5684,7 +5873,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     if (nBo > 1) box.append(hang('Xem build mẫu của bộ', 'Mỗi bộ kinh mạch có build mẫu riêng theo Mục tiêu và Đường tu của bộ đó (đổi ở 🧰 các bộ / ⚙ Cách xếp). Món build mẫu của mọi bộ đều được khóa, viền 📌 và không bị đề xuất bán.', chonNut([...Array(nBo).keys()].map((i) => [i, 'Bộ ' + (i + 1) + ' · ' + MT_TEN[mauHuong(nv, i).muc] + (i === aBo ? ' ✓' : '')]), (v) => MAU_C.xem === v, (v) => { MAU_C.xem = v; again(); })));
     if (!M) { box.append(el('div', S.sub, 'Chưa xác định được phái (chưa có đường tu, chưa vào tông). Chọn tay ở trên.')); return box; }
     const planDk = M.bo === aBo ? nv.kinhMach.manh : boDs(nv)[M.bo]?.pieces || boDs(nv)[M.bo]?.manh || [];
-    box.append(huyDkBox(ctx, M.k, planDk, true, M.muc));
+    box.append(huyDkBox(ctx, M.k, planDk, true));
     if (!BUILD_MAU.mau[M.k]) box.append(el('div', S.sub, 'V2 chưa có bộ món cho hướng này. Chỉ hiện điều kiện đã đối chiếu.'));
     box.append(el('div', S.sub, 'Bộ ' + (M.bo + 1) + ' · mục tiêu ' + MT_TEN[M.muc] + ' (' + Object.entries(MAU_SL[M.muc]).filter(([, n]) => n).map(([v, n]) => n + ' ' + MAU_VAI(v).toLowerCase()).join(', ') + ', cộng các bộ món). Build ' + M.ten + ' (' + M.tu + ')' + (M.combo ? ' · ưu tiên món lõi, dùng món thay thế khi cần' : '') + ' · đang ' + MAU_GD[M.gd] + '. Nguồn: wiki cộng đồng 0.3.2; điểm chiêu là ước lượng; bậc tông cần theo bảng PHAM_CAP_BAC của game (phẩm ≤2 Ngoại môn, ≤4 Nội môn, 5 Chân truyền; món riêng của tông ít nhất Nội môn). Mod vẫn chỉ gợi ý mua / tự xếp theo sức tính thật; món mẫu được xét trước và có dấu 📘.' + (M.boTong ? ' Đã bỏ ' + M.boTong + (safe(() => { const tm = rrTm(ctx.run); return tm && tm.co; }, false) ? ' món chỉ có ở bảo khố tông khác.' : ' món có bảo khố tông (chưa vào tông nên không xét).') : '')));
     box.append(el('div', S.sub, M.tc ? '🧬 Chọn theo tư chất: thể chất ' + (M.tc.ten || '?') + ' · màu ô đã thông: ' + (M.tc.chinh.join(', ') || 'chủ yếu Vô sắc') + '. Mỗi món ghi hệ số: màu (0,85–1,30 như game) và cộng uy theo thể chất.' + (M.tc.pp > 1 ? ' ⚠ Thể chất này bị tà công phản phệ ×' + M.tc.pp + ', đi đường tà sẽ mất máu nhiều hơn.' : M.tc.pp < 1 ? ' Thể chất này ít bị tà công phản phệ (×' + M.tc.pp + ').' : '') : (CFG.mauTuChat === false ? '🧬 Đang tắt chọn theo tư chất: dùng mẫu chung của phái.' : '🧬 Bản build mẫu này chưa có dữ liệu ứng viên, dùng mẫu chung của phái.')));
@@ -6669,7 +6858,7 @@ function huyKmView(a, ctx, again) {
       const manualReport = safe(() => huyBuildReport(ctx), null);
       const shownCombo = huyBuildDaLuu(ctx, manualReport);
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (shownCombo ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
-        huyDkBox(ctx, huyDuongCuaBo(ctx), null, true, mauHuong(nv, boAct(nv)).muc),
+        huyDkBox(ctx, huyDuongCuaBo(ctx), null, true),
         el('div', S.sub, 'Đổi hướng của bộ trong mục Build mẫu bên dưới.'),
         kmMoiBox(),
         manualReport?.reason ? el('div', S.sub, manualReport.reason) : el('div', 'display:none'),
