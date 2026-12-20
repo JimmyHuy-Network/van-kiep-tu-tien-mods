@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.6",
+      "version": "8.12.7",
       "ngay": "2026-12-20",
-      "ghiChu": "Hướng tu và Dị hỏa trong Lộ trình; giữ kế hoạch Build mục tiêu",
+      "ghiChu": "Sửa đồng bộ hướng Lộ trình và viền ghim món trong ô Hành lý Kinh mạch.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.6.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.6",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.7.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.7",
       "files": {
-        "main.js": "b82d2c44990d053eb5d940e7b92073af8e1ade93b266b0caf1757c893b467076",
-        "mod.yaml": "f67cc1b8c9158e95beb638a9aaf0ad9a0faf78aacb84631eb180c70dffe32448"
+        "main.js": "30ff86f4c262e5e86f111082ed4cc0350f933c62236da9466da2a237e56539cf",
+        "mod.yaml": "13e5898647357ade2dd2409af5845b365bc80e3357dceeb1499641fadb5d6dec"
       }
     },
     "ma_tu_chi_nam": {

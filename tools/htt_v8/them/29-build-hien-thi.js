@@ -32,8 +32,8 @@ function huyDkBox(ctx, path, plan, target) {
   else if (state?.ready === false)
     box.append(el('div', S.txt, 'Còn thiếu điều kiện vận hành ngoài kinh mạch.'));
   box.append(btn('Xem cách chơi trong Lộ trình', () => {
-    HUY_HUONG_XEM = path;
-    moMuc(['td', 'mt']);
+    HUY_HUONG_XEM = {path,life:seedKey(),board:boAct(nv)};
+    try { moMuc(['td', 'mt']); } finally { HUY_HUONG_XEM = null; }
   }, 'nut-nho'));
   const shop = safe(() => G().shopView(), null);
   for (const group of groups) {

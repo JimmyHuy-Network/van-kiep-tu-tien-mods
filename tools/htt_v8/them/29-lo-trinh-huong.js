@@ -1,4 +1,5 @@
 let HUY_HUONG_XEM = null;
+let HUY_HUONG_TAM = null;
 const HUY_HUONG_BUOC = {
   phu: 'Gắn chiêu đặt ấn đang Thông, chuẩn bị phù công kích được ấn, rồi dùng phù khi ấn còn trên địch.',
   tran: 'Chuẩn bị trận bàn đúng loại hoặc đủ số trận mà chiêu yêu cầu. Dựng trận trước khi dùng chiêu hưởng lợi.',
@@ -24,12 +25,20 @@ function huyLoTrinhHuong(ctx) {
     option.value = key;
     select.append(option);
   }
-  const hint = String(HUY_HUONG_XEM || '').replace(/^school\./, '');
+  box.setAttribute('data-htt-current-path', current);
+  const board = boAct(ctx.run.nhanVat);
+  const hint = String(HUY_HUONG_XEM?.life === seedKey() && HUY_HUONG_XEM.board === board ? HUY_HUONG_XEM.path : '').replace(/^school\./, '');
   HUY_HUONG_XEM = null;
-  select.value = paths.includes(hint) ? hint : paths.includes(current) ? current : '';
+  const scopeKey = JSON.stringify([mauKiep(),board,current]);
+  const preview = HUY_HUONG_TAM?.scopeKey === scopeKey ? HUY_HUONG_TAM.value : null;
+  select.value = paths.includes(hint) ? hint : preview !== null ? preview : paths.includes(current) ? current : '';
+  if (paths.includes(hint)) HUY_HUONG_TAM = {scopeKey,value:hint};
   const body = el('div', 'display:grid;gap:4px;min-width:0');
   const draw = () => {
     const key = select.value || current;
+    const activeName = huyTenHuong(ctx, current) || 'chưa xác định';
+    const note = 'Bộ ' + (board + 1) + ' đang dùng · ' + activeName;
+    const scope = key === current ? note : note + '. Đang xem thử ' + huyTenHuong(ctx, key) + ', không đổi Build.';
     const state = huyBuildDieuKien(ctx, key);
     body.replaceChildren(el('div', S.txt, state.text));
     if (state.ready === false) body.append(el('div', S.sub, 'Còn thiếu điều kiện vận hành.'));
@@ -50,9 +59,10 @@ function huyLoTrinhHuong(ctx) {
     }
     if (!next) next = state.known ? 'Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.' :
       'Dùng mẫu đồ để tham khảo và đối chiếu hiệu ứng hiển thị trong game.';
+    body.prepend(el('div', S.sub, scope));
     body.append(el('div', S.txt, 'Bước tiếp theo · ' + next));
   };
-  select.onchange = draw;
+  select.onchange = () => { HUY_HUONG_TAM = {scopeKey,value:select.value}; draw(); };
   box.append(select, body);
   const support = safe(() => huyLoTrinhBoTro(ctx), null);
   if (support) box.append(support);
