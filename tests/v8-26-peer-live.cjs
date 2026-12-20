@@ -44,7 +44,7 @@ test('V8 8.12.6: đối chứng đồng cảnh giới qua engine web', { timeout
   ]);
   await page.getByText(`Cài ${manifestField('name')}?`, { exact: true }).waitFor({ timeout: 12000 });
   await page.getByRole('button', { name: 'Cài', exact: true }).last().click();
-  const installed = manifestField('name') + manifestField('version');
+  const installed = manifestField('name') + '8.12.6';
   await page.getByText(installed, { exact: true }).first().waitFor({ state: 'visible', timeout: 12000 });
   {
     await page.getByRole('button', { name: 'Tải lại', exact: true }).last().click();
@@ -65,6 +65,7 @@ test('V8 8.12.6: đối chứng đồng cảnh giới qua engine web', { timeout
     const output = process.env.V8_26_COMBAT_OUT || '/workspace/scratch/v8-26-peer.jsonl';
     const sha = require('node:crypto').createHash('sha256').update(fs.readFileSync(testZip)).digest('hex');
     assert.equal(sha,'642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69');
+    const realmKit = process.env.V8_PEER_KIT === 'realm';
     const setup = require('./v8-26-setup.cjs');
     const keys = await page.evaluate(() => [...game.env.content.schools.keys()].map(id => id.replace(/^school\./,'')));
     assert.equal(keys.length,26);
@@ -86,7 +87,7 @@ test('V8 8.12.6: đối chứng đồng cảnh giới qua engine web', { timeout
     for (const key of requested) for (const opponentId of opponentIds) for (const seed of seeds) {
       let row;
       try {
-        const initial = await page.evaluate(setup, {key, peer: true});
+        const initial = await page.evaluate(setup, {key, peer: true, realmKit});
         const runBattle = async baseline => page.evaluate(({key, initial, seed, opponentId, baseline}) => {
           const api = name => {
             const [names,get] = __tuTienPatch['core/' + name];
@@ -189,7 +190,7 @@ test('V8 8.12.6: đối chứng đồng cảnh giới qua engine web', { timeout
             blockers:[...blockers], log:b.nhatKy.slice(-5).map(line).filter(Boolean)};
         },{key,initial,seed,opponentId,baseline});
         const battle=await runBattle(false), control=await runBattle(true);
-        row={key,sha,bundle,initial,battle,control};
+        row={key,sha,bundle,kit:realmKit ? 'realm' : 'three',initial,battle,control};
       } catch (error) { row={key,opponentId,seed,sha,bundle,error:error.message}; }
       fs.appendFileSync(output,JSON.stringify(row)+'\n');
       console.log(key,row.error || [row.battle.verified?.name,row.battle.result,row.battle.round]);

@@ -58,3 +58,14 @@ V8_26_COMBAT_OUT=/tmp/v8-peer.jsonl node --test tests/v8-26-peer-live.cjs
 ```
 
 Game khởi tạo trận qua engine trong trang. Bài này chưa bao phủ luồng khởi chiến từ menu, nhận chiến lợi phẩm, nhiều cấu hình đồ, phản ứng chiến thuật linh hoạt hoặc một trận người chơi điều khiển tay.
+
+## Lượt bổ sung với trang bị hợp cảnh giới
+
+Thử lại 26 phái với Thái Nhạc Hùng, seed 42. Giữ nguyên chỉ số, luật và đối chứng. Lần này ưu tiên mảnh đúng hướng có yêu cầu cảnh giới cao hơn, tìm chỗ hợp lệ cho tối đa tám mảnh Thông. Món chuyên dụng cho cơ chế vẫn được ưu tiên. Số mảnh và phẩm có thể khác nhau do lưới và catalog.
+
+| Nhóm | Thắng | Hiệp kết thúc (trung vị) | Mức hụt máu địch cuối trận cao nhất |
+| --- | ---: | ---: | ---: |
+| Dùng chiêu phái | 0/26 | 6 | 47.6% |
+| Đối chứng | 0/26 | 6 | 18.1% |
+
+Mức hụt máu cuối trận là máu địch đầu trừ máu cuối, đã gồm hồi máu. Đối thủ và ngân sách thử này vẫn chưa cho đủ trận thắng để phân biệt 26 phái. Lặp lệnh trên với `V8_PEER_KIT=realm V8_PEER_FOES=enemy.thai_nhac_hung V8_PEER_SEEDS=42`. [Nhật ký 26 cặp bổ sung](v8-26-ngang-canh-gioi-bo-sung.jsonl)

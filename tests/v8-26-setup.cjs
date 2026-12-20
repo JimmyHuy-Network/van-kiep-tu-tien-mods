@@ -1,7 +1,7 @@
 // Playwright page.evaluate callback. Disposable game profile only.
 // Uses catalog items in a synthetic inventory, not an acquisition proof.
 module.exports = function setup(input) {
-  const {key, extendedMa = false, peer = false} = typeof input === "string" ? {key: input} : input;
+  const {key, extendedMa = false, peer = false, realmKit = false} = typeof input === "string" ? {key: input} : input;
   const run = game.state.run, c = game.env.content;
   const api = name => {
     const [names, get] = __tuTienPatch['core/' + name];
@@ -47,7 +47,7 @@ module.exports = function setup(input) {
     const index = preferred.indexOf(i.id.slice(5));
     if (index>=0) return 1000-index;
     if (kind && K.loaiManh(i)==='tam_phap') return 500-i.canh_gioi;
-    return (i.chieu?.dang==='cong'?100:i.chieu?50:0) - i.canh_gioi - (i.thuoc?10:0);
+    return (i.chieu?.dang==='cong'?100:i.chieu?50:0) + (realmKit ? 10 : -1) * i.canh_gioi - (i.thuoc?10:0);
   };
   pool.sort((a,b)=>rank(b)-rank(a)||a.id.localeCompare(b.id));
   nv.tuiDo = {};
@@ -68,7 +68,7 @@ module.exports = function setup(input) {
       km.manh.pop();
     }
     if (!accepted) {delete nv.tuiDo[item.id];km.daLinhNgo.pop();}
-    if (km.manh.length>=3) break;
+    if (km.manh.length >= (realmKit ? 8 : 3)) break;
   }
   const plan=structuredClone(km.manh), ids=plan.map(p=>p.item);
   const active=K.tinhKinhMach(nv,c).manh.filter(m=>m.thong).map(m=>m.item.id);
