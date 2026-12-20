@@ -9,7 +9,7 @@ const origin = new URL(url).origin;
 const mod = 'Tự Lưu Save';
 const zip = resolve(process.env.TLS_TEST_ZIP || 'dist/tu_luu_save.zip');
 const id = 'tu_luu_save-checkpoint';
-const version = '0.2.3';
+const version = '0.2.4';
 
 test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', { timeout: 240_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -19,7 +19,7 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
     ...(proxy ? { proxy: { server: proxy } } : {}),
   });
   t.after(() => browser.close());
-  const context = await browser.newContext({ locale: 'vi-VN' });
+  const context = await browser.newContext({ locale: 'vi-VN', hasTouch: true });
   // Isolate browser data and block unrelated origins, including the mod update checker.
   await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
   const page = await context.newPage();
@@ -62,6 +62,54 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   await launcher.waitFor();
   assert.equal(await page.locator('#' + id).count(), 1);
   await page.setViewportSize({ width: 390, height: 844 });
+  const buttonBounds = () => launcher.boundingBox();
+  const inside = (r, w, h) => r && r.x >= 0 && r.x + r.width <= w && r.y >= 0 && r.y + r.height <= h;
+  const drag = async (x, y) => {
+    const r = await buttonBounds();
+    await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 8 });
+    await page.mouse.up();
+  };
+  const before = await buttonBounds();
+  assert.deepEqual([before.width, before.height], [44, 44]);
+  assert.equal((await launcher.locator('span').boundingBox()).width, 30);
+  await drag(1, 1);
+  const topLeft = await buttonBounds();
+  assert(inside(topLeft, 390, 844) && topLeft.x <= 10 && topLeft.y <= 10, JSON.stringify(topLeft));
+  assert.equal(await menu.isVisible(), false, 'kéo chuột không mở bảng');
+  assert.equal(await page.evaluate(async () => (await __TLS_DO()).ds.length), 0, 'kéo không tạo mốc');
+  await launcher.click();
+  assert(inside(await menu.boundingBox(), 390, 844), 'popover không tràn ở góc trên trái');
+  assert.equal(await menu.getByRole('button', { name: 'Đóng', exact: true }).count(), 0);
+  await launcher.click();
+  await menu.waitFor({ state: 'hidden' });
+  await launcher.click();
+  await page.mouse.click(300, 180);
+  await menu.waitFor({ state: 'hidden' });
+  const cdp = await context.newCDPSession(page);
+  const r = await buttonBounds();
+  const mid = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  for (const [type, touchPoints] of [['touchStart', [mid]], ['touchMove', [{x: 110, y: 110}]],
+    ['touchMove', [{x: 389, y: 843}]], ['touchEnd', []]]) {
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+  }
+  const bottomRight = await buttonBounds();
+  assert(inside(bottomRight, 390, 844) && bottomRight.x >= 330 && bottomRight.y >= 780, JSON.stringify(bottomRight));
+  await menu.waitFor({ state: 'hidden' });
+  await page.touchscreen.tap(bottomRight.x + 22, bottomRight.y + 22);
+  await menu.waitFor();
+  assert(inside(await menu.boundingBox(), 390, 844), 'popover không tràn ở góc dưới phải');
+  await launcher.click();
+  await menu.waitFor({ state: 'hidden' });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForFunction(() => document.querySelector('#tu_luu_save-checkpoint').getBoundingClientRect().bottom <= 390);
+  const landscape = await buttonBounds();
+  assert(inside(landscape, 844, 390) && landscape.x >= 780 && landscape.y >= 330, JSON.stringify(landscape));
+  await launcher.click();
+  assert(inside(await menu.boundingBox(), 844, 390), 'popover không tràn khi xoay ngang');
+  await launcher.click();
+  await page.setViewportSize({ width: 390, height: 844 });
   await launcher.click();
   await menu.waitFor();
   assert.equal(await launcher.getAttribute('aria-expanded'), 'true');
@@ -98,6 +146,8 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   await launcher.waitFor();
   assert.equal(await page.locator('#' + id).count(), 1);
   assert.equal((await get()).cp.id, d.cp.id, 'Checkpoint còn sau tải lại');
+  const daLuu = await buttonBounds();
+  assert(inside(daLuu, 390, 844) && daLuu.x >= 330 && daLuu.y >= 780, 'vị trí còn sau tải lại');
   await page.evaluate(() => {
     const key = 'mod:tu_luu_save:cfg';
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) || '{}'), nutCp: false }));

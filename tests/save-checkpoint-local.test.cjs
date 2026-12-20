@@ -7,11 +7,12 @@ test('Tự Lưu Save: nút nổi dùng kho cũ và không phục hồi checkpoin
   const sub = [];
   const effects = { exports: 0, confirmations: [], imports: [], storage: new Map() };
   const dom = function (tag) {
-    return { tag, attrs: {}, children: [], hidden: false,
+    return { tag, attrs: {}, handlers: {}, children: [], hidden: false, style: {},
       append(...xs) { this.children.push(...xs); for (const x of xs) x.parent = this; },
       remove() { this.parent.children = this.parent.children.filter(x => x !== this); },
       setAttribute(k, v) { this.attrs[k] = v; },
-      addEventListener() {}, focus() {},
+      addEventListener(name, cb) { this.handlers[name] = cb; }, focus() {}, setPointerCapture() {},
+      getBoundingClientRect() { const { style } = this.parent; return { left: parseFloat(style.left), top: parseFloat(style.top) }; },
       get isConnected() { return this === body || body.children.includes(this); },
     };
   };
@@ -65,7 +66,21 @@ test('Tự Lưu Save: nút nổi dùng kho cũ và không phục hồi checkpoin
   state.run = { seed: 'fixture', nam: 1000, nhanVat: { ten: 'fixture', tuoi: 19 } };
   sync();
   assert.equal(box.hidden, false);
-  launcher.onclick();
+  const posKey = 'mod:tu_luu_save:vitri-checkpoint';
+  const pointer = (type, x, y) => launcher.handlers[type]({ type, clientX: x, clientY: y, pointerId: 2, isPrimary: true, button: 0 });
+  pointer('pointerdown', 360, 750);
+  pointer('pointermove', 190, 390);
+  assert.equal(effects.storage.has(posKey), false, 'kéo chưa thả không ghi vị trí');
+  pointer('pointercancel', 190, 390);
+  assert.equal(effects.storage.has(posKey), false, 'hủy kéo trả vị trí cũ');
+  pointer('pointerdown', 360, 750);
+  pointer('pointermove', 20, 20);
+  pointer('pointerup', 20, 20);
+  assert.deepEqual(JSON.parse(effects.storage.get(posKey)), {x: 0, y: 0});
+  launcher.onclick({detail: 1});
+  assert.equal(panel.hidden, true, 'click tổng hợp sau kéo không mở bảng');
+  assert.equal(effects.exports, 0);
+  launcher.onclick({detail: 0});
   assert.equal(launcher.attrs['aria-expanded'], 'true');
   assert.equal(effects.exports, 0, 'mở bảng không lưu');
   await set.onclick();
