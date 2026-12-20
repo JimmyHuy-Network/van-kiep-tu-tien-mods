@@ -4,11 +4,11 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.2.2';
+    const BAN = '0.2.3';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
-    const MAC_DINH = { bat: true, chuKy: 1, giu: 20, giuCp: 5, bao: true, taiVe: false };
+    const MAC_DINH = { bat: true, chuKy: 1, giu: 20, giuCp: 5, nutCp: true, bao: true, taiVe: false };
     const CHU_KY = [1, 2, 5, 10, 20, 50, 100];
 
     // ---------- cấu hình (localStorage) ----------
@@ -132,11 +132,12 @@
 
     let dangGhi = 0; // 0 = rảnh, khác 0 = lúc bắt đầu ghi (ms)
     let veLai = () => {};
+    let veCheckpointNoi = () => {};
     // Đóng khung bảng mod (gắn khi bảng mở, gỡ khi bảng đóng). API mod không có hàm đóng khung nên bấm đúng nút "Đóng" ở đầu khung (không tìm thấy thì để bảng mở, không gửi phím lạ).
     let dongBang = () => false;
     // Kết quả lần lưu gần nhất, hiện ngay dưới nút Lưu ngay (toast của game xếp hàng tối đa 10 cái, mod khác báo nhiều thì toast này có thể bị đẩy mất)
     let trangThai = null; // { luc, loai, ok, chu }
-    const datTT = (loai, ok, chu) => { trangThai = { luc: Date.now(), loai, ok, chu }; mod.log('[' + loai + '] ' + chu); veLai(); };
+    const datTT = (loai, ok, chu) => { trangThai = { luc: Date.now(), loai, ok, chu }; mod.log('[' + loai + '] ' + chu); veLai(); veCheckpointNoi(); };
 
     async function luu(loai) {
       const ly = lyDoKhongLuu();
@@ -375,6 +376,106 @@
       if (ok) datTT('vecp', true, `Đã về check point năm ${m.nam} (đặt lúc ${gio(m.luc)})`);
     }
 
+    // ---------- nút Checkpoint nổi ----------
+    // Một lối tắt; chỉ hai nút hành động mới gọi luu/veCheckPoint như bảng chính.
+    function ganCheckpointNoi() {
+      const id = ID + '-checkpoint';
+      document.getElementById(id)?.remove();
+      const box = document.createElement('div');
+      box.id = id;
+      box.hidden = true;
+      const css = document.createElement('style');
+      css.textContent = `
+        #${id} { position:fixed; right:max(8px, env(safe-area-inset-right)); bottom:calc(74px + env(safe-area-inset-bottom)); z-index:14; color-scheme:dark; color:#fff7df; font:14px/1.4 system-ui,sans-serif }
+        #${id} button { min-height:44px; border:1px solid #9b865d; border-radius:8px; padding:6px 10px; color:inherit; background:#332a1c; font:inherit; cursor:pointer }
+        #${id} button:focus-visible { outline:2px solid #ffd385; outline-offset:2px }
+        #${id} button:disabled { opacity:.6; cursor:default }
+        #${id} > button { display:block; margin-left:auto; box-shadow:0 2px 8px #0007 }
+        #${id}-panel { position:absolute; bottom:calc(100% + 6px); right:0; box-sizing:border-box; width:min(288px, calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left))); max-height:min(55vh, 340px); overflow:auto; padding:10px; background:#211c14; border:1px solid #9b865d; border-radius:10px; box-shadow:0 4px 16px #0008 }
+        #${id}-panel button { display:block; width:100%; margin:5px 0 0 }
+        #${id}-panel p { margin:5px 0; overflow-wrap:anywhere }
+        #${id}[hidden], #${id}-panel[hidden] { display:none }
+      `;
+      box.append(css);
+      const nut = (chu, lam) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = chu;
+        b.onclick = lam;
+        return b;
+      };
+      const panel = document.createElement('section');
+      panel.id = id + '-panel';
+      panel.setAttribute('role', 'dialog');
+      panel.setAttribute('aria-label', 'Checkpoint');
+      panel.hidden = true;
+      const thongTin = document.createElement('p');
+      thongTin.textContent = 'Đặt mốc ở trạng thái hiện tại hoặc nạp mốc mới nhất của kiếp này.';
+      const ketQua = document.createElement('p');
+      ketQua.setAttribute('role', 'status');
+      const mo = nut('📍 Checkpoint', () => {
+        if (!panel.hidden) { dong(); return; }
+        panel.hidden = false;
+        mo.setAttribute('aria-expanded', 'true');
+        document.addEventListener('pointerdown', ngoai);
+        dongBo();
+        (dat.disabled ? nutDong : dat).focus();
+      });
+      mo.setAttribute('aria-label', 'Checkpoint');
+      mo.setAttribute('aria-expanded', 'false');
+      mo.setAttribute('aria-haspopup', 'dialog');
+      mo.setAttribute('aria-controls', panel.id);
+      function dong(traFocus = true) {
+        panel.hidden = true;
+        mo.setAttribute('aria-expanded', 'false');
+        document.removeEventListener('pointerdown', ngoai);
+        if (traFocus && !box.hidden) mo.focus();
+      }
+      let dangLam = false;
+      async function lam(f, loai) {
+        if (dangLam) return;
+        dangLam = true;
+        dongBo();
+        try { await f(); }
+        catch (e) { datTT(loai, false, 'Lỗi checkpoint: ' + (e?.message || e)); }
+        finally { dangLam = false; dongBo(); }
+      }
+      const dat = nut('Đặt check point', () => lam(() => luu('cp'), 'cp'));
+      const ve = nut('Về check point', () => {
+        // Nhường lớp hiển thị và bàn phím cho xác nhận có sẵn của game.
+        dong();
+        return lam(veCheckPoint, 'vecp');
+      });
+      const nutDong = nut('Đóng', () => dong());
+      panel.append(thongTin, dat, ve, nutDong, ketQua);
+      box.append(panel, mo);
+      box.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.hidden) {
+          e.stopPropagation();
+          dong();
+        }
+      });
+      function ngoai(e) {
+        if (!box.isConnected || !box.contains(e.target)) dong(false);
+      }
+      (document.body || document.documentElement).append(box);
+      function dongBo() {
+        if (!box.isConnected) return;
+        const ly = lyDoKhongLuu();
+        const ban = dangBan();
+        const an = !CFG.nutCp || !!ly || ban;
+        box.hidden = an;
+        if (an && !panel.hidden) dong(false);
+        dat.disabled = ve.disabled = dangLam || !!ly || ban;
+        const ttCp = trangThai && ['cp', 'vecp'].includes(trangThai.loai) && Date.now() - trangThai.luc < 10 * 60000 ? trangThai.chu : '';
+        if (ketQua.textContent !== ttCp) ketQua.textContent = ttCp;
+      }
+      veCheckpointNoi = dongBo;
+      tt.subscribe(dongBo);
+      dongBo();
+    }
+    ganCheckpointNoi();
+
     // ---------- bảng ----------
     const o = mod.ui.addPanel({
       id: 'bang',
@@ -479,6 +580,7 @@
             onEnter: () => xoayVong().then(ve),
           })));
           hop.append(kit.section({ title: 'Cài đặt' }));
+          hop.append(hang(kit.checkbox({ label: 'Hiện nút Checkpoint nổi', checked: CFG.nutCp, onChange: (v) => { CFG.nutCp = v; luuCfg(); veCheckpointNoi(); } })));
           hop.append(hang(kit.checkbox({ label: 'Bật tự lưu', checked: CFG.bat, onChange: (v) => { CFG.bat = v; luuCfg(); xet(); } })));
           hop.append(hang(chu('Lưu mỗi'), kit.select({
             options: CHU_KY.map((n) => ({ value: String(n), label: n + ' năm' })), value: String(CFG.chuKy),
@@ -725,5 +827,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.2.2", "Tự Lưu Save");
+})("tu_luu_save", "0.2.3", "Tự Lưu Save");
 /*@HET CAP_NHAT*/
