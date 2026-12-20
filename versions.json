@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.7",
+      "version": "8.12.8",
       "ngay": "2026-12-20",
-      "ghiChu": "Sửa đồng bộ hướng Lộ trình và viền ghim món trong ô Hành lý Kinh mạch.",
+      "ghiChu": "Xếp theo Build mẫu bằng đồ đang có, có xem trước và xác nhận.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.7.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.7",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.8.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.8",
       "files": {
-        "main.js": "30ff86f4c262e5e86f111082ed4cc0350f933c62236da9466da2a237e56539cf",
-        "mod.yaml": "13e5898647357ade2dd2409af5845b365bc80e3357dceeb1499641fadb5d6dec"
+        "main.js": "f220ed380d4fea5c139e065287bec00ef63f79b89f43eec81867da2aacb3b672",
+        "mod.yaml": "49a1d97bb74922b2978e255d86b314d13a8c5d258265251c752ead395b4aa8ec"
       }
     },
     "ma_tu_chi_nam": {
