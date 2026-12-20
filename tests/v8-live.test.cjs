@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { statSync } = require('node:fs');
 
-test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: 90000 }, async (t) => {
+test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: process.env.V8_TEST_RESTORE ? 240000 : 90000 }, async (t) => {
   // No storageState, external account, or save data. The uploaded file is either the release ZIP or an explicit test ZIP.
   // Do not disable TLS verification; an unavailable game is a failed verification, not a pass.
   const testZip = process.env.V8_TEST_ZIP || zipPath;
@@ -11,6 +11,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
   const browser = await browserFor(t);
   const context = await browser.newContext({ locale: 'vi-VN' });
   const page = await context.newPage();
+  if (process.env.V8_TEST_RESTORE) page.setDefaultTimeout(15000);
   let response;
   try {
     response = await page.goto(gameUrl, { waitUntil: 'domcontentloaded', timeout: 30000 });
@@ -42,7 +43,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
   ]);
   await page.getByText(`Cài ${manifestField('name')}?`, { exact: true }).waitFor({ timeout: 12000 });
   await page.getByRole('button', { name: 'Cài', exact: true }).last().click();
-  const installed = manifestField('name') + manifestField('version');
+  const installed = manifestField('name') + (process.env.V8_TEST_MOD_VERSION || manifestField('version'));
   await page.getByText(installed, { exact: true }).first().waitFor({ state: 'visible', timeout: 12000 });
   if (process.env.V8_TEST_ZIP) {
     await page.getByRole('button', { name: 'Tải lại', exact: true }).last().click();
@@ -57,8 +58,8 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
     const skip = page.getByText('Bỏ qua',{exact:true}).first();
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
-    await page.getByRole('button',{name:'Tu hành',exact:true}).waitFor({timeout:15000});
-    await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:15000});
+    await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:25000});
+    await openV8Panel(page);
     if (process.env.V8_TEST_HUNT === '1') {
       const fixture = await page.evaluate(() => {
         const g = game, r = g.state.run;
@@ -150,35 +151,40 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       return;
     }
     if (process.env.V8_TEST_REPEAT === '1') {
-      const fixtureConfig = await page.evaluate(async () => {
+      const fixtureConfig = await page.evaluate(async restore => {
         const g=game, r=g.state.run, nv=r.nhanVat;
         nv.canhGioi=5; nv.tieuCanhGioi=3; nv.tuVi=8200;
         nv.kinhMach.trangThai.fill('thong');
         const id='item.vo_minh_kiem';
         delete nv.tuiDo[id]; nv.kinhMach.manh=[];
+        if (restore) {
+          nv.kinhMach.loadouts = [{pieces:[],used:true},{pieces:[],used:true}];
+          nv.kinhMach.activeLoadout = 0;
+        }
         const save = await g.exportSave();
         const error = await g.importSave(save);
         if(error) throw Error(String(error));
         const key='mod:ho_tro_tan_thu_tm_v8:cfg';
         const cfg=JSON.parse(localStorage.getItem(key)||'{}');
-        Object.assign(cfg,{kmMuc:'chien',kmTuDong:false,kmBuildTuDong:false,kmDuDoan:false,kmDauGia:false,
+        Object.assign(cfg,{kmMuc:'chien',kmBoRieng:true,kmTuDong:false,kmBuildTuDong:false,kmDuDoan:false,kmDauGia:false,
           kmBuild:null,kmShops:{seed:String(r.seed)+'|'+String(r.namBatDau),ds:{fixture:{
             slot:r.viTri,nam:Math.floor(r.nam),ten:'Tiệm thử',of:{[id]:100},dv:'linh thạch'
           }}}});
         localStorage.setItem(key,JSON.stringify(cfg));
         return {key,cfg};
-      });
-      await page.addInitScript(({key,cfg})=>localStorage.setItem(key,JSON.stringify(cfg)),fixtureConfig);
+      }, !!process.env.V8_TEST_RESTORE);
+      if (!process.env.V8_TEST_RESTORE)
+        await page.addInitScript(({key,cfg})=>localStorage.setItem(key,JSON.stringify(cfg)),fixtureConfig);
 
       await page.reload();
       await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:20000});
       const self=page.getByRole('button',{name:'Bản thân',exact:true});
-      if(!await self.isVisible()) await page.keyboard.press('f');
-      await self.click({timeout:10000});
+      if(!await self.isVisible()) await openV8Panel(page);
+      await self.dispatchEvent('click', {}, {timeout:10000});
       await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click',{}, {timeout:8000});
 
-      const list = page.getByText(/Chi tiết kế hoạch/).first();
-      const item = page.getByText(/^Bước .+ Vô Minh Kiếm/).first();
+      const list = page.getByText(/Chi tiết kế hoạch/).filter({visible:true}).first();
+      const item = page.getByText(/^Bước .+ Vô Minh Kiếm/).filter({visible:true}).first();
       const initial = page.getByRole('button', { name: /Lập build mục tiêu$/ });
       if (!await initial.isVisible()) {
         await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
@@ -187,21 +193,87 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await list.waitFor({ timeout: 20000 });
       await item.waitFor({ timeout: 5000 });
       const timestamp = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t;
-      const initialTime = await page.evaluate(timestamp);
-      await page.getByRole('button', { name: /Lập lại build mục tiêu$/ }).dispatchEvent('click', {}, { timeout: 8000 });
-      await page.waitForFunction(old => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t > old,
-        initialTime, { timeout: 20000 });
-      await list.waitFor({ timeout: 5000 });
-      await item.waitFor({ timeout: 5000 });
-      // Switch away and back so the assertions see a newly rendered panel.
-      await page.getByRole('button', { name: 'Tu hành', exact: true }).click();
-      await page.getByRole('button', { name: 'Bản thân', exact: true }).click();
-      await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
-      if (!await list.isVisible()) {
-        await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+      if (process.env.V8_TEST_RESTORE !== 'baseline') {
+        const initialTime = await page.evaluate(timestamp);
+        await page.getByRole('button', { name: /Lập lại build mục tiêu$/ }).dispatchEvent('click', {}, { timeout: 8000 });
+        await page.waitForFunction(old => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t > old,
+          initialTime, { timeout: 20000 });
+        // Switch away and back so the assertions see a newly rendered panel.
+        await page.getByRole('button', { name: 'Tu hành', exact: true }).dispatchEvent('click');
+        await page.getByRole('button', { name: 'Bản thân', exact: true }).dispatchEvent('click');
+        await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
+        if (!await list.isVisible()) {
+          await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
+        }
+        await list.waitFor({timeout:10000}).catch(async error => {
+          const body = (await page.locator('body').innerText()).split('\n')
+            .filter(line => /Lập|Build mục tiêu|Vô Minh Kiếm|Điều kiện vận hành/.test(line)).slice(-16);
+          throw Error('Thiếu danh sách sau Lập lại · ' + body.join(' | '), {cause:error});
+        });
+        await item.waitFor({ timeout: 5000 });
       }
-      await list.waitFor({ timeout: 5000 });
-      await item.waitFor({ timeout: 5000 });
+      if (process.env.V8_TEST_RESTORE) {
+        const cfg = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg'));
+        const redraw = async () => {
+          const self = page.getByRole('button',{name:'Bản thân',exact:true});
+          if (!await self.isVisible()) await openV8Panel(page);
+          const idle = page.getByRole('button',{name:'Tu hành',exact:true});
+          if (await idle.isVisible()) await idle.dispatchEvent('click');
+          await self.dispatchEvent('click');
+          await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click');
+          if (!await page.getByRole('button',{name:/Lập(?: lại)? build mục tiêu$/}).isVisible())
+            await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click');
+        };
+        const switchTo = async index => {
+          const button = page.getByRole('button',{name:'Đổi sang Bộ ' + (index + 1),exact:true});
+          if (!await button.isVisible())
+            await page.getByText(/Bộ kinh mạch · đang dùng Bộ/).first().dispatchEvent('click');
+          await button.dispatchEvent('click');
+          await page.waitForFunction(index => game.state.run.nhanVat.kinhMach.activeLoadout === index &&
+            JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBoAct === index,index,{timeout:12000});
+          await redraw();
+        };
+        const saved = await page.evaluate(timestamp);
+        console.log('Đã có kế hoạch tổng hợp', saved);
+        await switchTo(1);
+        assert.equal(await item.count(), 0);
+        assert.equal(await page.evaluate(cfg).then(c => c.kmBuild?.t), undefined);
+        await switchTo(0);
+        console.log('Đã đổi bộ A → B → A');
+        assert.equal(await page.evaluate(timestamp), saved);
+        if (process.env.V8_TEST_RESTORE === 'baseline') {
+          console.log('8.12.5 số dòng sau A → B → A:', await item.count());
+          await page.reload();
+          await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat);
+          await redraw();
+          assert.equal(await page.evaluate(timestamp), saved);
+          assert.equal(await item.count(), 0, '8.12.5 loses the rendered list after reloading');
+          console.log('8.12.5: saved plan persisted but item list vanished after reload');
+          return;
+        }
+        await item.waitFor({timeout:8000});
+        await page.evaluate(() => {
+          const key='mod:ho_tro_tan_thu_tm_v8:cfg';
+          const c=JSON.parse(localStorage.getItem(key));
+          c.kmShops.ds={};
+          localStorage.setItem(key,JSON.stringify(c));
+        });
+        await page.reload();
+        await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat);
+        await redraw();
+        await item.waitFor({timeout:8000});
+        console.log('Reload giữ đúng danh sách');
+        const restored = page.locator('[data-htt-saved-plan="0"]');
+        assert.match(await restored.innerText(), /Chưa xác minh nguồn hoặc giá/);
+        assert.doesNotMatch(await restored.innerText(), /100 linh thạch/);
+        await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
+        await page.getByText(/Chưa lập được build mới/).first().waitFor({timeout:20000});
+        assert.equal(await page.evaluate(timestamp), saved);
+        await item.waitFor({timeout:8000});
+        await page.evaluate(() => { game.state.run.nhanVat.tuiDo['item.vo_minh_kiem']=1; });
+        await redraw();
+        await page.getByText(/đủ các món|đã đủ đồ|đủ món/i).first().waitFor({timeout:8000});
+      }
       if (process.env.V8_TEST_SOURCES === '1') {
         const source = item.locator('xpath=..').getByText('Tra tất cả nguồn', { exact:true });
         await source.dispatchEvent('click', {}, { timeout:8000 });
