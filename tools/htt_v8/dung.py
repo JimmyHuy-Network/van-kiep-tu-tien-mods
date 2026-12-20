@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 GOC_VER = '4.13.0'
-VER = '8.12.6'
+VER = '8.12.7'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -35,6 +35,14 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    # Không đưa DOM của hướng cũ lên màn hình trong lúc đợi khung hình sau.
+    ('lộ trình: đọc lại hướng ngay khi vào mục', """let entry = cache.get(key);
+if (!keep && (!entry || entry.ver !== DATA_VER)) {""",
+     """const pathEntry = key === 'td/mt' && !keep;
+if (key !== 'td/mt') HUY_HUONG_TAM = null;
+if (pathEntry) { ++DUNG.n; CTX_RUN = null; safe(boDongBo); }
+let entry = pathEntry ? null : cache.get(key);
+if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {""", 1),
     ('lộ trình: cách chơi theo hướng tu', "goalBlock(a, ctx, dp, next, max);",
      "goalBlock(a, ctx, dp, next, max);\na.append(huyLoTrinhHuong(ctx));\nsafe(() => a.append(huyLoTrinhDiHoa(ctx)));", 1),
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —

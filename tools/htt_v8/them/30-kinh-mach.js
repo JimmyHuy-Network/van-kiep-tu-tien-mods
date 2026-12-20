@@ -399,9 +399,39 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     } finally { MAU_NGUON.dangTai = false; } }
   setTimeout(() => { safe(() => mauTaiRepo(false)); }, 4000); setInterval(() => { safe(() => mauTaiRepo(false)); }, 30 * 60e3);
   const mauNguonTxt = () => (MAU_NGUON.tu === 'repo' ? 'Build mẫu từ repo' + (MAU_NGUON.ngay ? ' (dữ liệu ' + MAU_NGUON.ngay + ')' : '') + ', tải lúc ' + new Date(MAU_NGUON.taiLuc).toLocaleString('vi-VN') : 'Build mẫu nhúng trong mod (chưa tải được bản trên repo)') + (MAU_NGUON.loi ? ' · lỗi lần tải gần nhất: ' + MAU_NGUON.loi : '') + (CFG.mauRepo === false ? ' · đã tắt tải từ repo' : '');
-  function mauChonBo(bo) { const ix = String(Number.isInteger(bo) ? bo : 0); if (!CFG.kmMauBo || typeof CFG.kmMauBo !== 'object') CFG.kmMauBo = {};
-    if (CFG.kmMauPhai) { const c = 'phai:' + CFG.kmMauPhai; for (let i = 0; i < 3; i++) if (CFG.kmMauBo[String(i)] === undefined) CFG.kmMauBo[String(i)] = c; CFG.kmMauPhai = null; saveCfg(); }
-    return CFG.kmMauBo[ix] || 'auto'; }
+  // Giữ kmMauBo cho bộ đang xem. Bản cũ chưa có khóa kiếp được nhận đúng một lần.
+  function mauKiep() {
+    const run = runNow();
+    return run?.nhanVat && run.seed != null && run.kiep != null ? JSON.stringify([seedKey(),run.kiep]) : '';
+  }
+  function mauChonBo(bo) {
+    const life = mauKiep();
+    if (!life) return 'auto';
+    if (CFG.kmMauKiep !== life) {
+      const history = CFG.kmMauLuu ||= {};
+      if (CFG.kmMauKiep) {
+        const directions = (CFG.kmBoHuong || []).map(h=>h?.duong || null);
+        const index = Number.isInteger(CFG.kmBoAct) ? CFG.kmBoAct : 0;
+        if (CFG.kmBoRieng !== false) directions[index] = CFG.kmDuong || null;
+        history[CFG.kmMauKiep] = {mau:CFG.kmMauBo || {},directions,shared:CFG.kmDuong || null};
+        const restored = history[life];
+        CFG.kmMauBo = restored?.mau || {};
+        // Giữ nguyên mục tiêu của mỗi bộ. boDongBo sẽ chuyển từ index sang bộ đang dùng.
+        if (Array.isArray(CFG.kmBoHuong)) CFG.kmBoHuong.forEach((h,i)=>{
+          if (h) h.duong = restored?.directions?.[i] || null;
+        });
+        CFG.kmDuong = CFG.kmBoRieng === false ? restored?.shared || null : restored?.directions?.[index] || null;
+        delete history[life];
+      } else {
+        CFG.kmMauBo ||= {};
+        if (CFG.kmMauPhai) for (let i=0;i<3;i++) CFG.kmMauBo[i] ??= 'phai:' + CFG.kmMauPhai;
+        CFG.kmMauPhai = null;
+      }
+      CFG.kmMauKiep = life;
+      saveCfg();
+    }
+    return CFG.kmMauBo?.[Number.isInteger(bo) ? bo : 0] || 'auto';
+  }
   function mauPhai(ctx, duong, bo) { const nv = ctx.run.nhanVat; const D0 = duong === undefined ? CFG.kmDuong : duong; const M = BUILD_MAU.mau; const chon = mauChonBo(bo); let k = ''; let tu = '';
     const d = D0 || safe(() => fn('character/path', 'styleOf')(nv), null); const k2 = d ? String(d).replace(/^school\./, '') : ''; const t = safe(() => rrTm(ctx.run), null);
     if (chon.startsWith('phai:')) { k = chon.slice(5); tu = 'bạn chọn'; }
@@ -450,7 +480,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
      Chiến đấu 2 tâm pháp + 3 chiêu + 1 hộ thân · Bế quan 4 tâm pháp + 1 chiêu + 1 hộ thân · Đột phá 4 món đột phá (đột phá, kháng tâm ma; gồm món chung không nhãn phái) + 1 tâm pháp + 1 hộ thân.
      Mỗi bộ dùng Mục tiêu + Đường tu của bộ đó (bộ đang dùng: theo ⚙ Cách xếp). */
   const MAU_SL = { chien: { tl: 2, atk: 3, def: 1, dp: 0 }, bequan: { tl: 4, atk: 1, def: 1, dp: 0 }, dotpha: { tl: 1, atk: 0, def: 1, dp: 4 } };
-  function mauHuong(nv, bo) { const a = boAct(nv); const i = Number.isInteger(bo) ? bo : a;
+  function mauHuong(nv, bo) { mauChonBo(0); const a = boAct(nv); const i = Number.isInteger(bo) ? bo : a;
     if (i === a || CFG.kmBoRieng === false) return { bo: i, muc: MT_TEN[CFG.kmMuc] ? CFG.kmMuc : boMucMacDinh(a), duong: CFG.kmDuong || null };
     const h = boHuong(i); return { bo: i, muc: h.muc, duong: h.duong }; }
   const mauSoBo = (nv) => CFG.kmBoRieng === false ? 1 : Math.max(1, boDs(nv).length);
@@ -489,10 +519,14 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (Lm.some((z) => z.kind === 'shelf')) body.append(el('div', S.sub, '· Có thể lên kệ tiệm, nhưng chưa thấy ở nơi đã khám phá năm nay (kệ đổi mỗi năm).'));
       if (!body.childNodes.length) body.append(el('div', S.sub, 'Game không ghi nguồn cụ thể cho món này (cơ duyên / phần thưởng).')); });
     return det; }
-  function mauPanel(ctx, again) { const nv = ctx.run.nhanVat; const ct = ctx.content; const nBo = mauSoBo(nv); const aBo = boAct(nv); if (!Number.isInteger(MAU_C.xem) || MAU_C.xem >= nBo) MAU_C.xem = aBo; const M = mauCua(ctx, MAU_C.xem);
+  function mauPanel(ctx, again) { const nv = ctx.run.nhanVat; const ct = ctx.content; const nBo = mauSoBo(nv); const aBo = boAct(nv);
+    const viewKey = JSON.stringify([seedKey(),ctx.run.kiep,aBo]);
+    if (MAU_C.viewKey !== viewKey) { MAU_C.viewKey = viewKey; MAU_C.xem = aBo; }
+    if (!Number.isInteger(MAU_C.xem) || MAU_C.xem >= nBo) MAU_C.xem = aBo; const M = mauCua(ctx, MAU_C.xem);
     const gan = M && M.bo !== aBo ? new Set([...boMon(nv)].filter(([, l]) => l.includes(M.bo + 1)).map(([id]) => id)) : new Set((nv.kinhMach.manh || []).map((q) => q.item)); const tui = (id) => (nv.tuiDo || {})[id] > 0; const bIds = new Set(safe(() => buildIds(), []) || []);
     const chonBo = mauChonBo(MAU_C.xem); const sel = el('select', 'padding:4px 8px'); const opts = [['auto', 'Tự nhận']]; for (const k of new Set([...Object.keys(BUILD_MAU.mau), ...huyDkThemPhai(ctx)])) opts.push(['phai:' + k, (safe(() => ct.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k) + ' · chỉ phái']); for (const [id, c] of Object.entries(BUILD_MAU.combos || {})) opts.push(['combo:' + id, c.ten]); for (const [v, t] of opts) { const o = el('option', null, t); o.value = v; if (chonBo === v) o.selected = true; sel.append(o); }
-    sel.onchange = () => { if (!CFG.kmMauBo) CFG.kmMauBo = {}; CFG.kmMauBo[String(MAU_C.xem)] = sel.value || 'auto'; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; saveCfg(); again(); };
+    const choiceLife = mauKiep(), choiceBoard = MAU_C.xem;
+    sel.onchange = () => { if (!choiceLife || choiceLife !== mauKiep() || choiceLife !== CFG.kmMauKiep) { again(); return; } CFG.kmMauBo[String(choiceBoard)] = sel.value || 'auto'; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; KM_TD.k = ''; saveCfg(); again(); };
     const box = el('div', 'display:grid;gap:4px'); box.append(hang('Build của bộ ' + (MAU_C.xem + 1), 'Tự nhận: dùng build tổ hợp nếu trường phái chính và nhánh của tông khớp; nếu không thì dùng build trường phái. Lựa chọn riêng được lưu cho từng bộ kinh mạch.', sel));
     box.append(el('div', S.sub, '📥 ' + mauNguonTxt()), row(btn(MAU_NGUON.dangTai ? 'Đang tải…' : '📥 Tải lại build mẫu từ repo', async () => { const ok = await mauTaiRepo(true); toast(ok ? 'Đã tải build mẫu mới từ repo.' : 'Không tải được build mẫu: ' + (MAU_NGUON.loi || 'đã tắt') + '. Vẫn dùng bản đang có.'); again(); }, 'nut-nho')));
     if (nBo > 1) box.append(hang('Xem build mẫu của bộ', 'Mỗi bộ kinh mạch có build mẫu riêng theo Mục tiêu và Đường tu của bộ đó (đổi ở 🧰 các bộ / ⚙ Cách xếp). Món build mẫu của mọi bộ đều được khóa, viền 📌 và không bị đề xuất bán.', chonNut([...Array(nBo).keys()].map((i) => [i, 'Bộ ' + (i + 1) + ' · ' + MT_TEN[mauHuong(nv, i).muc] + (i === aBo ? ' ✓' : '')]), (v) => MAU_C.xem === v, (v) => { MAU_C.xem = v; again(); })));
@@ -739,7 +773,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   /* món nằm trong bộ KHÁC bộ đang dùng (tự xếp bộ đang dùng không coi là món bị bỏ ra) */
   const boMonKhac = (nv) => { const a = boAct(nv) + 1; const s2 = new Set(); for (const [id, l] of boMon(nv)) if (l.some((x) => x !== a)) s2.add(id); return s2; };
   const boHuong = (i) => { const H = Array.isArray(CFG.kmBoHuong) ? CFG.kmBoHuong : []; const h = H[i] || {}; return { muc: MT_TEN[h.muc] ? h.muc : boMucMacDinh(i), duong: h.duong || null }; };
-  function boDongBo() { if (CFG.kmBoRieng === false) return; const r = runNow(); if (!r || !r.nhanVat || !r.nhanVat.kinhMach) return; const a = boAct(r.nhanVat); const sk = seedKey();
+  function boDongBo() { mauChonBo(0); if (CFG.kmBoRieng === false) return; const r = runNow(); if (!r || !r.nhanVat || !r.nhanVat.kinhMach) return; const a = boAct(r.nhanVat); const sk = seedKey();
     if (!Array.isArray(CFG.kmBoHuong)) { CFG.kmBoHuong = [0, 1, 2].map((i) => ({ muc: boMucMacDinh(i), duong: CFG.kmDuong || null })); CFG.kmBoHuong[a] = { muc: MT_TEN[CFG.kmMuc] ? CFG.kmMuc : boMucMacDinh(a), duong: CFG.kmDuong || null }; CFG.kmBoAct = a; }
     if (!CFG.kmBuildBo || typeof CFG.kmBuildBo !== 'object') CFG.kmBuildBo = {};
     const H = CFG.kmBoHuong; const cu = Number.isInteger(CFG.kmBoAct) ? CFG.kmBoAct : a;
@@ -808,7 +842,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     document.head.append(st); }
   function bvQuet() { const cu = document.querySelectorAll('[data-htt-build]'); if (CFG.vienBuild === false) { for (const o of cu) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } return; }
     const ids = bvIds(); const thay = new Set();
-    if (ids.size) { bvCss(); for (const o of document.querySelectorAll('.ui-item-tile')) { if (o.closest('.htt-root,.htt-win,[data-htt-skip]')) continue; const id = safe(() => tileId(o), null); const ly = id && ids.get(id); if (!ly) continue; thay.add(o);
+    if (ids.size) { bvCss(); for (const o of document.querySelectorAll('.ui-item-tile, .bnv-tui .bnv-o[data-tui]:not(.trong)')) { if (o.closest('.htt-root,.htt-win,[data-htt-skip]')) continue; const id = safe(() => tileId(o), null); const ly = id && ids.get(id); if (!ly) continue; thay.add(o);
       if (o.getAttribute('data-htt-build') !== ly) { o.setAttribute('data-htt-build', ly); if (safe(() => getComputedStyle(o).position, 'static') === 'static') o.setAttribute('data-htt-build-rel', '1'); } } }
     for (const o of cu) if (!thay.has(o)) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } }
   safe(() => setInterval(() => safe(bvQuet), 1500));
