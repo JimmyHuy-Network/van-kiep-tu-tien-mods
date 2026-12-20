@@ -1,5 +1,29 @@
 // Danh sách thuộc kế hoạch của bộ, không thuộc cache cửa hàng.
 // Chỉ khôi phục ID và thứ tự. Luôn đọc lại túi, kệ và giá khi vẽ.
+function huyBuildHopLe(b, run, sk, board) {
+  return !!(b && sk && b.seed === sk &&
+    (b.kiep == null || b.kiep === run.kiep) &&
+    (board == null || b.bo == null || b.bo === board));
+}
+
+let huyBuildClearRevision = 0;
+function huyXoaBuildDangDung() {
+  const run = runNow();
+  if (CFG.kmBoRieng !== false && run?.nhanVat) {
+    boDongBo();
+    const board = boAct(run.nhanVat);
+    if (CFG.kmBuildBo) CFG.kmBuildBo[board] = null;
+  }
+  CFG.kmBuild = null;
+  huyBuildClearRevision++;
+  MUA.manualBuild = MUA.combo = null;
+  MUA.k = '';
+  MUA.kq.clear();
+  KM_TD.bk = KM_TD.k = '';
+  DATA_VER++;
+  saveCfg();
+}
+
 function huyBuildDaLuu(ctx, report) {
   const nv = ctx?.run?.nhanVat;
   if (!nv) return null;
@@ -7,12 +31,10 @@ function huyBuildDaLuu(ctx, report) {
   if (!sk) return null;
   const separate = CFG.kmBoRieng !== false;
   const synced = !separate || !Number.isInteger(CFG.kmBoAct) || CFG.kmBoAct === board;
-  const valid = b => b && b.seed === sk &&
-    (b.kiep == null || b.kiep === ctx.run.kiep) &&
-    (!separate || b.bo == null || b.bo === board);
-  const saved = CFG.kmBuildBo?.[board];
-  const b = synced && valid(CFG.kmBuild) ? CFG.kmBuild : separate && valid(saved) ? saved : null;
-  if (!b) return null;
+  // Khi đã đồng bộ, null ở kế hoạch hiện tại là trạng thái hợp lệ.
+  // Snapshot của bộ chỉ có thẩm quyền trong lúc chờ đồng bộ.
+  const b = synced ? CFG.kmBuild : CFG.kmBuildBo?.[board];
+  if (!huyBuildHopLe(b, ctx.run, sk, separate ? board : null)) return null;
   const array = xs => Array.isArray(xs) ? xs : [];
   const targets = new Set([...array(b.mua), ...array(b.plan).map(q=>q?.item)]
     .filter(id=>typeof id==='string' && id.length));

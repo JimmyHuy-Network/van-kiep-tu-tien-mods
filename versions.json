@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.8",
+      "version": "8.12.9",
       "ngay": "2026-12-20",
-      "ghiChu": "Xếp theo Build mẫu bằng đồ đang có, có xem trước và xác nhận.",
+      "ghiChu": "Tự xếp giữ đúng hạng và nhận nâng cấp nhỏ. Build mục tiêu đã xóa không tự hiện lại.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.8.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.8",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.9.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.9",
       "files": {
-        "main.js": "f220ed380d4fea5c139e065287bec00ef63f79b89f43eec81867da2aacb3b672",
-        "mod.yaml": "49a1d97bb74922b2978e255d86b314d13a8c5d258265251c752ead395b4aa8ec"
+        "main.js": "ff16508a9254ffed8ae8c942aecae15b79affa1462867d61b196f8a3e9a6f222",
+        "mod.yaml": "56913ea6e3d31243226cb29b62e145cb63f0332de0d9649a509910f063dad46a"
       }
     },
     "ma_tu_chi_nam": {

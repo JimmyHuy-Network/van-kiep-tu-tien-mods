@@ -78,7 +78,7 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
     modBlock('const muaKhoaOk =', 'async function muaChay('),
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
-    MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
+    MUA, CFG: {}, structuredClone, huyBuildClearRevision:0, mauKiep:()=> 'life', runNow:()=>ctx.run, boAct:()=>0, seedKey: () => 'test', huyChoMa: () => false,
     safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo: () => null,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
     C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
@@ -128,7 +128,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     '({ muaCombo, gopMon })',
   ].join('\n'), {
     CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
-    structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
+    structuredClone, performance, setTimeout, huyBuildClearRevision:0, mauKiep:()=> 'life', runNow:()=>ctx.run, boAct:()=>0, MUA: {}, AUTO: {}, MUA_MT: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
     huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
@@ -195,7 +195,7 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
   const mua = {};
   const helpers = require('node:vm').runInNewContext(modBlock('const huyBuildKey =', '/* 7.2.2 (Huy: "1 dòng') +
     '\n({huyLapBuild,huyBuildReport})', {
-      CFG:cfg, MUA:mua, KM_TD:{}, DATA_VER:0, document:{querySelector:()=>null}, ctxNow:()=>ctx,
+      CFG:cfg, MUA:mua, KM_TD:{}, DATA_VER:0, huyBuildClearRevision:0, document:{querySelector:()=>null}, ctxNow:()=>ctx,
       boAct:()=>board, muaKhoa:()=> 'run', comboKhoa:()=> 'offers', seedKey:()=> 'seed',
       muaCombo:async (_ctx,_shop,manual)=>{assert.equal(manual,true); beforeResolve?.(); return reply;},
       safe:fn=>fn(), toast:text=>{toastText=text;}, act:()=>{}, note:()=>{}, saveCfg:()=>{}, itemName:(_,id)=>id,
