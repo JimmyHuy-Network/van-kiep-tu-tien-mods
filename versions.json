@@ -106,6 +106,19 @@
         "main.js": "db7bc8b6fd3589213bd6386d4e509c62bad1d2448acb5311ddb0e3b714467600",
         "mod.yaml": "e5891c38f55a2bbeb648f3ca87e76abebf5cf9de2c76156b1adb75329e232f52"
       }
+    },
+    "kho_di_bao": {
+      "ten": "Kho Dị Bảo",
+      "version": "0.1.0",
+      "ngay": "2026-12-21",
+      "ghiChu": "Bất Diệt trong Bến Vong Xuyên giữ năm chỉ số gốc; tùy chọn số ô mang bảo vật.",
+      "zip": "dist/kho_di_bao.zip",
+      "release": "Kho-Di-Bao-0.1.0.zip",
+      "tag": "kho_di_bao-v0.1.0",
+      "files": {
+        "main.js": "abde0555d9d605684727aa8b4c16e7627ae7f53f4532992c8e84e408f6e7be69",
+        "mod.yaml": "ab005b84b2b3309ecca00ee9a5d6f6dea97423585d142abe0b557067f0f1a1fe"
+      }
     }
   }
 }

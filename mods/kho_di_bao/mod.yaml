@@ -1,0 +1,16 @@
+id: kho_di_bao
+name: Kho Dị Bảo
+version: 0.1.0
+api_version: 1
+game_version: 0.3.4
+author: Huy
+description: |
+  Kho vật phẩm do mod thêm, khởi đầu với Bất Diệt (Nghịch Thiên) tại Bến Vong Xuyên.
+  Chọn Bất Diệt để giữ mức cao hơn của năm chỉ số gốc từ kiếp trước; có thể chỉnh số ô mang bảo vật.
+options:
+  - key: kiem_ban_moi
+    label: Kiểm bản mới từ GitHub
+    hint: Hiện thông báo khi có phiên bản mới. Chỉ cài khi bấm Cập nhật.
+    type: bool
+    default: true
+script: main.js

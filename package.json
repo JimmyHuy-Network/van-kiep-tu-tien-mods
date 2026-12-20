@@ -3,11 +3,12 @@
   "private": true,
   "scripts": {
     "check:v8": "python3 tests/check-v8-build.py",
-    "test": "node --test tests/v8-local.test.cjs tests/relic-drop-local.test.cjs tests/ho-dao-local.test.cjs tests/chi-so-local.test.cjs tests/v8-saved-plan.test.cjs tests/v8-template-solver.test.cjs tests/save-checkpoint-local.test.cjs",
+    "test": "node --test tests/v8-local.test.cjs tests/relic-drop-local.test.cjs tests/ho-dao-local.test.cjs tests/chi-so-local.test.cjs tests/v8-saved-plan.test.cjs tests/v8-template-solver.test.cjs tests/save-checkpoint-local.test.cjs tests/kho-di-bao-local.test.cjs",
     "test:live": "node --test tests/v8-live.test.cjs",
     "test:ho-dao:live": "node --test tests/ho-dao-live.cjs",
     "test:chi-so:live": "node --test tests/chi-so-live.cjs",
-    "test:save:live": "node --test tests/save-checkpoint-live.cjs"
+    "test:save:live": "node --test tests/save-checkpoint-live.cjs",
+    "test:kdb:live": "node --test tests/kho-di-bao-live.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

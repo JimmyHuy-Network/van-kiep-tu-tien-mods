@@ -25,6 +25,9 @@
     },
     "chinh_chi_so_nhan_vat": {
       "zip": "Chinh-Chi-So-Nhan-Vat"
+    },
+    "kho_di_bao": {
+      "zip": "Kho-Di-Bao"
     }
   }
 }
