@@ -1,0 +1,5179 @@
+{
+  "catalog": {
+    "kiem": "Kiếm tu",
+    "the": "Thể tu",
+    "phat": "Phật tu",
+    "am": "Nhạc tu",
+    "dan": "Đan tu",
+    "khi": "Khí tu",
+    "phu": "Phù tu",
+    "tran": "Trận tu",
+    "ngu_thu": "Ngự thú sư",
+    "khoi_loi": "Khôi lỗi sư",
+    "ma": "Ma tu",
+    "thi": "Thi tu",
+    "quy": "Quỷ tu",
+    "doc": "Độc tu",
+    "hop_hoan": "Hợp hoan",
+    "hoa_phap": "Hỏa tu",
+    "loi_phap": "Lôi tu",
+    "bang_phap": "Băng tu",
+    "am_sat": "Thích khách",
+    "nho": "Nho tu",
+    "ma_huyet": "Huyết tu",
+    "kim_phap": "Kim tu",
+    "moc_phap": "Mộc tu",
+    "tho_phap": "Thổ tu",
+    "phong_phap": "Phong tu",
+    "am_phap": "Ám tu"
+  },
+  "baseUi": [
+    {
+      "section": "guide",
+      "key": "kiem",
+      "name": "Kiếm tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "the",
+      "name": "Thể tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "phat",
+      "name": "Phật tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "am",
+      "name": "Nhạc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "dan",
+      "name": "Đan tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "khi",
+      "name": "Khí tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "phu",
+      "name": "Phù tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nĐặt ấn kích bằng phù công · chưa có mảnh phù hợp\nCòn thiếu điều kiện vận hành.\nChưa thấy phù công phù hợp trong túi.\nPhải đặt trúng ấn rồi dùng phù công trước khi ấn hết hạn.\nBước tiếp theo · Gắn chiêu đặt ấn đang Thông, chuẩn bị phù công kích được ấn, rồi dùng phù khi ấn còn trên địch.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "tran",
+      "name": "Trận tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nChưa xác minh điều kiện riêng của hướng này. Giữ cách chấm điểm chung.\nBước tiếp theo · Dùng mẫu đồ để tham khảo và đối chiếu hiệu ứng hiển thị trong game.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "ngu_thu",
+      "name": "Ngự thú sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nTâm pháp mở Kết khế · Ngự thú · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nLinh thú ở ô riêng không thay thế yêu thú Kết khế.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "khoi_loi",
+      "name": "Khôi lỗi sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nTâm pháp mở Kết khế · Khôi lỗi · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "ma",
+      "name": "Ma tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nChưa có chiêu Ma đang hiệu lực trong bộ này.\nBước tiếp theo · Xem Build mẫu để chọn chiêu đúng hướng và gắn Thông. Chưa xác minh còn yêu cầu riêng nào khác.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "thi",
+      "name": "Thi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nTâm pháp mở Kết khế · Luyện thi · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "quy",
+      "name": "Quỷ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nTâm pháp mở Kết khế · Ngự hồn · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "doc",
+      "name": "Độc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "hop_hoan",
+      "name": "Hợp hoan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nChưa có chiêu Hợp hoan đang hiệu lực trong bộ này.\nBước tiếp theo · Xem Build mẫu để chọn chiêu đúng hướng và gắn Thông. Chưa xác minh còn yêu cầu riêng nào khác.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "hoa_phap",
+      "name": "Hỏa tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "loi_phap",
+      "name": "Lôi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "bang_phap",
+      "name": "Băng tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "am_sat",
+      "name": "Thích khách",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "nho",
+      "name": "Nho tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nChiêu đặt giới ngôn · chưa có mảnh phù hợp\nBước tiếp theo · Gắn chiêu giới ngôn đang Thông, kiểm tra chính khí rồi đặt giới ngôn. Đối phương phải phạm luật để hiệu ứng phát huy.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "ma_huyet",
+      "name": "Huyết tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nChiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · chưa có mảnh phù hợp\nBước tiếp theo · Kiểm tra nhánh Huyết, huyết nguyên và khí huyết. Chọn chiêu phù hợp với tài nguyên và trạng thái trên địch.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "kim_phap",
+      "name": "Kim tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "moc_phap",
+      "name": "Mộc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "tho_phap",
+      "name": "Thổ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "phong_phap",
+      "name": "Phong tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "guide",
+      "key": "am_phap",
+      "name": "Ám tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "text": "\nNgự trùng\nLinh thú ô riêng\nLối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "kiem",
+      "name": "Kiếm tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "the",
+      "name": "Thể tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "phat",
+      "name": "Phật tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "am",
+      "name": "Nhạc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "dan",
+      "name": "Đan tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "khi",
+      "name": "Khí tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "phu",
+      "name": "Phù tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · chưa Thông\nNgưng Thủy Phù Quyết · chưa xác minh có hàng\nCách kiếm · Ngưng Thủy Phù Quyết\nLiên Hoàn Mộc Phù · chưa xác minh có hàng\nCách kiếm · Liên Hoàn Mộc Phù\nĐào Mộc Phù Kiếm · chưa xác minh có hàng\nCách kiếm · Đào Mộc Phù Kiếm\nKim Quang Phù Chiếu · chưa xác minh có hàng\nCách kiếm · Kim Quang Phù Chiếu\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · chưa Thông\nNgưng Thủy Phù Quyết · chưa xác minh có hàng\nCách kiếm · Ngưng Thủy Phù Quyết\nLiên Hoàn Mộc Phù · chưa xác minh có hàng\nCách kiếm · Liên Hoàn Mộc Phù\nĐào Mộc Phù Kiếm · chưa xác minh có hàng\nCách kiếm · Đào Mộc Phù Kiếm\nKim Quang Phù Chiếu · chưa xác minh có hàng\nCách kiếm · Kim Quang Phù Chiếu\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "tran",
+      "name": "Trận tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · chưa Thông\nCửu Cung Trận Quyết · chưa xác minh có hàng\nCách kiếm · Cửu Cung Trận Quyết\nLôi Ngục Quyết · chưa xác minh có hàng\nCách kiếm · Lôi Ngục Quyết\nThiên La Lôi Trận · chưa xác minh có hàng\nCách kiếm · Thiên La Lôi Trận\nVạn Lôi Thiên Lao · chưa xác minh có hàng\nCách kiếm · Vạn Lôi Thiên Lao\nKhốn Thạch Trận Kỳ · chưa xác minh có hàng\nCách kiếm · Khốn Thạch Trận Kỳ\nMê Vụ Trận Kỳ · chưa xác minh có hàng\nCách kiếm · Mê Vụ Trận Kỳ\nPhá Cấm Trận Bàn · chưa xác minh có hàng\nCách kiếm · Phá Cấm Trận Bàn\nTru Tiên Trận Đồ · chưa xác minh có hàng\nCách kiếm · Tru Tiên Trận Đồ\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · chưa Thông\nCửu Cung Trận Quyết · chưa xác minh có hàng\nCách kiếm · Cửu Cung Trận Quyết\nLôi Ngục Quyết · chưa xác minh có hàng\nCách kiếm · Lôi Ngục Quyết\nThiên La Lôi Trận · chưa xác minh có hàng\nCách kiếm · Thiên La Lôi Trận\nVạn Lôi Thiên Lao · chưa xác minh có hàng\nCách kiếm · Vạn Lôi Thiên Lao\nKhốn Thạch Trận Kỳ · chưa xác minh có hàng\nCách kiếm · Khốn Thạch Trận Kỳ\nMê Vụ Trận Kỳ · chưa xác minh có hàng\nCách kiếm · Mê Vụ Trận Kỳ\nPhá Cấm Trận Bàn · chưa xác minh có hàng\nCách kiếm · Phá Cấm Trận Bàn\nTru Tiên Trận Đồ · chưa xác minh có hàng\nCách kiếm · Tru Tiên Trận Đồ\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "ngu_thu",
+      "name": "Ngự thú sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự thú · chưa Thông\nDưỡng Thú Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Thú Quyết\nBách Thú Thông Ngữ · chưa xác minh có hàng\nCách kiếm · Bách Thú Thông Ngữ\nMục Yêu Kinh · chưa xác minh có hàng\nCách kiếm · Mục Yêu Kinh\nVạn Thú Quy Tông · chưa xác minh có hàng\nCách kiếm · Vạn Thú Quy Tông\nThú Hoàng Chân Kinh · chưa xác minh có hàng\nCách kiếm · Thú Hoàng Chân Kinh\nTịch Long Ngự Lang Kinh · chưa xác minh có hàng\nCách kiếm · Tịch Long Ngự Lang Kinh\nKim Đạo Mục Thú Kinh · chưa xác minh có hàng\nCách kiếm · Kim Đạo Mục Thú Kinh\nHắc Vân Dưỡng Thú Kinh · chưa xác minh có hàng\nCách kiếm · Hắc Vân Dưỡng Thú Kinh\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự thú · chưa Thông\nDưỡng Thú Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Thú Quyết\nBách Thú Thông Ngữ · chưa xác minh có hàng\nCách kiếm · Bách Thú Thông Ngữ\nMục Yêu Kinh · chưa xác minh có hàng\nCách kiếm · Mục Yêu Kinh\nVạn Thú Quy Tông · chưa xác minh có hàng\nCách kiếm · Vạn Thú Quy Tông\nThú Hoàng Chân Kinh · chưa xác minh có hàng\nCách kiếm · Thú Hoàng Chân Kinh\nTịch Long Ngự Lang Kinh · chưa xác minh có hàng\nCách kiếm · Tịch Long Ngự Lang Kinh\nKim Đạo Mục Thú Kinh · chưa xác minh có hàng\nCách kiếm · Kim Đạo Mục Thú Kinh\nHắc Vân Dưỡng Thú Kinh · chưa xác minh có hàng\nCách kiếm · Hắc Vân Dưỡng Thú Kinh\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "khoi_loi",
+      "name": "Khôi lỗi sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Khôi lỗi · chưa Thông\nMộc Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Mộc Khôi Quyết\nHuyền Ti Quyết · chưa xác minh có hàng\nCách kiếm · Huyền Ti Quyết\nBách Khôi Tâm Kinh · chưa xác minh có hàng\nCách kiếm · Bách Khôi Tâm Kinh\nTạo Hóa Khôi Kinh · chưa xác minh có hàng\nCách kiếm · Tạo Hóa Khôi Kinh\nCửu Chuyển Khôi Điển · chưa xác minh có hàng\nCách kiếm · Cửu Chuyển Khôi Điển\nThảo Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Thảo Khôi Quyết\nXích Đồng Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Xích Đồng Khôi Quyết\nThiên Cơ Khôi Kinh · chưa xác minh có hàng\nCách kiếm · Thiên Cơ Khôi Kinh\nHiện 8 lựa chọn ưu tiên trên 11 món.\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Khôi lỗi · chưa Thông\nMộc Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Mộc Khôi Quyết\nHuyền Ti Quyết · chưa xác minh có hàng\nCách kiếm · Huyền Ti Quyết\nBách Khôi Tâm Kinh · chưa xác minh có hàng\nCách kiếm · Bách Khôi Tâm Kinh\nTạo Hóa Khôi Kinh · chưa xác minh có hàng\nCách kiếm · Tạo Hóa Khôi Kinh\nCửu Chuyển Khôi Điển · chưa xác minh có hàng\nCách kiếm · Cửu Chuyển Khôi Điển\nThảo Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Thảo Khôi Quyết\nXích Đồng Khôi Quyết · chưa xác minh có hàng\nCách kiếm · Xích Đồng Khôi Quyết\nThiên Cơ Khôi Kinh · chưa xác minh có hàng\nCách kiếm · Thiên Cơ Khôi Kinh\nHiện 8 lựa chọn ưu tiên trên 11 món.\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "ma",
+      "name": "Ma tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "thi",
+      "name": "Thi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · chưa Thông\nLuyện Thi Bí Lục · chưa xác minh có hàng\nCách kiếm · Luyện Thi Bí Lục\nThi Sát Chân Kinh · chưa xác minh có hàng\nCách kiếm · Thi Sát Chân Kinh\nCửu U Thi Kinh · chưa xác minh có hàng\nCách kiếm · Cửu U Thi Kinh\nBất Hủ Thi Kinh · chưa xác minh có hàng\nCách kiếm · Bất Hủ Thi Kinh\nDưỡng Thi Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Thi Quyết\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · chưa Thông\nLuyện Thi Bí Lục · chưa xác minh có hàng\nCách kiếm · Luyện Thi Bí Lục\nThi Sát Chân Kinh · chưa xác minh có hàng\nCách kiếm · Thi Sát Chân Kinh\nCửu U Thi Kinh · chưa xác minh có hàng\nCách kiếm · Cửu U Thi Kinh\nBất Hủ Thi Kinh · chưa xác minh có hàng\nCách kiếm · Bất Hủ Thi Kinh\nDưỡng Thi Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Thi Quyết\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "quy",
+      "name": "Quỷ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · chưa Thông\nDưỡng Hồn Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Hồn Quyết\nLuyện Hồn Quyết · chưa xác minh có hàng\nCách kiếm · Luyện Hồn Quyết\nDưỡng Quỷ Kinh · chưa xác minh có hàng\nCách kiếm · Dưỡng Quỷ Kinh\nBách Quỷ Chân Kinh · chưa xác minh có hàng\nCách kiếm · Bách Quỷ Chân Kinh\nU Minh Quỷ Điển · chưa xác minh có hàng\nCách kiếm · U Minh Quỷ Điển\nHoàng Tuyền Quỷ Kinh · chưa xác minh có hàng\nCách kiếm · Hoàng Tuyền Quỷ Kinh\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · chưa Thông\nDưỡng Hồn Quyết · chưa xác minh có hàng\nCách kiếm · Dưỡng Hồn Quyết\nLuyện Hồn Quyết · chưa xác minh có hàng\nCách kiếm · Luyện Hồn Quyết\nDưỡng Quỷ Kinh · chưa xác minh có hàng\nCách kiếm · Dưỡng Quỷ Kinh\nBách Quỷ Chân Kinh · chưa xác minh có hàng\nCách kiếm · Bách Quỷ Chân Kinh\nU Minh Quỷ Điển · chưa xác minh có hàng\nCách kiếm · U Minh Quỷ Điển\nHoàng Tuyền Quỷ Kinh · chưa xác minh có hàng\nCách kiếm · Hoàng Tuyền Quỷ Kinh\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "doc",
+      "name": "Độc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "hop_hoan",
+      "name": "Hợp hoan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "hoa_phap",
+      "name": "Hỏa tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "loi_phap",
+      "name": "Lôi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "bang_phap",
+      "name": "Băng tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "am_sat",
+      "name": "Thích khách",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "nho",
+      "name": "Nho tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu đặt giới ngôn · chưa Thông\nKhai Mông Thư · chưa xác minh có hàng\nCách kiếm · Khai Mông Thư\nThảo Tặc Hịch · chưa xác minh có hàng\nCách kiếm · Thảo Tặc Hịch\nVăn Tâm Nghiên · chưa xác minh có hàng\nCách kiếm · Văn Tâm Nghiên\nThanh Thiên Quan Ấn · chưa xác minh có hàng\nCách kiếm · Thanh Thiên Quan Ấn\nThiên Hiến Ngọc Sách · chưa xác minh có hàng\nCách kiếm · Thiên Hiến Ngọc Sách\nThiên Địa Chính Khí Đồ · chưa xác minh có hàng\nCách kiếm · Thiên Địa Chính Khí Đồ\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu đặt giới ngôn · chưa Thông\nKhai Mông Thư · chưa xác minh có hàng\nCách kiếm · Khai Mông Thư\nThảo Tặc Hịch · chưa xác minh có hàng\nCách kiếm · Thảo Tặc Hịch\nVăn Tâm Nghiên · chưa xác minh có hàng\nCách kiếm · Văn Tâm Nghiên\nThanh Thiên Quan Ấn · chưa xác minh có hàng\nCách kiếm · Thanh Thiên Quan Ấn\nThiên Hiến Ngọc Sách · chưa xác minh có hàng\nCách kiếm · Thiên Hiến Ngọc Sách\nThiên Địa Chính Khí Đồ · chưa xác minh có hàng\nCách kiếm · Thiên Địa Chính Khí Đồ\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "ma_huyet",
+      "name": "Huyết tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · chưa Thông\nHuyết Bạo Chỉ · chưa xác minh có hàng\nCách kiếm · Huyết Bạo Chỉ\nTế Huyết Chưởng · chưa xác minh có hàng\nCách kiếm · Tế Huyết Chưởng\nVạn Huyết Tề Bạo · chưa xác minh có hàng\nCách kiếm · Vạn Huyết Tề Bạo\nGià Thiên Huyết Thủ · chưa xác minh có hàng\nCách kiếm · Già Thiên Huyết Thủ\nHuyết Nguyệt Liêm · chưa xác minh có hàng\nCách kiếm · Huyết Nguyệt Liêm\nHuyết Tế Phiên · chưa xác minh có hàng\nCách kiếm · Huyết Tế Phiên\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Thiếu mảnh bắt buộc đang Thông.\nXem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · chưa Thông\nHuyết Bạo Chỉ · chưa xác minh có hàng\nCách kiếm · Huyết Bạo Chỉ\nTế Huyết Chưởng · chưa xác minh có hàng\nCách kiếm · Tế Huyết Chưởng\nVạn Huyết Tề Bạo · chưa xác minh có hàng\nCách kiếm · Vạn Huyết Tề Bạo\nGià Thiên Huyết Thủ · chưa xác minh có hàng\nCách kiếm · Già Thiên Huyết Thủ\nHuyết Nguyệt Liêm · chưa xác minh có hàng\nCách kiếm · Huyết Nguyệt Liêm\nHuyết Tế Phiên · chưa xác minh có hàng\nCách kiếm · Huyết Tế Phiên\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "kim_phap",
+      "name": "Kim tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "moc_phap",
+      "name": "Mộc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "tho_phap",
+      "name": "Thổ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "phong_phap",
+      "name": "Phong tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    },
+    {
+      "section": "build",
+      "key": "am_phap",
+      "name": "Ám tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "ok": true
+    }
+  ],
+  "equippedUi": [
+    {
+      "section": "equipped",
+      "key": "tran",
+      "name": "Trận tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "tran",
+        "plan": [
+          {
+            "item": "item.khon_thach_tran_ky",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.pha_cam_tran_ban",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thien_la_loi_tran",
+            "x": 2,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "aux": [
+          "item.tran_ban_dang_la"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "matched": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ]
+      },
+      "initial": "",
+      "selected": "tran",
+      "label": "Trận tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu hưởng lợi từ trận đang dựng · chưa có mảnh phù hợp\nCòn thiếu điều kiện vận hành.\nChưa thấy trận bàn trong túi.\nBước tiếp theo · Chuẩn bị trận bàn đúng loại hoặc đủ số trận mà chiêu yêu cầu. Dựng trận trước khi dùng chiêu hưởng lợi.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": true,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "ngu_thu",
+      "name": "Ngự thú sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "ngu_thu",
+        "plan": [
+          {
+            "item": "item.duong_thu_quyet",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_thu_an",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_thu_hoan",
+            "x": 0,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ],
+        "aux": [],
+        "kind": "thu",
+        "field": [
+          "thu"
+        ],
+        "active": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ],
+        "matched": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ]
+      },
+      "initial": "ngu_thu",
+      "selected": "ngu_thu",
+      "label": "Ngự thú sư",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Ngự thú · đã thông\nLinh thú ở ô riêng không thay thế yêu thú Kết khế.\nĐội hình hiện tại · 1 ra sân, 0 dự bị.\nNgự lực toàn đội · 2/24\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự thú · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự thú · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "phu",
+      "name": "Phù tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "phu",
+        "plan": [
+          {
+            "item": "item.ngung_thuy_phu_quyet",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.xich_viem_phu",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "aux": [
+          "item.hoa_dan_phu"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "matched": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ]
+      },
+      "initial": "ngu_thu",
+      "selected": "phu",
+      "label": "Phù tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Đặt ấn kích bằng phù công · chưa có mảnh phù hợp\nCòn thiếu điều kiện vận hành.\nChưa thấy phù công phù hợp trong túi.\nPhải đặt trúng ấn rồi dùng phù công trước khi ấn hết hạn.\nBước tiếp theo · Gắn chiêu đặt ấn đang Thông, chuẩn bị phù công kích được ấn, rồi dùng phù khi ấn còn trên địch.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": true,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "nho",
+      "name": "Nho tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "nho",
+        "plan": [
+          {
+            "item": "item.khai_mong_thu",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_truc_gioi_xich",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.quan_tu_kiem",
+            "x": 2,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ],
+        "matched": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ]
+      },
+      "initial": "nho",
+      "selected": "nho",
+      "label": "Nho tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu đặt giới ngôn · có mảnh đã thông\nQua kiểm tra chính khí. Cần thi triển và đối phương phạm luật mới xác nhận hiệu lực.\nBước tiếp theo · Gắn chiêu giới ngôn đang Thông, kiểm tra chính khí rồi đặt giới ngôn. Đối phương phải phạm luật để hiệu ứng phát huy.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu đặt giới ngôn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu đặt giới ngôn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "ma_huyet",
+      "name": "Huyết tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "ma_huyet",
+        "plan": [
+          {
+            "item": "item.te_huyet_chuong",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_thu_an",
+            "x": 0,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_huyet_tram",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "matched": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ]
+      },
+      "initial": "nho",
+      "selected": "ma_huyet",
+      "label": "Huyết tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · có mảnh đã thông\nĐã nhận diện nhánh Huyết.\nTế Huyết Chưởng · cần 1252 huyết nguyên · bù bằng 1252 khí huyết lúc vào trận\nBước tiếp theo · Kiểm tra nhánh Huyết, huyết nguyên và khí huyết. Chọn chiêu phù hợp với tài nguyên và trạng thái trên địch.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "thi",
+      "name": "Thi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "thi",
+        "plan": [
+          {
+            "item": "item.luyen_thi_bi_luc",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thi_cot_tien",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_thi_an",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "aux": [],
+        "kind": "thi",
+        "field": [
+          "thi"
+        ],
+        "active": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "matched": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ]
+      },
+      "initial": "ma_huyet",
+      "selected": "thi",
+      "label": "Thi tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Luyện thi · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": true,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "quy",
+      "name": "Quỷ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "quy",
+        "plan": [
+          {
+            "item": "item.duong_hon_quyet",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_hon_cham",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.chieu_hon_linh",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "aux": [],
+        "kind": "hon",
+        "field": [
+          "hon"
+        ],
+        "active": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "matched": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ]
+      },
+      "initial": "thi",
+      "selected": "quy",
+      "label": "Quỷ tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Ngự hồn · cần kiếm và thông một trong các mảnh\nCòn thiếu điều kiện vận hành.\nChưa có đồng hành loại này.\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": true,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "khoi_loi",
+      "name": "Khôi lỗi sư",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "khoi_loi",
+        "plan": [
+          {
+            "item": "item.moc_khoi_quyet",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.khoi_ti_thoa",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.khoi_loi_ban",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ],
+        "aux": [],
+        "kind": "khoi_loi",
+        "field": [
+          "khoi_loi"
+        ],
+        "active": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ],
+        "matched": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ]
+      },
+      "initial": "quy",
+      "selected": "khoi_loi",
+      "label": "Khôi lỗi sư",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Khôi lỗi · đã thông\nĐội hình hiện tại · 1 ra sân, 0 dự bị.\nNgự lực toàn đội · 2/24\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Khôi lỗi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Khôi lỗi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "ma",
+      "name": "Ma tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "ma",
+        "plan": [
+          {
+            "item": "item.huyet_anh_chi",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_cot_kiem",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_hoa_cham",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ],
+        "matched": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ]
+      },
+      "initial": "khoi_loi",
+      "selected": "ma",
+      "label": "Ma tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chưa có chiêu Ma đang hiệu lực trong bộ này.\nBước tiếp theo · Xem Build mẫu để chọn chiêu đúng hướng và gắn Thông. Chưa xác minh còn yêu cầu riêng nào khác.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "hop_hoan",
+      "name": "Hợp hoan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "hop_hoan",
+        "plan": [
+          {
+            "item": "item.phi_thoa_thuat",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.bang_co_ngoc_cot",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.lac_anh_cham",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "matched": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ]
+      },
+      "initial": "hop_hoan",
+      "selected": "hop_hoan",
+      "label": "Hợp hoan",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu nạp/đốt phụ thuộc ma niệm. Thiếu ma niệm\nMa niệm lúc vào trận · 0/93.\nBước tiếp theo · Nếu chơi vòng nạp/đốt, chọn chiêu nạp cùng chiêu đốt và kiểm trần ma niệm. Chọn chiêu đang dùng được khi chưa đủ tài nguyên.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "kiem",
+      "name": "Kiếm tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "kiem",
+        "plan": [
+          {
+            "item": "item.hoa_van_kiem_phap",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_phong_kiem",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thiet_kiem",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ],
+        "matched": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ]
+      },
+      "initial": "kiem",
+      "selected": "kiem",
+      "label": "Kiếm tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "the",
+      "name": "Thể tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "the",
+        "plan": [
+          {
+            "item": "item.crimson_blood_fist",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.gale_shadow_palm",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.khai_bi_quyen",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ],
+        "matched": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ]
+      },
+      "initial": "the",
+      "selected": "the",
+      "label": "Thể tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "phat",
+      "name": "Phật tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "phat",
+        "plan": [
+          {
+            "item": "item.kim_cuong_chuong",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thiet_tich_truong",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.hang_ma_chuong",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ],
+        "matched": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ]
+      },
+      "initial": "phat",
+      "selected": "phat",
+      "label": "Phật tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "am",
+      "name": "Nhạc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "am",
+        "plan": [
+          {
+            "item": "item.thanh_truc_tieu",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tung_moc_cam",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_nguyet_dich",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ],
+        "matched": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ]
+      },
+      "initial": "am",
+      "selected": "am",
+      "label": "Nhạc tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "dan",
+      "name": "Đan tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "dan",
+        "plan": [
+          {
+            "item": "item.phich_lich_dan_lo",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.doan_truong_chi_phap",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          },
+          {
+            "item": "item.tu_kim_dan_lo",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ],
+        "matched": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ]
+      },
+      "initial": "am",
+      "selected": "dan",
+      "label": "Đan tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "khi",
+      "name": "Khí tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "khi",
+        "plan": [
+          {
+            "item": "item.toi_hoa_chuy",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.dung_kim_thu",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.toai_giap_loi_toa",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ],
+        "matched": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ]
+      },
+      "initial": "dan",
+      "selected": "khi",
+      "label": "Khí tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "doc",
+      "name": "Độc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "doc",
+        "plan": [
+          {
+            "item": "item.co_dinh",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.hu_thuy_chuong",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_xa_cham",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ],
+        "matched": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ]
+      },
+      "initial": "doc",
+      "selected": "doc",
+      "label": "Độc tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "hoa_phap",
+      "name": "Hỏa tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "hoa_phap",
+        "plan": [
+          {
+            "item": "item.crimson_blood_fist",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.hoa_duoc_dong",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.hoa_van_kiem_phap",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ],
+        "matched": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ]
+      },
+      "initial": "doc",
+      "selected": "hoa_phap",
+      "label": "Hỏa tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "loi_phap",
+      "name": "Lôi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "loi_phap",
+        "plan": [
+          {
+            "item": "item.bon_loi_chuy",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.tan_loi_thu",
+            "x": 3,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ],
+        "matched": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ]
+      },
+      "initial": "loi_phap",
+      "selected": "loi_phap",
+      "label": "Lôi tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "bang_phap",
+      "name": "Băng tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "bang_phap",
+        "plan": [
+          {
+            "item": "item.am_hon_cham",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_thiet_dao",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_vu_chuong",
+            "x": 3,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ],
+        "matched": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ]
+      },
+      "initial": "bang_phap",
+      "selected": "bang_phap",
+      "label": "Băng tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "am_sat",
+      "name": "Thích khách",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "am_sat",
+        "plan": [
+          {
+            "item": "item.phong_hau_thu",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tu_ly_tien",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.truy_hon_tieu",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ],
+        "matched": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ]
+      },
+      "initial": "bang_phap",
+      "selected": "am_sat",
+      "label": "Thích khách",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "kim_phap",
+      "name": "Kim tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "kim_phap",
+        "plan": [
+          {
+            "item": "item.am_cot_kiem",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.bach_cot_dich",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_thu_an",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ],
+        "matched": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ]
+      },
+      "initial": "kim_phap",
+      "selected": "kim_phap",
+      "label": "Kim tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "moc_phap",
+      "name": "Mộc tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "moc_phap",
+        "plan": [
+          {
+            "item": "item.khai_mong_thu",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_truc_gioi_xich",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_xa_cham",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ],
+        "matched": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ]
+      },
+      "initial": "moc_phap",
+      "selected": "moc_phap",
+      "label": "Mộc tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "tho_phap",
+      "name": "Thổ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "tho_phap",
+        "plan": [
+          {
+            "item": "item.am_thi_trao",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.bon_thach_quyen",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.khai_bi_quyen",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ],
+        "matched": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ]
+      },
+      "initial": "moc_phap",
+      "selected": "tho_phap",
+      "label": "Thổ tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "phong_phap",
+      "name": "Phong tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "phong_phap",
+        "plan": [
+          {
+            "item": "item.gale_shadow_palm",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.tao_diep_cuoc",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thau_phong_cau",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ],
+        "matched": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ]
+      },
+      "initial": "phong_phap",
+      "selected": "phong_phap",
+      "label": "Phong tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "am_phap",
+      "name": "Ám tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "am_phap",
+        "plan": [
+          {
+            "item": "item.lac_hon_an",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tich_hon_kiem",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.u_hon_chi",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ],
+        "matched": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ]
+      },
+      "initial": "am_phap",
+      "selected": "am_phap",
+      "label": "Ám tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Lối đánh trực tiếp dùng chiêu đang có hiệu lực. Không đặt điều kiện mảnh riêng cho hướng này.\nBước tiếp theo · Xếp chiêu chủ lực đã Thông, rồi kiểm linh lực và khả năng dùng chiêu trong trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    }
+  ],
+  "reloadUi": [
+    {
+      "section": "equipped",
+      "key": "tran",
+      "name": "Trận tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "tran",
+        "plan": [
+          {
+            "item": "item.khon_thach_tran_ky",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.pha_cam_tran_ban",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thien_la_loi_tran",
+            "x": 2,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "aux": [
+          "item.tran_ban_dang_la"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "matched": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ]
+      },
+      "placed": [
+        "item.khon_thach_tran_ky",
+        "item.pha_cam_tran_ban",
+        "item.thien_la_loi_tran"
+      ],
+      "reloaded": true,
+      "initial": "",
+      "selected": "tran",
+      "label": "Trận tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu hưởng lợi từ trận đang dựng · có mảnh đã thông\nTrận bàn trong túi · Đằng La Trận Bàn\nLoạn Thạch Khốn Túc · cần trận khon đang dựng\nLục Hợp Phá Cấm · cần trận pha_thuan đang dựng · chưa thấy bàn cùng loại\nThiên La Lôi Cấm · cần trận sat đang dựng · chưa thấy bàn cùng loại\nBước tiếp theo · Chuẩn bị trận bàn đúng loại hoặc đủ số trận mà chiêu yêu cầu. Dựng trận trước khi dùng chiêu hưởng lợi.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu hưởng lợi từ trận đang dựng · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "phu",
+      "name": "Phù tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "phu",
+        "plan": [
+          {
+            "item": "item.ngung_thuy_phu_quyet",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.xich_viem_phu",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "aux": [
+          "item.hoa_dan_phu"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "matched": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ]
+      },
+      "placed": [
+        "item.ngung_thuy_phu_quyet",
+        "item.ngu_loi_phu",
+        "item.xich_viem_phu"
+      ],
+      "reloaded": true,
+      "initial": "phu",
+      "selected": "phu",
+      "label": "Phù tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Đặt ấn kích bằng phù công · có mảnh đã thông\nPhù công trong túi · Hỏa Đạn Phù\nPhải đặt trúng ấn rồi dùng phù công trước khi ấn hết hạn.\nBước tiếp theo · Gắn chiêu đặt ấn đang Thông, chuẩn bị phù công kích được ấn, rồi dùng phù khi ấn còn trên địch.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Đặt ấn kích bằng phù công · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "thi",
+      "name": "Thi tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "firstError": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Hỗ Trợ Tân Thủ', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"Hỗ Trợ Tân Thủ\" title=\"Hỗ Trợ Tân Thủ (phím F)\">…</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\u001b[2m",
+      "fixture": {
+        "key": "thi",
+        "plan": [
+          {
+            "item": "item.luyen_thi_bi_luc",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thi_cot_tien",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_thi_an",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "aux": [],
+        "kind": "thi",
+        "field": [
+          "thi"
+        ],
+        "active": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "matched": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ]
+      },
+      "placed": [
+        "item.luyen_thi_bi_luc",
+        "item.thi_cot_tien",
+        "item.thu_thi_an"
+      ],
+      "reloaded": true,
+      "initial": "thi",
+      "selected": "thi",
+      "label": "Thi tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Luyện thi · đã thông\nĐội hình hiện tại · 1 ra sân, 0 dự bị.\nNgự lực toàn đội · 2/27\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Luyện thi · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "quy",
+      "name": "Quỷ tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "quy",
+        "plan": [
+          {
+            "item": "item.duong_hon_quyet",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_hon_cham",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.chieu_hon_linh",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "aux": [],
+        "kind": "hon",
+        "field": [
+          "hon"
+        ],
+        "active": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "matched": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ]
+      },
+      "placed": [
+        "item.duong_hon_quyet",
+        "item.am_hon_cham",
+        "item.chieu_hon_linh"
+      ],
+      "reloaded": true,
+      "initial": "quy",
+      "selected": "quy",
+      "label": "Quỷ tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Tâm pháp mở Kết khế · Ngự hồn · đã thông\nĐội hình hiện tại · 1 ra sân, 0 dự bị.\nNgự lực toàn đội · 2/27\nTrận bắt buộc có thể giới hạn đồng hành.\nBước tiếp theo · Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Tâm pháp mở Kết khế · Ngự hồn · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "ma_huyet",
+      "name": "Huyết tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "ma_huyet",
+        "plan": [
+          {
+            "item": "item.te_huyet_chuong",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_thu_an",
+            "x": 0,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_huyet_tram",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "matched": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ]
+      },
+      "placed": [
+        "item.te_huyet_chuong",
+        "item.huyet_thu_an",
+        "item.thu_huyet_tram"
+      ],
+      "reloaded": true,
+      "initial": "ma_huyet",
+      "selected": "ma_huyet",
+      "label": "Huyết tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · có mảnh đã thông\nĐã nhận diện nhánh Huyết.\nTế Huyết Chưởng · cần 1295 huyết nguyên · bù bằng 1295 khí huyết lúc vào trận\nBước tiếp theo · Kiểm tra nhánh Huyết, huyết nguyên và khí huyết. Chọn chiêu phù hợp với tài nguyên và trạng thái trên địch.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ.",
+        "Xem cách chơi trong Lộ trình\nBắt buộc · Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu · đã Thông\nMỗi nhóm có thể dùng món thay thế đúng loại. Các món tăng điểm khác là bổ trợ."
+      ],
+      "required": true,
+      "active": true,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "ma",
+      "name": "Ma tu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "ma",
+        "plan": [
+          {
+            "item": "item.huyet_anh_chi",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.cau_hon_toa",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_cot_kiem",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ],
+        "matched": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ]
+      },
+      "placed": [
+        "item.huyet_anh_chi",
+        "item.cau_hon_toa",
+        "item.am_cot_kiem"
+      ],
+      "reloaded": true,
+      "initial": "ma",
+      "selected": "ma",
+      "label": "Ma tu",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu nạp/đốt phụ thuộc ma niệm. Thiếu ma niệm\nMa niệm lúc vào trận · 0/86.\nBước tiếp theo · Nếu chơi vòng nạp/đốt, chọn chiêu nạp cùng chiêu đốt và kiểm trần ma niệm. Chọn chiêu đang dùng được khi chưa đủ tài nguyên.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    },
+    {
+      "section": "equipped",
+      "key": "hop_hoan",
+      "name": "Hợp hoan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "fixture": {
+        "key": "hop_hoan",
+        "plan": [
+          {
+            "item": "item.phi_thoa_thuat",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.bang_co_ngoc_cot",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.lac_anh_cham",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "matched": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ]
+      },
+      "placed": [
+        "item.phi_thoa_thuat",
+        "item.bang_co_ngoc_cot",
+        "item.lac_anh_cham"
+      ],
+      "reloaded": true,
+      "initial": "hop_hoan",
+      "selected": "hop_hoan",
+      "label": "Hợp hoan",
+      "heading": "Cách chơi theo hướng tu",
+      "text": "Chiêu nạp/đốt phụ thuộc ma niệm. Thiếu ma niệm\nMa niệm lúc vào trận · 0/86.\nBước tiếp theo · Nếu chơi vòng nạp/đốt, chọn chiêu nạp cùng chiêu đốt và kiểm trần ma niệm. Chọn chiêu đang dùng được khi chưa đủ tài nguyên.",
+      "texts": [
+        "Xem cách chơi trong Lộ trình",
+        "Xem cách chơi trong Lộ trình"
+      ],
+      "required": false,
+      "active": null,
+      "fallback": false,
+      "missingExternal": false,
+      "ok": true
+    }
+  ],
+  "battles": [
+    {
+      "key": "kiem",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "kiem",
+        "plan": [
+          {
+            "item": "item.hoa_van_kiem_phap",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_phong_kiem",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thiet_kiem",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ],
+        "matched": [
+          "item.hoa_van_kiem_phap",
+          "item.thanh_phong_kiem",
+          "item.thiet_kiem"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Hỏa Vân Kiếm Pháp",
+          "Thanh Phong Kiếm",
+          "Thiết Kiếm"
+        ],
+        "planned": [
+          "Hỏa Vân Kiếm",
+          "Thanh Phong Trảm",
+          "Phách Trảm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 2,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.hoa_van_kiem_phap#1",
+          "name": "Hỏa Vân Kiếm",
+          "log": [
+            "Lâm Nhiên: Hỏa Vân Kiếm, 24 sát thương (24 = 14,44 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Thiêu đốt không thành."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Nhiên: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "the",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "the",
+        "plan": [
+          {
+            "item": "item.crimson_blood_fist",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.gale_shadow_palm",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.khai_bi_quyen",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ],
+        "matched": [
+          "item.crimson_blood_fist",
+          "item.gale_shadow_palm",
+          "item.khai_bi_quyen"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Xích Huyết Quyền",
+          "Phong Ảnh Chưởng",
+          "Khai Bi Quyền"
+        ],
+        "planned": [
+          "Xích Huyết Nhất Quyền",
+          "Phong Ảnh Thức",
+          "Khai Bi Thức"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.crimson_blood_fist#1",
+          "name": "Xích Huyết Nhất Quyền",
+          "log": [
+            "Lâm Nhiên · Xích Huyết Quyền: chiêu kế uy +20%.",
+            "Lâm Nhiên · Xích Huyết Quyền: mất 261 khí huyết.",
+            "Lâm Nhiên: Xích Huyết Nhất Quyền, 53 sát thương (53 = 31,67 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Nhiên: Tàn ảnh.",
+          "Lâm Nhiên: Khai Bi Thức, 22 sát thương (22 = 10,28 · sinh khắc ×0,91 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Nhiên: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "phat",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "phat",
+        "plan": [
+          {
+            "item": "item.kim_cuong_chuong",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thiet_tich_truong",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.hang_ma_chuong",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ],
+        "matched": [
+          "item.kim_cuong_chuong",
+          "item.thiet_tich_truong",
+          "item.hang_ma_chuong"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Kim Cương Chưởng",
+          "Thiết Tích Trượng",
+          "Hàng Ma Chưởng"
+        ],
+        "planned": [
+          "Kim Cương Chưởng",
+          "Tích Trượng Phá Tà",
+          "Phật Hỏa Hàng Ma"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.kim_cuong_chuong#1",
+          "name": "Kim Cương Chưởng",
+          "log": [
+            "Lâm Nhiên: Kim Cương Chưởng, 49 sát thương (49 = 15,75 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Hồi sau 1 lượt"
+        ],
+        "log": [
+          "Lâm Nhiên: Phật Hỏa Hàng Ma, 258 sát thương (258 = 154,86 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt không thành.",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "am",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "am",
+        "plan": [
+          {
+            "item": "item.thanh_truc_tieu",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tung_moc_cam",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_nguyet_dich",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ],
+        "matched": [
+          "item.thanh_truc_tieu",
+          "item.tung_moc_cam",
+          "item.han_nguyet_dich"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Thanh Trúc Tiêu",
+          "Tùng Mộc Cầm",
+          "Hàn Nguyệt Địch"
+        ],
+        "planned": [
+          "Thanh Âm Xuyên Vân",
+          "Tùng Phong Kích",
+          "Hàn Nguyệt Phi Thanh"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.thanh_truc_tieu#1",
+          "name": "Thanh Âm Xuyên Vân",
+          "log": [
+            "Lâm Nhiên: Thanh Âm Xuyên Vân, 87 sát thương (87 = 36,63 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma phản chấn, ngươi mất 5 khí huyết."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Nhiên: Hàn Nguyệt Phi Thanh, 102 sát thương (102 = 42,71 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 6 khí huyết.",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "dan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "dan",
+        "plan": [
+          {
+            "item": "item.phich_lich_dan_lo",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.doan_truong_chi_phap",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          },
+          {
+            "item": "item.tu_kim_dan_lo",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ],
+        "matched": [
+          "item.phich_lich_dan_lo",
+          "item.doan_truong_chi_phap",
+          "item.tu_kim_dan_lo"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Phích Lịch Đan Lô",
+          "Đoạn Trường Chỉ Pháp",
+          "Tử Kim Đan Lô"
+        ],
+        "planned": [
+          "Đan Lôi Phích Lịch",
+          "Đoạn Trường Chỉ",
+          "Đan Hỏa Phún Lô"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 4,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.phich_lich_dan_lo#1",
+          "name": "Đan Lôi Phích Lịch",
+          "log": [
+            "Lâm Nhiên: Đan Lôi Phích Lịch, 86 sát thương (86 = 51,69 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Dẫn bạo, không có vết thương theo lượt để nổ.",
+            "Âm Hòe Thụ Ma: Thiêu đốt không thành."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Hồi sau 1 lượt"
+        ],
+        "log": [
+          "Âm Hòe Thụ Ma: Thiêu đốt không thành.",
+          "Âm Hòe Thụ Ma: Thiêu đốt.",
+          "Lâm Nhiên: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "khi",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "khi",
+        "plan": [
+          {
+            "item": "item.toi_hoa_chuy",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.dung_kim_thu",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.toai_giap_loi_toa",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ],
+        "matched": [
+          "item.toi_hoa_chuy",
+          "item.dung_kim_thu",
+          "item.toai_giap_loi_toa"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Tôi Hỏa Chùy",
+          "Dung Kim Thủ",
+          "Toái Giáp Lôi Toa"
+        ],
+        "planned": [
+          "Xích Chùy Phá Giáp",
+          "Dung Kim Phá Thuẫn",
+          "Lôi Toa Phá Giáp"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.toi_hoa_chuy#1",
+          "name": "Xích Chùy Phá Giáp",
+          "log": [
+            "Lâm Nhiên: Xích Chùy Phá Giáp, 52 sát thương (52 = 31,3 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Âm Hòe Thụ Ma: Phá thuẫn không thành.",
+          "Lâm Nhiên: Lôi Toa Phá Giáp, 89 sát thương (89 = 28,6 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "doc",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "doc",
+        "plan": [
+          {
+            "item": "item.co_dinh",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.hu_thuy_chuong",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_xa_cham",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ],
+        "matched": [
+          "item.co_dinh",
+          "item.hu_thuy_chuong",
+          "item.thanh_xa_cham"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Cổ Đỉnh",
+          "Hủ Thủy Chưởng",
+          "Thanh Xà Châm"
+        ],
+        "planned": [
+          "Cổ Đỉnh Phún Độc",
+          "Hủ Thủy Kình",
+          "Thanh Xà Phi Châm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.co_dinh#1",
+          "name": "Cổ Đỉnh Phún Độc",
+          "log": [
+            "Lâm Nhiên: Cổ Đỉnh Phún Độc, 143 sát thương (143 = 59,84 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Trúng độc không thành."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Âm Hòe Thụ Ma: Trúng độc.",
+          "Ma khí cuộn vào kinh mạch, ma niệm +3 (9).",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "am_sat",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "am_sat",
+        "plan": [
+          {
+            "item": "item.phong_hau_thu",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tu_ly_tien",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.truy_hon_tieu",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ],
+        "matched": [
+          "item.phong_hau_thu",
+          "item.tu_ly_tien",
+          "item.truy_hon_tieu"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Phong Hầu Thứ",
+          "Tụ Lý Tiễn",
+          "Truy Hồn Tiêu"
+        ],
+        "planned": [
+          "Phong Hầu Nhất Thứ",
+          "Tụ Lý Phi Tiễn",
+          "Phi Tiêu Lạc Ấn"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.phong_hau_thu#1",
+          "name": "Phong Hầu Nhất Thứ",
+          "log": [
+            "Lâm Nhiên: Phong Hầu Nhất Thứ, 108 sát thương (108 = 34,92 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Xuất huyết.",
+            "Âm Hòe Thụ Ma: Tuyệt hồi không thành."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Nhiên: Phi Tiêu Lạc Ấn, 163 sát thương (163 = 52,66 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Huyết ấn (chờ).",
+          "Lâm Nhiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "phu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "phu",
+        "plan": [
+          {
+            "item": "item.ngung_thuy_phu_quyet",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.xich_viem_phu",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "aux": [
+          "item.hoa_dan_phu"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "matched": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Ngưng Thủy Phù Quyết",
+          "Ngũ Lôi Ấn",
+          "Xích Viêm Ấn"
+        ],
+        "planned": [
+          "Ngưng Thủy Phù",
+          "Ngũ Lôi Chú",
+          "Xích Viêm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.ngung_thuy_phu_quyet#1",
+          "name": "Ngưng Thủy Phù",
+          "log": [
+            "Bạch Phong: Ngưng Thủy Phù, 49 sát thương (49 = 20,69 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Thủy phù không thành."
+          ]
+        },
+        "mechanics": [
+          "Bạch Phong: Hỏa Đạn Phù, 15 sát thương (15 = 9 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt."
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [
+          "Hỏa Đạn Phù"
+        ],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Xích Viêm, 14 sát thương (14 = 8,13 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt không thành.",
+          "Bạch Phong: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "tran",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "tran",
+        "plan": [
+          {
+            "item": "item.khon_thach_tran_ky",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.pha_cam_tran_ban",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thien_la_loi_tran",
+            "x": 2,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "aux": [
+          "item.tran_ban_dang_la"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ],
+        "matched": [
+          "item.khon_thach_tran_ky",
+          "item.pha_cam_tran_ban",
+          "item.thien_la_loi_tran"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Khốn Thạch Trận Kỳ",
+          "Phá Cấm Trận Bàn",
+          "Thiên La Lôi Trận"
+        ],
+        "planned": [
+          "Loạn Thạch Khốn Túc",
+          "Lục Hợp Phá Cấm",
+          "Thiên La Lôi Cấm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 5,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.khon_thach_tran_ky#1",
+          "name": "Loạn Thạch Khốn Túc",
+          "log": [
+            "Bạch Phong: Loạn Thạch Khốn Túc vào Âm Hòe Thụ Ma, 28 sát thương (28 = 13,01 · sinh khắc ×0,91 · uy áp ×3,64 · hộ thể ×0,65), khống chế không thành."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [
+          "Đằng La Trận Bàn"
+        ],
+        "blockers": [
+          "Hồi sau 1 lượt",
+          "Hồi sau 2 lượt"
+        ],
+        "log": [
+          "Âm Hòe Thụ Ma: Âm Phong, 119 sát thương vào Trận nhãn Đằng La Trận Bàn (119 = 618,22 · sinh khắc ×0,7 · uy áp ×0,27), 48 sát thương vào ngươi (48 = 247,29 · sinh khắc ×0,7 · uy áp ×0,27).",
+          "Âm Hòe Thụ Ma: Quyền cước vào Trận nhãn Đằng La Trận Bàn, 31 sát thương (31 = 114,48 · uy áp ×0,27).",
+          "\u0001Hiệp 5",
+          "Bạch Phong: Lục Hợp Phá Cấm vào Âm Hòe Thụ Ma, 860 sát thương (860 = 277,82 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "nho",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "nho",
+        "plan": [
+          {
+            "item": "item.khai_mong_thu",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_truc_gioi_xich",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.quan_tu_kiem",
+            "x": 2,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ],
+        "matched": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.quan_tu_kiem"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Khai Mông Thư",
+          "Thanh Trúc Giới Xích",
+          "Quân Tử Kiếm"
+        ],
+        "planned": [
+          "Khai Mông Giới Ngôn",
+          "Giới Xích Trừng Gian",
+          "Đoan Chính Kiếm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 2,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.khai_mong_thu#1",
+          "name": "Khai Mông Giới Ngôn",
+          "log": [
+            "Bạch Phong: Khai Mông Giới Ngôn, 21 sát thương (21 = 8,78 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Giới ngôn: Cấm hồi (2 lượt)."
+          ]
+        },
+        "mechanics": [
+          "Giới ngôn · no_heal"
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Chân Nguyên Kích, 1544 sát thương (1544 = 648,35 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 85 khí huyết.",
+          "Bạch Phong: Quyền cước, 1029 sát thương (1029 = 432,24 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 57 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "ma_huyet",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "ma_huyet",
+        "plan": [
+          {
+            "item": "item.te_huyet_chuong",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_thu_an",
+            "x": 0,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_huyet_tram",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ],
+        "matched": [
+          "item.te_huyet_chuong",
+          "item.huyet_thu_an",
+          "item.thu_huyet_tram"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Tế Huyết Chưởng",
+          "Huyết Thủ Ấn",
+          "Thứ Huyết Trâm"
+        ],
+        "planned": [
+          "Tế Huyết Chưởng",
+          "Huyết Thủ Ấn",
+          "Thứ Huyết"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.te_huyet_chuong#1",
+          "name": "Tế Huyết Chưởng",
+          "log": [
+            "Bạch Phong tế huyết: tiêu 0 huyết nguyên, đốt thêm 1230 khí huyết.",
+            "Bạch Phong: Tế Huyết Chưởng, 997 sát thương (997 = 321,97 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Huyết khí kẻ địch chảy ngược về, ngươi hồi 100 khí huyết."
+          ]
+        },
+        "mechanics": [
+          "Huyết nguyên · chiêu có phí đã thi triển, còn 0"
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Hồi sau 1 lượt"
+        ],
+        "log": [
+          "Âm Hòe Thụ Ma: Quyền cước, 31 sát thương (31 = 114,48 · uy áp ×0,27).",
+          "\u0001Hiệp 3",
+          "Bạch Phong tế huyết: tiêu 41 huyết nguyên, đốt thêm 1189 khí huyết.",
+          "Bạch Phong: Tế Huyết Chưởng, 997 sát thương (997 = 321,97 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "ma",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "ma",
+        "plan": [
+          {
+            "item": "item.huyet_anh_chi",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_cot_kiem",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_hoa_cham",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ],
+        "matched": [
+          "item.huyet_anh_chi",
+          "item.am_cot_kiem",
+          "item.huyet_hoa_cham"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Huyết Ảnh Chỉ",
+          "Âm Cốt Kiếm",
+          "Huyết Hỏa Châm"
+        ],
+        "planned": [
+          "Huyết Ảnh Xuyên Tâm",
+          "Âm Cốt Trảm",
+          "Phần Huyết Châm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.huyet_anh_chi#1",
+          "name": "Huyết Ảnh Xuyên Tâm",
+          "log": [
+            "Bạch Phong: Huyết Ảnh Xuyên Tâm, 75 sát thương (75 = 31,56 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Xuất huyết không thành.",
+            "Âm Hòe Thụ Ma phản chấn, ngươi mất 4 khí huyết.",
+            "Ma khí cuộn vào kinh mạch, ma niệm +3 (3).",
+            "Huyết khí kẻ địch chảy ngược về, ngươi hồi 4 khí huyết."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Ma khí cuộn vào kinh mạch, ma niệm +3 (27).",
+          "Huyết khí kẻ địch chảy ngược về, ngươi hồi 3 khí huyết.",
+          "Bạch Phong: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "hop_hoan",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "hop_hoan",
+        "plan": [
+          {
+            "item": "item.phi_thoa_thuat",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.bang_co_ngoc_cot",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.lac_anh_cham",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ],
+        "matched": [
+          "item.phi_thoa_thuat",
+          "item.bang_co_ngoc_cot",
+          "item.lac_anh_cham"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Phi Thoa Thuật",
+          "Băng Cơ Ngọc Cốt",
+          "Lạc Anh Châm"
+        ],
+        "planned": [
+          "Kim Thoa Xuyên Tâm",
+          "Băng Cơ Hộ Thể",
+          "Lạc Anh Tân Phân"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.phi_thoa_thuat#1",
+          "name": "Kim Thoa Xuyên Tâm",
+          "log": [
+            "Bạch Phong: Kim Thoa Xuyên Tâm, 118 sát thương (118 = 38,16 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Xuất huyết.",
+            "Ma khí cuộn vào kinh mạch, ma niệm +3 (3)."
+          ]
+        },
+        "mechanics": [
+          "Ma niệm · chiêu đốt đã thi triển, còn 5"
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Thiếu ma niệm"
+        ],
+        "log": [
+          "Ma khí cuộn vào kinh mạch, ma niệm +3 (8).",
+          "Bạch Phong: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Bạch Phong: Tàn ảnh.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "ngu_thu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "ngu_thu",
+        "plan": [
+          {
+            "item": "item.duong_thu_quyet",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_thu_an",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_thu_hoan",
+            "x": 0,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ],
+        "aux": [],
+        "kind": "thu",
+        "field": [
+          "thu"
+        ],
+        "active": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ],
+        "matched": [
+          "item.duong_thu_quyet",
+          "item.ngu_thu_an",
+          "item.ngu_thu_hoan"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Dưỡng Thú Quyết",
+          "Ngự Thú Ấn",
+          "Ngự Thú Hoàn"
+        ],
+        "planned": [
+          "Ngự Thú Ấn",
+          "Ngự Thú Hoàn"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.ngu_thu_an#1",
+          "name": "Ngự Thú Ấn",
+          "log": [
+            "Bạch Phong: Ngự Thú Ấn vào Âm Hòe Thụ Ma, 61 sát thương (61 = 25,22 · uy áp ×3,64 · hộ thể ×0,65 · đặc tính ×1,02)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": {
+          "opens": false,
+          "roster": []
+        },
+        "allies": [
+          [
+            "thu",
+            "Bạch Linh Hồ"
+          ]
+        ],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Chân Nguyên Kích vào Âm Hòe Thụ Ma, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Bạch Phong: Quyền cước vào Âm Hòe Thụ Ma, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "khoi_loi",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "khoi_loi",
+        "plan": [
+          {
+            "item": "item.moc_khoi_quyet",
+            "x": 0,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.khoi_ti_thoa",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.khoi_loi_ban",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ],
+        "aux": [],
+        "kind": "khoi_loi",
+        "field": [
+          "khoi_loi"
+        ],
+        "active": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ],
+        "matched": [
+          "item.moc_khoi_quyet",
+          "item.khoi_ti_thoa",
+          "item.khoi_loi_ban"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Mộc Khôi Quyết",
+          "Khôi Ti Thoa",
+          "Khôi Lỗi Bàn"
+        ],
+        "planned": [
+          "Xuyên Thoa Kích",
+          "Khiên Cơ Kích"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.khoi_ti_thoa#1",
+          "name": "Xuyên Thoa Kích",
+          "log": [
+            "Bạch Phong: Xuyên Thoa Kích vào Âm Hòe Thụ Ma, 64 sát thương (64 = 20,18 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65 · đặc tính ×1,02)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": {
+          "opens": false,
+          "roster": []
+        },
+        "allies": [
+          [
+            "khoi_loi",
+            "Mộc Nhân Khôi"
+          ]
+        ],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Chân Nguyên Kích vào Âm Hòe Thụ Ma, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Bạch Phong: Quyền cước vào Âm Hòe Thụ Ma, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "thi",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "thi",
+        "plan": [
+          {
+            "item": "item.luyen_thi_bi_luc",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.thi_cot_tien",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thu_thi_an",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "aux": [],
+        "kind": "thi",
+        "field": [
+          "thi"
+        ],
+        "active": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ],
+        "matched": [
+          "item.luyen_thi_bi_luc",
+          "item.thi_cot_tien",
+          "item.thu_thi_an"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Luyện Thi Bí Lục",
+          "Thi Cốt Tiên",
+          "Thu Thi Ấn"
+        ],
+        "planned": [
+          "Cốt Tiên Trừu",
+          "Thu Thi Ấn"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.thi_cot_tien#1",
+          "name": "Cốt Tiên Trừu",
+          "log": [
+            "Bạch Phong: Cốt Tiên Trừu vào Âm Hòe Thụ Ma, 94 sát thương (94 = 29,79 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65 · đặc tính ×1,02).",
+            "Ma khí cuộn vào kinh mạch, ma niệm +3 (3)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": {
+          "opens": false,
+          "roster": []
+        },
+        "allies": [
+          [
+            "thi",
+            "Thi Khuyển"
+          ]
+        ],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Chân Nguyên Kích vào Âm Hòe Thụ Ma, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Bạch Phong: Quyền cước vào Âm Hòe Thụ Ma, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "quy",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "quy",
+        "plan": [
+          {
+            "item": "item.duong_hon_quyet",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_hon_cham",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.chieu_hon_linh",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "aux": [],
+        "kind": "hon",
+        "field": [
+          "hon"
+        ],
+        "active": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ],
+        "matched": [
+          "item.duong_hon_quyet",
+          "item.am_hon_cham",
+          "item.chieu_hon_linh"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Dưỡng Hồn Quyết",
+          "Âm Hồn Châm",
+          "Chiêu Hồn Linh"
+        ],
+        "planned": [
+          "Âm Châm Thấu Cốt",
+          "Chiêu Hồn Hưởng"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.am_hon_cham#1",
+          "name": "Âm Châm Thấu Cốt",
+          "log": [
+            "Bạch Phong: Âm Châm Thấu Cốt vào Âm Hòe Thụ Ma, 41 sát thương (41 = 16,94 · uy áp ×3,64 · hộ thể ×0,65 · đặc tính ×1,02).",
+            "Âm Hòe Thụ Ma: Hồn ấn không thành.",
+            "Ma khí cuộn vào kinh mạch, ma niệm +3 (3)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": {
+          "opens": false,
+          "roster": []
+        },
+        "allies": [
+          [
+            "hon",
+            "Oán Linh"
+          ]
+        ],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Bạch Phong: Chân Nguyên Kích vào Âm Hòe Thụ Ma, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Bạch Phong: Quyền cước vào Âm Hòe Thụ Ma, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "hoa_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "hoa_phap",
+        "plan": [
+          {
+            "item": "item.crimson_blood_fist",
+            "x": 2,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.hoa_duoc_dong",
+            "x": 2,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.hoa_van_kiem_phap",
+            "x": 0,
+            "y": 11,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ],
+        "matched": [
+          "item.crimson_blood_fist",
+          "item.hoa_duoc_dong",
+          "item.hoa_van_kiem_phap"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Xích Huyết Quyền",
+          "Hỏa Dược Đồng",
+          "Hỏa Vân Kiếm Pháp"
+        ],
+        "planned": [
+          "Xích Huyết Nhất Quyền",
+          "Hỏa Dược Nổ",
+          "Hỏa Vân Kiếm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.crimson_blood_fist#1",
+          "name": "Xích Huyết Nhất Quyền",
+          "log": [
+            "Lâm Dao · Xích Huyết Quyền: chiêu kế uy +20%.",
+            "Lâm Dao · Xích Huyết Quyền: mất 248 khí huyết.",
+            "Lâm Dao: Xích Huyết Nhất Quyền, 46 sát thương (46 = 27,54 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Dao: Hỏa Vân Kiếm, 24 sát thương (24 = 14,44 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt không thành.",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "loi_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "loi_phap",
+        "plan": [
+          {
+            "item": "item.bon_loi_chuy",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.tan_loi_thu",
+            "x": 3,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ],
+        "matched": [
+          "item.bon_loi_chuy",
+          "item.ngu_loi_phu",
+          "item.tan_loi_thu"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Bôn Lôi Chùy",
+          "Ngũ Lôi Ấn",
+          "Tán Lôi Thủ"
+        ],
+        "planned": [
+          "Bôn Lôi Kích",
+          "Ngũ Lôi Chú",
+          "Tán Lôi Phân Quang"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.bon_loi_chuy#1",
+          "name": "Bôn Lôi Kích",
+          "log": [
+            "Lâm Dao: Bôn Lôi Kích, 69 sát thương (69 = 22,44 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Dao: Tán Lôi Phân Quang, 26 sát thương (26 = 8,28 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Lôi ấn không thành.",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "bang_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "bang_phap",
+        "plan": [
+          {
+            "item": "item.am_hon_cham",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_thiet_dao",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.han_vu_chuong",
+            "x": 3,
+            "y": 10,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ],
+        "matched": [
+          "item.am_hon_cham",
+          "item.han_thiet_dao",
+          "item.han_vu_chuong"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Âm Hồn Châm",
+          "Hàn Thiết Đao",
+          "Hàn Vụ Chưởng"
+        ],
+        "planned": [
+          "Âm Châm Thấu Cốt",
+          "Hàn Phong Trảm",
+          "Hàn Vụ Triền Thân"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.han_thiet_dao#2",
+          "name": "Hàn Phong Trảm",
+          "log": [
+            "Lâm Dao: Hàn Phong Trảm, 30 sát thương (30 = 12,5 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Chưa nhập ma đạo"
+        ],
+        "log": [
+          "Lâm Dao: Hàn Vụ Triền Thân, 26 sát thương (26 = 11,04 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Lâm Dao · Hàn Thiết Đao: chiêu đao kế uy +25%.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "kim_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "kim_phap",
+        "plan": [
+          {
+            "item": "item.am_cot_kiem",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.bach_cot_dich",
+            "x": 0,
+            "y": 10,
+            "xoay": 0
+          },
+          {
+            "item": "item.huyet_thu_an",
+            "x": 3,
+            "y": 9,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ],
+        "matched": [
+          "item.am_cot_kiem",
+          "item.bach_cot_dich",
+          "item.huyet_thu_an"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Âm Cốt Kiếm",
+          "Bạch Cốt Địch",
+          "Huyết Thủ Ấn"
+        ],
+        "planned": [
+          "Âm Cốt Trảm",
+          "Cốt Địch Khiếu Hồn",
+          "Huyết Thủ Ấn"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.huyet_thu_an#3",
+          "name": "Huyết Thủ Ấn",
+          "log": [
+            "Lâm Dao: Huyết Thủ Ấn, 53 sát thương (53 = 17,22 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Xuất huyết."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Chưa nhập ma đạo"
+        ],
+        "log": [
+          "Lâm Dao: Huyết Thủ Ấn, 53 sát thương (53 = 17,22 · sinh khắc ×1,3 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Xuất huyết.",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "moc_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "moc_phap",
+        "plan": [
+          {
+            "item": "item.khai_mong_thu",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_truc_gioi_xich",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thanh_xa_cham",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ],
+        "matched": [
+          "item.khai_mong_thu",
+          "item.thanh_truc_gioi_xich",
+          "item.thanh_xa_cham"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Khai Mông Thư",
+          "Thanh Trúc Giới Xích",
+          "Thanh Xà Châm"
+        ],
+        "planned": [
+          "Khai Mông Giới Ngôn",
+          "Giới Xích Trừng Gian",
+          "Thanh Xà Phi Châm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.khai_mong_thu#1",
+          "name": "Khai Mông Giới Ngôn",
+          "log": [
+            "Lâm Dao: Khai Mông Giới Ngôn, 25 sát thương (25 = 10,33 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Giới ngôn: Cấm hồi (2 lượt)."
+          ]
+        },
+        "mechanics": [
+          "Giới ngôn · no_heal"
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Chưa nhập ma đạo"
+        ],
+        "log": [
+          "Giới ngôn: Cấm hồi (2 lượt).",
+          "Lâm Dao: Giới Xích Trừng Gian, 39 sát thương (39 = 16,43 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Dao: Chân Nguyên Kích, 1544 sát thương (1544 = 648,35 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 85 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "tho_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "tho_phap",
+        "plan": [
+          {
+            "item": "item.am_thi_trao",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.bon_thach_quyen",
+            "x": 1,
+            "y": 6,
+            "xoay": 0
+          },
+          {
+            "item": "item.khai_bi_quyen",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ],
+        "matched": [
+          "item.am_thi_trao",
+          "item.bon_thach_quyen",
+          "item.khai_bi_quyen"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Âm Thi Trảo",
+          "Bôn Thạch Quyền",
+          "Khai Bi Quyền"
+        ],
+        "planned": [
+          "Thi Trảo Phá Cốt",
+          "Bôn Thạch Quyền",
+          "Khai Bi Thức"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.bon_thach_quyen#2",
+          "name": "Bôn Thạch Quyền",
+          "log": [
+            "Lâm Dao: Bôn Thạch Quyền, 20 sát thương (20 = 9,05 · sinh khắc ×0,91 · uy áp ×3,64 · hộ thể ×0,65)."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Chưa nhập ma đạo"
+        ],
+        "log": [
+          "Lâm Dao: Bôn Thạch Quyền, 30 sát thương (30 = 9,05 · sinh khắc ×0,91 · uy áp ×3,64 · phá giáp ×1,2 · hộ thể ×0,83).",
+          "Lâm Dao: Khai Bi Thức, 40 sát thương (40 = 12,1 · sinh khắc ×0,91 · uy áp ×3,64 · phá giáp ×1,2 · hộ thể ×0,83).",
+          "Lâm Dao: Chân Nguyên Kích, 2211 sát thương (2211 = 611,65 · uy áp ×3,64 · phá giáp ×1,2 · hộ thể ×0,83).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 121 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "phong_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "phong_phap",
+        "plan": [
+          {
+            "item": "item.gale_shadow_palm",
+            "x": 1,
+            "y": 9,
+            "xoay": 0
+          },
+          {
+            "item": "item.tao_diep_cuoc",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.thau_phong_cau",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ],
+        "matched": [
+          "item.gale_shadow_palm",
+          "item.tao_diep_cuoc",
+          "item.thau_phong_cau"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Phong Ảnh Chưởng",
+          "Tảo Diệp Cước",
+          "Thâu Phong Câu"
+        ],
+        "planned": [
+          "Phong Ảnh Thức",
+          "Thu Phong Tảo Diệp",
+          "Thâu Phong Hoán Ảnh"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.gale_shadow_palm#1",
+          "name": "Phong Ảnh Thức",
+          "log": [
+            "Lâm Dao: Phong Ảnh Thức, 25 sát thương (25 = 10,31 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Lâm Dao: Tàn ảnh."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Dao: Thâu Phong Hoán Ảnh, 31 sát thương (31 = 13,11 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Đoạt linh không thành.",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "am_phap",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "am_phap",
+        "plan": [
+          {
+            "item": "item.lac_hon_an",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.tich_hon_kiem",
+            "x": 0,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.u_hon_chi",
+            "x": 2,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ],
+        "matched": [
+          "item.lac_hon_an",
+          "item.tich_hon_kiem",
+          "item.u_hon_chi"
+        ]
+      },
+      "battle": {
+        "realm": 5,
+        "active": [
+          "Lạc Hồn Ấn",
+          "Tịch Hồn Kiếm",
+          "U Hồn Chỉ"
+        ],
+        "planned": [
+          "Lạc Hồn Khấu Ấn",
+          "Tịch Hồn Trảm",
+          "Thực Hồn Nhất Chỉ"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.lac_hon_an#1",
+          "name": "Lạc Hồn Khấu Ấn",
+          "log": [
+            "Lâm Dao: Lạc Hồn Khấu Ấn, 26 sát thương (26 = 11,06 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Hồn ấn."
+          ]
+        },
+        "mechanics": [],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [],
+        "log": [
+          "Lâm Dao: Tịch Hồn Trảm, 37 sát thương (37 = 15,4 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Dao: Thực Hồn Nhất Chỉ, 69 sát thương (69 = 29,17 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Lâm Dao: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    }
+  ],
+  "supplemental": [
+    {
+      "key": "phu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "phu",
+        "plan": [
+          {
+            "item": "item.ngung_thuy_phu_quyet",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.xich_viem_phu",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "aux": [
+          "item.hoa_dan_phu"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "matched": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ]
+      },
+      "battle": {
+        "seed": 42,
+        "realm": 5,
+        "active": [
+          "Ngưng Thủy Phù Quyết",
+          "Ngũ Lôi Ấn",
+          "Xích Viêm Ấn"
+        ],
+        "planned": [
+          "Ngưng Thủy Phù",
+          "Ngũ Lôi Chú",
+          "Xích Viêm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.ngung_thuy_phu_quyet#1",
+          "name": "Ngưng Thủy Phù",
+          "log": [
+            "Lý Hiên: Ngưng Thủy Phù, 49 sát thương (49 = 20,69 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Thủy phù không thành."
+          ]
+        },
+        "mechanics": [
+          "Phù công tiêu thụ ấn · 1 → 0",
+          "Lý Hiên: Hỏa Đạn Phù, 15 sát thương (15 = 9 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Thủy phù kích phát: 11 sát thương (11 = 4,5 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt không thành."
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [
+          "Hỏa Đạn Phù"
+        ],
+        "blockers": [],
+        "log": [
+          "Lý Hiên: Xích Viêm, 14 sát thương (14 = 8,13 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt.",
+          "Lý Hiên: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "ma",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "ma",
+        "plan": [
+          {
+            "item": "item.huyet_anh_chi",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.cau_hon_toa",
+            "x": 0,
+            "y": 5,
+            "xoay": 0
+          },
+          {
+            "item": "item.am_cot_kiem",
+            "x": 0,
+            "y": 4,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ],
+        "aux": [],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ],
+        "matched": [
+          "item.huyet_anh_chi",
+          "item.cau_hon_toa",
+          "item.am_cot_kiem"
+        ]
+      },
+      "battle": {
+        "seed": 17,
+        "realm": 5,
+        "active": [
+          "Huyết Ảnh Chỉ",
+          "Câu Hồn Tỏa",
+          "Âm Cốt Kiếm"
+        ],
+        "planned": [
+          "Huyết Ảnh Xuyên Tâm",
+          "Hàn Tỏa Câu Hồn",
+          "Âm Cốt Trảm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.huyet_anh_chi#1",
+          "name": "Huyết Ảnh Xuyên Tâm",
+          "log": [
+            "Hàn Thanh: Huyết Ảnh Xuyên Tâm, 75 sát thương (75 = 31,56 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Xuất huyết.",
+            "Âm Hòe Thụ Ma phản chấn, ngươi mất 4 khí huyết.",
+            "Ma khí cuộn vào kinh mạch, ma niệm +3 (3).",
+            "Huyết khí kẻ địch chảy ngược về, ngươi hồi 4 khí huyết."
+          ]
+        },
+        "mechanics": [
+          "Ma niệm · chiêu đốt đã thi triển, còn 5"
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [],
+        "blockers": [
+          "Thiếu ma niệm"
+        ],
+        "log": [
+          "Ma khí cuộn vào kinh mạch, ma niệm +3 (8).",
+          "Huyết khí kẻ địch chảy ngược về, ngươi hồi 6 khí huyết.",
+          "Hàn Thanh: Chân Nguyên Kích, 1457 sát thương (1457 = 611,65 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 80 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    },
+    {
+      "key": "phu",
+      "sha": "642c90a5aed464c7dd7ed519d0b05d0ff2817b1521bf4b365e1c3df2ba8bea69",
+      "bundle": "index-1T_lR7n5.js",
+      "initial": {
+        "key": "phu",
+        "plan": [
+          {
+            "item": "item.ngung_thuy_phu_quyet",
+            "x": 1,
+            "y": 8,
+            "xoay": 0
+          },
+          {
+            "item": "item.ngu_loi_phu",
+            "x": 1,
+            "y": 7,
+            "xoay": 0
+          },
+          {
+            "item": "item.xich_viem_phu",
+            "x": 0,
+            "y": 8,
+            "xoay": 0
+          }
+        ],
+        "ids": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "aux": [
+          "item.hoa_dan_phu"
+        ],
+        "kind": null,
+        "field": [],
+        "active": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ],
+        "matched": [
+          "item.ngung_thuy_phu_quyet",
+          "item.ngu_loi_phu",
+          "item.xich_viem_phu"
+        ]
+      },
+      "battle": {
+        "seed": 17,
+        "realm": 5,
+        "active": [
+          "Ngưng Thủy Phù Quyết",
+          "Ngũ Lôi Ấn",
+          "Xích Viêm Ấn"
+        ],
+        "planned": [
+          "Ngưng Thủy Phù",
+          "Ngũ Lôi Chú",
+          "Xích Viêm"
+        ],
+        "opponent": "Âm Hòe Thụ Ma",
+        "opponentId": "enemy.am_hoe_thu_ma",
+        "opponentRealm": 4,
+        "round": 3,
+        "result": "thang",
+        "reachedNativeLimit": false,
+        "verified": {
+          "id": "item.ngung_thuy_phu_quyet#1",
+          "name": "Ngưng Thủy Phù",
+          "log": [
+            "Hàn Thanh: Ngưng Thủy Phù, 49 sát thương (49 = 20,69 · uy áp ×3,64 · hộ thể ×0,65).",
+            "Âm Hòe Thụ Ma: Thủy phù."
+          ]
+        },
+        "mechanics": [
+          "Phù công tiêu thụ ấn · 1 → 0",
+          "Hàn Thanh: Hỏa Đạn Phù, 15 sát thương (15 = 9 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Thủy phù kích phát: 11 sát thương (11 = 4,5 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt."
+        ],
+        "withoutOpener": null,
+        "allies": [],
+        "auxUsed": [
+          "Hỏa Đạn Phù"
+        ],
+        "blockers": [],
+        "log": [
+          "Hàn Thanh: Xích Viêm, 14 sát thương (14 = 8,13 · sinh khắc ×0,7 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma: Thiêu đốt.",
+          "Hàn Thanh: Quyền cước, 971 sát thương (971 = 407,77 · uy áp ×3,64 · hộ thể ×0,65).",
+          "Âm Hòe Thụ Ma phản chấn, ngươi mất 53 khí huyết.",
+          "Âm Hòe Thụ Ma gục xuống."
+        ]
+      }
+    }
+  ]
+}
