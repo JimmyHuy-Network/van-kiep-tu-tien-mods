@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.2.3';
+    const BAN = '0.2.4';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -133,6 +133,7 @@
     let dangGhi = 0; // 0 = rảnh, khác 0 = lúc bắt đầu ghi (ms)
     let veLai = () => {};
     let veCheckpointNoi = () => {};
+    let datLaiCpNoi = () => {};
     // Đóng khung bảng mod (gắn khi bảng mở, gỡ khi bảng đóng). API mod không có hàm đóng khung nên bấm đúng nút "Đóng" ở đầu khung (không tìm thấy thì để bảng mở, không gửi phím lạ).
     let dongBang = () => false;
     // Kết quả lần lưu gần nhất, hiện ngay dưới nút Lưu ngay (toast của game xếp hàng tối đa 10 cái, mod khác báo nhiều thì toast này có thể bị đẩy mất)
@@ -377,10 +378,14 @@
     }
 
     // ---------- nút Checkpoint nổi ----------
-    // Một lối tắt; chỉ hai nút hành động mới gọi luu/veCheckPoint như bảng chính.
+    // Chỉ hai nút hành động mới gọi luu/veCheckPoint như bảng chính.
     function ganCheckpointNoi() {
       const id = ID + '-checkpoint';
-      document.getElementById(id)?.remove();
+      const key = 'mod:' + ID + ':vitri-checkpoint';
+      let viTri = docJ(key, null); // tỉ lệ vị trí trong vùng kéo được, độc lập kích thước màn hình
+      const cu = document.getElementById(id);
+      cu?.tlsHuy?.();
+      cu?.remove();
       const box = document.createElement('div');
       box.id = id;
       box.hidden = true;
@@ -390,13 +395,17 @@
         #${id} button { min-height:44px; border:1px solid #9b865d; border-radius:8px; padding:6px 10px; color:inherit; background:#332a1c; font:inherit; cursor:pointer }
         #${id} button:focus-visible { outline:2px solid #ffd385; outline-offset:2px }
         #${id} button:disabled { opacity:.6; cursor:default }
-        #${id} > button { display:block; margin-left:auto; box-shadow:0 2px 8px #0007 }
-        #${id}-panel { position:absolute; bottom:calc(100% + 6px); right:0; box-sizing:border-box; width:min(288px, calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left))); max-height:min(55vh, 340px); overflow:auto; padding:10px; background:#211c14; border:1px solid #9b865d; border-radius:10px; box-shadow:0 4px 16px #0008 }
+        #${id} > button { display:grid; place-items:center; width:44px; height:44px; padding:0; background:transparent; border:0; border-radius:50%; touch-action:none; user-select:none; cursor:grab }
+        #${id} > button:active { cursor:grabbing }
+        #${id} > button span { display:grid; place-items:center; width:30px; height:30px; border:1px solid #9b865d; border-radius:50%; box-sizing:border-box; background:#332a1c; box-shadow:0 2px 8px #0007; pointer-events:none }
+        #${id}-panel { position:absolute; box-sizing:border-box; width:288px; overflow:auto; padding:10px; background:#211c14; border:1px solid #9b865d; border-radius:10px; box-shadow:0 4px 16px #0008 }
         #${id}-panel button { display:block; width:100%; margin:5px 0 0 }
         #${id}-panel p { margin:5px 0; overflow-wrap:anywhere }
         #${id}[hidden], #${id}-panel[hidden] { display:none }
       `;
       box.append(css);
+      const safe = document.createElement('i');
+      safe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
       const nut = (chu, lam) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -408,19 +417,28 @@
       panel.id = id + '-panel';
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-label', 'Checkpoint');
+      panel.tabIndex = -1;
       panel.hidden = true;
       const thongTin = document.createElement('p');
       thongTin.textContent = 'Đặt mốc ở trạng thái hiện tại hoặc nạp mốc mới nhất của kiếp này.';
       const ketQua = document.createElement('p');
       ketQua.setAttribute('role', 'status');
-      const mo = nut('📍 Checkpoint', () => {
+      let drag = null;
+      let chanClick = false;
+      const mo = nut('', (e) => {
+        if (chanClick && e?.detail) { chanClick = false; return; }
         if (!panel.hidden) { dong(); return; }
         panel.hidden = false;
         mo.setAttribute('aria-expanded', 'true');
         document.addEventListener('pointerdown', ngoai);
         dongBo();
-        (dat.disabled ? nutDong : dat).focus();
+        (dat.disabled ? panel : dat).focus();
       });
+      const icon = document.createElement('span');
+      icon.textContent = '📍';
+      icon.setAttribute('aria-hidden', 'true');
+      mo.append(icon);
+      mo.title = 'Checkpoint · giữ và kéo để đổi vị trí';
       mo.setAttribute('aria-label', 'Checkpoint');
       mo.setAttribute('aria-expanded', 'false');
       mo.setAttribute('aria-haspopup', 'dialog');
@@ -446,9 +464,8 @@
         dong();
         return lam(veCheckPoint, 'vecp');
       });
-      const nutDong = nut('Đóng', () => dong());
-      panel.append(thongTin, dat, ve, nutDong, ketQua);
-      box.append(panel, mo);
+      panel.append(thongTin, dat, ve, ketQua);
+      box.append(panel, mo, safe);
       box.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !panel.hidden) {
           e.stopPropagation();
@@ -458,6 +475,81 @@
       function ngoai(e) {
         if (!box.isConnected || !box.contains(e.target)) dong(false);
       }
+
+      const vv = window.visualViewport;
+      const kep = (n, min, max) => Math.min(Math.max(n, min), Math.max(min, max));
+      const tyLe = (n) => Number.isFinite(n) ? kep(n, 0, 1) : null;
+      const kichThuoc = 44;
+      function mien() {
+        const co = typeof getComputedStyle === 'function' ? getComputedStyle(safe) : {};
+        const canh = (b) => Math.max(8, parseFloat(co[b]) || 0);
+        const x = vv?.offsetLeft ?? 0; const y = vv?.offsetTop ?? 0;
+        return {
+          l: x + canh('paddingLeft'), r: x + (vv?.width ?? window.innerWidth ?? 390) - canh('paddingRight'),
+          t: y + canh('paddingTop'), b: y + (vv?.height ?? window.innerHeight ?? 844) - canh('paddingBottom'),
+        };
+      }
+      function datViTri(x, y, m) {
+        x = kep(x, m.l, m.r - kichThuoc); y = kep(y, m.t, m.b - kichThuoc);
+        Object.assign(box.style, { left: x + 'px', top: y + 'px', right: 'auto', bottom: 'auto' });
+        return { x, y };
+      }
+      function veViTri() {
+        if (box.hidden || !box.isConnected || drag?.moved) return;
+        const m = mien();
+        const fx = tyLe(viTri?.x), fy = tyLe(viTri?.y);
+        const { x, y } = datViTri(fx === null ? m.r - kichThuoc : m.l + fx * (m.r - m.l - kichThuoc),
+          fy === null ? m.b - kichThuoc - 66 : m.t + fy * (m.b - m.t - kichThuoc), m);
+        if (!panel.hidden) {
+          const w = Math.max(0, Math.min(288, m.r - m.l));
+          panel.style.width = w + 'px';
+          const gap = 6;
+          const tren = y - m.t - gap, duoi = m.b - y - kichThuoc - gap;
+          const moLen = tren >= Math.min(panel.scrollHeight + 2, 340) || tren >= duoi;
+          const cao = Math.max(0, Math.min(340, moLen ? tren : duoi));
+          panel.style.maxHeight = cao + 'px';
+          panel.style.left = (kep(x + kichThuoc - w, m.l, m.r - w) - x) + 'px';
+          panel.style.top = (moLen ? -gap - panel.offsetHeight : kichThuoc + gap) + 'px';
+        }
+      }
+      mo.addEventListener('pointerdown', (e) => {
+        if (drag || !e.isPrimary || e.button !== 0) return;
+        const r = mo.getBoundingClientRect();
+        chanClick = false;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+        mo.setPointerCapture(e.pointerId);
+      });
+      mo.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== drag?.id) return;
+        if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
+        if (!drag.moved && !panel.hidden) dong(false);
+        drag.moved = true;
+        chanClick = true;
+        datViTri(e.clientX - drag.dx, e.clientY - drag.dy, mien());
+      });
+      function ketThucKeo(e) {
+        if (e.pointerId !== drag?.id) return;
+        const { dx, dy, moved } = drag;
+        drag = null;
+        if (moved && e.type === 'pointerup') {
+          const m = mien();
+          const { x, y } = datViTri(e.clientX - dx, e.clientY - dy, m);
+          viTri = { x: (x - m.l) / Math.max(1, m.r - m.l - kichThuoc), y: (y - m.t) / Math.max(1, m.b - m.t - kichThuoc) };
+          ghiJ(key, viTri);
+        }
+        veViTri();
+      }
+      for (const evt of ['pointerup', 'pointercancel', 'lostpointercapture']) mo.addEventListener(evt, ketThucKeo);
+      window.addEventListener?.('resize', veViTri);
+      vv?.addEventListener('resize', veViTri);
+      vv?.addEventListener('scroll', veViTri);
+      box.tlsHuy = () => {
+        dong(false);
+        window.removeEventListener?.('resize', veViTri);
+        vv?.removeEventListener('resize', veViTri);
+        vv?.removeEventListener('scroll', veViTri);
+      };
+
       (document.body || document.documentElement).append(box);
       function dongBo() {
         if (!box.isConnected) return;
@@ -469,8 +561,10 @@
         dat.disabled = ve.disabled = dangLam || !!ly || ban;
         const ttCp = trangThai && ['cp', 'vecp'].includes(trangThai.loai) && Date.now() - trangThai.luc < 10 * 60000 ? trangThai.chu : '';
         if (ketQua.textContent !== ttCp) ketQua.textContent = ttCp;
+        veViTri();
       }
       veCheckpointNoi = dongBo;
+      datLaiCpNoi = () => { viTri = null; ghiJ(key, null); veViTri(); };
       tt.subscribe(dongBo);
       dongBo();
     }
@@ -581,6 +675,7 @@
           })));
           hop.append(kit.section({ title: 'Cài đặt' }));
           hop.append(hang(kit.checkbox({ label: 'Hiện nút Checkpoint nổi', checked: CFG.nutCp, onChange: (v) => { CFG.nutCp = v; luuCfg(); veCheckpointNoi(); } })));
+          hop.append(hang(kit.button({ text: 'Đặt lại vị trí nút Checkpoint', onClick: datLaiCpNoi })));
           hop.append(hang(kit.checkbox({ label: 'Bật tự lưu', checked: CFG.bat, onChange: (v) => { CFG.bat = v; luuCfg(); xet(); } })));
           hop.append(hang(chu('Lưu mỗi'), kit.select({
             options: CHU_KY.map((n) => ({ value: String(n), label: n + ' năm' })), value: String(CFG.chuKy),
@@ -827,5 +922,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.2.3", "Tự Lưu Save");
+})("tu_luu_save", "0.2.4", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

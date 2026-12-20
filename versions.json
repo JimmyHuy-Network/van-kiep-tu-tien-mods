@@ -57,15 +57,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "ngay": "2026-12-21",
-      "ghiChu": "Thêm nút Checkpoint nổi để đặt mốc hoặc quay lại mốc mới nhất có xác nhận.",
+      "ghiChu": "Nút Checkpoint gọn hơn, kéo thả được và nhớ vị trí; chạm lại hoặc chạm ngoài để đóng.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.2.3.zip",
-      "tag": "tu_luu_save-v0.2.3",
+      "release": "Tu-Luu-Save-0.2.4.zip",
+      "tag": "tu_luu_save-v0.2.4",
       "files": {
-        "main.js": "7cbffcf9d2220bb8493cf78e5d624a7a26091305d124d7c50edb39549543c9c5",
-        "mod.yaml": "8df2fdd5afeb19fa0153ea496b5bfa36c42ad469b5fc149ef2932cc8342f3dd2"
+        "main.js": "9fe7f9d6bebce8770c215dc3cf03982d44ad0ceec3bdbf4ef55deac329e42f39",
+        "mod.yaml": "0c9a639bec27508681ce8dddbf1fe30a8bb31613f1899631ad277479de7fecb4"
       }
     },
     "chinh_boss_di_bao": {
