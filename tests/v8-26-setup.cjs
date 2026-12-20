@@ -1,7 +1,7 @@
 // Playwright page.evaluate callback. Disposable game profile only.
 // Uses catalog items in a synthetic inventory, not an acquisition proof.
 module.exports = function setup(input) {
-  const {key, extendedMa = false} = typeof input === "string" ? {key: input} : input;
+  const {key, extendedMa = false, peer = false} = typeof input === "string" ? {key: input} : input;
   const run = game.state.run, c = game.env.content;
   const api = name => {
     const [names, get] = __tuTienPatch['core/' + name];
@@ -16,14 +16,22 @@ module.exports = function setup(input) {
   const nv = run.nhanVat = structuredClone(base);
   nv.path = school.duong === 'ta' ? 'ta' : 'chinh';
   nv.canhGioi = 5;
-  nv.tieuCanhGioi = 3;
-  nv.theChat = 'the_chat.kiem_cot';
-  nv.linhCan = {pham:'thien',he:['kim']};
+  nv.tieuCanhGioi = peer ? 0 : 3;
+  if (peer) {
+    nv.theChat = 'the_chat.pham_the';
+    nv.linhCan = {pham:'thien',he:['kim','moc','thuy','hoa','tho']};
+    nv.chiSo = {than_thuc:20, ngo_tinh:20, khi_van:20, than_phap:20, can_cot:20, dao_tam:50, tam_ma:0};
+    nv.tuoi = 500;
+    nv.thuongThe = 0;
+  } else {
+    nv.theChat = 'the_chat.kiem_cot';
+    nv.linhCan = {pham:'thien',he:['kim']};
+  }
   nv.familiars = [];
   nv.familiarSlots = [];
   nv.petSlot = null;
   const km = nv.kinhMach = K.taoKinhMach(c.theChat.get(nv.theChat),nv.linhCan,
-    {int:()=>42,pick:a=>a[0],shuffle:a=>a},c.linhCan.get('linh_can.thien'));
+    {int:()=>42,pick:a=>a[0],shuffle:a=>a},c.linhCan.get('linh_can.' + nv.linhCan.pham));
   km.trangThai.fill('thong');
   const preferred = {
     phu:['ngung_thuy_phu_quyet'],tran:['khon_thach_tran_ky'],nho:['khai_mong_thu'],
