@@ -93,6 +93,19 @@
         "main.js": "89d91765c4f5b25d705f6b9a632bb6f02a445cb5d1fbb4d355952aa89d51bfea",
         "mod.yaml": "ec378ee60223f9c1262f342d06843ab3c8b94555de8cb24593f790a8d322781c"
       }
+    },
+    "chinh_chi_so_nhan_vat": {
+      "ten": "Chỉnh Chỉ Số Nhân Vật",
+      "version": "0.1.0",
+      "ngay": "2026-12-19",
+      "ghiChu": "Cộng hoặc trừ năm chỉ số cho kiếp đang chơi.",
+      "zip": "dist/chinh_chi_so_nhan_vat.zip",
+      "release": "Chinh-Chi-So-Nhan-Vat-0.1.0.zip",
+      "tag": "chinh_chi_so_nhan_vat-v0.1.0",
+      "files": {
+        "main.js": "db7bc8b6fd3589213bd6386d4e509c62bad1d2448acb5311ddb0e3b714467600",
+        "mod.yaml": "e5891c38f55a2bbeb648f3ca87e76abebf5cf9de2c76156b1adb75329e232f52"
+      }
     }
   }
 }
