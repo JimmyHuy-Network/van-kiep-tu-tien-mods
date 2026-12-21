@@ -192,7 +192,9 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   const ix=await cells.evaluateAll((els,id)=>els.findIndex(el=>el[Object.keys(el).find(k=>k.startsWith('__reactFiber$'))]?.return?.memoizedProps?.it?.id===id),item);
   assert(ix>=0,'viên thật trong giao diện túi');
   await cells.nth(ix).click();
-  assert.equal(await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).count(),0,'Phàm nhân chưa có nút dùng');
+  const gate=await page.evaluate(id=>tuTien.core['kernel/effects'].itemUseBlockReason(game.state.run.nhanVat,tuTien.content.items.get(id),game.state.run.flags,tuTien.content),item);
+  assert.match(gate,/Luyện Khí/);
+  assert.equal(await page.evaluate(id=>game.state.run.nhanVat.tuiDo[id],item),1);
   await page.evaluate(()=>game.dev(ctx=>{ctx.run.nhanVat.canhGioi=1;ctx.run.nhanVat.chiSo.khi_van=35;}));
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click({timeout:12000});
   await page.getByText('Dùng Bất Diệt?',{exact:true}).waitFor();
