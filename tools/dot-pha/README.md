@@ -11,17 +11,31 @@ npm ci
 npx playwright install chromium
 ```
 
-1. Trong game, mở màn **Xung kích** và chọn đúng đan, thiêu đốt hoặc trần phẩm muốn thử. Chưa bấm Xung kích. Xuất save bằng chức năng sao lưu chính thức trong khi màn đó vẫn đang chờ.
+1. Trong game, mở màn **Xung kích** và chọn đúng đan, thiêu đốt hoặc trần phẩm muốn thử. Giữ nguyên màn đó. Nếu mở được **Lưu tiến trình → Lưu** mà vẫn giữ màn Xung kích, dùng tệp được game tải xuống. Bản web đã thử chặn mở Cấu hình khi Xung kích đang chờ. Trong trường hợp đó, mở **F12 → Console** ở chính tab game và chạy đoạn sau. Đoạn này dùng hàm xuất chính thức và chỉ tải tệp xuống máy.
+
+   ```js
+   {
+     const save = await game.exportSave();
+     const url = URL.createObjectURL(new Blob([save], { type: 'text/plain' }));
+     const link = document.createElement('a');
+     link.href = url;
+     link.download = 'dot-pha-thu.vkt';
+     link.click();
+     setTimeout(() => URL.revokeObjectURL(url), 1000);
+   }
+   ```
+
+   Giữ nguyên màn Xung kích cho tới khi quyết định có đột phá trong game thật.
 2. Chạy bước kiểm tra. Dùng đường dẫn tệp vừa xuất:
 
    ```powershell
-   npm run --silent dot-pha:thu -- "C:\SaveThu\truoc-xung-kich.json"
+   npm run --silent dot-pha:thu -- "C:\SaveThu\dot-pha-thu.vkt"
    ```
 
 3. So `cauHinh` trong kết quả với lựa chọn đã đặt. Chỉ tiếp tục khi đúng. Dùng cùng tệp và sao chép nguyên `maXacNhan`:
 
    ```powershell
-   npm run --silent dot-pha:thu -- "C:\SaveThu\truoc-xung-kich.json" --xac-nhan MA_VUA_NHAN
+   npm run --silent dot-pha:thu -- "C:\SaveThu\dot-pha-thu.vkt" --xac-nhan MA_VUA_NHAN
    ```
 
 Tùy chọn `--timeout-ms` đặt thời hạn chờ cho mỗi bước, từ 10000 đến 120000 (mặc định 45000). `--help` hiện cú pháp. Tệp phải là save văn bản do game xuất, còn màn Xung kích chờ xác nhận và tối đa 16 MiB. Công cụ dừng nếu game không nhập được, dùng bundle khác, thiếu bước xác nhận, không đủ điều kiện hoặc hai bản đọc lựa chọn khác nhau. Nếu gặp tâm ma, lựa chọn chen ngang, kiếp kết thúc hay kết quả không nhận diện được, ca đó hiện `khong-xac-dinh`.
