@@ -171,10 +171,16 @@ async function main() {
       output={trangThai:'kiem-tra',phienBan:version,cauHinh:checks[0].config,maXacNhan:code};
     } else {
       requireKnown(code===confirmation, 'Mã xác nhận không khớp tệp, phiên bản hoặc lựa chọn. Chạy lại bước kiểm tra.');
-      const results=await Promise.allSettled(pages.map((page,i)=>clickOnce(page,checks[i],timeout)));
-      const values=results.map(x=>x.status==='fulfilled'?x.value:{ketQua:'khong-xac-dinh',
-        lyDo:x.reason instanceof Stop ? x.reason.message : 'Không đọc được kết quả hoặc hết thời hạn.'});
-      const complete=results.every(x=>x.status==='fulfilled');
+      // Run A first. B must still pass the complete preflight before it can act.
+      const values=[];
+      for (const [i,page] of pages.entries()) {
+        try { values.push(await clickOnce(page,checks[i],timeout)); }
+        catch (error) {
+          values.push({ketQua:'khong-xac-dinh',
+            lyDo:error instanceof Stop ? error.message : 'Không đọc được kết quả hoặc hết thời hạn.'});
+        }
+      }
+      const complete=values.every(result=>result.ketQua!=='khong-xac-dinh');
       const matched=complete && plain(values[0])===plain(values[1]);
       output={trangThai:'ket-qua-chay-thu',nhan:'Kết quả chạy thử',phienBan:version,
         tuongThich:complete ? (matched?'khop':'lech') : 'chua-xac-dinh',ketQua:values};
