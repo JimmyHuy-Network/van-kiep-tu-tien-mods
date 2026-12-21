@@ -1,5 +1,6 @@
 /* ===== 7.1.0: màn Kinh mạch của mod (port từ 5.0.3, khối v_km). Thay VIEWS.km của gốc Mèo 4.13 (gốc 4.13 không có gì mới so với bản này,
    đã so từng chuỗi). Vá 'Kinh mạch: màn của Huy' trong dung.py gọi hàm này. ===== */
+let HUY_KM_CACH_XEP = null;
 function huyKmView(a, ctx, again) {
       // Kinh mạch tự xếp: thử trên BẢN SAO nhân vật bằng chính hàm tính kinh mạch của game (tinhKinhMach), không đổi gì cho tới khi bấm Áp.
       const K = C('character/kinh_mach'); const L = C('character/meridianLoadout'); const ct = ctx.content; const nv = ctx.run.nhanVat;
@@ -34,7 +35,7 @@ function huyKmView(a, ctx, again) {
         b.append(batTat('Build mẫu theo tư chất (linh căn, thể chất)', () => CFG.mauTuChat !== false, (v) => { CFG.mauTuChat = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): trong các món đáng chọn của phái, mod chọn lại 2 tâm pháp, 3 chiêu, 1 hộ thân hợp nhất với màu ô kinh mạch đã thông (do linh căn và thể chất quyết định) và với thể chất (cộng uy theo hệ, kiếm cốt, thiết cốt…). Tắt: dùng mẫu chung của phái.'));
         b.append(batTat('Dùng build mẫu theo phái', () => CFG.kmMau !== false, (v) => { CFG.kmMau = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): lấy build mẫu của phái (từ wiki cộng đồng 0.3.2) cho cảnh giới hiện tại và kế tiếp làm định hướng. Món mẫu mua được ở tiệm tới được sẽ được xét trước khi lập build mục tiêu và có dấu 📘 ở cửa hàng; mục "📘 Build mẫu" liệt kê món mục tiêu kể cả ở bảo khố tông. Tùy chọn này không tự cộng điểm; muốn ưu tiên món mẫu khi tính build / xếp đồ thì bật riêng “Bám sát build mẫu”. Tắt: bỏ build mẫu khỏi gợi ý và tính điểm.', () => again()), batTat('Tự cập nhật build mẫu từ repo', () => CFG.mauRepo !== false, (v) => { CFG.mauRepo = v; if (v) safe(() => mauTaiRepo(true)); }, 'Bật (mặc định): mod tải build mẫu mới nhất từ repo GitHub của mod (mỗi 6 giờ, hoặc bấm Tải lại ở mục Build mẫu), nên sửa build mẫu không cần cài bản mod mới. Tải không được hoặc tệp hỏng thì dùng bản đã lưu lần trước, không có nữa thì dùng bản nhúng trong mod. Tắt: chỉ dùng bản đang có.'), batTat('Bám sát build mẫu', () => !!CFG.kmBamMau, (v) => { CFG.kmBamMau = v; if (v && CFG.kmMau === false) CFG.kmMau = true; CFG.kmBuild = null; MUA.combo = null; MUA.kq.clear(); MAU_C.k = ''; KM_TD.bk = ''; KM_TD.k = ''; }, 'Tắt (mặc định): build mục tiêu và Tự xếp chỉ chấm theo sức thật; build mẫu chỉ dùng làm định hướng / gợi ý. Bật: mỗi món mẫu đang có trong cách xếp được cộng thêm điểm theo “Mức bám build mẫu” khi chọn build mục tiêu và khi Tự xếp. Vì vậy có thể chọn cách xếp yếu hơn về sức thật để khớp mẫu; số % hiển thị vẫn là sức thật, có thể thấp hơn hoặc âm. Cần bật “Dùng build mẫu theo phái”. Bật / tắt sẽ xoá build mục tiêu để lập lại.', () => again()));
         if (CFG.kmBamMau) b.append(hang('Mức bám build mẫu', 'Mỗi món build mẫu đang gắn được cộng bấy nhiêu % điểm khi chọn. Cao = bám chặt hơn, chấp nhận yếu hơn nhiều hơn.', (() => { const sl = el('select', 'padding:4px 8px'); for (const [v, t] of [[0.05, 'Nhẹ · 5%/món'], [0.15, 'Vừa · 15%/món'], [0.4, 'Chặt · 40%/món']]) { const o = el('option', null, t); o.value = String(v); if (Math.abs((CFG.kmBamMauHs || 0.15) - v) < 1e-9) o.selected = true; sl.append(o); } sl.onchange = () => { CFG.kmBamMauHs = Number(sl.value) || 0.15; CFG.kmBuild = null; MUA.combo = null; MUA.kq.clear(); KM_TD.bk = ''; KM_TD.k = ''; saveCfg(); }; return sl; })()));
-        if (CFG.kmMau !== false) { const x = safe(() => mauPanel(ctx, again, (...args) => apDung(...args), (...args) => veBang(...args)), null); b.append(x || el('div', S.sub, 'Không dựng được bảng build mẫu.')); } });
+        if (CFG.kmMau !== false) { const x = safe(() => mauPanel(ctx, again), null); b.append(x || el('div', S.sub, 'Không dựng được bảng build mẫu.')); } });
       if (KM_LOI) a.append(el('div', S.txt + ';color:#b03030;font-weight:600', '⚠ Xếp kinh mạch chưa xong: ' + KM_LOI));
       a.append(el('div', S.sub, 'Đang dùng: ' + (TEN_BO[act0] || 'Bộ ' + (act0 + 1)) + (CFG.kmBoRieng !== false ? '. Tự xếp, build mục tiêu, gợi ý mua đều theo hướng của bộ này (bộ khác đổi ở 🗂 Bộ kinh mạch).' : '. Bộ 1 để đánh, bộ 2 để bế quan, bộ 3 tự do.')));
       /* tm4-1115 (Huy): hướng tu riêng từng bộ + đổi bộ + đếm món trong bộ */
@@ -93,6 +94,12 @@ function huyKmView(a, ctx, again) {
       const manualReport = safe(() => huyBuildReport(ctx), null);
       const shownCombo = huyBuildDaLuu(ctx, manualReport);
       const fBuild = fold('km_build', '🎯 Build mục tiêu', (shownCombo ? (CFG.kmChot ? '🔒 Đã chốt' : 'Đã lập') : 'Chưa lập') + ' · lộ trình mua, giữ chốt, dự đoán tiệm', (body) => body.append(
+        ...(() => {
+          if (!shownCombo) return [];
+          const cmp = huyKmSoBuildDaLuu(ctx, shownCombo);
+          return [huyKmTruocSau(cmp?.before, cmp?.after, cmp?.units,
+            'So bộ đang dùng với phương án đã lưu nếu có đủ đồ; cả hai tính khi đã lĩnh ngộ đủ.')];
+        })(),
         huyDkBox(ctx, huyDuongCuaBo(ctx), null, true),
         el('div', S.sub, 'Đổi hướng của bộ trong mục Build mẫu bên dưới.'),
         kmMoiBox(),
@@ -170,7 +177,8 @@ function huyKmView(a, ctx, again) {
         out.replaceChildren(veBang(tot ? B0 : null));
         if (!tot) return;
         const the = el('div', S.card + ';border-left:5px solid ' + MUC.xanh + ';display:grid;gap:4px'); tom.append(the);
-        the.append(el('div', 'font-weight:700;' + F(14), '✨ ' + (KQ.ds.join(' · ') || 'giữ chỉ số') + (KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (hetNghich ? ' · hết nghịch' : '') + (oThem > 0 ? ' · kín thêm ' + oThem + ' ô' : '')),
+        the.append(huyKmTruocSau(moc && A0, sau && B0, DV, 'So với bộ đang dùng. Mảnh mới tính ở mức vừa gắn.'),
+          el('div', 'font-weight:700;' + F(14), '✨ ' + (KQ.ds.join(' · ') || 'giữ chỉ số') + (KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (hetNghich ? ' · hết nghịch' : '') + (oThem > 0 ? ' · kín thêm ' + oThem + ' ô' : '')),
           el('div', S.sub, 'Mục tiêu ' + MT[mt] + ' · ' + plan.length + ' mảnh · bấm Áp dụng để đổi trong game'));
         if (mt === 'dotpha') safe(() => { const CB = fn('progress/dot_pha', 'chuanBiDotPha'); if (!CB) return; const dpOf = (manh) => { const sim = structuredClone(nv); sim.kinhMach.manh = manh.map((p) => ({ ...p })); return safe(() => CB({ ...ctx, run: { ...ctx.run, nhanVat: sim } }, { dan: [], thieuDot: 0 }), null); };   // 4.3: tính bằng hàm game trên bản sao
           const d0 = dpOf(nv.kinhMach.manh), d1 = dpOf(plan); if (!d0 || !d1 || typeof d1.tiLe !== 'number') return; const tm = (d) => d && d.tamMa ? ' · tâm ma ' + ({ thuong: 'thường', tinh_anh: 'tinh anh', boss: 'mạnh' }[d.tamMa.muc] || d.tamMa.muc) : '';
@@ -214,7 +222,51 @@ function huyKmView(a, ctx, again) {
           const tin = 'Tự xếp lặp ' + v + ' vòng' + (pc !== null ? ' · ' + (pc >= 0 ? '+' : '') + pc + '% (tính như đủ lực)' : '') + ' · ' + ly; act(tin); toast('✓ ' + tin); safe(() => feed('🧘 ' + tin + ' (Hoàn tác ở mục Kinh mạch trả về trước vòng 1)')); KM_TD.k = ''; again(); }
         else say.textContent = '✓ ' + ly.charAt(0).toUpperCase() + ly.slice(1) + '.'; };
       runBtn.style.cssText += ';display:block;width:100%;min-height:48px;font-weight:700;' + F(16);
-      a.append(runBtn, say, tom);
+      runBtn.setAttribute('data-htt-km-run-best', '');
+      const keyCachXep = JSON.stringify([mauKiep(), act0]);
+      let cachXep = HUY_KM_CACH_XEP?.key === keyCachXep ? HUY_KM_CACH_XEP.mode : 'tot';
+      const modes = el('select', 'width:100%;min-height:40px');
+      modes.setAttribute('aria-label', 'Chế độ Tự xếp');
+      for (const [value, text] of [['tot', 'Tốt nhất từ đồ đang có'], ['mau', 'Theo build mẫu']]) {
+        const option = el('option', '', text);
+        option.value = value;
+        modes.append(option);
+      }
+      modes.value = cachXep;
+      const xepBox = el('div', 'display:grid;gap:4px');
+      const modeWrap = el('div', 'display:grid;gap:4px');
+      let templatePanel = null;
+      function veCachXep() {
+        if (cachXep === 'tot') {
+          templatePanel = null;
+          modeWrap.replaceChildren(
+            ...(CFG.kmLap ? [el('div', S.sub, 'Tự xếp lặp đang bật: chế độ này sẽ tự áp. Tắt trong Cách xếp để xem trước.')] : []),
+            runBtn, say, tom);
+          return;
+        }
+        const live = ctxNow(), active = live?.run?.nhanVat;
+        const template = CFG.kmMau !== false && live && active && boAct(active) === act0
+          ? safe(() => mauCua(live, act0), null) : null;
+        templatePanel = template ? mauXepPanel(template, active.canhGioi, apDung) : null;
+        modeWrap.replaceChildren(templatePanel || el('div', S.sub, 'Bộ đang dùng chưa có build mẫu. Chọn hoặc bật mẫu trong mục Build mẫu.'));
+      }
+      modes.onchange = () => {
+        if (runBtn.disabled || templatePanel?.getAttribute('aria-busy') === 'true') {
+          modes.value = cachXep;
+          return;
+        }
+        cachXep = modes.value;
+        HUY_KM_CACH_XEP = {key:keyCachXep, mode:cachXep};
+        // Bỏ bản xem trước cũ khi đổi chế độ, không dùng nút Áp dụng từ phương án trước.
+        KM_GIU.k = '';
+        tom.replaceChildren();
+        say.textContent = '';
+        out.replaceChildren(veBang(null));
+        veCachXep();
+      };
+      veCachXep();
+      xepBox.append(el('strong', '', 'Tự xếp'), modes, modeWrap);
+      a.append(xepBox);
       const coHoanTac = () => {
         if (!Array.isArray(CFG.kmCu)) return false;
         if (!CFG.kmCuMau) return CFG.kmCu.length > 0;
