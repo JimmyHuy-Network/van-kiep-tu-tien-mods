@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="aura"><stop offset=".40" stop-color="#7339b8" stop-opacity=".9"/><stop offset=".76" stop-color="#6331aa" stop-opacity=".45"/><stop offset="1" stop-color="#582194" stop-opacity="0"/></radialGradient>
+    <radialGradient id="pill" cx=".34" cy=".27" r=".76"><stop offset="0" stop-color="#a66cd9"/><stop offset=".30" stop-color="#643596"/><stop offset=".68" stop-color="#31144d"/><stop offset="1" stop-color="#110b20"/></radialGradient>
+    <linearGradient id="gold" x2=".7" y2="1"><stop stop-color="#fff0ae"/><stop offset=".48" stop-color="#e7ab54"/><stop offset="1" stop-color="#96542c"/></linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="url(#aura)"/>
+  <path d="M7 37c-1-14 10-23 20-26M54 22c7 14-2 26-17 32M9 45c4 5 12 8 20 9M38 8c5 0 10 3 13 6" fill="none" stroke="#cb93ff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <circle cx="32" cy="32" r="20" fill="url(#pill)" stroke="#bb77e8" stroke-width="1.2"/>
+  <path d="M21 16l5 9-2 5 9 3-1 6 9 11m-8-17 8-7 8 1m-17 12-8 3-4 5m21-21 2-7" fill="none" stroke="#2b1123" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 16l5 9-2 5 9 3-1 6 9 11m-8-17 8-7 8 1m-17 12-8 3-4 5m21-21 2-7" fill="none" stroke="url(#gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M17 28c0-5 4-10 8-12M44 42l4-6" fill="none" stroke="#f5cdff" stroke-width="1.3" stroke-linecap="round" opacity=".65"/>
+  <path d="M9 19l1.7 3.4L14 24l-3.3 1.6L9 29l-1.6-3.4L4 24l3.4-1.6zM52 43l1.4 3L57 47.5l-3.6 1.4L52 52l-1.3-3.1-3.5-1.4 3.5-1.5z" fill="#e3b5ff"/>
+</svg>

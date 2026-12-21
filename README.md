@@ -8,7 +8,7 @@ Sáu mod cho game **Vạn Kiếp Tu Tiên** (bản web; mã viết theo game 0.3
 | Hỗ Trợ Tân Thủ (bản Huy, 8.x) | `ho_tro_tan_thu_tm_v8` | Nhánh đang phát triển, ID riêng, dựng trên bản gốc 4.13.0. Xem mục [Tính năng nhánh 8.x](#tính-năng-nhánh-8x) | Không |
 | Ma Tu Chỉ Nam | `ma_tu_chi_nam` | Gợi ý đường ma tu theo tư chất, tô viền món hợp ma tu | Không |
 | Điều Chỉnh Thu Hoạch | `dieu_chinh_thu_hoach` | Nhân hệ số rơi đồ, cống hiến, linh thạch, tu vi (mặc định ×1). Từ 0.3.3: hợp game 0.3.3, khai dấu mã nguồn các hàm thay để game tự bỏ hàm nào đổi | **Có**: game khóa Tỉ thí khi mod bật |
-| Kho Dị Bảo | `kho_di_bao` | Bất Diệt: giữ năm chỉ số gốc tại Bến Vong Xuyên; chỉnh số ô mang bảo vật | Có |
+| Kho Dị Bảo | `kho_di_bao` | Túc Kiếp Quy Nguyên Đan: mang đan giữ năm chỉ số gốc tại Bến Vong Xuyên; chỉnh số ô mang bảo vật | Có |
 | Tự Lưu Save | `tu_luu_save` | Mỗi N năm tự lưu một bản save vào trình duyệt; Khôi phục / Tải về, 📌 ghim bản, nút nổi Checkpoint kéo thả, mã kiếp và chơi lại seed | Không |
 | Boss & Rơi Dị Bảo | `chinh_boss_di_bao` | Chỉnh sức mạnh boss và tỉ lệ rơi Dị Bảo độc lập (0–100% hoặc nhân tỉ lệ gốc). [Cách dùng](docs/boss-va-roi-di-bao.md) | **Có**: game khóa Tỉ thí khi mod bật |
 

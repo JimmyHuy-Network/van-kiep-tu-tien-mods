@@ -8,14 +8,15 @@ const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
 const mod = 'Kho Dị Bảo';
 const zip = resolve(process.env.KDB_TEST_ZIP || 'dist/kho_di_bao.zip');
-const version = '0.2.0';
+const version = '0.2.1';
 const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi', 'item.do_hon_linh'];
 const { openV8Panel, manifestField } = require('./v8-support.cjs');
 const item = 'item.kho_di_bao_bat_diet';
+const pillName = 'Túc Kiếp Quy Nguyên Đan';
 const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
 const fields = Object.keys(initial);
 
-test('Kho Dị Bảo 0.2.0 + V8 8.12.8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
+test('Kho Dị Bảo 0.2.1 + V8 8.12.8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const proxy = process.env.PLAYWRIGHT_PROXY;
   const browser = await chromium.launch({
@@ -130,10 +131,8 @@ test('Kho Dị Bảo 0.2.0 + V8 8.12.8: đan qua tự luân hồi, đúng một 
     const ben = await benOpen();
     const kho = ben.locator('[data-kdb-ben]');
     await kho.getByRole('combobox',{name:'Số ô mang bất diệt'}).selectOption('4');
-    const c = kho.getByRole('checkbox',{name:'Mang Bất Diệt'});
-    assert.equal(await c.isDisabled(),false);
-    await c.check();
-    assert.equal(await c.isChecked(),true);
+    const c = ben.locator('.ben-bao-luc').getByRole('button',{name:'Túc Kiếp Quy Nguyên Đan',exact:true});
+    assert.equal(await c.getAttribute('aria-pressed'),'true', 'đủ 4 ô thì cả nhóm theo hồn');
     console.log('ARMED',await page.evaluate(()=>({raw:game.state.meta.modData.kho_di_bao.prior.stats,ordinary:tuTien.core['progress/relicCarry'].relicCarrySlots(game.state.meta),prior:game.state.meta.kiep})));
     return ben;
   }
