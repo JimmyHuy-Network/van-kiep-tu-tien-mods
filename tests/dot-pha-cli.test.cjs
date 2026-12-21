@@ -18,7 +18,7 @@ test('Đọc phẩm từ kết quả đã đạt, không từ khoảng phẩm xe
 });
 
 test('Giữ trạng thái chưa xác định khi đứt luồng hoặc chỉ có thông báo cũ',()=>{
-  for (const changed of [{pending:'combat'},{ended:true},{life:2},{time:1000},{lines:[]}])
+  for (const changed of [{pending:'combat'},{ended:true},{life:2},{time:1000},{lines:[]},{interruptions:['Đang xung kích thì bên ngoài có động']}])
     assert.throws(()=>resultOf(before,{...after,...changed}));
   assert.throws(()=>resultOf({...before,lines:after.lines},after));
 });

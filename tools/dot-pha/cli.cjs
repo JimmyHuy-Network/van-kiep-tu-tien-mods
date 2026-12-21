@@ -53,18 +53,21 @@ const popup = page => page.getByRole('dialog',{name:/^Xung kích /});
 const action = page => popup(page).getByRole('button',{name:/^Xung kích \(\d+%\)$/});
 
 const resultLine = /^(?:Đột phá (?:thành công|thất bại|hỏng)|Phá quan, thành )/i;
+const interruptLine = /(?:Đang xung kích thì bên ngoài có động|khí tức rối loạn một nhịp|trong thức hải hiện lên)/i;
 async function snapshot(page) {
-  return page.evaluate(pattern=>{
+  return page.evaluate(({pattern,interrupt})=>{
     const run=game.state.run, nv=run?.nhanVat;
     if (!run || !nv) return null;
     const result=new RegExp(pattern,'i');
+    const interrupted=new RegExp(interrupt,'i');
+    const text=document.body.innerText.split('\n').map(s=>s.trim());
     return {
       life:run.kiep, time:run.nam, realm:nv.canhGioi, stage:nv.tieuCanhGioi, location:run.viTri,
       age:nv.tuoi, cultivation:nv.tuVi, injury:nv.thuongThe,
       grades:nv.phamChat||{}, pending:run.active?.waiting?.kind || null, ended:!!run.ketThuc,
-      lines:document.body.innerText.split('\n').map(s=>s.trim()).filter(s=>result.test(s)),
+      lines:text.filter(s=>result.test(s)), interruptions:text.filter(s=>interrupted.test(s)),
     };
-  }, resultLine.source);
+  }, {pattern:resultLine.source,interrupt:interruptLine.source});
 }
 
 async function prepare(page) {
@@ -103,6 +106,8 @@ function resultOf(before, after) {
   requireKnown(after && !after.pending && !after.ended && after.life===before.life &&
     Number.isFinite(after.time) && after.time>before.time,
   'Lần thử bị gián đoạn, kiếp kết thúc hoặc cần lựa chọn. Không xác định kết quả.');
+  requireKnown(!(after.interruptions||[]).some(line=>!(before.interruptions||[]).includes(line)),
+    'Xung kích có biến cố chen ngang. Không xác định kết quả từ ca này.');
   const older = new Set(before.lines);
   const lines = after.lines.filter(line=>!older.has(line));
   const success = after.realm===before.realm+1 && lines.some(line=>/^(Đột phá thành công|Phá quan, thành )/i.test(line));
