@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.0';
+  const VER = '0.2.1';
   const GAME_VERSION = '0.3.4';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
@@ -10,6 +10,8 @@
   const RUN = 'core/kernel/run';
   const RELICS = 'core/progress/relics';
   const UI = 'hud/screens/RelicCarrySelection';
+  const PILL_NAME = 'Túc Kiếp Quy Nguyên Đan';
+  const PILL_HINT = 'Dùng từ Luyện Khí. Nâng Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt lên mức gốc của kiếp liền trước nếu hiện thấp hơn. Không hạ chỉ số cao hơn. Tiêu hao một viên.';
   const STATS = {
     than_thuc: 'Thần thức',
     ngo_tinh: 'Ngộ tính',
@@ -26,13 +28,13 @@
       vongXuyenOnly: true,
       content: Object.freeze({
         id: 'item.kho_di_bao_bat_diet',
-        ten: 'Bất Diệt',
+        ten: PILL_NAME,
         loai: 'dan_duoc',
         dung: [{ kho_di_bao_uong: true }],
         pham_cap: 8,
         tag: ['nghich_thien', 'chi_khai_bao'],
-        goi_y: 'Chọn trong Kho Dị Bảo ở thẻ Kiếp tới tại Bến Vong Xuyên.',
-        mo_ta: 'Đan Nghịch Thiên mang từ Bến Vong Xuyên, dùng một lần từ Luyện Khí. Mỗi chỉ số gốc thấp hơn được nâng đến mức của kiếp trước.',
+        goi_y: 'Theo hồn phách qua Bến Vong Xuyên; dùng từ Luyện Khí.',
+        mo_ta: 'Lấy một sợi tàn ấn chân linh của kiếp trước làm dẫn, phong vào đan thai. Qua Vong Xuyên, thân cũ đã tan mà căn cơ vẫn còn dấu. Chỉ khi linh khí nhập thể mới luyện hóa được đan lực.',
       }),
     }),
   });
@@ -78,42 +80,36 @@
   };
   function markDrunk(key) {
     try { localStorage.setItem(receiptKey(key), '1'); }
-    catch { throw new Error('Không ghi được biên nhận Bất Diệt; chưa dùng đan.'); }
+    catch { throw new Error('Không ghi được biên nhận Túc Kiếp Quy Nguyên Đan; chưa dùng đan.'); }
   }
-  const selected = (meta) => {
-    const p = prior(meta);
-    return !!(p && p.selected && !receipt(p.key) && !noCarvings(meta) && (totalSlots(meta) ?? 0) > 0);
-  };
+  const carryApi = () => tt.core['progress/relicCarry'];
   function totalSlots(meta) { return cap === null ? nativeSlots?.(meta) : cap; }
-  function ordinarySlots(meta) {
-    const n = Math.max(0, totalSlots(meta) ?? 0);
-    return selected(meta) ? Math.max(0, n - 1) : n;
+  function eligible(meta, content = tt?.content) {
+    const p = prior(meta);
+    return !!(enabled && p && !receipt(p.key) && !noCarvings(meta, content) &&
+      (totalSlots(meta) ?? 0) > 0 && content.items.has(BAT_DIET.id));
   }
-  function choose(p, value) {
-    // Same native ferry transaction used by ordinary relic selection.
-    if (typeof tt.game.ben !== 'function' || !p) return;
-    tt.game.ben(meta => {
-      const live = prior(meta);
-      if (live?.key !== p.key || tt.state().run && !tt.state().run.ketThuc) return;
-      live.selected = value && !noCarvings(meta) && !receipt(live.key) && (totalSlots(meta) ?? 0) > 0;
-    });
+  function selected(meta, content) {
+    if (!eligible(meta, content)) return false;
+    const api = carryApi();
+    return api.relicCarryCandidates(meta, content).length <= totalSlots(meta) ||
+      api.relicCarryChosen(meta, content).includes(BAT_DIET.id);
   }
   function setCap(value) {
     cap = capValue(value);
-    if (cap === 0) choose(prior(tt.state().meta), false);
     try { localStorage.setItem(SLOT_KEY, JSON.stringify(cap)); } catch { /* phiên hiện tại */ }
   }
   function dose(run, meta) {
     const p = prior(meta);
     const d = run?.modData?.[ID]?.pill;
-    if (!p || !d || d.source !== p.key || d.target !== runKey(run) || !selected(meta) ||
+    if (!p || !d || d.source !== p.key || d.target !== runKey(run) || receipt(p.key) || noCarvings(meta) ||
       run.kiep !== p.kiep + 1 || run.banDo !== p.map || run.fromCode || run.ketThuc ||
       run.difficulty === 'oneLife' || run.challenge?.noCarvings) return null;
     return p;
   }
   function blockDose(run, meta) {
-    if (!(run?.nhanVat?.canhGioi >= 1)) return 'Cần đạt Luyện Khí mới dùng được Bất Diệt.';
-    if (!dose(run, meta)) return 'Đan Bất Diệt không thuộc kiếp này hoặc đã dùng.';
+    if (!(run?.nhanVat?.canhGioi >= 1)) return 'Cần đạt Luyện Khí mới dùng được ' + PILL_NAME + '.';
+    if (!dose(run, meta)) return PILL_NAME + ' không thuộc kiếp này hoặc đã dùng.';
     if (!copyStats(run.nhanVat)) return 'Không đọc được đủ năm chỉ số gốc.';
     return '';
   }
@@ -128,23 +124,17 @@
       const st = tt.state();
       const meta = st.meta;
       const p = prior(meta);
-      const coKiepDangSong = !!st.run && !st.run.ketThuc;
       const blocked = noCarvings(meta);
-      R.useEffect(() => { if (blocked && p?.selected) choose(p, false); }, [blocked, p?.key]);
-      const canUse = !!(p && !receipt(p.key) && !coKiepDangSong && !blocked && (totalSlots(meta) ?? 0) > 0 && tt.content.items.has(BAT_DIET.id));
-      const checked = canUse && selected(meta);
-      const soO = ordinarySlots(meta);
-      const guides = tt.core?.['progress/relicCarry']?.relicCarryGuides?.(meta, tt.content) ?? [];
-      const note = blocked ? 'Đang bật Bỏ chân linh đã khắc: không mang bảo vật qua kiếp.' :
-        soO === 0 ? 'Không còn ô mang thường. Món tự theo hồn vẫn không chiếm ô.' :
-        'Chỉ điều chỉnh số ô dành cho bảo vật đủ điều kiện trong Bảo lục.';
-      const hint = p && receipt(p.key) ? 'Đã dùng viên Bất Diệt của kiếp này.' : blocked ? 'Bất Diệt không dùng cùng Bỏ chân linh đã khắc hoặc Kiếp Tuyệt Mệnh.' :
+      const soO = Math.max(0, totalSlots(meta) ?? 0);
+      const guides = carryApi().relicCarryGuides(meta, tt.content);
+      const hint = blocked ? 'Đan không mang được khi bật Bỏ chân linh đã khắc.' :
+        p && receipt(p.key) ? 'Đã dùng ' + PILL_NAME + ' của kiếp này.' :
         !p ? 'Chưa có chỉ số gốc kiếp trước. Kết thúc một kiếp khi mod đã bật để dùng.' :
-        !canUse ? 'Cần ít nhất một ô mang bảo vật và một kiếp đã kết thúc.' :
+        soO === 0 ? 'Không còn ô mang thường. Món tự theo hồn vẫn không chiếm ô.' :
         Object.entries(STATS).map(([k, label]) => label + ' ' + p.stats[k]).join(' · ');
       const slotOptions = [h('option', { key: 'auto', value: 'auto' }, 'Theo game'),
         ...Array.from({ length: 21 }, (_, n) => h('option', { key: n, value: String(n) }, n + ' ô'))];
-      const nativeOrGuides = soO > 0 ? h(Native, { ...props, key: rev }) :
+      const nativeOrGuides = soO > 0 ? h(Native, { ...props, key: rev + ':' + blocked }) :
         h('section', { className: 'ben-nhom', 'data-kdb-zero': '' },
           h('h2', null, 'Mang vào kiếp tới · 0 ô thường'),
           !blocked && guides.length > 0 && h('p', { className: 'hud-phu' }, 'Tự theo hồn, không chiếm ô: ' +
@@ -157,12 +147,6 @@
             value: cap === null ? 'auto' : String(cap),
             onChange: (e) => { setCap(e.target.value === 'auto' ? null : Number(e.target.value)); redraw(i => i + 1); },
           }, ...slotOptions)),
-          h('p', { className: 'hud-phu' }, note),
-          h('label', null, h('input', {
-            type: 'checkbox', checked, disabled: !canUse, 'aria-label': 'Mang Bất Diệt',
-            onChange: (e) => { choose(p, canUse && e.target.checked); redraw(i => i + 1); },
-          }), ' Bất Diệt · Nghịch Thiên · 1 ô'),
-          h('p', { className: 'hud-phu' }, 'Kiếp sau nhận một viên trong túi, không tự tăng chỉ số. Từ Luyện Khí, dùng viên để nâng các chỉ số gốc thấp hơn lên mức của kiếp trước.'),
           h('p', { className: 'hud-phu', 'data-kdb-preview': '' }, hint)));
     };
   }
@@ -179,27 +163,72 @@
         tt = game;
         try { cap = capValue(JSON.parse(localStorage.getItem(SLOT_KEY))); } catch { cap = null; }
         mod.addContent({ 'kho_di_bao/items.yaml': Object.values(KHO).map(m => structuredClone(m.content)) });
+        const icon = mod.assetUrl?.('tuc-kiep-quy-nguyen.svg');
+        if (icon) game.assets?.set('item', BAT_DIET.id, icon);
+        mod.patch('hud/ui/ItemCard', 'ItemDrugInfo', Native => function (props) {
+          const h = tt.React.createElement;
+          return enabled && props.it?.id === BAT_DIET.id
+            ? h('p', { className: 'hud-phu', 'data-kdb-pill-hint': '' }, PILL_HINT)
+            : h(Native, props);
+        }, { expect: '2f47cd4d' });
         mod.patch(RELICS, 'allRelics', next => function (content) {
           return next.apply(this, arguments).filter(it => !BEN_ONLY.has(it.id));
         }, { expect: '17a7180c' });
         mod.patch(CARRY, 'relicCarrySlots', next => {
           nativeSlots = next;
           return function (meta) {
-            return enabled ? ordinarySlots(meta) : next.apply(this, arguments);
+            return enabled ? totalSlots(meta) : next.apply(this, arguments);
           };
         }, { expect: 'a55ad07f' });
+        // Only this list sees the custom candidate. The native UI renders its
+        // ordinary item tile and uses the native click/keyboard selection.
+        mod.patch(CARRY, 'relicCarryCandidates', next => function (meta, content) {
+          const native = next.apply(this, arguments);
+          return eligible(meta, content) ? [...native, BAT_DIET.id] : native;
+        }, { expect: 'a402bacf' });
         mod.patch(CARRY, 'needsRelicCarrySelection', next => function (meta) {
-          return enabled && ordinarySlots(meta) === 0 ? false : next.apply(this, arguments);
+          return enabled && totalSlots(meta) === 0 ? false : next.apply(this, arguments);
         }, { expect: 'fbf749b2' });
-        mod.patch(CARRY, 'relicCarryChosen', next => function (meta) {
+        mod.patch(CARRY, 'relicCarryChosen', next => function (meta, content) {
           const chosen = next.apply(this, arguments);
-          return enabled ? chosen.slice(0, ordinarySlots(meta)) : chosen;
+          if (!enabled) return chosen;
+          const slots = totalSlots(meta);
+          const p = prior(meta);
+          // 0.2.0 held the opt-in outside the native grid. Until a player
+          // makes a new native selection, maintain that existing reservation.
+          if (p?.selected && eligible(meta, content) && !chosen.includes(BAT_DIET.id)) {
+            return [...chosen, BAT_DIET.id].slice(-slots);
+          }
+          return chosen.slice(0, slots);
         }, { expect: 'fd56608b' });
+        mod.patch(CARRY, 'selectRelicCarry', next => function (meta, content, ids) {
+          const result = next.apply(this, arguments);
+          const p = enabled && prior(meta);
+          if (p) delete p.selected;
+          return result;
+        }, { expect: '9e7909b4' });
+        mod.patch(CARRY, 'migrateRelicCarry', next => function (meta) {
+          // Native migration archives Nghịch Thiên choices in Bảo lục.
+          // Never archive our transient selection, even on reload of the ferry.
+          const chosen = meta.vatTheoKiep;
+          if (!chosen?.includes(BAT_DIET.id)) return next.apply(this, arguments);
+          meta.vatTheoKiep = chosen.filter(id => id !== BAT_DIET.id);
+          try { return next.apply(this, arguments); }
+          finally { meta.vatTheoKiep = chosen; }
+        }, { expect: '7a7e1b5e' });
+        mod.patch(CARRY, 'prepareRelicCarry', next => function () {
+          // Native handles every ordinary item; grant this one only inside
+          // the same-lineage guard below rather than from the generic list.
+          return next.apply(this, arguments).filter(id => id !== BAT_DIET.id);
+        }, { expect: '7ddc75d3' });
         mod.patch(RUN, 'endLife', next => function (meta, run, content) {
           const key = runKey(run);
           const stats = copyStats(run?.nhanVat);
           const result = next.apply(this, arguments);
           if (!enabled || !run?.ketThuc) return result;
+          if (meta.vatTheoKiep?.includes(BAT_DIET.id)) {
+            meta.vatTheoKiep = meta.vatTheoKiep.filter(id => id !== BAT_DIET.id);
+          }
           const data = meta.modData ?? (meta.modData = {});
           if (key && stats && run.difficulty !== 'oneLife' && run.kiep === meta.kiep) {
             data[ID] = { prior: { key, kiep: run.kiep, map: run.banDo, stats } };
@@ -219,7 +248,7 @@
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: 'ea00015c' });
         mod.patch(RUN, 'createRun', next => function (env, meta, opts) {
-          const p = enabled && selected(meta) ? prior(meta) : null;
+          const p = enabled && env === tt.game.env && selected(meta, env.content) ? prior(meta) : null;
           const run = next.apply(this, arguments);
           // The engine also calls this on previews; only edit the returned
           // draft, never the previous character or the original meta.
@@ -247,7 +276,7 @@
           // A throw inside mod.patch counts as a broken mod to the engine.
           // Ordinary gameplay refusals must not disable this or other hooks.
           const refuse = (message) => { if (!ctx.readOnly) tt.ui.toast(message); return 'khong_tick'; };
-          if (ctx.readOnly || !ctx.run.nhanVat.tuiDo[id]) return refuse('Không có đan Bất Diệt có thể dùng.');
+          if (ctx.readOnly || !ctx.run.nhanVat.tuiDo[id]) return refuse('Không có ' + PILL_NAME + ' có thể dùng.');
           const reason = blockDose(ctx.run, ctx.meta);
           if (reason) return refuse(reason);
           const reasonNative = tt.core?.['kernel/effects']?.itemUseBlockReason?.(
@@ -450,5 +479,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.0", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.1", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

@@ -24,7 +24,13 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   const carry = 'core/progress/relicCarry';
   add(carry + ':relicCarrySlots', () => 2);
   add(carry + ':needsRelicCarrySelection', () => true);
-  add(carry + ':relicCarryChosen', () => ['a', 'b', 'not-used']);
+  add(carry + ':relicCarryCandidates', () => ['a', 'b']);
+  add(carry + ':relicCarryGuides', () => ['guide']);
+  add(carry + ':relicCarryChosen', (m,c) => (m.vatTheoKiep ?? []).filter(id=>map.get(carry + ':relicCarryCandidates')(m,c).includes(id)));
+  add(carry + ':selectRelicCarry', (m,c,ids) => { m.vatTheoKiep = ids; });
+  add(carry + ':migrateRelicCarry', (m) => { m.archived = [...(m.vatTheoKiep ?? [])]; });
+  add(carry + ':prepareRelicCarry', (m,c) => map.get(carry + ':relicCarryCandidates')(m,c));
+  add('hud/ui/ItemCard:ItemDrugInfo', () => undefined);
   add('core/progress/relics:allRelics', () => [{ id: item }, { id: 'vanilla' }]);
   add('core/kernel/run:endLife', () => 'native');
   add('core/progress/relics:heldRelics', () => [item, 'native']);
@@ -43,7 +49,7 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
     React: { createElement(type, props, ...children) { return { type, props, children }; },
       useState(v) { return [v, () => {}]; }, useEffect() {}, Fragment: 'fragment' },
     core: { 'progress/challenge': { challengeOf: (m) => m.challenge },
-      'progress/relicCarry': { relicCarryGuides: () => ['guide'] } },
+      'progress/relicCarry': Object.fromEntries(['relicCarryGuides','relicCarryCandidates','relicCarryChosen'].map(name=>[name,(...args)=>map.get(carry+':'+name)(...args)])) },
     content: { items }, ui: { toast() {} },
     on(name, f) { listeners[name] = f; }, subscribe(f) { after.push(f); return () => {}; },
     game: {
@@ -57,6 +63,7 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
       },
     },
   };
+  game.game.env.content=game.content;
   const modApi = {
     patch(path, name, factory, options) {
       assert.match(options.expect, /^[a-f0-9]{8}$/);
@@ -82,6 +89,11 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   const find = text => view().find(e => e.props?.['aria-label'] === text);
   const die = () => map.get('core/kernel/run:endLife')(meta, run);
   return { game, meta, map, items, buffs, die, find, listeners, actions,
+    pick: (...ids) => map.get(carry+':selectRelicCarry')(meta,game.content,ids),
+    choices: () => map.get(carry+':relicCarryCandidates')(meta,game.content),
+    chosen: () => map.get(carry+':relicCarryChosen')(meta,game.content),
+    prepare: () => map.get(carry+':prepareRelicCarry')(meta,game.content),
+    migrate: () => map.get(carry+':migrateRelicCarry')(meta,game.content),
     slots: () => map.get(carry + ':relicCarrySlots')(meta),
     blocked: () => map.get(carry + ':needsRelicCarrySelection')(meta),
     next(opts = {}, source = meta) {
@@ -102,12 +114,18 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'0'}});
   assert.equal(f.slots(), 0);
   assert.equal(f.blocked(), false);
-  assert.equal(f.find('Mang Bất Diệt').props.disabled, true);
+  assert(!f.choices().includes(item));
+  assert.equal(f.find('Mang Bất Diệt'), undefined);
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'4'}});
-  f.find('Mang Bất Diệt').props.onChange({target:{checked:true}});
-  assert.equal(f.slots(), 3);
-  f.find('Mang Bất Diệt').props.onChange({target:{checked:false}});
+  assert(f.choices().includes(item));
+  f.pick('b',item);
   assert.equal(f.slots(), 4);
+  assert.deepEqual(f.chosen(), ['b',item]);
+  assert(!f.prepare().includes(item));
+  f.migrate();
+  assert.deepEqual(f.meta.archived,['b']);
+  assert.deepEqual(f.meta.vatTheoKiep,['b',item]);
+  f.pick('b');
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'auto'}});
   assert.equal(f.slots(), 2);
 });
@@ -115,7 +133,7 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
 test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luyện Khí', () => {
   const f = fixture();
   f.die();
-  f.find('Mang Bất Diệt').props.onChange({target:{checked:true}});
+  f.pick(item);
   const r = f.next();
   assert.equal(r.nhanVat.tuiDo[item],1);
   assert.equal(r.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
@@ -141,7 +159,7 @@ test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mện
   for (const opts of [{ fromCode:true }, { banDo:'khac' }, { kiep:4 }, { difficulty:'oneLife' }, { challenge:{noCarvings:true} }]) {
     const f=fixture();
     f.die();
-    f.find('Mang Bất Diệt').props.onChange({target:{checked:true}});
+    f.pick(item);
     const r=f.next({overrides:opts});
     assert.equal(r.nhanVat.tuiDo[item],undefined);
   }
@@ -153,8 +171,24 @@ test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mện
 test('Không cấp viên cho hiệu lực 0.1.0 đã nhận', ()=>{
   const f=fixture('0.3.4',true);
   f.die();
-  const control=f.find('Mang Bất Diệt');
-  assert.equal(control.props.disabled,true);
-  control.props.onChange({target:{checked:true}});
+  assert(!f.choices().includes(item));
   assert.equal(f.next().nhanVat.tuiDo[item],undefined);
 });
+
+ test('Giữ lựa chọn cũ 0.2.0 cho tới khi chọn lại bằng ô native', () => {
+  const f=fixture();
+  f.die();
+  f.meta.vatTheoKiep=['a','b'];
+  const prior=f.meta.modData.kho_di_bao.prior;
+  prior.selected=true;
+  assert.deepEqual(Array.from(f.chosen()),['b',item]);
+  f.pick('a');
+  assert.equal(prior.selected,undefined);
+  assert.equal(f.next().nhanVat.tuiDo[item],undefined);
+ });
+ test('Đủ ô thì đan đi theo cả nhóm, không chiếm ô của món dẫn hồn', () => {
+  const f=fixture();
+  f.die();
+  f.find('Số ô mang bất diệt').props.onChange({target:{value:'3'}});
+  assert.equal(f.next().nhanVat.tuiDo[item],1);
+ });
