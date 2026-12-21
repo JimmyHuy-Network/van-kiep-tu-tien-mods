@@ -10,7 +10,7 @@ const base = Object.fromEntries(fields.map((key, i) => [key, 30 + i]));
 const old = { ...base, khi_van: 1, ngo_tinh: 70, dao_tam: 900 };
 const oldRun = { kiep: 2, banDo: 'fixture', seed: 'old', namBatDau: 1000, ketThuc: { lyDo: 'het_tho' }, nhanVat: { chiSo: old } };
 const item = 'item.kho_di_bao_bat_diet';
-function fixture(gameVersion = '0.3.4') {
+function fixture(gameVersion = '0.3.4', legacy = false) {
   const items = new Map();
   const actions = {};
   const listeners = {};
@@ -18,7 +18,8 @@ function fixture(gameVersion = '0.3.4') {
   const storage = new Map();
   const after = [];
   const meta = { kiep: 2, chuyenKiepTruoc: { kiep: 2 } };
-  let run = oldRun;
+  let run = structuredClone(oldRun);
+  if (legacy) run.modData = {kho_di_bao:{applied:JSON.stringify([2, "old", "fixture", 1000])}};
   const add = (k, v) => map.set(k, v);
   const carry = 'core/progress/relicCarry';
   add(carry + ':relicCarrySlots', () => 2);
@@ -26,6 +27,15 @@ function fixture(gameVersion = '0.3.4') {
   add(carry + ':relicCarryChosen', () => ['a', 'b', 'not-used']);
   add('core/progress/relics:allRelics', () => [{ id: item }, { id: 'vanilla' }]);
   add('core/kernel/run:endLife', () => 'native');
+  add('core/progress/relics:heldRelics', () => [item, 'native']);
+  add(carry + ':relicPool', () => [item, 'native']);
+  add('core/kernel/effects:itemUseBlockReason', () => undefined);
+  add('core/kernel/effects:useItem', (ctx, id) => { ctx.run.nhanVat.tuiDo[id]--; });
+  add('core/kernel/run:createRun', (_, __, opts) => ({
+    kiep: 3, seed: opts.seed ?? 'next', namBatDau: 1000,
+    banDo: 'fixture', difficulty: 'normal', ...opts.overrides,
+    nhanVat: { canhGioi: 0, chiSo: { ...base, dao_tam: 13 }, tuiDo: {} },
+  }));
   add('hud/screens/RelicCarrySelection:RelicCarrySelection', () => 'native UI');
   const buffs = { called: 0 };
   const game = {
@@ -37,6 +47,7 @@ function fixture(gameVersion = '0.3.4') {
     content: { items }, ui: { toast() {} },
     on(name, f) { listeners[name] = f; }, subscribe(f) { after.push(f); return () => {}; },
     game: {
+      env: {}, ben(f) { return f(meta); },
       modAction(id, action, arg) {
         buffs.called++;
         return actions[action]({ run, meta }, arg, {
@@ -54,7 +65,7 @@ function fixture(gameVersion = '0.3.4') {
     },
     log() {},
     addContent(doc) { for (const group of Object.values(doc)) for (const i of group) items.set(i.id, i); },
-    addAction(name, f) { actions[name] = f; },
+    addAction(name, f) { actions[name] = f; }, addEffect() {},
   };
   const w = { window: {}, localStorage: {
     getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v),
@@ -73,8 +84,12 @@ function fixture(gameVersion = '0.3.4') {
   return { game, meta, map, items, buffs, die, find, listeners, actions,
     slots: () => map.get(carry + ':relicCarrySlots')(meta),
     blocked: () => map.get(carry + ':needsRelicCarrySelection')(meta),
-    next: (opts = {}) => { run = { kiep: 3, banDo: 'fixture', seed: 'new', namBatDau: 1000,
-      nhanVat: { chiSo: { ...base, dao_tam: 13 } }, ...opts }; return run; },
+    next(opts = {}, source = meta) {
+      run = map.get('core/kernel/run:createRun')(game.game.env, source, opts);
+      return run;
+    },
+    use() { return map.get('core/kernel/effects:useItem')({run,meta}, item); },
+    replay(r) { run = structuredClone(r); return run; },
   };
 }
 
@@ -97,32 +112,49 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
   assert.equal(f.slots(), 2);
 });
 
-test('Đúng lượt runStart, dùng max năm chỉ số gốc và chỉ một lần', () => {
+test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luyện Khí', () => {
   const f = fixture();
   f.die();
   f.find('Mang Bất Diệt').props.onChange({target:{checked:true}});
   const r = f.next();
-  f.listeners.runStart();
-  f.listeners.runStart();
-  assert.equal(f.buffs.called, 1);
-  assert.equal(r.nhanVat.chiSo.ngo_tinh, 70);
-  assert.equal(r.nhanVat.chiSo.khi_van, base.khi_van);
-  assert.equal(r.nhanVat.chiSo.dao_tam, 13);
-  assert.equal(f.meta.modData.kho_di_bao, undefined);
+  assert.equal(r.nhanVat.tuiDo[item],1);
+  assert.equal(r.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
+  const before = f.next({seed:'reroll'});
+  assert.equal(before.nhanVat.tuiDo[item],1);
+  assert.equal(f.use(),'khong_tick');
+  assert.equal(before.nhanVat.tuiDo[item],1);
+  before.nhanVat.canhGioi=1;
+  const beforeDrinking = structuredClone(before);
+  f.use();
+  assert.equal(before.nhanVat.tuiDo[item],undefined);
+  assert.equal(before.nhanVat.chiSo.ngo_tinh,70);
+  assert.equal(before.nhanVat.chiSo.khi_van,base.khi_van);
+  assert.equal(before.nhanVat.chiSo.dao_tam,13);
+  const replay = f.replay(beforeDrinking);
+  assert.equal(f.use(),'khong_tick');
+  assert.equal(replay.nhanVat.tuiDo[item],1);
+  assert.equal(replay.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
+  assert.equal(f.next({seed:'after-drink'}).nhanVat.tuiDo[item],undefined);
 });
 
-test('Không mang nếu nhập mã, khác dòng kiếp, Kiếp Tuyệt Mệnh hay Bỏ chân linh', () => {
-  for (const opts of [{ fromCode: true }, { banDo: 'khac' }, { kiep: 4 }, { difficulty: 'oneLife' }, { challenge: { noCarvings: true } }]) {
-    const f = fixture();
+test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mệnh hoặc Bỏ chân linh', () => {
+  for (const opts of [{ fromCode:true }, { banDo:'khac' }, { kiep:4 }, { difficulty:'oneLife' }, { challenge:{noCarvings:true} }]) {
+    const f=fixture();
     f.die();
     f.find('Mang Bất Diệt').props.onChange({target:{checked:true}});
-    const r = f.next(opts);
-    f.listeners.runStart();
-    assert.equal(f.buffs.called, 0);
-    assert.equal(r.nhanVat.chiSo.ngo_tinh, base.ngo_tinh);
+    const r=f.next({overrides:opts});
+    assert.equal(r.nhanVat.tuiDo[item],undefined);
   }
-  const off = fixture('0.3.5');
-  assert.equal(off.items.size, 0);
-  assert.equal(off.slots(), 2);
+  const off=fixture('0.3.5');
+  assert.equal(off.items.size,0);
+  assert.equal(off.slots(),2);
 });
 
+test('Không cấp viên cho hiệu lực 0.1.0 đã nhận', ()=>{
+  const f=fixture('0.3.4',true);
+  f.die();
+  const control=f.find('Mang Bất Diệt');
+  assert.equal(control.props.disabled,true);
+  control.props.onChange({target:{checked:true}});
+  assert.equal(f.next().nhanVat.tuiDo[item],undefined);
+});

@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "ngay": "2026-12-21",
-      "ghiChu": "Bất Diệt trong Bến Vong Xuyên giữ năm chỉ số gốc; tùy chọn số ô mang bảo vật.",
+      "ghiChu": "Bất Diệt thành đan dùng từ Luyện Khí, không cộng lúc sinh; chọn ở Vong Xuyên và giữ qua roll V8 trước khi dùng.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.1.0.zip",
-      "tag": "kho_di_bao-v0.1.0",
+      "release": "Kho-Di-Bao-0.2.0.zip",
+      "tag": "kho_di_bao-v0.2.0",
       "files": {
-        "main.js": "abde0555d9d605684727aa8b4c16e7627ae7f53f4532992c8e84e408f6e7be69",
-        "mod.yaml": "ab005b84b2b3309ecca00ee9a5d6f6dea97423585d142abe0b557067f0f1a1fe"
+        "main.js": "d80e5fe3206b33790f8e248a4cb75d39e14e3e085cf4e1195fa92234b692e1bd",
+        "mod.yaml": "a06e9effcca1a5ff78bbbd9830278353f3034f3f0a1b906aad82fc4b91628a29"
       }
     }
   }
