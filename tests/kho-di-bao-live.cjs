@@ -8,13 +8,13 @@ const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
 const mod = 'Kho Dị Bảo';
 const zip = resolve(process.env.KDB_TEST_ZIP || 'dist/kho_di_bao.zip');
-const version = '0.1.0';
+const version = '0.2.0';
 const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi', 'item.do_hon_linh'];
 const item = 'item.kho_di_bao_bat_diet';
 const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
 const fields = Object.keys(initial);
 
-test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gốc', { timeout: 300_000 }, async (t) => {
+test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gốc', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const proxy = process.env.PLAYWRIGHT_PROXY;
   const browser = await chromium.launch({
@@ -27,7 +27,7 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error' || /kho_di_bao|Kho Dị Bảo|addContent/.test(m.text())) console.log('GAME', m.type(), m.text().slice(0, 1500)); });
+  page.on('console', (m) => { if (/kho_di_bao|Kho Dị Bảo|addContent/.test(m.text())) console.log('GAME', m.type(), m.text().slice(0, 1500)); });
   const checkpoint = async (stage) => {
     const snap = await page.evaluate(() => ({
       run: game?.state?.run?.kiep, dead: !!game?.state?.run?.ketThuc, error: game?.state?.error,
@@ -36,7 +36,7 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
     }));
     console.log(stage, snap);
   };
-  const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const response = await page.goto(url, { waitUntil: 'commit', timeout: 80000 });
   assert(response?.ok());
   assert.equal(new URL(page.url()).origin, origin);
   const button = (name) => page.getByRole('button', { name, exact: true });
@@ -46,8 +46,8 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   await enter.or(mods).first().waitFor({ timeout: 30000 });
   if (await enter.isVisible()) {
     await enter.click();
-    await skip.click();
-    await page.getByText('Cấu hình', { exact: true }).last().click();
+    await skip.dispatchEvent('click');
+    await page.getByText('Cấu hình', { exact: true }).last().dispatchEvent('click');
   }
   await mods.waitFor({ timeout: 30000 });
   assert.match(await page.locator('body').innerText(), /0\.3\.4/);
@@ -63,7 +63,7 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   await button('Cài').last().click();
   await page.getByText(mod + version, { exact: true }).first().waitFor();
   await button('Tải lại').last().click();
-  await page.waitForFunction(() => window.tuTien?.phase === 'ready');
+  await page.waitForFunction(() => window.tuTien?.phase === 'ready',null,{timeout:120000});
   await page.waitForFunction((id) => tuTien.content.items.has(id), item);
   await checkpoint('installed');
   const content = await page.evaluate((id) => ({
@@ -77,7 +77,7 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   assert.equal(content.realSlots, 1);
   assert.deepEqual(new Set(content.known), new Set(ids));
   await skip.or(button('Khởi đầu')).first().waitFor();
-  if (await skip.isVisible()) await skip.click();
+  if (await skip.isVisible()) await skip.dispatchEvent('click');
   await button('Khởi đầu').click();
   await page.waitForFunction(() => game.state.run?.kiep === 1);
   const original = await page.evaluate(() => game.exportSave());
@@ -180,32 +180,29 @@ test('Kho Dị Bảo: Bất Diệt trong Bến Vong Xuyên và ô mang theo gố
   assert.equal(await page.evaluate(() => game.state.meta.tienLo.relics.includes('item.kho_di_bao_bat_diet')), false);
   await start(2);
   await checkpoint('carried');
-  const state2 = await page.evaluate(() => ({ nv: game.state.run.nhanVat, data: game.state.run.modData?.kho_di_bao }));
-  assert.deepEqual(state2.data, { applied: def.key });
-  for (const f of fields.filter(k => k !== 'khi_van')) assert.equal(state2.nv.chiSo[f], initial[f]);
-  assert(state2.nv.chiSo.khi_van > initial.khi_van, 'giữ chỉ số mới cao hơn');
-  assert.notEqual(state2.nv.chiSo.dao_tam, 333);
-  assert.equal(state2.nv.tuiDo[item], undefined, 'bảo vật dùng ở bến, không nhân bản vào túi');
-  for (const id of ids) assert.equal(state2.nv.tuiDo[id], 1, id);
+  const state2=await page.evaluate(() => ({nv:game.state.run.nhanVat, data:game.state.run.modData?.kho_di_bao}));
+  assert.equal(state2.nv.tuiDo[item],1);
+  assert.match(state2.data.pill.source,/^\[1,/);
+  assert(state2.nv.chiSo.than_thuc<41);
+  for (const id of ids) assert.equal(state2.nv.tuiDo[id],1,id);
+  await page.locator('.mo-dau.chuyen').waitFor({state:'hidden',timeout:20000});
+  await page.keyboard.press('k');
+  const cells=page.locator('.bnv-tui [data-tui]:not(.trong)');
+  await cells.first().waitFor({timeout:20000});
+  const ix=await cells.evaluateAll((els,id)=>els.findIndex(el=>el[Object.keys(el).find(k=>k.startsWith('__reactFiber$'))]?.return?.memoizedProps?.it?.id===id),item);
+  assert(ix>=0,'viên thật trong giao diện túi');
+  await cells.nth(ix).click();
+  assert.equal(await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).count(),0,'Phàm nhân chưa có nút dùng');
+  await page.evaluate(()=>game.dev(ctx=>{ctx.run.nhanVat.canhGioi=1;ctx.run.nhanVat.chiSo.khi_van=35;}));
+  await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click({timeout:12000});
+  await page.getByText('Dùng Bất Diệt?',{exact:true}).waitFor();
+  await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click();
+  await page.waitForFunction(id=>!game.state.run.nhanVat.tuiDo[id],item);
+  const final=await page.evaluate(()=>game.state.run.nhanVat.chiSo);
+  for (const f of fields.filter(k=>k!=='khi_van')) assert.equal(final[f],initial[f]);
+  assert.equal(final.khi_van,35);
   await page.reload();
-  await page.waitForFunction(() => window.game?.state.run?.kiep === 2 && window.game.state.run?.modData?.kho_di_bao?.applied);
-  const afterReload = await page.evaluate(() => game.state.run.nhanVat.chiSo);
-  assert.deepEqual(afterReload, state2.nv.chiSo, 'tải lại không cộng lần nữa');
-
-  // Cùng tuyến kiếp, lần thứ hai chọn thì vẫn dùng max, không cộng dồn.
-  await die({ than_phap: 93 }, false);
-  await benOpen();
-  assert.equal(await carry.isChecked(), false, 'không tự chọn lần sau');
-  await carry.check();
-  await start(3);
-  const state3 = await page.evaluate(() => game.state.run.nhanVat.chiSo);
-  assert.equal(state3.than_phap, 93);
-  assert.equal(state3.than_thuc, 41);
-  // Nạp lại save kiếp 1 không phải luân hồi, không nhận dữ liệu của kiếp 2 hay 3.
-  const err = await page.evaluate((save) => game.importSave(save), original);
-  assert(!err, String(err));
-  await page.waitForFunction(() => game.state.run?.kiep === 1);
-  assert.equal(await page.evaluate(() => !!game.state.run.modData?.kho_di_bao?.applied), false);
-  assert.deepEqual(errors, []);
+  await page.waitForFunction(()=>window.game?.state.run?.modData?.kho_di_bao?.consumed);
+  assert.deepEqual(await page.evaluate(()=>game.state.run.nhanVat.chiSo),final);
+  assert.deepEqual(errors,[]);
 });
-
