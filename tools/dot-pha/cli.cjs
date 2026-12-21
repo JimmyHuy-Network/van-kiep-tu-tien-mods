@@ -78,14 +78,17 @@ async function prepare(page) {
   const config = await popup(page).evaluate(dialog=>{
     const summary = dialog.innerText.split('\n').map(x=>x.trim()).filter(x=>
       /^(Xung kích |Tỉ lệ thành công|Tỷ lệ thành công|Nếu bị quấy|Phẩm chất nếu thành|Thiêu đốt thọ nguyên|Cầu phẩm|Trúc Cơ Đan)/i.test(x));
-    const controls = [...dialog.querySelectorAll('input,select,[role="checkbox"],[role="radio"],[aria-pressed]')]
+    const controls = [...dialog.querySelectorAll('input,select,[aria-haspopup="listbox"],[role="checkbox"],[role="radio"],[aria-pressed]')]
       .filter(el=>el.getClientRects().length).map(el=>{
         const label=el.labels?.[0]?.innerText || el.closest('label')?.innerText ||
           el.getAttribute('aria-label') || el.innerText || '';
-        return {label:label.trim().replace(/\s+/g,' '), value:el.tagName==='SELECT'?
-          el.selectedOptions[0]?.textContent.trim() : null,
+        const group=el.closest('fieldset')?.querySelector('legend')?.innerText.trim() || null;
+        const choice=el.tagName==='SELECT' ? el.selectedOptions[0]?.textContent :
+          el.getAttribute('aria-haspopup')==='listbox' ? el.querySelector('.ui-select-label')?.textContent : null;
+        return {group,label:label.trim().replace(/\s+/g,' '),value:choice?.trim()||null,
           selected:typeof el.checked==='boolean' ? el.checked :
-            (el.getAttribute('aria-checked') || el.getAttribute('aria-pressed'))==='true'};
+            (el.getAttribute('aria-checked') || el.getAttribute('aria-pressed'))==='true',
+          disabled:!!el.disabled};
       });
     return {summary, controls};
   });
