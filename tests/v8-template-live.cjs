@@ -50,7 +50,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
   if (await enter.isVisible()) {
     await enter.click();
     await page.getByText('Bỏ qua', { exact: true }).first().click();
-    await page.getByText('Cấu hình', { exact: true }).last().click();
+    await page.getByText('Cấu hình', { exact: true }).last().dispatchEvent('click');
   }
   await mods.first().waitFor({ state: 'visible', timeout: 20000 });
   // Require the actual game version in the rendered UI; never silently exercise an unknown baseline.
@@ -168,6 +168,11 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
     console.log(pairs);
     const ids=pairs.map(([id])=>id);
     assert(ids.length>=2 && !ids.includes(accessory));
+    const modeSelect=page.getByRole('combobox',{name:'Chế độ Tự xếp',exact:true});
+    assert.equal(await modeSelect.inputValue(),'tot');
+    assert.equal(await page.locator('[data-htt-km-run-best]').count(),1);
+    await modeSelect.selectOption('mau');
+    assert.equal(await page.locator('[data-htt-km-run-best]').count(),0);
     const find=button('Xếp theo mẫu');
     const result=find.locator('..').locator(':scope > div').last();
     const apply=result.getByRole('button',{name:/Áp dụng/});
@@ -179,6 +184,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
     },key);
     async function preview(expected) {
       const before=await snapshot();
+      if(await modeSelect.inputValue()!=='mau') await modeSelect.selectOption('mau');
       await find.click({timeout:60000});
       await page.waitForFunction(()=>!document.body.innerText.includes('Đang tìm cách xếp món đang có'),null,{timeout:90000});
       await settle();
@@ -199,8 +205,8 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       await choose('kiem');
     };
     await view(2);
-    assert(await find.isDisabled());
-    assert.match(await result.innerText(),/chuyển sang Bộ 2/);
+    // Chỉ xem mẫu Bộ 2 không được chuyển đích tự xếp khỏi Bộ 1 đang dùng.
+    assert(await find.isEnabled());
     assert.deepEqual(await snapshot(),initial);
     await view(1);
     for (const mode of ['partial','all','blocked']) {
@@ -218,6 +224,20 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       }
       const msg=await preview(/Xem trước/);
       assert.match(msg,/Giữ nguyên: Bách Thú Linh Bài/);
+      assert.match(msg,/Chỉ số Trước → Sau[\s\S]*Món mẫu xếp Thông/);
+      const comparison = result.locator('[data-htt-km-before-after]');
+      assert.equal(await comparison.count(),1);
+      assert.match(await comparison.innerText(),/→\s+\d/);
+      assert.deepEqual(await snapshot(),before,'Xem trước không đổi kinh mạch');
+      if(mode==='partial') {
+        await modeSelect.selectOption('tot');
+        assert.equal(await page.locator('[data-htt-km-run-best]').count(),1);
+        assert.equal(await apply.count(),0);
+        await modeSelect.selectOption('mau');
+        assert.equal(await apply.count(),0,'Đổi chế độ bỏ phương án cũ');
+        assert.deepEqual(await snapshot(),before);
+        await preview(/Xem trước/);
+      }
       if(mode==='partial'){
         assert(msg.includes('Chưa có:') && msg.includes(pairs[1][1]));
         await checkMobile(result,/Xem trước/);

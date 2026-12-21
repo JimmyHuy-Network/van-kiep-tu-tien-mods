@@ -11,8 +11,12 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
   const nv = {canhGioi:2,kinhMach:{manh:[{item:'c'}]},tuiDo:{}};
   const ctx = {run:{kiep:1,nhanVat:nv},content:{items:new Map()}};
   let shop;
-  const el = (_,style,text='')=>({children:[],get text(){return text+' '+this.children.map(c=>c.text).join(' ');},setAttribute(){},append(child){this.children.push(child);}});
-  const {huyBuildDaLuu:load,huyBangDaLuu:render}=runInNewContext(source+';({huyBuildDaLuu,huyBangDaLuu})',{
+  const el = (tag,style,text='')=>({tag,children:[],get childNodes(){return this.children;},get text(){return text+' '+this.children.map(c=>c.text).join(' ');},setAttribute(){},append(...children){this.children.push(...children);}});
+  const {huyBuildDaLuu:load,huyBangDaLuu:render,huyKmSoBuildDaLuu:compare,huyKmTruocSau:stats}=runInNewContext(source+';({huyBuildDaLuu,huyBangDaLuu,huyKmSoBuildDaLuu,huyKmTruocSau})',{
+    structuredClone, kmMay:()=>({
+      tinh:n=>({'Linh lực':n.kinhMach.manh[0]?.item==='b'?10:5,'Hộ thể':3}),
+      cs:k=>k,DV:{'Hộ thể':'%'}
+    }),
     CFG:cfg, boAct:()=>1, seedKey:()=>'s', G:()=>({shopView:()=>shop}),
     safe:(fn,d)=>{try{return fn();}catch{return d;}}, S:{}, el, SO_TRON:['①','②'], num:String,
     nguonMon:()=>({loai:'thay',gia:999}),nguonTxt:n=>String(n.gia),
@@ -20,7 +24,23 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
   });
   assert.equal(load(ctx).ds.map(x=>x.id).join(','),'a,b,c');
   const stale = {plan:b,reason:'lỗi',combo:{plan:b,ds:[{id:'b',dong:1}]}};
-  const first = render(ctx,load(ctx,stale)).text;
+  const panel = render(ctx,load(ctx,stale));
+  const first = panel.text;
+  assert.match(panel.children.find(x=>x.tag==='details').text,/Đã có 1 món/);
+  assert.equal(compare(ctx,load(ctx)), null, 'Không mô phỏng ID đã không còn trong game');
+  ctx.content.items.set('b',{ten:'b'});
+  ctx.content.items.set('c',{ten:'c'});
+  const prev = structuredClone(nv);
+  const cmp = compare(ctx,load(ctx));
+  assert.equal(cmp.before['Linh lực'],5);
+  assert.equal(cmp.after['Linh lực'],10);
+  assert.deepEqual(nv,prev,'Chỉ mô phỏng trên bản sao');
+  const comparison = stats(cmp.before,cmp.after,cmp.units,'khi đủ lĩnh ngộ').text;
+  assert.match(comparison,/Chỉ số Trước → Sau.*Linh lực  5 .*→ 10/);
+  assert.doesNotMatch(comparison,/Hộ thể/);
+  nv.canhGioi=3;
+  assert.equal(compare(ctx,load(ctx)),null);
+  nv.canhGioi=2;
   assert.match(first,/Bước ① a/);
   assert.match(first,/Tra tất cả nguồn/);
   assert.match(first,/✓ c/);
