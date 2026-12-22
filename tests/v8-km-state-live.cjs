@@ -162,6 +162,24 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await page.waitForFunction(old => game.state.run.nhanVat.kinhMach.manh.map(p => p.item).sort().join() !== old, has(template).join(), {timeout:15000});
   }, 120000);
 
+  run('Cửa sổ mod bị dựng lại lúc đang lập Build mục tiêu, kết quả hiện ở cửa sổ đang mở', async page => {
+    await setCharacter(page, {bag:basic, grid:[first], explored:120, stones:1e6, cfg:{...manual, ...sword, khoaBo:false, khoaBuild:false}});
+    await meridians(page);
+    const make = page.getByRole('button', {name:/Lập(?: lại)? build mục tiêu$/}).first();
+    if (!await make.isVisible()) { await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click'); await settle(page); }
+    const old = await make.elementHandle();
+    await make.dispatchEvent('click');
+    // Bề ngang đổi từ cỡ máy tính sang cỡ máy tính bảng thì mod dựng lại cả cửa sổ. Lên Kết Đan lần đầu, mở lại cửa sổ cũng vậy.
+    await page.setViewportSize({width:900, height:720});
+    await page.waitForFunction(node => !node.isConnected, old);
+    const built = () => page.evaluate(key => !!JSON.parse(localStorage.getItem(key)).kmBuild, cfgKey);
+    assert(!await built(), 'Ca này chỉ có nghĩa khi cửa sổ dựng lại xong trước lúc mod tính xong');
+    for (let i = 0; i < 300 && !await built(); i++) await sleep(100);
+    const fold = page.locator('[data-khung="km_build"]').first();
+    assert.match(await fold.locator('> .htt-khung-dau').innerText(), /Đã lập/, 'Mod báo đã lập xong thì cửa sổ đang mở không được ghi Chưa lập');
+    assert(await fold.locator('[data-htt-saved-plan="0"]').first().isVisible(), 'Danh sách phải hiện ở cửa sổ đang mở');
+  });
+
   run('Build mục tiêu đã xóa không hiện lại khi đổi bộ và F5', async page => {
     const kmBuild = {seed:'__SEED__', bo:0, cg:2, mt:'chien', plan:[{item:swords[1], x:0, y:0, xoay:0}], mua:[swords[1]]};
     await setCharacter(page, {bag:basic, grid:[first], cfg:{...manual, kmMuc:'chien', kmBuild}});
