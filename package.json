@@ -7,6 +7,7 @@
     "test:live": "node --test tests/v8-live.test.cjs",
     "test:km:live": "node --test tests/v8-km-state-live.cjs",
     "test:huong-tu:live": "node --test tests/v8-huong-tu-live.cjs",
+    "test:huyet-tu:live": "node --test tests/v8-huyet-tu-live.cjs",
     "test:hieu-nang:live": "node --test tests/v8-hieu-nang-live.cjs",
     "test:giao-dien:live": "node --test tests/v8-giao-dien-live.cjs",
     "test:ho-dao:live": "node --test tests/ho-dao-live.cjs",

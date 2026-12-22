@@ -1,0 +1,1000 @@
+{
+ "game": "0.3.4",
+ "ban": "index-BzsjiWPh.js",
+ "phai": {
+  "ma_huyet": {
+   "0": {
+    "mon": [
+     "item.thu_huyet_tram",
+     "item.am_cot_kiem",
+     "item.thu_mien_quyet",
+     "item.quy_giap_thuan"
+    ],
+    "them": [],
+    "nhom": {
+     "item.thu_huyet_tram": "chong",
+     "item.am_cot_kiem": "chong"
+    },
+    "thay": {
+     "item.thu_huyet_tram": [
+      "item.huyet_anh_chi"
+     ],
+     "item.am_cot_kiem": [
+      "item.huyet_anh_chi",
+      "item.huyet_hoa_cham"
+     ],
+     "item.thu_mien_quyet": [
+      "item.kinh_trap_quyet",
+      "item.chan_loi_quyet",
+      "item.u_minh_quyet"
+     ],
+     "item.quy_giap_thuan": [
+      "item.ung_trao_cong",
+      "item.han_vu_chuong",
+      "item.lac_hon_an"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.641,
+     "moi": 0.909
+    },
+    "doiThu": {
+     "te": 34,
+     "tr": 33
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 98,
+       "n": 136,
+       "hiep": 8.7,
+       "hp": 0.6,
+       "xep": 3,
+       "tong": 4,
+       "ly": {
+        "thua sát nút": 31,
+        "thiếu sát thương": 7
+       },
+       "dem": 147.6
+      },
+      {
+       "w": 67,
+       "n": 136,
+       "hiep": 6.8,
+       "hp": 0.4,
+       "xep": 3,
+       "tong": 4,
+       "ly": {
+        "thua sát nút": 57,
+        "thiếu sát thương": 11,
+        "gục trong 3 hiệp": 1
+       },
+       "dem": 124.2
+      },
+      {
+       "w": 61,
+       "n": 136,
+       "hiep": 7.3,
+       "hp": 0.4,
+       "xep": 3,
+       "tong": 4,
+       "ly": {
+        "thua sát nút": 57,
+        "thiếu sát thương": 17,
+        "gục trong 3 hiệp": 1
+       },
+       "dem": 122.9
+      }
+     ],
+     "moi": [
+      {
+       "w": 128,
+       "n": 136,
+       "hiep": 8,
+       "hp": 0.8,
+       "xep": 4,
+       "tong": 4,
+       "ly": {
+        "thua sát nút": 7,
+        "cạn linh lực": 1
+       },
+       "dem": 123.6
+      },
+      {
+       "w": 120,
+       "n": 136,
+       "hiep": 6.9,
+       "hp": 0.7,
+       "xep": 4,
+       "tong": 4,
+       "ly": {
+        "thiếu sát thương": 7,
+        "thua sát nút": 9
+       },
+       "dem": 121.8
+      },
+      {
+       "w": 114,
+       "n": 136,
+       "hiep": 7.5,
+       "hp": 0.7,
+       "xep": 4,
+       "tong": 4,
+       "ly": {
+        "thiếu sát thương": 6,
+        "thua sát nút": 15,
+        "cạn linh lực": 1
+       },
+       "dem": 123.7
+      }
+     ]
+    },
+    "cu": [
+     "item.huyet_hoa_cham",
+     "item.huyet_anh_chi",
+     "item.lang_nha_chuy",
+     "item.thi_huyet_quyet"
+    ]
+   },
+   "1": {
+    "mon": [
+     "item.duong_huyet_quyet",
+     "item.cau_hon_toa",
+     "item.huyet_hoa_cham",
+     "item.huyet_bao_chi",
+     "item.quy_anh_bo",
+     "item.tich_am_y"
+    ],
+    "them": [],
+    "nhom": {
+     "item.duong_huyet_quyet": "tran",
+     "item.huyet_bao_chi": "no",
+     "item.cau_hon_toa": "dot",
+     "item.huyet_hoa_cham": "chong"
+    },
+    "thay": {
+     "item.huyet_hoa_cham": [
+      "item.am_cot_kiem",
+      "item.huyet_anh_chi",
+      "item.thuc_huyet_liem",
+      "item.thu_huyet_tram"
+     ],
+     "item.quy_anh_bo": [
+      "item.kim_chung_trao",
+      "item.thiem_to_cong",
+      "item.ngu_thu_an"
+     ],
+     "item.tich_am_y": [
+      "item.dan_khi_quyet",
+      "item.thu_vuong_dong_hoan",
+      "item.huyet_phach_boi"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.838,
+     "moi": 1
+    },
+    "doiThu": {
+     "te": 97,
+     "tr": 36
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 357,
+       "n": 388,
+       "hiep": 5.4,
+       "hp": 0.7,
+       "xep": 8,
+       "tong": 9,
+       "ly": {
+        "thua sát nút": 26,
+        "thiếu sát thương": 5
+       },
+       "dem": 244.5
+      },
+      {
+       "w": 197,
+       "n": 388,
+       "hiep": 5.6,
+       "hp": 0.4,
+       "xep": 7,
+       "tong": 8,
+       "ly": {
+        "gục trong 3 hiệp": 9,
+        "thua sát nút": 145,
+        "thiếu sát thương": 37
+       },
+       "dem": 589.2
+      },
+      {
+       "w": 352,
+       "n": 388,
+       "hiep": 4.8,
+       "hp": 0.6,
+       "xep": 7,
+       "tong": 9,
+       "ly": {
+        "thua sát nút": 29,
+        "gục trong 3 hiệp": 3,
+        "thiếu sát thương": 4
+       },
+       "dem": 510.8
+      }
+     ],
+     "moi": [
+      {
+       "w": 385,
+       "n": 388,
+       "hiep": 5.5,
+       "hp": 0.9,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "thua sát nút": 3
+       },
+       "dem": 49.7
+      },
+      {
+       "w": 383,
+       "n": 388,
+       "hiep": 6.9,
+       "hp": 0.9,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "thua sát nút": 3,
+        "gục trong 3 hiệp": 1,
+        "thiếu sát thương": 1
+       },
+       "dem": 40.1
+      },
+      {
+       "w": 385,
+       "n": 388,
+       "hiep": 6.5,
+       "hp": 0.9,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "thua sát nút": 2,
+        "thiếu sát thương": 1
+       },
+       "dem": 47.4
+      }
+     ]
+    },
+    "cu": [
+     "item.huyet_ma_nghich_mach",
+     "item.am_sat_quyet",
+     "item.huyet_anh_chi",
+     "item.huyet_hoa_cham",
+     "item.huyet_bao_chi",
+     "item.duong_huyet_quyet",
+     "item.lang_nha_chuy",
+     "item.huyet_lang_chuy",
+     "item.thi_huyet_quyet"
+    ]
+   },
+   "2": {
+    "mon": [
+     "item.huyet_sat_phien",
+     "item.xich_huyet_thuan",
+     "item.thuc_huyet_liem",
+     "item.duong_huyet_quyet",
+     "item.huyet_bao_chi",
+     "item.thu_huyet_tram",
+     "item.ban_thach_ho_the",
+     "item.bach_thu_linh_bai"
+    ],
+    "them": [
+     "item.thuy_moc_truong_thanh_kinh"
+    ],
+    "nhom": {
+     "item.duong_huyet_quyet": "tran",
+     "item.huyet_bao_chi": "no",
+     "item.xich_huyet_thuan": "tieu",
+     "item.thuc_huyet_liem": "chong",
+     "item.huyet_sat_phien": "dot",
+     "item.thu_huyet_tram": "chong"
+    },
+    "thay": {
+     "item.huyet_sat_phien": [
+      "item.cau_hon_toa",
+      "item.hoa_huyet_dai_phap"
+     ],
+     "item.thuc_huyet_liem": [
+      "item.am_cot_kiem",
+      "item.huyet_anh_chi",
+      "item.huyet_vu_thuat"
+     ],
+     "item.thu_huyet_tram": [
+      "item.huyet_diem_ma_trao",
+      "item.huyet_anh_chi",
+      "item.huyet_vu_thuat"
+     ],
+     "item.ban_thach_ho_the": [
+      "item.thiem_to_cong",
+      "item.han_suong_toa",
+      "item.bang_kinh_ho_than_quyet"
+     ],
+     "item.bach_thu_linh_bai": [
+      "item.phi_sa_gian_kim_kinh",
+      "item.tam_khao_tang_chan_quyet",
+      "item.thuy_moc_truong_thanh_kinh"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.31,
+     "moi": 0.931
+    },
+    "doiThu": {
+     "te": 86,
+     "tr": 36
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 167,
+       "n": 344,
+       "hiep": 7.5,
+       "hp": 0.3,
+       "xep": 5,
+       "tong": 5,
+       "ly": {
+        "thua sát nút": 145,
+        "thiếu sát thương": 31,
+        "cạn linh lực": 1
+       },
+       "dem": 259.5
+      },
+      {
+       "w": 22,
+       "n": 344,
+       "hiep": 4.9,
+       "hp": 0.2,
+       "xep": 5,
+       "tong": 5,
+       "ly": {
+        "thua sát nút": 117,
+        "gục trong 3 hiệp": 57,
+        "thiếu sát thương": 148
+       },
+       "dem": 174.6
+      },
+      {
+       "w": 212,
+       "n": 344,
+       "hiep": 5.5,
+       "hp": 0.4,
+       "xep": 5,
+       "tong": 5,
+       "ly": {
+        "thua sát nút": 112,
+        "thiếu sát thương": 19,
+        "gục trong 3 hiệp": 1
+       },
+       "dem": 196.3
+      }
+     ],
+     "moi": [
+      {
+       "w": 344,
+       "n": 344,
+       "hiep": 4.8,
+       "hp": 0.9,
+       "xep": 9,
+       "tong": 9,
+       "ly": {},
+       "dem": 3.9
+      },
+      {
+       "w": 256,
+       "n": 344,
+       "hiep": 8.2,
+       "hp": 0.6,
+       "xep": 9,
+       "tong": 9,
+       "ly": {
+        "thua sát nút": 30,
+        "cạn linh lực": 49,
+        "thiếu sát thương": 4,
+        "gục trong 3 hiệp": 5
+       },
+       "dem": 6.6
+      },
+      {
+       "w": 340,
+       "n": 344,
+       "hiep": 6.3,
+       "hp": 0.8,
+       "xep": 9,
+       "tong": 9,
+       "ly": {
+        "thua sát nút": 3,
+        "cạn linh lực": 1
+       },
+       "dem": 2
+      }
+     ]
+    },
+    "cu": [
+     "item.doat_nguyen_ma_kinh",
+     "item.huyet_trieu_quyet",
+     "item.huyet_trao_cong",
+     "item.te_huyet_chuong",
+     "item.xich_huyet_thuan"
+    ]
+   },
+   "3": {
+    "mon": [
+     "item.huyet_than_tai_tao",
+     "item.huyet_mang_kinh",
+     "item.xich_huyet_thuan",
+     "item.huyet_hai_chan_kinh",
+     "item.huyet_nguyet_liem",
+     "item.thu_huyet_tram",
+     "item.tam_nguyen_quy_nhat_cong",
+     "item.thai_thuong_huyen_thuy_kinh",
+     "item.doc_hat_cong"
+    ],
+    "them": [
+     "item.minh_phu_lenh",
+     "item.huyet_phuoc_chu"
+    ],
+    "nhom": {
+     "item.huyet_nguyet_liem": "no",
+     "item.huyet_hai_chan_kinh": "tran",
+     "item.huyet_than_tai_tao": "dot",
+     "item.xich_huyet_thuan": "tieu",
+     "item.huyet_mang_kinh": "chong",
+     "item.thu_huyet_tram": "chong"
+    },
+    "thay": {
+     "item.huyet_than_tai_tao": [
+      "item.huyet_anh_thu",
+      "item.huyet_giap_ma_cong",
+      "item.hoa_huyet_dai_phap",
+      "item.cau_hon_toa"
+     ],
+     "item.huyet_mang_kinh": [
+      "item.huyet_anh_chi",
+      "item.huyet_hoa_cham",
+      "item.huyet_trao_cong",
+      "item.huyet_vu_thuat"
+     ],
+     "item.xich_huyet_thuan": [
+      "item.tu_huyet_ho_lo"
+     ],
+     "item.huyet_hai_chan_kinh": [
+      "item.duong_huyet_quyet"
+     ],
+     "item.huyet_nguyet_liem": [
+      "item.huyet_bao_chi"
+     ],
+     "item.thu_huyet_tram": [
+      "item.huyet_hoa_cham",
+      "item.huyet_diem_ma_trao",
+      "item.huyet_thu_an",
+      "item.huyet_vu_thuat"
+     ],
+     "item.tam_nguyen_quy_nhat_cong": [
+      "item.minh_phu_lenh",
+      "item.tiem_loi_kinh",
+      "item.bao_phac_quyet"
+     ],
+     "item.thai_thuong_huyen_thuy_kinh": [
+      "item.bo_de_niem_chau",
+      "item.bang_thu_kim_bai",
+      "item.hoa_tho_dong_nguyen_kinh"
+     ],
+     "item.doc_hat_cong": [
+      "item.huyen_bang_bao_kinh",
+      "item.u_anh_mac",
+      "item.bang_phach_than_cham"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.398,
+     "moi": 0.722
+    },
+    "doiThu": {
+     "te": 97,
+     "tr": 36
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 170,
+       "n": 388,
+       "hiep": 5.5,
+       "hp": 0.5,
+       "xep": 7,
+       "tong": 7,
+       "ly": {
+        "gục trong 3 hiệp": 32,
+        "thua sát nút": 99,
+        "thiếu sát thương": 87
+       },
+       "dem": 217
+      },
+      {
+       "w": 30,
+       "n": 388,
+       "hiep": 4.5,
+       "hp": 0.3,
+       "xep": 6,
+       "tong": 7,
+       "ly": {
+        "gục trong 3 hiệp": 154,
+        "thua sát nút": 105,
+        "thiếu sát thương": 99
+       },
+       "dem": 262.3
+      },
+      {
+       "w": 233,
+       "n": 388,
+       "hiep": 4.1,
+       "hp": 0.6,
+       "xep": 6,
+       "tong": 7,
+       "ly": {
+        "gục trong 3 hiệp": 57,
+        "thua sát nút": 70,
+        "thiếu sát thương": 28
+       },
+       "dem": 140.9
+      }
+     ],
+     "moi": [
+      {
+       "w": 318,
+       "n": 388,
+       "hiep": 8.8,
+       "hp": 0.8,
+       "xep": 11,
+       "tong": 11,
+       "ly": {
+        "thua sát nút": 22,
+        "thiếu sát thương": 25,
+        "hết hiệp": 6,
+        "gục trong 3 hiệp": 13,
+        "cạn linh lực": 4
+       },
+       "dem": 64.1
+      },
+      {
+       "w": 226,
+       "n": 388,
+       "hiep": 8,
+       "hp": 0.8,
+       "xep": 10,
+       "tong": 11,
+       "ly": {
+        "gục trong 3 hiệp": 76,
+        "thiếu sát thương": 49,
+        "thua sát nút": 32,
+        "hết hiệp": 3,
+        "cạn linh lực": 2
+       },
+       "dem": 25.6
+      },
+      {
+       "w": 317,
+       "n": 388,
+       "hiep": 6.9,
+       "hp": 0.8,
+       "xep": 10,
+       "tong": 11,
+       "ly": {
+        "thiếu sát thương": 18,
+        "gục trong 3 hiệp": 24,
+        "hết hiệp": 1,
+        "thua sát nút": 26,
+        "cạn linh lực": 2
+       },
+       "dem": 51.5
+      }
+     ]
+    },
+    "cu": [
+     "item.huyet_ha_ma_kinh",
+     "item.tu_la_huyet_kinh",
+     "item.huyet_mang_kinh",
+     "item.huyet_nguyet_liem",
+     "item.huyet_tri_ky",
+     "item.huyet_hai_chan_kinh",
+     "item.te_huyet_chuong"
+    ]
+   },
+   "4": {
+    "mon": [
+     "item.xich_luyen_ma_dao",
+     "item.huyet_than_tai_tao",
+     "item.huyet_mang_kinh",
+     "item.bat_diet_huyet_kinh",
+     "item.huyet_nguyet_liem",
+     "item.tu_huyet_ho_lo",
+     "item.luu_van_quyet",
+     "item.than_tieu_loi_kinh",
+     "item.thien_cong_hap",
+     "item.xich_huy_tien"
+    ],
+    "them": [
+     "item.am_ti_an",
+     "item.bich_thiem_boi",
+     "item.vo_anh_ngoa",
+     "item.thanh_de_truong_xuan_kinh"
+    ],
+    "nhom": {
+     "item.huyet_than_tai_tao": "dot",
+     "item.huyet_nguyet_liem": "no",
+     "item.huyet_mang_kinh": "chong",
+     "item.xich_luyen_ma_dao": "chong",
+     "item.tu_huyet_ho_lo": "tieu",
+     "item.bat_diet_huyet_kinh": "tran"
+    },
+    "thay": {
+     "item.xich_luyen_ma_dao": [
+      "item.thu_huyet_tram",
+      "item.thi_huyet_ma_thuong",
+      "item.huyet_phuoc_chu"
+     ],
+     "item.huyet_than_tai_tao": [
+      "item.huyet_hai_ma_dinh",
+      "item.huyet_sat_phien",
+      "item.huyet_anh_thu",
+      "item.hoa_huyet_dai_phap"
+     ],
+     "item.huyet_mang_kinh": [
+      "item.huyet_phuoc_chu",
+      "item.thu_huyet_tram",
+      "item.huyet_trao_cong"
+     ],
+     "item.bat_diet_huyet_kinh": [
+      "item.huyet_hai_chan_kinh"
+     ],
+     "item.huyet_nguyet_liem": [
+      "item.huyet_bao_chi",
+      "item.van_huyet_te_boc"
+     ],
+     "item.tu_huyet_ho_lo": [
+      "item.xich_huyet_thuan",
+      "item.van_huyet_te_boc",
+      "item.te_huyet_chuong"
+     ],
+     "item.luu_van_quyet": [
+      "item.da_hanh_y",
+      "item.bich_thiem_boi",
+      "item.am_ti_an"
+     ],
+     "item.than_tieu_loi_kinh": [
+      "item.thanh_de_truong_xuan_kinh",
+      "item.thai_thanh_tien_kinh",
+      "item.cuu_pham_lien_dai"
+     ],
+     "item.thien_cong_hap": [
+      "item.am_ti_an",
+      "item.bich_thiem_boi",
+      "item.da_hanh_y"
+     ],
+     "item.xich_huy_tien": [
+      "item.vo_anh_ngoa",
+      "item.tu_kim_dan_lo",
+      "item.dinh_hai_chau"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.292,
+     "moi": 0.745
+    },
+    "doiThu": {
+     "te": 68,
+     "tr": 36
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 110,
+       "n": 272,
+       "hiep": 5.4,
+       "hp": 0.7,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "cạn linh lực": 39,
+        "thua sát nút": 55,
+        "gục trong 3 hiệp": 19,
+        "thiếu sát thương": 49
+       },
+       "dem": 345.7
+      },
+      {
+       "w": 19,
+       "n": 272,
+       "hiep": 3.5,
+       "hp": 0.5,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "gục trong 3 hiệp": 156,
+        "thiếu sát thương": 64,
+        "thua sát nút": 33
+       },
+       "dem": 208.3
+      },
+      {
+       "w": 109,
+       "n": 272,
+       "hiep": 5.7,
+       "hp": 0.6,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "thua sát nút": 75,
+        "gục trong 3 hiệp": 35,
+        "thiếu sát thương": 53
+       },
+       "dem": 438.6
+      }
+     ],
+     "moi": [
+      {
+       "w": 251,
+       "n": 272,
+       "hiep": 4.4,
+       "hp": 0.7,
+       "xep": 14,
+       "tong": 14,
+       "ly": {
+        "thua sát nút": 12,
+        "gục trong 3 hiệp": 2,
+        "thiếu sát thương": 3,
+        "cạn linh lực": 4
+       },
+       "dem": 75.1
+      },
+      {
+       "w": 93,
+       "n": 272,
+       "hiep": 4.3,
+       "hp": 0.7,
+       "xep": 11,
+       "tong": 14,
+       "ly": {
+        "thiếu sát thương": 20,
+        "gục trong 3 hiệp": 73,
+        "cạn linh lực": 70,
+        "thua sát nút": 16
+       },
+       "dem": 42.3
+      },
+      {
+       "w": 230,
+       "n": 272,
+       "hiep": 4.7,
+       "hp": 0.7,
+       "xep": 11,
+       "tong": 14,
+       "ly": {
+        "thua sát nút": 23,
+        "gục trong 3 hiệp": 9,
+        "cạn linh lực": 4,
+        "thiếu sát thương": 6
+       },
+       "dem": 70.3
+      }
+     ]
+    },
+    "cu": [
+     "item.cuu_u_han_ma_kinh",
+     "item.kim_huyet_ma_kinh",
+     "item.thi_huyet_ma_thuong",
+     "item.xich_luyen_ma_dao",
+     "item.huyet_te_phien",
+     "item.bat_diet_huyet_kinh"
+    ]
+   },
+   "5": {
+    "mon": [
+     "item.tu_la_sat_kiem",
+     "item.huyet_than_tai_tao",
+     "item.huyet_tuyen_ma_binh",
+     "item.huyet_hai_chan_kinh",
+     "item.bat_diet_huyet_kinh",
+     "item.xich_huyet_thuan",
+     "item.huyet_nguyet_liem",
+     "item.thu_huyet_tram",
+     "item.thai_co_yeu_dan",
+     "item.kien_moc_thien_kinh",
+     "item.khai_vat_chan_kinh"
+    ],
+    "them": [
+     "item.bi_ngan_tram",
+     "item.cuu_pham_lien_dai",
+     "item.cuu_u_han_ma_kinh"
+    ],
+    "nhom": {
+     "item.bat_diet_huyet_kinh": "tran",
+     "item.huyet_nguyet_liem": "no",
+     "item.tu_la_sat_kiem": "chong",
+     "item.huyet_tuyen_ma_binh": "chong",
+     "item.huyet_than_tai_tao": "dot",
+     "item.xich_huyet_thuan": "tieu",
+     "item.thu_huyet_tram": "chong",
+     "item.huyet_hai_chan_kinh": "tran"
+    },
+    "thay": {
+     "item.tu_la_sat_kiem": [
+      "item.xich_luyen_ma_dao",
+      "item.huyet_lao_ma_cong",
+      "item.huyet_te_phien"
+     ],
+     "item.huyet_than_tai_tao": [
+      "item.huyet_giap_ma_cong",
+      "item.huyet_anh_thu",
+      "item.xich_uyen_ma_kiem"
+     ],
+     "item.huyet_tuyen_ma_binh": [
+      "item.xich_luyen_ma_dao",
+      "item.thi_huyet_ma_thuong",
+      "item.thien_ma_an"
+     ],
+     "item.huyet_hai_chan_kinh": [
+      "item.huyet_than_kinh",
+      "item.duong_huyet_quyet"
+     ],
+     "item.bat_diet_huyet_kinh": [
+      "item.te_huyet_chuong",
+      "item.duong_huyet_quyet",
+      "item.van_huyet_te_boc"
+     ],
+     "item.xich_huyet_thuan": [
+      "item.tu_huyet_ho_lo"
+     ],
+     "item.huyet_nguyet_liem": [
+      "item.huyet_bao_chi"
+     ],
+     "item.thu_huyet_tram": [
+      "item.huyet_te_phien",
+      "item.huyet_hoa_cham",
+      "item.huyet_tri_ky"
+     ],
+     "item.thai_co_yeu_dan": [
+      "item.toan_nghe_lu"
+     ],
+     "item.kien_moc_thien_kinh": [
+      "item.huyen_da_chan_kinh",
+      "item.bi_ngan_tram",
+      "item.cuu_pham_lien_dai"
+     ],
+     "item.khai_vat_chan_kinh": [
+      "item.tu_tieu_loi_dien",
+      "item.huyen_da_chan_kinh",
+      "item.van_co_thien_kinh"
+     ]
+    },
+    "dung": true,
+    "quyetDinh": {
+     "cu": 0.247,
+     "moi": 0.485
+    },
+    "doiThu": {
+     "te": 33,
+     "tr": 33
+    },
+    "do": {
+     "cu": [
+      {
+       "w": 25,
+       "n": 132,
+       "hiep": 4.6,
+       "hp": 0.4,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "thiếu sát thương": 4,
+        "gục trong 3 hiệp": 35,
+        "cạn linh lực": 64,
+        "thua sát nút": 4
+       },
+       "dem": 61.9
+      },
+      {
+       "w": 16,
+       "n": 132,
+       "hiep": 2.7,
+       "hp": 0.4,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "cạn linh lực": 11,
+        "gục trong 3 hiệp": 95,
+        "thua sát nút": 2,
+        "thiếu sát thương": 8
+       },
+       "dem": 9.4
+      },
+      {
+       "w": 54,
+       "n": 132,
+       "hiep": 5.4,
+       "hp": 0.6,
+       "xep": 6,
+       "tong": 6,
+       "ly": {
+        "cạn linh lực": 35,
+        "thiếu sát thương": 11,
+        "thua sát nút": 4,
+        "gục trong 3 hiệp": 28
+       },
+       "dem": 8
+      }
+     ],
+     "moi": [
+      {
+       "w": 67,
+       "n": 132,
+       "hiep": 9.7,
+       "hp": 0.6,
+       "xep": 14,
+       "tong": 14,
+       "ly": {
+        "thiếu sát thương": 27,
+        "hết hiệp": 2,
+        "thua sát nút": 34,
+        "gục trong 3 hiệp": 1,
+        "cạn linh lực": 1
+       },
+       "dem": 74.7
+      },
+      {
+       "w": 27,
+       "n": 132,
+       "hiep": 3.8,
+       "hp": 0.6,
+       "xep": 11,
+       "tong": 14,
+       "ly": {
+        "thua sát nút": 16,
+        "gục trong 3 hiệp": 76,
+        "thiếu sát thương": 10,
+        "cạn linh lực": 3
+       },
+       "dem": 84.8
+      },
+      {
+       "w": 78,
+       "n": 132,
+       "hiep": 5.5,
+       "hp": 0.7,
+       "xep": 11,
+       "tong": 14,
+       "ly": {
+        "thiếu sát thương": 17,
+        "thua sát nút": 28,
+        "gục trong 3 hiệp": 8,
+        "cạn linh lực": 1
+       },
+       "dem": 82.3
+      }
+     ]
+    },
+    "cu": [
+     "item.thien_ma_chan_kinh",
+     "item.huyet_than_kinh",
+     "item.gia_thien_huyet_thu",
+     "item.tu_la_sat_kiem",
+     "item.thien_ma_an",
+     "item.huyet_ma_thien_dao"
+    ]
+   }
+  }
+ }
+}

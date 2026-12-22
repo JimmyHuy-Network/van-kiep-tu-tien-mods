@@ -74,7 +74,8 @@ async function installedGame(file = process.env.V8_TEST_ZIP || zipPath) {
 async function reload(page) { await page.reload({waitUntil:'domcontentloaded'}); await ready(page); }
 
 // Dựng nhân vật rồi nạp lại trang. cfg được ghi trước khi mod đọc cấu hình.
-// bag: id trong túi. grid: id gắn vào Bộ 1. open:false giữ nguyên các ô chưa thông. explored: số nơi gần nhất coi như đã đi qua.
+// bag: id trong túi. grid: id gắn vào Bộ 1. open:false giữ nguyên các ô chưa thông, open:'canh_gioi' chỉ thông các ô của cảnh giới đó như game.
+// color: hệ của mọi ô, trừ voSac ô đầu là vô sắc. path, stats: đạo cơ và chỉ số ghi thẳng. explored: số nơi gần nhất coi như đã đi qua.
 async function setCharacter(page, character) {
   await page.evaluate(async ({c, key}) => {
     const [names, get] = __tuTienPatch['core/character/kinh_mach'], fns = get();
@@ -83,7 +84,11 @@ async function setCharacter(page, character) {
     Object.assign(nv, {canhGioi:c.realm ?? 2, tieuCanhGioi:3, theChat:c.body || 'the_chat.kiem_cot', linhCan:{pham:'thien', he:c.elements || ['kim']}});
     const km = nv.kinhMach = K.taoKinhMach(content.theChat.get(nv.theChat), nv.linhCan,
       {int:() => 42, pick:a => a[0], shuffle:a => a}, content.linhCan.get('linh_can.thien'));
-    if (c.open !== false) km.trangThai.fill('thong');
+    if (c.open === 'canh_gioi') km.trangThai = K.khuonCua(content, nv).vung.map(z => z >= 0 && z <= nv.canhGioi ? 'thong' : 'an');
+    else if (c.open !== false) km.trangThai.fill('thong');
+    if (c.color) { let n = c.voSac || 0; km.mau = km.mau.map((m, i) => km.trangThai[i] !== 'thong' ? m : n-- > 0 ? 'vo_sac' : c.color); }
+    if (c.path) { nv.path = c.path; delete nv.pathShift; delete nv.kieuTuSi; }
+    Object.assign(nv.chiSo, c.stats);
     nv.tuiDo = Object.fromEntries([...c.bag || [], ...c.grid || []].map(id => [id, 1]));
     km.daLinhNgo = c.learned || Object.keys(nv.tuiDo);
     nv.lockedItems = c.locked || [];

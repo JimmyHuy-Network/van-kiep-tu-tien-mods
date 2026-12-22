@@ -290,7 +290,10 @@ function huyKmView(a, ctx, again) {
       }, 'nut-phu')));
       if (CFG.kmTuDong && kmDangGiuTay(ctx)) a.append(el('div', S.sub, (kmMoc().doi ? 'Bạn vừa đổi hướng, mod chưa đổi món nào. Bấm Tự xếp để xem trước cách xếp theo hướng mới.' : 'Tự xếp đang giữ cách bạn vừa chọn.') + ' Mod chỉ xếp lại khi có món mới, lên cảnh giới hoặc đổi tùy chọn.'),
         row(btn('Cho tự xếp chạy lại', () => { KM_TD.k = ''; KM_TD.t = 0; toast('Tự xếp sẽ tính lại khi rảnh.'); scheduleCheck(); again(); }, 'nut-phu')));
-      a.append(nhomT('Build'), fMau, fBuild, nhomT('Cách xếp và bộ'), fCach, fBo, fBq, nhomT('Xem thêm'), fBang);
+      // Chỉ hiện khi có ma khí để che: đang là tà tu, hướng tà hoặc lưới có món tà.
+      const lo = safe(() => huyMaKhi(ctx), null);
+      const fDi = lo && (lo.ma > 0 || huongNay.ta) ? fold('km_di', '🌑 Đi đường: che ma khí', lo.lo ? 'Còn lộ ' + num(lo.lo) + ' điểm ma khí' : 'Đã che kín', (b) => b.append(huyDiDuongBox(ctx, act0, apDung))) : null;
+      a.append(nhomT('Build'), fMau, fBuild, nhomT('Cách xếp và bộ'), fCach, fBo, fBq, ...(fDi ? [fDi] : []), nhomT('Xem thêm'), fBang);
       safe(() => { const fk = huyKhoaFold(ctx, again); if (fk) a.append(fk); });   /* 7.2.5: món mod đang khóa và vì sao */   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
       safe(() => { const tt = huyThuanThuc(ctx); if (tt) a.append(tt); });   /* 7.2.2 (Huy): 1 dòng trạng thái thuần thục */
       a.append(giaiThich('Mod chỉ dùng mảnh đang có (túi + đang gắn), trừ món bản mệnh. “Tốt nhất” là cách có điểm cao nhất bộ giải tìm được trong giới hạn thời gian, theo mục tiêu và các tùy chọn bám / nghịch / ma đạo; không phải cam kết tối ưu toán học toàn cục. Một món phẩm cấp cao có thể bị bỏ nếu không lắp thông, không hợp hình ô, hoặc cách phối hợp khác cho tổng điểm cao hơn. Tính trên bản sao, bấm Áp mới đổi, đổi bằng đúng nút tháo / gắn mảnh của game.'));
