@@ -266,6 +266,13 @@ if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {""", 1),
     ('thống kê: nhãn lượt theo chế độ', "s2.lan + ' lượt săn · '", "s2.lan + ' lượt ' + (s2 === (AUTO.stM || {}).tong ? 'tông vụ' : s2 === (AUTO.stM || {}).cd ? 'cơ duyên' : 'săn') + ' · '", 1),
 
     # — chỗ cắm phần thêm của Huy —
+    # — hiệu năng: xếp hạng thiên hạ chỉ tính ngầm khi dòng xếp hạng đang ở trên màn. Trước đây cứ mỗi 5 năm trong game là mod tính lại sức
+    #   của mọi tu sĩ dù panel đóng, trong khi kết quả chỉ hiện ở mục Nhân vật. Số đã tính vẫn giữ (CFG.hangCl) nên dừng giữa chừng không mất công. —
+    ('xếp hạng: chỉ tính ngầm khi đang xem', "const buoc = () => { if (HANG.nen && hangBan()) {",
+     "const buoc = () => { if (HANG.nen && !hangXem()) { HANG.busy = false; return; } if (HANG.nen && hangBan()) {", 1),
+    ('xếp hạng: nhịp ngầm', "const hangBan = () =>", "const hangXem = () => !!document.querySelector('.htt-root .htt-xh');\nconst hangBan = () =>", 1),
+    ('xếp hạng: bỏ nhịp khi không xem', "if (HANG.busy || hangBan()) return; const c = ctxNow();", "if (HANG.busy || !hangXem() || hangBan()) return; const c = ctxNow();", 1),
+    ('Hé lộ: chỉ quét khi game đổi DOM', "new MutationObserver(() => { if (HL_RAF) return; HL_RAF =", "new MutationObserver((ms) => { if (HL_RAF || !huyDomGame(ms)) return; HL_RAF =", 1),
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
     # 7.0.0 (test 2026-12-09): game.duKienTran có kết quả "địch tháo chạy" (thang = false, ketQua.enemyFled) = không thua:

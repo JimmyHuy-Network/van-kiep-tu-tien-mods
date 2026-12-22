@@ -1,0 +1,95 @@
+// node --test tests/v8-hieu-nang-live.cjs   (V8_TEST_ZIP=... để thử một ZIP khác)
+// Việc chạy ngầm của mod trên game web thật. Đếm số lần gọi hàm, không đo mili giây, nên kết quả không phụ thuộc máy nhanh hay chậm.
+const assert = require('node:assert/strict');
+const {after, before, describe, test} = require('node:test');
+const {openV8Panel} = require('./v8-support.cjs');
+const {installedGame, reload, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
+
+let installed;
+before(async () => { installed = await installedGame(); console.log('ZIP', installed.sha); }, {timeout:90000});
+after(() => installed?.dispose());
+
+const run = (name, body, timeout = 90000) => test(name, {timeout}, async () => {
+  const {context, page, close} = await installed.boot();
+  try { await body(page, context); assert.deepEqual(page.errors, []); }
+  finally { await close(); }
+});
+const press = async (page, name) => { await page.getByRole('button', {name, exact:true}).first().dispatchEvent('click'); await settle(page); };
+
+// Số lần từng hàm của mod được gọi trong lúc chạy body.
+async function calls(page, context, names, body) {
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Profiler.enable');
+  await cdp.send('Profiler.startPreciseCoverage', {callCount:true, detailed:false});
+  await cdp.send('Profiler.takePreciseCoverage');
+  await body();
+  const {result} = await cdp.send('Profiler.takePreciseCoverage');
+  await cdp.send('Profiler.stopPreciseCoverage');
+  await cdp.detach();
+  const mod = result.filter(s => s.functions.some(f => f.functionName === 'danGhiGia') || /ho_tro_tan_thu_tm_v8/.test(s.url));
+  const count = Object.fromEntries(names.map(n => [n, 0]));
+  for (const s of mod) for (const f of s.functions) if (f.functionName in count) count[f.functionName] += f.ranges[0].count;
+  return count;
+}
+
+// Đặt nhân vật ở nơi đã đi qua có tiệm (thử tiệm bày nhiều món trước), rồi vào tiệm bằng đúng nút của game.
+async function enterShop(page) {
+  const shops = await page.evaluate(() => {
+    const core = key => { const [names, get] = __tuTienPatch['core/' + key], fns = get(); return Object.fromEntries(names.split(',').map((n, i) => [n, fns[i]])); };
+    const ctx = game.readCtx(), {placeActivities} = core('encounter/director'), {shelfStock} = core('encounter/shop/market'), out = [];
+    for (const slot of ctx.run.daKhamPha) for (const {id, lockedReason} of placeActivities(ctx, slot) || []) {
+      const def = ctx.content.encounters.get(id);
+      if (!lockedReason && def?.kind === 'cua_hang' && !def.dau_gia) out.push({slot, name:def.ten, size:shelfStock(ctx, id, slot).length});
+    }
+    return out.sort((a, b) => b.size - a.size).slice(0, 5);
+  });
+  for (const shop of shops) {
+    await page.evaluate(slot => { game.state.run.viTri = slot; return game.saveNow(game.state.run); }, shop.slot);
+    await reload(page);
+    await page.getByRole('button', {name:/^Vào /}).first().click();
+    const door = page.getByRole('button', {name:shop.name, exact:true}).first();
+    if (!await door.waitFor({timeout:4000}).then(() => true, () => false)) continue;
+    await door.click();
+    await page.locator('.ui-trade .ui-item-tile').first().waitFor();
+    return;
+  }
+  assert.fail('Không vào được tiệm nào: ' + JSON.stringify(shops));
+}
+const shopTab = async (page, name) => { await page.locator('.ui-trade [role="tab"]').filter({hasText:name}).first().click(); await sleep(1500); };
+
+describe('V8 việc chạy ngầm trên game thật', {concurrency:Number(process.env.V8_TEST_JOBS) || 3}, () => {
+  run('Không mở mục Nhân vật thì không tính xếp hạng thiên hạ', async (page, context) => {
+    // Nhịp 30 giây của phần xếp hạng rút còn 0,2 giây để khỏi chờ.
+    await page.addInitScript(() => { const goc = window.setInterval; window.setInterval = (f, ms, ...a) => goc(f, ms === 30000 ? 200 : ms, ...a); });
+    await setCharacter(page, {bag:['item.thiet_kiem']});
+    await sleep(3500);   // mod không tính trong 3 giây sau lần chạm cuối
+    const count = await calls(page, context, ['clNpc', 'hangTinh'], async () => {
+      for (let i = 0; i < 3; i++) { await page.evaluate(() => { game.state.run.nam += 5; }); await sleep(700); }
+    });
+    assert.deepEqual(count, {clNpc:0, hangTinh:0});
+
+    await openV8Panel(page);
+    await press(page, 'Bản thân');
+    await press(page, 'Nhân vật');
+    const rank = page.locator('.htt-xh');
+    await rank.click();
+    await page.waitForFunction(() => /Hạng [\d.]+\/[\d.]+/.test(document.querySelector('.htt-xh')?.textContent || ''), null, {timeout:30000});
+  });
+
+  run('Đứng yên trong tiệm thì không đọc lại kệ hàng; đổi tab vẫn vẽ lại nhãn', async (page, context) => {
+    await setCharacter(page, {bag:['item.thiet_kiem', 'item.thanh_phong_kiem', 'item.canh_kim_quyet', 'item.thanh_van_kiem_quyet'], stones:99999, explored:60});
+    await enterShop(page);
+    // Lúc mới vào, mod còn thử giá trị từng món trên kệ; chờ việc đó xong rồi mới đếm.
+    for (let i = 0; i < 8 && (await calls(page, context, ['vdQuet'], () => sleep(1500))).vdQuet; i++);
+    const count = await calls(page, context, ['danGhiGia', 'danQuetLai', 'vdQuet'], () => sleep(4000));
+    assert.deepEqual(count, {danGhiGia:0, danQuetLai:0, vdQuet:0});
+
+    const marks = () => page.locator('.ui-trade [data-htt-don], .ui-trade [data-htt-loai], .ui-trade [data-htt-build]').count();
+    await shopTab(page, 'Bán');
+    const first = await marks();
+    assert.ok(first > 0, 'Tab Bán có nhãn của mod');
+    await shopTab(page, 'Mua');
+    await shopTab(page, 'Bán');
+    assert.equal(await marks(), first, 'Quay lại tab Bán vẫn đủ nhãn');
+  });
+});

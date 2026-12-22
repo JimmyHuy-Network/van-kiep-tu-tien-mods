@@ -42,6 +42,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       + '[data-htt-loai]{outline:3px dotted #2b6cb0 !important;outline-offset:-3px}[data-htt-loai]::after{content:"🧩";position:absolute;bottom:1px;right:1px;font-size:11px;line-height:14px;padding:0 2px;border-radius:3px;background:#2b6cb0;color:#fff;z-index:5;pointer-events:none}';
     document.head.append(st); }
   function vdXoa(root) { for (const e of (root || document).querySelectorAll('[data-htt-don],[data-htt-loai],[data-htt-mua],[data-htt-combo]')) { e.removeAttribute('data-htt-combo'); e.removeAttribute('data-htt-don'); e.removeAttribute('data-htt-loai'); e.removeAttribute('data-htt-mua'); e.removeAttribute('data-htt-don-rel'); if (e.getAttribute('data-htt-don-tip')) { e.removeAttribute('title'); e.removeAttribute('data-htt-don-tip'); } } }
+  const NHAN_BAN = new Set(['nộp', 'bán']), NHAN_MUA = new Set(['đổi', 'mua']);
   function vdQuet() {
     if (CFG.vienDon === false) { vdXoa(); return; }
     if (!VD.ids || Date.now() - VD.t > 3000) { const ctx = ctxNow(); if (!ctx) return; const DS = safe(() => donTuiDeXuat(ctx), []) || []; VD.ids = new Map(DS.map((x) => [x.id, x])); VD.ten = new Map(DS.map((x) => [norm(x.it.ten), x])); VD.t = Date.now(); }
@@ -51,7 +52,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       for (const m of TR) if (m.kieu === 'ban') for (const o of m.tiles) { const id = tileId(o); const x = id && VD.ids.get(id); if (!x) continue; o.removeAttribute('data-htt-loai');
         if (o.getAttribute('data-htt-don-tip')) o.removeAttribute('title'); danVien(o, 'data-htt-don', '1', '🧹 Nên ' + (x.nop ? 'nộp / bán' : 'bán') + ': ' + x.ly + (KM_LOAI.has(x.id) ? '\n🧩 Tự xếp kinh mạch bỏ ra: ' + KM_LOAI.get(x.id) : '')); }
       return; }
-    const nut = [...document.querySelectorAll('button,[role="tab"],a,div,span')].filter((e) => e.childElementCount === 0 && /^(nộp|bán)$/i.test((e.textContent || '').trim()) && !e.closest('.htt-root,.htt-win,[data-htt-skip]') && !(WIN.el && WIN.el.contains(e)));
+    const nut = huyNhanRieng(NHAN_BAN);
     const roots = new Set(); for (const b of nut) { let r = b; for (let i = 0; i < 10 && r.parentElement && r.parentElement !== document.body; i++) { r = r.parentElement; if (r.querySelectorAll('img,[style*="background-image"]').length >= 3) break; } if (r !== document.body) roots.add(r); }
     vdXoa(); vdCss(); safe(muaQuet);
     const nhan = (e) => { let it = null; for (const a of ['data-id', 'data-item', 'data-item-id']) { const v = e.getAttribute(a); if (v) return v; }
@@ -736,7 +737,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     } catch (e) { note(e); } finally { MUA.dang = false; MUA.comboDang = false; } }
   function muaQuet() { if (CFG.vienMua === false) return;
     const TRm = manTrade().filter((m) => m.kieu === 'mua'); if (TRm.length) return muaQuetTrade(TRm);
-    const nut = [...document.querySelectorAll('button,[role="tab"],a,div,span')].filter((e) => e.childElementCount === 0 && /^(đổi|mua)$/i.test((e.textContent || '').trim()) && !e.closest('.htt-root,.htt-win,[data-htt-skip]') && !(WIN.el && WIN.el.contains(e)));
+    const nut = huyNhanRieng(NHAN_MUA);
     if (!nut.length) return; const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const K = C('character/kinh_mach'); if (!K.laManh) return;
     if (MUA.ct !== ct) { MUA.ct = ct; MUA.ten = new Map(); for (const it of ct.items.values()) if (it && it.ten) MUA.ten.set(norm(it.ten), it.id); }
     const k = muaKhoa(ctx); if (k !== MUA.k) { MUA.k = k; MUA.kq.clear(); MUA.base = null; MUA.q = []; }
@@ -846,7 +847,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const tr = safe(() => manTrade().map((m) => ({ tab: m.kieu, o: m.tiles.length, id3: m.tiles.slice(0, 3).map((o) => tileId(o)) })), null);
     return { man_trade: tr, co_kiep: !!ctx, nut_doi_mua: nut, tt: MUA.tt, hang_doi: MUA.q.length, dang_tinh: MUA.dang, da_tinh: MUA.kq.size, tot: [...MUA.kq].filter(([, v]) => v.tot).map(([k, v]) => k + ' +' + Math.round((v.full || 0) * 1000) / 10 + '% khi đủ lực (mới gắn ' + Math.round((v.gain || 0) * 1000) / 10 + '%)'), van_mon: VAN.n, van_khoa: VM && VM.size, o_mau: mau, vienMua: CFG.vienMua !== false }; }; });
   function vdBat() { if (VD.obs || !window.MutationObserver) return;
-    VD.obs = new MutationObserver(() => { if (!VD.raf) VD.raf = setTimeout(() => { VD.raf = 0; safe(vdQuet); }, 400); });
+    VD.obs = new MutationObserver((ms) => { if (!VD.raf && huyDomGame(ms)) VD.raf = setTimeout(() => { VD.raf = 0; safe(vdQuet); }, 400); });
     VD.obs.observe(document.body, { childList: true, subtree: true });
     /* tm3: sau khi mua, React có thể dùng lại ô cũ cho món khác (chỉ đổi ảnh / aria-label) → không có thêm bớt node. Mỗi 0,7 giây so dấu: id món từng ô + túi + ví; đổi thì quét lại ngay. */
     setInterval(() => safe(() => { const TR = document.querySelector('.ui-trade'); if (!TR) { VD.dau = ''; return; } const ok = null;
@@ -939,9 +940,10 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   function bvCss() { if (document.getElementById('htt-bv-css')) return; const st = document.createElement('style'); st.id = 'htt-bv-css';
     st.textContent = '[data-htt-build]{box-shadow:inset 0 0 0 3px #b83280 !important}[data-htt-build-rel]{position:relative}[data-htt-build]:not([data-htt-mua])::before{content:"📌";position:absolute;bottom:1px;left:1px;font-size:10px;line-height:13px;padding:0 2px;border-radius:3px;background:#b83280;color:#fff;z-index:6;pointer-events:none}[data-htt-build][data-htt-mua]{box-shadow:inset 0 0 0 3px #1e8e3e,0 0 0 2px #b83280 !important}';
     document.head.append(st); }
-  function bvQuet() { const cu = document.querySelectorAll('[data-htt-build]'); if (CFG.vienBuild === false) { for (const o of cu) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } return; }
+  const BV_O = '.ui-item-tile, .bnv-tui .bnv-o[data-tui]:not(.trong)';
+  function bvQuet() { const cu = document.querySelectorAll('[data-htt-build]'); if (!cu.length && !document.querySelector(BV_O)) return;   /* không có ô món nào trên màn: khỏi dựng danh sách build */ if (CFG.vienBuild === false) { for (const o of cu) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } return; }
     const ids = bvIds(); const thay = new Set();
-    if (ids.size) { bvCss(); for (const o of document.querySelectorAll('.ui-item-tile, .bnv-tui .bnv-o[data-tui]:not(.trong)')) { if (o.closest('.htt-root,.htt-win,[data-htt-skip]')) continue; const id = safe(() => tileId(o), null); const ly = id && ids.get(id); if (!ly) continue; thay.add(o);
+    if (ids.size) { bvCss(); for (const o of document.querySelectorAll(BV_O)) { if (o.closest('.htt-root,.htt-win,[data-htt-skip]')) continue; const id = safe(() => tileId(o), null); const ly = id && ids.get(id); if (!ly) continue; thay.add(o);
       if (o.getAttribute('data-htt-build') !== ly) { o.setAttribute('data-htt-build', ly); if (safe(() => getComputedStyle(o).position, 'static') === 'static') o.setAttribute('data-htt-build-rel', '1'); } } }
     for (const o of cu) if (!thay.has(o)) { o.removeAttribute('data-htt-build'); o.removeAttribute('data-htt-build-rel'); } }
   safe(() => setInterval(() => safe(bvQuet), 1500));

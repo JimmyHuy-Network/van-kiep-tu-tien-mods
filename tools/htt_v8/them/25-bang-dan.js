@@ -58,7 +58,21 @@ function danTileId(o) { const t = norm(o.getAttribute('aria-label') || ''); for 
   for (let i = 0; f && i < 6; i++, f = f.return) { const it = f.memoizedProps && f.memoizedProps.it; if (it && typeof it === 'object' && typeof it.id === 'string') { if (!t || norm(it.ten || '') === t || norm(safe(() => ctxNow().content.items.get(it.id).ten, '') || '') === t) return it.id; break; } } } return null; }
 function danCss() { if (document.getElementById('htt-dan-css')) return; const st = document.createElement('style'); st.id = 'htt-dan-css';
   st.textContent = '[data-htt-dan]{box-shadow:inset 0 0 0 3px #c05621 !important;position:relative}[data-htt-dan]::before{content:attr(data-htt-dan);position:absolute;bottom:1px;left:1px;font-size:10px;line-height:1.1;padding:0 3px;border-radius:4px;background:#c05621;color:#fff;z-index:2;pointer-events:none}'; document.head.append(st); }
-function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
+/* Dấu của màn tiệm: tab, từng ô, túi, ví, thương thế, cài đặt đan và nhãn mod đang vẽ. Dấu không đổi thì khỏi hỏi lại kệ hàng của game. */
+let DAN_DAU = '';
+function danDau(d) {
+  const r = runNow(), nv = r?.nhanVat; if (!nv) return '';
+  const tiles = [...d.querySelectorAll('.ui-item-tile')].map((o) => o.getAttribute('aria-label') + (o.getAttribute('aria-pressed') === 'true' ? '*' : ''));
+  return JSON.stringify([seedKey(), r.nam, r.viTri, r.active?.id, d.querySelector('[role="tab"][aria-selected="true"]')?.textContent, tiles, nv.tuiDo, nv.linhThach, nv.congHien,
+    nv.thuongThe, nv.canhGioi, nv.tieuCanhGioi, CFG.dan, d.querySelectorAll('[data-htt-dan]').length, d.querySelectorAll('[data-htt-danchip],[data-htt-dly]').length, !!d.querySelector('.ui-trade-detail-info')]);
+}
+function danQuet() {
+  const d = document.querySelector('.ui-trade');
+  if (d && DAN_DAU && danDau(d) === DAN_DAU) return;
+  danQuetLai();
+  DAN_DAU = d && d.isConnected ? danDau(d) : '';
+}
+function danQuetLai() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
   const d = document.querySelector('.ui-trade'); if (!d || CFG.dan.vien === false) { xoa(); return; } const ctx = ctxNow(); if (!ctx) return;
   const tab = d.querySelector('[role="tab"][aria-selected="true"]'); const lb = tab ? norm(tab.textContent || '') : ''; if (!/^(doi|mua)/.test(lb)) { xoa(); return; }
   danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0; const moTa = new Map();   /* 7.2.8 (test 7.2.7): lời mod khi chạm ô đan, như 5.0.3 */
