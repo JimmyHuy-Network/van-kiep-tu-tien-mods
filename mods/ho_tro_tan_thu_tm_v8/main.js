@@ -6922,7 +6922,19 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const giaiMau = async (tranhX = cheNghich === 'tranh', baoTien = () => {}, ms = 2000, pin = []) => {
       if (!Array.isArray(opt.templateIds) || !Array.isArray(pin) || typeof K.itemPlaceError !== 'function') return null;
       const sim = structuredClone(nv), grid = sim.kinhMach, old = grid.manh;
-      const han = performance.now() + ms, rot = [0, 1, 2, 3], boNghich = new Set();
+      const rot = [0, 1, 2, 3], boNghich = new Set(), moc = performance.now();
+      // ms là thời gian tính thật. Nhường luồng để game vẽ thì không trừ vào đó, nếu không máy yếu bị cắt giữa chừng và chỉ gắn được một phần mẫu.
+      // Chờ tối đa gấp năm lần, tính cả lúc nhường.
+      let tinhMs = 0, slice = moc, chuMs = 0;
+      const hetGio = () => tinhMs + performance.now() - slice >= ms || performance.now() - moc >= ms * 5;
+      const nhuong = async () => {
+        const t = performance.now();
+        if (t - slice < 22) return;
+        tinhMs += t - slice;
+        if (t - chuMs > 250) { chuMs = t; baoTien('Đang thử mẫu · ' + (best?.plan.length || 0) + ' mảnh'); }
+        await new Promise(resolve => setTimeout(resolve, 0));
+        slice = performance.now();
+      };
       const moi = new Set(), daNgo = new Set(grid.daLinhNgo || []);
       // Mỗi ID tối đa một lần trên một bộ. Không cộng thêm bản sao nếu túi đã tính món gắn.
       for (const q of old) sim.tuiDo[q.item] = Math.max(1, sim.tuiDo[q.item] || 0);
@@ -6940,7 +6952,9 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       }
       const fixed = grid.manh.slice(), ids = [...new Set(opt.templateIds)].filter(cho);
       for (const id of ids) if (!daNgo.has(id) && K.namLinhNgo(ct.items.get(id)) > 0) moi.add(id);
-      let best = null, slice = performance.now();
+      let best = null;
+      // Không vừa hết thì giữ món quan trọng trước (mẫu đã thử trận có trọng số), mẫu thường thì giữ được nhiều món nhất.
+      const nang = list => list.reduce((t, p) => t + (opt.templateNang?.get(p.item) ?? 1), 0);
       const check = id => {
         const km = tinh(sim);
         if (!km || km.manh.length !== grid.manh.length || km.manh.some(m => !m.thong)) return null;
@@ -6952,16 +6966,25 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         if (!sau) return;
         const d = diemChon(sau);
         if (d.hang < 0) return;
-        if (!best || grid.manh.length > best.plan.length || (grid.manh.length === best.plan.length && honHan(d, best.d)))
-          best = { plan: grid.manh.slice(), sau, d, moi, boNghich };
+        const n = nang(grid.manh);
+        if (!best || n > best.n || (n === best.n && honHan(d, best.d)))
+          best = { plan: grid.manh.slice(), n, sau, d, moi, boNghich };
       };
       consider();
-      // Thử thứ tự mẫu, đảo và dịch vòng. Mảnh chưa nối được thử lại sau khi có cầu nối.
-      const attempts = ids.length > 2 ? ids.length + 1 : ids.length;
-      search: for (let i = 0; i < attempts && performance.now() < han; i++) {
-        grid.manh = fixed.slice();
+      // Vài lượt đầu thử thứ tự mẫu, đảo và dịch vòng; sau đó xáo ngẫu nhiên có hạt giống, món nặng đi trước.
+      // Mảnh chưa nối được thử lại sau khi có cầu nối. Dừng khi gắn đủ mẫu.
+      let hat = 7;
+      const xao = () => { hat = (Math.imul(hat, 1664525) + 1013904223) >>> 0; return hat / 2 ** 32; };
+      const thuTu = i => {
+        if (i === 1) return ids.slice().reverse();
         const shift = Math.max(0, i - 1);
-        const pending = new Set(i === 1 ? ids.slice().reverse() : ids.slice(shift).concat(ids.slice(0, shift)));
+        if (shift < ids.length) return ids.slice(shift).concat(ids.slice(0, shift));
+        return ids.map(id => [id, (opt.templateNang?.get(id) ?? 1) * (0.4 + xao())]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
+      };
+      const attempts = ids.length > 2 ? 400 : ids.length;
+      search: for (let i = 0; i < attempts && !hetGio(); i++) {
+        grid.manh = fixed.slice();
+        const pending = new Set(thuTu(i));
         let changed = true;
         while (pending.size && changed) {
           changed = false;
@@ -6969,12 +6992,8 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
             if (!cho(id)) continue;
             let top = null;
             for (const p of K.validPlacements(sim, ct, id, rot)) {
-              if (performance.now() >= han) break search;
-              if (performance.now() - slice >= 22) {
-                baoTien('Đang thử mẫu · ' + (best?.plan.length || 0) + ' mảnh');
-                await new Promise(resolve => setTimeout(resolve, 0));
-                slice = performance.now();
-              }
+              if (hetGio()) break search;
+              await nhuong();
               grid.manh.push(p);
               const km = check(id);
               if (km) {

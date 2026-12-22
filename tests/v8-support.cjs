@@ -29,7 +29,7 @@ async function openV8Panel(page) {
   if (await menu.isVisible()) return;
   const launcher = page.getByRole('button', { name: 'Hỗ Trợ Tân Thủ', exact: true });
   await launcher.waitFor({ timeout: 15000 });
-  if (!await menu.isVisible()) await launcher.click({ force: true, timeout: 5000 });
+  if (!await menu.isVisible()) await launcher.click({ force: true, timeout: 20000 });
   await menu.waitFor({ timeout: 15000 });
 }
 

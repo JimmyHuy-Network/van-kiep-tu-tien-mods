@@ -12,7 +12,7 @@ const end = src.indexOf('\n  }', start);
 assert(start >= 0 && end > start);
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
-function fixture(templateIds) {
+function fixture(templateIds, {yieldTo = setTimeout, weights, cost = 0, cells = [0,1,2]} = {}) {
   const nv = {
     tuiDo:{a:3, b:1, bad:1, closed:1, evil:1, n:1, clash:1},
     natal:{item:'n'}, kinhMach:{manh:[pos('lock',0), pos('extra',1)]}
@@ -28,21 +28,22 @@ function fixture(templateIds) {
     validPlacements(s, ct, id, rot) {
       assert.equal(ct,content);
       assert.deepEqual([...rot],[0,1,2,3]);
-      return [0,1,2].filter(x=>!s.kinhMach.manh.some(q=>q.x===x)).map(x=>pos(id,x));
+      return cells.filter(x=>!s.kinhMach.manh.some(q=>q.x===x)).map(x=>pos(id,x));
     },
     tinhKinhMach(s) {
+      for (const t = performance.now(); performance.now() - t < cost;);
       const manh = s.kinhMach.manh.map(p=>({...p, thong:p.item!=='closed'}));
       return {manh, linhLuc:-manh.length, diemNghich:manh.some(p=>p.item==='clash') ? 1 : 0};
     }
   };
   const kmMay = runInNewContext(src.slice(start,end+4)+'\nkmMay', {
-    structuredClone, performance, setTimeout, CFG:{}, C:()=>K,
+    structuredClone, performance, setTimeout:yieldTo, CFG:{}, C:()=>K,
     safe(f,d) { try { return f(); } catch { return d; } },
     huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyBuildDieuKien:()=>null, huyDkNhom:()=>[],
     huyChoMa:()=>false, laDoMa:(_,id)=>id==='evil', uyMa:()=>({uy:0}),
     kmKhoaManh:p=>[p.item,p.x,p.y,p.xoay].join('|')
   });
-  const {giai} = kmMay({run:{nhanVat:nv},content},{templateIds,that:true,pathBoard:0});
+  const {giai} = kmMay({run:{nhanVat:nv},content},{templateIds,templateNang:weights,that:true,pathBoard:0});
   return {nv,giai};
 }
 
@@ -52,6 +53,23 @@ test('Chỉ xếp món mẫu hợp lệ dù điểm âm, không tự thêm bản
   const result = await giai();
   assert.deepEqual(Array.from(result.plan,p=>p.item),['a','b']);
   assert.deepEqual(nv,old);
+});
+
+test('Máy vẽ chậm: lúc nhường luồng không trừ vào thời gian tính, vẫn gắn đủ mẫu', async () => {
+  // Mỗi lần tính tốn 12 ms, mỗi lần nhường mất 80 ms để vẽ.
+  let yields = 0;
+  const {nv,giai} = fixture(['a','b','c'], {cost:12, yieldTo:f => { yields++; setTimeout(f, 80); }});
+  nv.tuiDo.c = 1;
+  const result = await giai(false, () => {}, 250);
+  assert.deepEqual(Array.from(result.plan, p => p.item).sort(), ['a','b','c']);
+  assert(yields > 2);
+});
+
+test('Không đủ ô: giữ món có trọng số cao, bỏ món thêm', async () => {
+  const {nv,giai} = fixture(['a','b','c'], {cells:[0,1], weights:new Map([['a',0.1],['b',4],['c',2]])});
+  nv.tuiDo.c = 1;
+  const result = await giai(false, () => {}, 300);
+  assert.deepEqual(Array.from(result.plan, p => p.item).sort(), ['b','c']);
 });
 
 test('Giữ nguyên khóa ngoài mẫu, từ chối tọa độ khóa đã cũ', async () => {
