@@ -3,7 +3,7 @@
 // - Trận thường. HY.fight ép trận (batBuoc), mà game cấm linh thú ra trận ép, nên HY.fight không đo được phái nuôi thú.
 // - Sau mỗi trận gọi đúng các hàm game gọi: trả ma niệm, linh thú ngã, thời gian trôi, vết thương, hồi máu trong trận.
 window.DAI = (() => {
-  const { ct, S, A, R, B } = HY,
+  const { ct, S, A, R, B, K } = HY,
     mod = HY.mod;
   const TG = mod('kernel/time'),
     CF = mod('combat/familiar'),
@@ -35,6 +35,22 @@ window.DAI = (() => {
       return { ten: sp.ten, sp: Array.from({ length: n }, (_, i) => ({ ...sp, gridSeed: i ? tu + i - 1 : dau })) };
     });
   }
+
+  // Chức năng của từng món theo cơ chế phái, cùng định nghĩa với mod (HUY_HUYET_NHOM, HUY_KHE).
+  const huyet = (f) => (i) => (i.tag || []).some((t) => t === 'huyet' || t === 'ma') && !!f(i),
+    thu = (f) => (i) => i.ngu_linh?.loai === 'thu' && !!f(i);
+  const CHUC = {
+    ma_huyet: {
+      tran: huyet((i) => i.bi_dong_phai?.includes('huyet_nang')),
+      chong: huyet((i) => i.chieu?.effects?.some((e) => e.kind === 'bleed')),
+      no: huyet((i) => i.chieu?.consume?.status === 'bleed'),
+      nap: huyet((i) => i.chieu?.nap > 0),
+      dot: huyet((i) => i.chieu?.dot > 0),
+      tieu: huyet((i) => i.chieu?.huyet_nguyen > 0 || i.net?.some((n) => n.base === 'essence')),
+    },
+    ngu_thu: { khe: thu((i) => K.loaiManh(i) === 'tam_phap'), lenh: thu((i) => i.chieu?.lenh) },
+  };
+  const chucNang = (k, id) => Object.keys(CHUC[k]).filter((n) => CHUC[k][n](ct.items.get(id)));
 
   // Trọng số khi ô không đủ cho cả bộ, giống huyMauTranNang trong mod: món giữ cơ chế 4, nửa đầu danh sách 2, còn lại 1, món thêm 0,1.
   const nangCua = (mon) => new Map(mon.map(([id, , nhom, , them], i) => [id, them ? 0.1 : nhom ? 4 : i < mon.length / 2 ? 2 : 1]));
@@ -182,5 +198,5 @@ window.DAI = (() => {
     }
     return out.slice(0, n);
   }
-  return { ctxOf, nguoi, nangCua, chuong, dung, tran, nghi, chuoi, thuTu };
+  return { ctxOf, nguoi, CHUC, chucNang, nangCua, chuong, dung, tran, nghi, chuoi, thuTu };
 })();

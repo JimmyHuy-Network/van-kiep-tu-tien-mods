@@ -3,22 +3,18 @@
 // Biến môi trường:
 //   O     ô cần đo, ví dụ ma_huyet3,ngu_thu5 (mặc định cả sáu ô)
 //   MAU   tệp {ô: {tên mẫu: mon}}; mon như trong data/build-mauV2.json. Bỏ trống thì chỉ đo mẫu đầy đủ.
+//   DAY   0 thì không đo lại mẫu đầy đủ (đã có số ở tệp khác, cùng seed nên ghép cặp được)
 //   NHOM  te (mặc định, tập kiểm chứng) hoặc do (tập dò)
 //   LUOI  số lưới hợp,thường,lệch (mặc định 40,20,20); TU bắt đầu từ lưới thứ mấy (mặc định 0, dùng khi đo thêm)
 //   CO    các phép đo: chinh, lien, cu (mặc định cả ba)
-const fn = async ({ k, r, ten, tu, den, mau, nhom, co, huong }) => {
+const fn = async ({ k, r, ten, tu, den, day, mau, nhom, co }) => {
   const { nguoi, dung, chuoi, thuTu } = DAI,
     foes = OPT.split(k, r)[nhom === 'do' ? 'tr' : 'te'],
     sps = nguoi(k, r, nhom, den).find((x) => x.ten === ten).sp.slice(tu),
     W = nhom === 'do' ? ['do1', 'do2', 'do3', 'do4'] : ['te1', 'te2', 'te3', 'te4'];
-  if (huong) {
-    const cua = OPT.modTemplate([sps[0]], r, k)[0].slice().sort().join(),
-      day = mau.day
-        .map((m) => m[0])
-        .sort()
-        .join();
-    if (cua !== day) throw Error('mẫu đầy đủ khác mẫu của mod trong ZIP: ' + cua);
-  }
+  const boMon = (L) => L.slice().sort().join(),
+    cua = boMon(OPT.modTemplate([sps[0]], r, k)[0]);
+  if (cua !== boMon(day.map((m) => m[0]))) throw Error('mẫu đầy đủ khác mẫu của mod trong ZIP: ' + cua);
   const gom = (c) => {
     const n = c.L.length,
       tb = (f) => +(c.L.reduce((a, x) => a + f(x), 0) / n).toFixed(4);
@@ -54,7 +50,8 @@ const fn = async ({ k, r, ten, tu, den, mau, nhom, co, huong }) => {
       }
       ra.push(o);
     }
-  return { k, r, ten, foes, ra };
+  const nhomCua = (mon) => Object.keys(DAI.CHUC[k]).filter((n) => mon.some((m) => DAI.chucNang(k, m[0]).includes(n)));
+  return { k, r, ten, foes, tenDich: Object.fromEntries(foes.map((f) => [f, HY.ct.enemies.get(f)?.ten])), nhom: Object.fromEntries(Object.entries(mau).map(([t, mon]) => [t, nhomCua(mon)])), ra };
 };
 const fs = require('node:fs'),
   path = require('node:path');
@@ -69,12 +66,12 @@ const day = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../data/build
 module.exports = o.flatMap((x) => {
   const k = x.slice(0, -1),
     r = Number(x.slice(-1)),
-    mau = { day: day[k][r].mon, ...khac[x] };
+    mau = { ...(process.env.DAY === '0' ? {} : { day: day[k][r].mon }), ...khac[x] };
   return ['hợp', 'thường', 'lệch'].flatMap((ten, i) =>
     Array.from({ length: Math.ceil((luoi[i] - tu0) / MOI) }, (_, j) => ({
       name: [x, ten, tu0 + j * MOI, nhom].join('-'),
       cfg: { kmMauBo: { 0: 'phai:' + k } },
-      arg: { k, r, ten, tu: tu0 + j * MOI, den: Math.min(luoi[i], tu0 + (j + 1) * MOI), mau, nhom, co, huong: true },
+      arg: { k, r, ten, tu: tu0 + j * MOI, den: Math.min(luoi[i], tu0 + (j + 1) * MOI), day: day[k][r].mon, mau, nhom, co },
       fn,
     })),
   );

@@ -46,6 +46,13 @@ Mốc 0,5 trùng với luật của game: tiệm thường bán tới phẩm 5, 
 - Số món khó kiếm còn cần, tách món chính và món thêm.
 - Khoảng tin cậy 95% của mức chênh: bootstrap theo cặp, lấy lại mẫu theo lưới, vì các trận trên cùng lưới không độc lập.
 
+### Thay đổi sau lần chốt đầu
+
+Hai điểm dưới đây thêm vào sau khi đo lại mẫu đầy đủ, trước khi dò và đo bất kỳ mẫu dễ kiếm nào. Cả hai làm luật khó đạt hơn.
+
+- Huyết tu cần đủ sáu chức năng, thêm chiêu nổ chảy máu, vì mod kiểm đúng sáu chức năng này (`HUY_HUYET_NHOM`).
+- Có món mà không dùng tới thì chưa phải giữ cơ chế. Mẫu đầy đủ Nguyên Anh có Tụ Huyết Hồ Lô nhưng chỉ tiêu huyết nguyên ở 1% số trận. Vì vậy mẫu dễ kiếm phải thật sự tiêu huyết nguyên ở ít nhất nửa số trận của chuỗi chính hợp hệ, giống mốc của chiêu lệnh bên Ngự thú.
+
 ## Phần 2. Luật chọn mẫu mặc định
 
 Mẫu dễ kiếm chỉ thành mặc định của một ô khi đạt đủ:
@@ -54,7 +61,7 @@ Mẫu dễ kiếm chỉ thành mặc định của một ô khi đạt đủ:
 2. Riêng Huyết tu, phép đo cũ cũng phải giảm không quá 10 điểm. Ngự thú không dùng phép đo cũ để quyết định, vì ở đó thú không ra trận.
 3. Cận trên của khoảng tin cậy 95% cũng phải trong 10 điểm. Ước lượng đạt mà cận trên chưa đạt thì đo thêm một lần với gấp đôi số lưới, vẫn chưa đạt thì coi là không đạt.
 4. Giữ cơ chế.
-   - Huyết tu: có đủ món nâng trần huyết nguyên, chồng chảy máu, nạp ma niệm, đốt ma niệm, tiêu huyết nguyên. Tỷ lệ lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm.
+   - Huyết tu: có đủ món nâng trần huyết nguyên, chồng chảy máu, nổ chảy máu, nạp ma niệm, đốt ma niệm, tiêu huyết nguyên. Có tiêu huyết nguyên ở ít nhất nửa số trận. Tỷ lệ lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm.
    - Ngự thú: thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra, có ít nhất một chiêu lệnh cho thú và chiêu đó được dùng ở ít nhất nửa số trận.
 5. Số món chính khó kiếm phải ít hơn mẫu đầy đủ.
 
