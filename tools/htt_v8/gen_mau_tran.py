@@ -1,10 +1,13 @@
 """Ghi mẫu đã thử trận vào data/build-mauV2.json (khóa 'tran') và bổ sung ứng viên cho các phái chưa có mẫu.
 
 python3 tools/htt_v8/gen_mau_tran.py <mon.json> --ket-qua docs/v2-matrix/tran-0.3.4.json --ngay 2026-12-22
+python3 tools/htt_v8/gen_mau_tran.py <mon.json> --de-kiem docs/v2-matrix/de-kiem-0.3.4b.json --ngay 2026-12-23
 
 mon.json: xuất từ game đang chạy bằng tools/mo_phong_mau/xuat-mon.cjs ({items, src, schools}). Không đưa tệp này vào repo.
 ket-qua: bộ món đã dò và số đo, theo phái rồi cảnh giới. Tệp dữ liệu cũ giữ nguyên mọi khóa khác, nên bản mod cũ vẫn đọc được:
 giai đoạn trong 'mau' và 'ung' vẫn là 1..5, còn Phàm Nhân (0) chỉ nằm trong 'tran'.
+de-kiem: phương án đồ dễ kiếm và số đo chuỗi trận dài. Chỉ thêm khóa 'de' và 'dai' vào ô có đo, mẫu đầy đủ giữ nguyên.
+Chạy lại với --ket-qua thì hai khóa này mất, phải chạy tiếp với --de-kiem.
 """
 import argparse
 import json
@@ -16,12 +19,15 @@ REALM = ['Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh'
 
 parser = argparse.ArgumentParser()
 parser.add_argument('mon', type=Path)
-parser.add_argument('--ket-qua', type=Path, required=True)
+parser.add_argument('--ket-qua', type=Path)
+parser.add_argument('--de-kiem', type=Path)
 parser.add_argument('--ngay', required=True)
 parser.add_argument('--data', type=Path, default=Path('data/build-mauV2.json'))
 args = parser.parse_args()
 game = json.loads(args.mon.read_text(encoding='utf-8'))
-result = json.loads(args.ket_qua.read_text(encoding='utf-8'))
+if not (args.ket_qua or args.de_kiem):
+    parser.error('cần --ket-qua hoặc --de-kiem')
+result = json.loads(args.ket_qua.read_text(encoding='utf-8')) if args.ket_qua else {'phai': {}}
 data = json.loads(args.data.read_text(encoding='utf-8'))
 items = {i['id']: i for i in game['items']}
 schools = {s['id'].removeprefix('school.'): s for s in game['schools']}
@@ -141,7 +147,8 @@ for school in schools:
                 add_item(item_id)
                 data['src'][item_id] = source(item_id) or data['src'].get(item_id, '')
 
-data['tran'] = {}
+if args.ket_qua:
+    data['tran'] = {}
 for school, realms in result['phai'].items():
     for realm, cell in realms.items():
         if not cell.get('dung'):
@@ -158,8 +165,54 @@ for school, realms in result['phai'].items():
         after = cell['do']['moi']
         data['tran'].setdefault(school, {})[realm] = {'mon': rows, 'thang': [round(100 * x['w'] / x['n']) for x in after],
                                                       'tran': sum(x['n'] for x in after), 'game': result['game']}
+
+
+def easy_source(item_id):
+    """Tiệm đo bằng hàm bày kệ của game chính xác hơn bảng itemSources: thay phần tiệm, giữ phần đấu giá và rơi."""
+    parts = [x for x in source(item_id).split('; ') if x]
+    shop = easy['nguon'].get(item_id)
+    if shop:
+        parts = [shop, *(x for x in parts if not x.startswith(('Tiệm: ', 'Sự kiện: ')))]
+    elif parts and parts[0].startswith('Tiệm: '):
+        parts[0] = parts[0].replace('Tiệm', 'Hiếm gặp', 1)
+    else:
+        parts = ['Tiệm cố định không thường bán', *parts]
+    return '; '.join(parts)[:200]
+
+
+def reason(cell):
+    """Vì sao mẫu này là mặc định, bằng số của nhân vật hợp hệ ở cỡ chuồng mà mẫu dễ kiếm kém nhất."""
+    worst = min((x for x in cell['so'] if x['he'] == 'hợp'), key=lambda x: x['chenh']['thang'][0])
+    pets = f" khi nuôi {worst['thu']} thú" if worst['thu'] else ''
+    full, easy = (round(worst[k]['thang']) for k in ('day', 'de'))
+    hard = [len(cell['kho'][k]['chinh']) for k in ('day', 'de')]
+    if cell['macDinh']:
+        return f'Mặc định là đồ dễ kiếm: hợp hệ thắng {easy}%{pets}, mẫu đầy đủ {full}%, mà món chính khó kiếm từ {hard[0]} còn {hard[1]}.'
+    failed = [short for _, ok, _, short in cell['xet'] if not ok and short]
+    # Đã trượt ngay ở tỷ lệ thắng thì chỉ nói điều đó, đủ mọi điều kiện xem trong tài liệu.
+    failed = '; '.join([x for x in failed if x.startswith('tỷ lệ thắng')] or failed)
+    return f'Mặc định là mẫu đầy đủ: hợp hệ thắng {full}%{pets}, đồ dễ kiếm {easy}%. Đồ dễ kiếm bớt món chính khó kiếm từ {hard[0]} còn {hard[1]} nhưng chưa đạt mốc: {failed}.'
+
+
+if args.de_kiem:
+    easy = json.loads(args.de_kiem.read_text(encoding='utf-8'))
+    for name, cell in easy['o'].items():
+        place = data['tran'][name[:-1]][name[-1]]
+        place.pop('de', None)
+        pets = [x['thu'] for x in cell['so'] if x['he'] == 'hợp']
+        kinds = ['day', *(['de'] if cell['mon'] else [])]
+        table = {k: [[round(next(x for x in cell['so'] if x['he'] == he and x['thu'] == n)[k]['thang']) for he in ('hợp', 'thường', 'lệch')] for n in pets] for k in kinds}
+        place['dai'] = {'game': easy['game'].split()[0], 'tran': sum(x['tran'] for x in cell['so']), **({'thu': pets} if pets != [0] else {}), **table,
+                        'kho': {k: cell['kho'][k]['chinh'] + cell['kho'][k]['them'] for k in kinds}}
+        if cell['mon']:
+            place['de'] = {'mon': cell['mon'], 'macDinh': cell['macDinh'], 'ly': reason(cell)}
+            for item_id in {x for row in cell['mon'] for x in [row[0], *row[3], *(row[5] if len(row) > 5 else [])]}:
+                add_item(item_id)
+                data['src'][item_id] = easy_source(item_id)
+
 data['ngay'] = args.ngay
-note = '; mẫu đã thử trận: docs/v2-matrix/' + args.ket_qua.name + ', ghi bằng tools/htt_v8/gen_mau_tran.py'
-data['nguon'] = data['nguon'].split('; mẫu đã thử trận')[0] + note
+for path, label in ((args.ket_qua, 'mẫu đã thử trận'), (args.de_kiem, 'mẫu đồ dễ kiếm')):
+    if path:
+        data['nguon'] = data['nguon'].split('; ' + label)[0] + f'; {label}: docs/v2-matrix/{path.name}, ghi bằng tools/htt_v8/gen_mau_tran.py'
 args.data.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 print({k: list(v) for k, v in data['tran'].items()})

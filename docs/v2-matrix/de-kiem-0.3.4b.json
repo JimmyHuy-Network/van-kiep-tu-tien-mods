@@ -1,0 +1,12114 @@
+{
+ "game": "0.3.4b index-CC67sGJg.js",
+ "nguongGiam": 10,
+ "o": {
+  "ma_huyet3": {
+   "mon": null,
+   "nhom": null,
+   "kho": {
+    "day": {
+     "chinh": [],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 0,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 85.6,
+      "ha": 69.6,
+      "song10": 38.8,
+      "song20": 12.5,
+      "namNghi": 5.8,
+      "lanNghi": 2.1,
+      "mauCuoi": 68.3,
+      "hiep": 7.0,
+      "vuotTran": 76.0,
+      "matKiem": 18.9,
+      "tieuHuyet": 94.1,
+      "dotMa": 28.5,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 80.7
+     }
+    },
+    {
+     "he": "thường",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 59.0,
+      "ha": 44.8,
+      "song10": 7.5,
+      "song20": 0.0,
+      "namNghi": 15.8,
+      "lanNghi": 5.4,
+      "mauCuoi": 46.7,
+      "hiep": 7.4,
+      "vuotTran": 49.5,
+      "matKiem": 6.1,
+      "tieuHuyet": 87.0,
+      "dotMa": 50.0,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 1.1,
+      "cu": 59.7
+     }
+    },
+    {
+     "he": "lệch",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 75.9,
+      "ha": 62.5,
+      "song10": 17.5,
+      "song20": 0.0,
+      "namNghi": 9.2,
+      "lanNghi": 3.2,
+      "mauCuoi": 60.7,
+      "hiep": 6.5,
+      "vuotTran": 57.8,
+      "matKiem": 9.3,
+      "tieuHuyet": 93.8,
+      "dotMa": 37.5,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 1.2,
+      "cu": 73.8
+     }
+    }
+   ],
+   "xet": []
+  },
+  "ma_huyet4": {
+   "mon": [
+    [
+     "item.huyet_than_tai_tao",
+     "def",
+     "dot",
+     []
+    ],
+    [
+     "item.huyet_nguyet_liem",
+     "atk",
+     "no",
+     [
+      "item.huyet_bao_chi"
+     ]
+    ],
+    [
+     "item.huyet_hai_chan_kinh",
+     "tl",
+     "tran",
+     []
+    ],
+    [
+     "item.xich_huyet_thuan",
+     "def",
+     "tieu",
+     []
+    ],
+    [
+     "item.huyet_mang_kinh",
+     "atk",
+     "chong",
+     [
+      "item.xich_luyen_ma_dao",
+      "item.thuc_huyet_liem",
+      "item.huyet_anh_chi",
+      "item.huyet_hoa_cham",
+      "item.huyet_trao_cong"
+     ]
+    ],
+    [
+     "item.thai_thuong_huyen_thuy_kinh",
+     "tl",
+     "",
+     [
+      "item.da_an_tam_kinh",
+      "item.chinh_tam_thanh_y_kinh",
+      "item.huyet_ha_ma_kinh",
+      "item.do_kiep_loi_kinh"
+     ]
+    ],
+    [
+     "item.bat_bao_kim_chung",
+     "def",
+     "",
+     [
+      "item.huyen_bang_bao_kinh",
+      "item.bo_de_niem_chau",
+      "item.huyen_vu_thuan",
+      "item.hoi_am_thuan",
+      "item.tu_huyet_ho_lo"
+     ],
+     0,
+     [
+      "item.bich_thiem_boi"
+     ]
+    ],
+    [
+     "item.luu_van_quyet",
+     "tl",
+     "",
+     [
+      "item.blazing_sun_body_art",
+      "item.da_an_tam_kinh",
+      "item.chinh_tam_thanh_y_kinh",
+      "item.do_kiep_loi_kinh"
+     ]
+    ],
+    [
+     "item.minh_phu_lenh",
+     "def",
+     "",
+     [
+      "item.bo_de_niem_chau",
+      "item.ho_tam_noi_giap",
+      "item.cuu_u_ma_chau",
+      "item.tu_huyet_ho_lo",
+      "item.thien_cong_hap"
+     ],
+     0,
+     [
+      "item.am_ti_an"
+     ]
+    ],
+    [
+     "item.thu_menh_tam_kinh",
+     "tl",
+     "",
+     [
+      "item.chinh_tam_thanh_y_kinh",
+      "item.da_an_tam_kinh",
+      "item.blazing_sun_body_art",
+      "item.bat_nha_tam_kinh",
+      "item.bat_diet_huyet_kinh"
+     ],
+     0,
+     [
+      "item.than_tieu_loi_kinh",
+      "item.thanh_de_truong_xuan_kinh"
+     ]
+    ],
+    [
+     "item.vo_anh_ngoa",
+     "atk",
+     "",
+     [],
+     1
+    ],
+    [
+     "item.hoa_tho_dong_nguyen_kinh",
+     "tl",
+     "",
+     [],
+     1
+    ],
+    [
+     "item.van_doc_kim_than",
+     "def",
+     "",
+     [],
+     1
+    ]
+   ],
+   "nhom": [
+    "tran",
+    "chong",
+    "no",
+    "nap",
+    "dot",
+    "tieu"
+   ],
+   "kho": {
+    "day": {
+     "chinh": [
+      "item.xich_luyen_ma_dao",
+      "item.bat_diet_huyet_kinh",
+      "item.than_tieu_loi_kinh"
+     ],
+     "them": [
+      "item.am_ti_an",
+      "item.bich_thiem_boi",
+      "item.thanh_de_truong_xuan_kinh"
+     ]
+    },
+    "de": {
+     "chinh": [],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 0,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 93.4,
+      "ha": 76.6,
+      "song10": 63.8,
+      "song20": 22.5,
+      "namNghi": 3.0,
+      "lanNghi": 1.2,
+      "mauCuoi": 65.1,
+      "hiep": 4.2,
+      "vuotTran": 75.0,
+      "matKiem": 13.7,
+      "tieuHuyet": 0.4,
+      "dotMa": 30.0,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 95.1
+     },
+     "de": {
+      "thang": 92.9,
+      "ha": 71.9,
+      "song10": 65.0,
+      "song20": 26.2,
+      "namNghi": 3.3,
+      "lanNghi": 1.4,
+      "mauCuoi": 72.8,
+      "hiep": 7.5,
+      "vuotTran": 78.4,
+      "matKiem": 17.9,
+      "tieuHuyet": 66.1,
+      "dotMa": 29.3,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 93.2
+     },
+     "chenh": {
+      "thang": [
+       -0.5,
+       -1.7,
+       0.7
+      ],
+      "ha": [
+       -4.7,
+       -6.8,
+       -2.4
+      ],
+      "cu": [
+       -2.0,
+       -3.0,
+       -0.9
+      ]
+     },
+     "luoiKem": 20,
+     "dich": [
+      [
+       "U Minh Quỷ Mẫu",
+       43,
+       93,
+       77
+      ],
+      [
+       "Ám Tôn Hắc Uyên",
+       34,
+       94,
+       79
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       33,
+       85,
+       76
+      ],
+      [
+       "Phi Liêm",
+       41,
+       98,
+       90
+      ],
+      [
+       "Thanh Loan",
+       42,
+       98,
+       90
+      ],
+      [
+       "Lôi Tôn Thiên Cương",
+       29,
+       100,
+       93
+      ],
+      [
+       "Đoạn Hồn Lâu Chủ",
+       39,
+       97,
+       90
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       34,
+       91,
+       85
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       39,
+       92,
+       87
+      ],
+      [
+       "Cửu Tiết Hạt",
+       31,
+       100,
+       97
+      ],
+      [
+       "Huyết Sào Cổ",
+       31,
+       100,
+       97
+      ],
+      [
+       "Huyết Ảnh",
+       39,
+       100,
+       97
+      ],
+      [
+       "Kim Bối Hùng",
+       31,
+       100,
+       97
+      ],
+      [
+       "Kim Sí Phong Vương",
+       33,
+       100,
+       97
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       34,
+       100,
+       97
+      ],
+      [
+       "Nhạc Tôn Thần Chung",
+       31,
+       100,
+       97
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       34,
+       100,
+       97
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       32,
+       100,
+       97
+      ],
+      [
+       "Tuyệt Lộ Cuồng Đồ",
+       33,
+       76,
+       73
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       31,
+       100,
+       97
+      ],
+      [
+       "Vạn Ti Chu Mẫu",
+       33,
+       100,
+       97
+      ],
+      [
+       "Bối Sơn Quy",
+       37,
+       78,
+       76
+      ],
+      [
+       "Huyền Băng Tằm",
+       41,
+       100,
+       98
+      ],
+      [
+       "Phi Cương",
+       44,
+       100,
+       98
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       41,
+       100,
+       98
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       38,
+       95,
+       95
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       29,
+       100,
+       100
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       31,
+       100,
+       100
+      ],
+      [
+       "Cổ Chiến Khôi Binh",
+       30,
+       100,
+       100
+      ],
+      [
+       "Cổ Chung Linh",
+       40,
+       90,
+       90
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       40,
+       100,
+       100
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       38,
+       100,
+       100
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       33,
+       94,
+       94
+      ],
+      [
+       "Huyết Ngọc Tinh",
+       37,
+       97,
+       97
+      ],
+      [
+       "Huyền Quan Thi",
+       40,
+       100,
+       100
+      ],
+      [
+       "Huyền Quy",
+       40,
+       100,
+       100
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       38,
+       100,
+       100
+      ],
+      [
+       "Hỏa Loan",
+       32,
+       100,
+       100
+      ],
+      [
+       "Hồng Loan Trưởng Lão",
+       32,
+       66,
+       66
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       36,
+       100,
+       100
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       30,
+       100,
+       100
+      ],
+      [
+       "Lôi Văn Báo",
+       42,
+       100,
+       100
+      ],
+      [
+       "Ngân Nguyệt Lang",
+       35,
+       100,
+       100
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       34,
+       100,
+       100
+      ],
+      [
+       "Ngũ Vĩ Yêu Hồ",
+       41,
+       100,
+       100
+      ],
+      [
+       "Nhiếp Hồn Trưởng Lão",
+       31,
+       100,
+       100
+      ],
+      [
+       "Phi Hoàng Vương",
+       36,
+       100,
+       100
+      ],
+      [
+       "Phiên Sơn Cự Ngưu",
+       37,
+       100,
+       100
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       35,
+       100,
+       100
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       38,
+       100,
+       100
+      ],
+      [
+       "Thiên Tằm Cổ Mẫu",
+       29,
+       100,
+       100
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       36,
+       100,
+       100
+      ],
+      [
+       "Thương Minh Khách Khanh",
+       34,
+       100,
+       100
+      ],
+      [
+       "Toan Nghê",
+       29,
+       100,
+       100
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       35,
+       100,
+       100
+      ],
+      [
+       "Tuyết Liên Tinh",
+       36,
+       100,
+       100
+      ],
+      [
+       "Tất Phương",
+       31,
+       94,
+       94
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       36,
+       83,
+       83
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       40,
+       95,
+       98
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       32,
+       97,
+       100
+      ],
+      [
+       "Hỏa Tôn Xích Luyện",
+       29,
+       93,
+       97
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       33,
+       27,
+       33
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       32,
+       94,
+       100
+      ],
+      [
+       "Dung Nham Linh",
+       37,
+       81,
+       89
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       36,
+       92,
+       100
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       42,
+       36,
+       45
+      ],
+      [
+       "Huyền Dực Bức",
+       33,
+       76,
+       88
+      ],
+      [
+       "Tuần Biên Sứ",
+       37,
+       46,
+       81
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 41.8,
+      "ha": 34.6,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 21.4,
+      "lanNghi": 6.9,
+      "mauCuoi": 26.2,
+      "hiep": 4.3,
+      "vuotTran": 34.8,
+      "matKiem": 2.8,
+      "tieuHuyet": 8.6,
+      "dotMa": 56.2,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 2.6,
+      "cu": 38.2
+     },
+     "de": {
+      "thang": 62.0,
+      "ha": 49.6,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 15.1,
+      "lanNghi": 5.4,
+      "mauCuoi": 51.1,
+      "hiep": 6.1,
+      "vuotTran": 17.9,
+      "matKiem": 1.5,
+      "tieuHuyet": 73.0,
+      "dotMa": 39.2,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 2.0,
+      "cu": 56.5
+     },
+     "chenh": {
+      "thang": [
+       20.2,
+       15.7,
+       24.3
+      ],
+      "ha": [
+       15.0,
+       12.3,
+       17.5
+      ],
+      "cu": [
+       18.3,
+       14.5,
+       21.6
+      ]
+     },
+     "luoiKem": 0,
+     "dich": [
+      [
+       "Liệt Địa Tê Vương",
+       20,
+       25,
+       20
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       18,
+       94,
+       94
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       17,
+       0,
+       0
+      ],
+      [
+       "Huyết Ngọc Tinh",
+       13,
+       54,
+       54
+      ],
+      [
+       "Huyền Quan Thi",
+       14,
+       71,
+       71
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       20,
+       0,
+       0
+      ],
+      [
+       "Kim Sí Phong Vương",
+       18,
+       83,
+       83
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       21,
+       10,
+       10
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       11,
+       0,
+       0
+      ],
+      [
+       "Tuyết Liên Tinh",
+       20,
+       100,
+       100
+      ],
+      [
+       "Đoạn Hồn Lâu Chủ",
+       18,
+       6,
+       6
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       22,
+       82,
+       86
+      ],
+      [
+       "Huyền Dực Bức",
+       20,
+       50,
+       55
+      ],
+      [
+       "Ngân Nguyệt Lang",
+       21,
+       95,
+       100
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       20,
+       95,
+       100
+      ],
+      [
+       "Thiên Tằm Cổ Mẫu",
+       19,
+       89,
+       95
+      ],
+      [
+       "Tất Phương",
+       16,
+       69,
+       75
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       17,
+       0,
+       6
+      ],
+      [
+       "Dung Nham Linh",
+       15,
+       80,
+       87
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       24,
+       88,
+       96
+      ],
+      [
+       "Hồng Loan Trưởng Lão",
+       13,
+       0,
+       8
+      ],
+      [
+       "Kim Bối Hùng",
+       10,
+       70,
+       80
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       21,
+       76,
+       86
+      ],
+      [
+       "Lôi Văn Báo",
+       17,
+       71,
+       82
+      ],
+      [
+       "Phi Hoàng Vương",
+       18,
+       89,
+       100
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       18,
+       83,
+       94
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       21,
+       0,
+       14
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       22,
+       0,
+       14
+      ],
+      [
+       "Huyết Ảnh",
+       19,
+       79,
+       95
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       17,
+       0,
+       18
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       17,
+       41,
+       59
+      ],
+      [
+       "Hỏa Loan",
+       21,
+       76,
+       95
+      ],
+      [
+       "Cổ Chiến Khôi Binh",
+       15,
+       80,
+       100
+      ],
+      [
+       "Cổ Chung Linh",
+       15,
+       47,
+       67
+      ],
+      [
+       "Thanh Loan",
+       15,
+       73,
+       93
+      ],
+      [
+       "Cửu Tiết Hạt",
+       19,
+       74,
+       95
+      ],
+      [
+       "Huyết Sào Cổ",
+       19,
+       74,
+       95
+      ],
+      [
+       "Tuần Biên Sứ",
+       19,
+       0,
+       21
+      ],
+      [
+       "U Minh Quỷ Mẫu",
+       14,
+       21,
+       43
+      ],
+      [
+       "Huyền Băng Tằm",
+       22,
+       77,
+       100
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       22,
+       0,
+       23
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       21,
+       71,
+       95
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       12,
+       8,
+       33
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       15,
+       0,
+       27
+      ],
+      [
+       "Ngũ Vĩ Yêu Hồ",
+       15,
+       73,
+       100
+      ],
+      [
+       "Vạn Ti Chu Mẫu",
+       15,
+       60,
+       87
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       18,
+       44,
+       72
+      ],
+      [
+       "Phi Cương",
+       18,
+       33,
+       61
+      ],
+      [
+       "Toan Nghê",
+       18,
+       50,
+       78
+      ],
+      [
+       "Ám Tôn Hắc Uyên",
+       18,
+       0,
+       28
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       17,
+       71,
+       100
+      ],
+      [
+       "Thương Minh Khách Khanh",
+       17,
+       0,
+       29
+      ],
+      [
+       "Phiên Sơn Cự Ngưu",
+       17,
+       35,
+       65
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       16,
+       0,
+       31
+      ],
+      [
+       "Tuyệt Lộ Cuồng Đồ",
+       18,
+       6,
+       39
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       17,
+       0,
+       35
+      ],
+      [
+       "Bối Sơn Quy",
+       22,
+       9,
+       45
+      ],
+      [
+       "Huyền Quy",
+       14,
+       50,
+       86
+      ],
+      [
+       "Nhạc Tôn Thần Chung",
+       14,
+       21,
+       57
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       21,
+       0,
+       38
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       18,
+       39,
+       83
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       17,
+       0,
+       47
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       19,
+       32,
+       79
+      ],
+      [
+       "Lôi Tôn Thiên Cương",
+       18,
+       6,
+       56
+      ],
+      [
+       "Hỏa Tôn Xích Luyện",
+       17,
+       18,
+       71
+      ],
+      [
+       "Nhiếp Hồn Trưởng Lão",
+       21,
+       33,
+       86
+      ],
+      [
+       "Phi Liêm",
+       13,
+       8,
+       69
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       16,
+       0,
+       62
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 81.6,
+      "ha": 67.3,
+      "song10": 20.0,
+      "song20": 5.0,
+      "namNghi": 7.9,
+      "lanNghi": 3.0,
+      "mauCuoi": 54.9,
+      "hiep": 4.4,
+      "vuotTran": 62.4,
+      "matKiem": 10.4,
+      "tieuHuyet": 4.6,
+      "dotMa": 40.6,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 2.7,
+      "cu": 83.4
+     },
+     "de": {
+      "thang": 89.2,
+      "ha": 70.8,
+      "song10": 42.5,
+      "song20": 7.5,
+      "namNghi": 5.0,
+      "lanNghi": 2.1,
+      "mauCuoi": 70.2,
+      "hiep": 5.9,
+      "vuotTran": 38.7,
+      "matKiem": 5.0,
+      "tieuHuyet": 84.3,
+      "dotMa": 33.1,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 1.8,
+      "cu": 90.6
+     },
+     "chenh": {
+      "thang": [
+       7.6,
+       4.8,
+       10.7
+      ],
+      "ha": [
+       3.5,
+       -0.5,
+       7.6
+      ],
+      "cu": [
+       7.2,
+       4.0,
+       10.6
+      ]
+     },
+     "luoiKem": 1,
+     "dich": [
+      [
+       "Kim Tôn Liệt Huyết",
+       16,
+       56,
+       50
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       20,
+       45,
+       40
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       20,
+       100,
+       100
+      ],
+      [
+       "Bối Sơn Quy",
+       15,
+       80,
+       80
+      ],
+      [
+       "Cổ Chiến Khôi Binh",
+       19,
+       100,
+       100
+      ],
+      [
+       "Cổ Chung Linh",
+       16,
+       75,
+       75
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       17,
+       94,
+       94
+      ],
+      [
+       "Cửu Tiết Hạt",
+       19,
+       95,
+       95
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       17,
+       100,
+       100
+      ],
+      [
+       "Dung Nham Linh",
+       20,
+       80,
+       80
+      ],
+      [
+       "Huyết Ngọc Tinh",
+       17,
+       100,
+       100
+      ],
+      [
+       "Huyết Sào Cổ",
+       25,
+       100,
+       100
+      ],
+      [
+       "Huyết Ảnh",
+       17,
+       100,
+       100
+      ],
+      [
+       "Huyền Băng Tằm",
+       17,
+       100,
+       100
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       16,
+       56,
+       56
+      ],
+      [
+       "Huyền Quy",
+       19,
+       100,
+       100
+      ],
+      [
+       "Hỏa Loan",
+       14,
+       100,
+       100
+      ],
+      [
+       "Hỏa Tôn Xích Luyện",
+       20,
+       95,
+       95
+      ],
+      [
+       "Kim Bối Hùng",
+       19,
+       100,
+       100
+      ],
+      [
+       "Kim Sí Phong Vương",
+       17,
+       100,
+       100
+      ],
+      [
+       "Lôi Tôn Thiên Cương",
+       18,
+       94,
+       94
+      ],
+      [
+       "Lôi Văn Báo",
+       14,
+       100,
+       100
+      ],
+      [
+       "Ngân Nguyệt Lang",
+       22,
+       100,
+       100
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       10,
+       100,
+       100
+      ],
+      [
+       "Ngũ Vĩ Yêu Hồ",
+       23,
+       100,
+       100
+      ],
+      [
+       "Nhạc Tôn Thần Chung",
+       20,
+       95,
+       95
+      ],
+      [
+       "Phi Cương",
+       18,
+       100,
+       100
+      ],
+      [
+       "Phi Liêm",
+       14,
+       100,
+       100
+      ],
+      [
+       "Phiên Sơn Cự Ngưu",
+       11,
+       100,
+       100
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       19,
+       95,
+       95
+      ],
+      [
+       "Thanh Loan",
+       17,
+       88,
+       88
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       16,
+       100,
+       100
+      ],
+      [
+       "Thiên Tằm Cổ Mẫu",
+       15,
+       100,
+       100
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       16,
+       94,
+       94
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       16,
+       100,
+       100
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       17,
+       76,
+       76
+      ],
+      [
+       "Tuyết Liên Tinh",
+       20,
+       100,
+       100
+      ],
+      [
+       "Ám Tôn Hắc Uyên",
+       18,
+       83,
+       83
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       23,
+       96,
+       100
+      ],
+      [
+       "Vạn Ti Chu Mẫu",
+       22,
+       91,
+       95
+      ],
+      [
+       "Huyền Quan Thi",
+       20,
+       95,
+       100
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       21,
+       71,
+       76
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       21,
+       95,
+       100
+      ],
+      [
+       "Phi Hoàng Vương",
+       20,
+       95,
+       100
+      ],
+      [
+       "Tất Phương",
+       23,
+       78,
+       83
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       16,
+       75,
+       81
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       15,
+       87,
+       93
+      ],
+      [
+       "Huyền Dực Bức",
+       14,
+       86,
+       93
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       16,
+       81,
+       88
+      ],
+      [
+       "Toan Nghê",
+       21,
+       86,
+       95
+      ],
+      [
+       "Tuyệt Lộ Cuồng Đồ",
+       21,
+       48,
+       57
+      ],
+      [
+       "U Minh Quỷ Mẫu",
+       22,
+       77,
+       86
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       19,
+       89,
+       100
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       19,
+       89,
+       100
+      ],
+      [
+       "Đoạn Hồn Lâu Chủ",
+       16,
+       44,
+       56
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       19,
+       84,
+       100
+      ],
+      [
+       "Nhiếp Hồn Trưởng Lão",
+       23,
+       83,
+       100
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       10,
+       80,
+       100
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       17,
+       41,
+       65
+      ],
+      [
+       "Thương Minh Khách Khanh",
+       16,
+       75,
+       100
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       20,
+       65,
+       95
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       12,
+       0,
+       33
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       10,
+       10,
+       50
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       17,
+       41,
+       82
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       17,
+       24,
+       71
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       14,
+       43,
+       93
+      ],
+      [
+       "Hồng Loan Trưởng Lão",
+       17,
+       29,
+       82
+      ],
+      [
+       "Tuần Biên Sứ",
+       15,
+       0,
+       53
+      ]
+     ],
+     "thuVang": 0
+    }
+   ],
+   "xet": [
+    [
+     "Tỷ lệ thắng hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -0,5",
+     "tỷ lệ thắng giảm 0,5 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -1,7 tới +0,7",
+     "tỷ lệ thắng giảm 0,5 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -4,7",
+     "tỷ lệ hạ được địch giảm 4,7 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -6,8 tới -2,4",
+     "tỷ lệ hạ được địch giảm 4,7 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ thắng, phép đo cũ hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -2,0",
+     "tỷ lệ thắng, phép đo cũ giảm 2,0 điểm"
+    ],
+    [
+     "Tỷ lệ thắng, phép đo cũ hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -3,0 tới -0,9",
+     "tỷ lệ thắng, phép đo cũ giảm 2,0 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Đủ món cho từng chức năng của phái",
+     true,
+     "đủ 6",
+     "thiếu món "
+    ],
+    [
+     "Tiêu huyết nguyên ở ít nhất nửa số trận",
+     true,
+     "66,1%",
+     "chỉ tiêu huyết nguyên ở 66,1% số trận"
+    ],
+    [
+     "Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm",
+     true,
+     "mẫu đầy đủ 75,0%, đồ dễ kiếm 78,4%",
+     "lượt vượt trần ma niệm cao hơn 3,4 điểm"
+    ],
+    [
+     "Món chính khó kiếm ít hơn mẫu đầy đủ",
+     true,
+     "0 so với 3",
+     "không bớt được món khó kiếm nào"
+    ]
+   ],
+   "macDinh": true
+  },
+  "ma_huyet5": {
+   "mon": [
+    [
+     "item.huyet_than_tai_tao",
+     "def",
+     "dot",
+     [
+      "item.huyet_giap_ma_cong",
+      "item.huyet_sat_phien",
+      "item.hoa_huyet_dai_phap"
+     ]
+    ],
+    [
+     "item.huyet_hai_chan_kinh",
+     "tl",
+     "tran",
+     [
+      "item.duong_huyet_quyet"
+     ]
+    ],
+    [
+     "item.xich_huyet_thuan",
+     "def",
+     "tieu",
+     [
+      "item.tu_huyet_ho_lo"
+     ]
+    ],
+    [
+     "item.huyet_nguyet_liem",
+     "atk",
+     "no",
+     []
+    ],
+    [
+     "item.huyet_hoa_cham",
+     "atk",
+     "chong",
+     [
+      "item.huyet_tuyen_ma_binh",
+      "item.thuc_huyet_liem",
+      "item.huyet_anh_chi",
+      "item.huyet_mang_kinh",
+      "item.huyet_trao_cong"
+     ],
+     0,
+     [
+      "item.tu_la_sat_kiem"
+     ]
+    ],
+    [
+     "item.thu_huyet_tram",
+     "atk",
+     "chong",
+     [
+      "item.huyet_anh_chi",
+      "item.huyet_mang_kinh",
+      "item.huyet_phuoc_chu"
+     ]
+    ],
+    [
+     "item.tam_duong_kinh",
+     "tl",
+     "",
+     [
+      "item.chinh_tam_thanh_y_kinh",
+      "item.huyet_ha_ma_kinh",
+      "item.doat_nguyen_ma_kinh",
+      "item.da_an_tam_kinh"
+     ]
+    ],
+    [
+     "item.blazing_sun_body_art",
+     "tl",
+     "",
+     [
+      "item.huyet_ha_ma_kinh",
+      "item.chinh_tam_thanh_y_kinh",
+      "item.han_dam_kinh"
+     ]
+    ],
+    [
+     "item.vo_anh_ngoa",
+     "atk",
+     "",
+     [
+      "item.huyet_mang_kinh",
+      "item.thuc_huyet_liem",
+      "item.huyet_trao_cong",
+      "item.am_cot_kiem"
+     ]
+    ],
+    [
+     "item.thien_dien_phap_y",
+     "def",
+     "",
+     [
+      "item.bi_ngan_tram",
+      "item.thai_co_yeu_dan",
+      "item.bi_hi_tran_bi",
+      "item.hoi_am_thuan",
+      "item.bat_bao_kim_chung"
+     ]
+    ],
+    [
+     "item.bat_nha_tam_kinh",
+     "tl",
+     "",
+     [
+      "item.chinh_tam_thanh_y_kinh",
+      "item.han_dam_kinh",
+      "item.bat_diet_huyet_kinh",
+      "item.da_an_tam_kinh",
+      "item.duong_huyet_quyet"
+     ],
+     0,
+     [
+      "item.kien_moc_thien_kinh",
+      "item.khai_vat_chan_kinh"
+     ]
+    ],
+    [
+     "item.hon_nguyen_luyen_the_kinh",
+     "tl",
+     "",
+     [],
+     1
+    ],
+    [
+     "item.phe_huyet_ma_dao",
+     "atk",
+     "",
+     [],
+     1
+    ],
+    [
+     "item.long_tuong_ba_the",
+     "def",
+     "",
+     [],
+     1
+    ]
+   ],
+   "nhom": [
+    "tran",
+    "chong",
+    "no",
+    "nap",
+    "dot",
+    "tieu"
+   ],
+   "kho": {
+    "day": {
+     "chinh": [
+      "item.tu_la_sat_kiem",
+      "item.huyet_tuyen_ma_binh",
+      "item.bat_diet_huyet_kinh",
+      "item.thai_co_yeu_dan",
+      "item.kien_moc_thien_kinh",
+      "item.khai_vat_chan_kinh"
+     ],
+     "them": [
+      "item.bi_ngan_tram",
+      "item.cuu_pham_lien_dai",
+      "item.cuu_u_han_ma_kinh"
+     ]
+    },
+    "de": {
+     "chinh": [],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 0,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 54.0,
+      "ha": 43.2,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 17.1,
+      "lanNghi": 5.5,
+      "mauCuoi": 36.5,
+      "hiep": 7.5,
+      "vuotTran": 67.9,
+      "matKiem": 10.3,
+      "tieuHuyet": 94.2,
+      "dotMa": 59.1,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 49.6
+     },
+     "de": {
+      "thang": 48.8,
+      "ha": 40.0,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 18.9,
+      "lanNghi": 6.0,
+      "mauCuoi": 30.1,
+      "hiep": 9.2,
+      "vuotTran": 9.7,
+      "matKiem": 0.8,
+      "tieuHuyet": 97.9,
+      "dotMa": 66.9,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 43.0
+     },
+     "chenh": {
+      "thang": [
+       -5.2,
+       -7.2,
+       -3.3
+      ],
+      "ha": [
+       -3.2,
+       -5.0,
+       -1.4
+      ],
+      "cu": [
+       -6.6,
+       -8.8,
+       -4.4
+      ]
+     },
+     "luoiKem": 31,
+     "dich": [
+      [
+       "Thiên Công Chân Quân",
+       73,
+       68,
+       48
+      ],
+      [
+       "Chính Khí Chân Quân",
+       69,
+       33,
+       17
+      ],
+      [
+       "Xích Hà Chân Quân",
+       77,
+       22,
+       6
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       73,
+       77,
+       62
+      ],
+      [
+       "Thái thượng trưởng lão",
+       76,
+       12,
+       0
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       75,
+       11,
+       0
+      ],
+      [
+       "Ly Hỏa Chân Quân",
+       63,
+       22,
+       11
+      ],
+      [
+       "Huyết Hà Chân Quân",
+       72,
+       18,
+       8
+      ],
+      [
+       "Hộ Sơn Chân Quân",
+       70,
+       20,
+       10
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       74,
+       81,
+       72
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       76,
+       18,
+       9
+      ],
+      [
+       "Bích Lân Mãng",
+       65,
+       86,
+       78
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       68,
+       10,
+       4
+      ],
+      [
+       "Canh Kim Chân Quân",
+       71,
+       45,
+       41
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       69,
+       13,
+       9
+      ],
+      [
+       "Phệ Hồn Nghĩ",
+       78,
+       96,
+       92
+      ],
+      [
+       "Thiên Huyễn Hồ",
+       71,
+       80,
+       76
+      ],
+      [
+       "Bách Quỷ Hộ Pháp",
+       70,
+       17,
+       14
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       80,
+       98,
+       95
+      ],
+      [
+       "Thiên Độc Hạt",
+       74,
+       85,
+       82
+      ],
+      [
+       "Vạn Hồn Ma Quân",
+       78,
+       8,
+       5
+      ],
+      [
+       "Kình Cốt Thi",
+       71,
+       96,
+       94
+      ],
+      [
+       "Trấn Môn Thạch Tướng",
+       78,
+       76,
+       74
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       73,
+       95,
+       93
+      ],
+      [
+       "Bàn Sơn Viên",
+       71,
+       62,
+       61
+      ],
+      [
+       "Tùng Phong Hổ Tôn",
+       74,
+       100,
+       99
+      ],
+      [
+       "Vạn Độc Hạt",
+       75,
+       93,
+       92
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       71,
+       99,
+       99
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       75,
+       65,
+       65
+      ],
+      [
+       "Ất Mộc Chân Quân",
+       69,
+       0,
+       1
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       75,
+       48,
+       52
+      ],
+      [
+       "Liệt Sơn Hùng",
+       75,
+       44,
+       48
+      ],
+      [
+       "Bất Hóa Cốt",
+       71,
+       72,
+       77
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 15.5,
+      "ha": 14.3,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 30.2,
+      "lanNghi": 9.0,
+      "mauCuoi": 8.6,
+      "hiep": 3.6,
+      "vuotTran": 24.4,
+      "matKiem": 1.5,
+      "tieuHuyet": 59.8,
+      "dotMa": 69.8,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 2.6,
+      "cu": 14.2
+     },
+     "de": {
+      "thang": 13.5,
+      "ha": 12.1,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 31.0,
+      "lanNghi": 9.3,
+      "mauCuoi": 5.7,
+      "hiep": 4.8,
+      "vuotTran": 1.3,
+      "matKiem": 0.0,
+      "tieuHuyet": 69.5,
+      "dotMa": 63.8,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.5,
+      "cu": 12.6
+     },
+     "chenh": {
+      "thang": [
+       -2.0,
+       -4.1,
+       -0.1
+      ],
+      "ha": [
+       -2.2,
+       -3.9,
+       -0.7
+      ],
+      "cu": [
+       -1.7,
+       -3.5,
+       0.3
+      ]
+     },
+     "luoiKem": 12,
+     "dich": [
+      [
+       "Cửu Dực Thiên Ngô",
+       34,
+       24,
+       9
+      ],
+      [
+       "Thiên Huyễn Hồ",
+       35,
+       57,
+       43
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       33,
+       45,
+       33
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       38,
+       21,
+       13
+      ],
+      [
+       "Bích Lân Mãng",
+       37,
+       41,
+       35
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       38,
+       47,
+       42
+      ],
+      [
+       "Phệ Hồn Nghĩ",
+       36,
+       44,
+       39
+      ],
+      [
+       "Trấn Môn Thạch Tướng",
+       36,
+       22,
+       17
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       39,
+       59,
+       56
+      ],
+      [
+       "Thiên Công Chân Quân",
+       37,
+       3,
+       0
+      ],
+      [
+       "Tùng Phong Hổ Tôn",
+       38,
+       50,
+       47
+      ],
+      [
+       "Vạn Độc Hạt",
+       36,
+       11,
+       8
+      ],
+      [
+       "Bách Quỷ Hộ Pháp",
+       36,
+       0,
+       0
+      ],
+      [
+       "Canh Kim Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       40,
+       0,
+       0
+      ],
+      [
+       "Chính Khí Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       34,
+       0,
+       0
+      ],
+      [
+       "Huyết Hà Chân Quân",
+       36,
+       0,
+       0
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Hộ Sơn Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       35,
+       0,
+       0
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Ly Hỏa Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Thiên Độc Hạt",
+       34,
+       29,
+       29
+      ],
+      [
+       "Thái thượng trưởng lão",
+       34,
+       0,
+       0
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       40,
+       10,
+       10
+      ],
+      [
+       "Vạn Hồn Ma Quân",
+       36,
+       0,
+       0
+      ],
+      [
+       "Xích Hà Chân Quân",
+       35,
+       0,
+       0
+      ],
+      [
+       "Ất Mộc Chân Quân",
+       36,
+       0,
+       0
+      ],
+      [
+       "Bàn Sơn Viên",
+       34,
+       0,
+       3
+      ],
+      [
+       "Bất Hóa Cốt",
+       40,
+       25,
+       28
+      ],
+      [
+       "Liệt Sơn Hùng",
+       34,
+       0,
+       3
+      ],
+      [
+       "Kình Cốt Thi",
+       31,
+       23,
+       29
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 0,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 52.9,
+      "ha": 44.2,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 17.5,
+      "lanNghi": 5.5,
+      "mauCuoi": 36.7,
+      "hiep": 5.3,
+      "vuotTran": 55.8,
+      "matKiem": 6.9,
+      "tieuHuyet": 85.6,
+      "dotMa": 55.3,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 2.8,
+      "cu": 45.5
+     },
+     "de": {
+      "thang": 49.9,
+      "ha": 41.7,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 18.5,
+      "lanNghi": 5.8,
+      "mauCuoi": 30.7,
+      "hiep": 7.3,
+      "vuotTran": 7.3,
+      "matKiem": 0.6,
+      "tieuHuyet": 92.7,
+      "dotMa": 60.8,
+      "thuRa": 0.0,
+      "thuCon": 0.0,
+      "lenh": 0.0,
+      "thieu": 0.2,
+      "cu": 41.2
+     },
+     "chenh": {
+      "thang": [
+       -3.0,
+       -6.8,
+       0.6
+      ],
+      "ha": [
+       -2.5,
+       -4.8,
+       -0.1
+      ],
+      "cu": [
+       -4.2,
+       -7.6,
+       -0.8
+      ]
+     },
+     "luoiKem": 11,
+     "dich": [
+      [
+       "Thiên Công Chân Quân",
+       31,
+       39,
+       19
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       36,
+       81,
+       64
+      ],
+      [
+       "Xích Hà Chân Quân",
+       36,
+       25,
+       8
+      ],
+      [
+       "Bích Lân Mãng",
+       37,
+       92,
+       76
+      ],
+      [
+       "Canh Kim Chân Quân",
+       34,
+       15,
+       3
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       36,
+       11,
+       0
+      ],
+      [
+       "Thiên Huyễn Hồ",
+       36,
+       86,
+       75
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       34,
+       35,
+       26
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       35,
+       40,
+       31
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       40,
+       98,
+       90
+      ],
+      [
+       "Bách Quỷ Hộ Pháp",
+       39,
+       28,
+       21
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       38,
+       24,
+       18
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       32,
+       84,
+       78
+      ],
+      [
+       "Hộ Sơn Chân Quân",
+       35,
+       20,
+       14
+      ],
+      [
+       "Huyết Hà Chân Quân",
+       40,
+       15,
+       10
+      ],
+      [
+       "Chính Khí Chân Quân",
+       36,
+       19,
+       17
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       37,
+       0,
+       0
+      ],
+      [
+       "Kình Cốt Thi",
+       40,
+       100,
+       100
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       36,
+       97,
+       97
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       32,
+       81,
+       81
+      ],
+      [
+       "Tùng Phong Hổ Tôn",
+       35,
+       89,
+       89
+      ],
+      [
+       "Vạn Hồn Ma Quân",
+       38,
+       11,
+       11
+      ],
+      [
+       "Ly Hỏa Chân Quân",
+       36,
+       17,
+       19
+      ],
+      [
+       "Phệ Hồn Nghĩ",
+       39,
+       90,
+       92
+      ],
+      [
+       "Thái thượng trưởng lão",
+       38,
+       0,
+       3
+      ],
+      [
+       "Trấn Môn Thạch Tướng",
+       33,
+       85,
+       88
+      ],
+      [
+       "Vạn Độc Hạt",
+       38,
+       92,
+       95
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       37,
+       97,
+       100
+      ],
+      [
+       "Ất Mộc Chân Quân",
+       38,
+       0,
+       5
+      ],
+      [
+       "Liệt Sơn Hùng",
+       40,
+       52,
+       58
+      ],
+      [
+       "Thiên Độc Hạt",
+       38,
+       89,
+       97
+      ],
+      [
+       "Bàn Sơn Viên",
+       37,
+       57,
+       68
+      ],
+      [
+       "Bất Hóa Cốt",
+       33,
+       82,
+       94
+      ]
+     ],
+     "thuVang": 0
+    }
+   ],
+   "xet": [
+    [
+     "Tỷ lệ thắng hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -5,2",
+     "tỷ lệ thắng giảm 5,2 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -7,2 tới -3,3",
+     "tỷ lệ thắng giảm 5,2 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -3,2",
+     "tỷ lệ hạ được địch giảm 3,2 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -5,0 tới -1,4",
+     "tỷ lệ hạ được địch giảm 3,2 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ thắng, phép đo cũ hợp hệ: giảm không quá 10 điểm",
+     true,
+     "chênh -6,6",
+     "tỷ lệ thắng, phép đo cũ giảm 6,6 điểm"
+    ],
+    [
+     "Tỷ lệ thắng, phép đo cũ hợp hệ: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -8,8 tới -4,4",
+     "tỷ lệ thắng, phép đo cũ giảm 6,6 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Đủ món cho từng chức năng của phái",
+     true,
+     "đủ 6",
+     "thiếu món "
+    ],
+    [
+     "Tiêu huyết nguyên ở ít nhất nửa số trận",
+     true,
+     "97,9%",
+     "chỉ tiêu huyết nguyên ở 97,9% số trận"
+    ],
+    [
+     "Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm",
+     true,
+     "mẫu đầy đủ 67,9%, đồ dễ kiếm 9,7%",
+     "lượt vượt trần ma niệm cao hơn -58,2 điểm"
+    ],
+    [
+     "Món chính khó kiếm ít hơn mẫu đầy đủ",
+     true,
+     "0 so với 6",
+     "không bớt được món khó kiếm nào"
+    ]
+   ],
+   "macDinh": true
+  },
+  "ngu_thu3": {
+   "mon": [
+    [
+     "item.phuc_thu_an_quyet",
+     "def",
+     "lenh",
+     []
+    ],
+    [
+     "item.duong_thu_quyet",
+     "tl",
+     "khe",
+     [
+      "item.bach_thu_thong_ngu",
+      "item.muc_yeu_kinh",
+      "item.van_thu_quy_tong"
+     ]
+    ],
+    [
+     "item.thanh_nang_duoc_kinh",
+     "tl",
+     "",
+     [
+      "item.lang_ba_ngu_phong_kinh",
+      "item.do_kiep_loi_kinh",
+      "item.han_dam_kinh",
+      "item.lam_dong_quyet"
+     ]
+    ],
+    [
+     "item.khu_khoi_thuat",
+     "atk",
+     "",
+     []
+    ],
+    [
+     "item.hu_anh_quyet",
+     "tl",
+     "",
+     [
+      "item.han_dam_kinh",
+      "item.chinh_tam_thanh_y_kinh",
+      "item.hoa_tho_dong_nguyen_kinh"
+     ]
+    ],
+    [
+     "item.pha_giap_toan",
+     "atk",
+     "",
+     [
+      "item.kho_mach_chi",
+      "item.am_trieu_chuong",
+      "item.bang_phach_than_cham",
+      "item.ngu_thu_an",
+      "item.kim_giao_tien"
+     ]
+    ],
+    [
+     "item.trien_hon_ti",
+     "atk",
+     "",
+     [
+      "item.liet_duong_than_kich",
+      "item.la_han_kim_chau",
+      "item.dao_hai_chuy",
+      "item.van_yeu_phien",
+      "item.ban_son_an"
+     ]
+    ],
+    [
+     "item.vo_anh_ngoa",
+     "atk",
+     "",
+     [
+      "item.khu_yeu_tien",
+      "item.bang_phach_than_cham"
+     ]
+    ],
+    [
+     "item.ancient_tree_fist",
+     "atk",
+     "",
+     [],
+     1
+    ]
+   ],
+   "nhom": [
+    "khe",
+    "lenh"
+   ],
+   "kho": {
+    "day": {
+     "chinh": [
+      "item.duong_thu_quyet",
+      "item.duoc_vuong_moc_tam",
+      "item.khu_yeu_tien",
+      "item.thu_cot_dich"
+     ],
+     "them": []
+    },
+    "de": {
+     "chinh": [
+      "item.duong_thu_quyet"
+     ],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 1,
+     "luoi": 80,
+     "tran": 4800,
+     "day": {
+      "thang": 77.2,
+      "ha": 68.7,
+      "song10": 6.9,
+      "song20": 0.0,
+      "namNghi": 9.3,
+      "lanNghi": 3.0,
+      "mauCuoi": 57.8,
+      "hiep": 3.7,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.8,
+      "lenh": 0.0,
+      "thieu": 0.7,
+      "cu": 64.8
+     },
+     "de": {
+      "thang": 70.0,
+      "ha": 64.1,
+      "song10": 3.1,
+      "song20": 0.0,
+      "namNghi": 11.5,
+      "lanNghi": 3.8,
+      "mauCuoi": 48.7,
+      "hiep": 4.1,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.7,
+      "lenh": 98.5,
+      "thieu": 0.3,
+      "cu": 58.1
+     },
+     "chenh": {
+      "thang": [
+       -7.2,
+       -8.9,
+       -5.5
+      ],
+      "ha": [
+       -4.6,
+       -6.5,
+       -2.7
+      ],
+      "cu": [
+       -6.6,
+       -7.8,
+       -5.5
+      ]
+     },
+     "luoiKem": 67,
+     "dich": [
+      [
+       "Huyết Sát Chân Truyền",
+       46,
+       67,
+       35
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       47,
+       96,
+       66
+      ],
+      [
+       "Kim Giác Tê",
+       45,
+       80,
+       53
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       63,
+       51,
+       24
+      ],
+      [
+       "Chân truyền Kết Đan",
+       54,
+       59,
+       33
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       61,
+       41,
+       18
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       44,
+       41,
+       18
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       57,
+       68,
+       46
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       45,
+       98,
+       76
+      ],
+      [
+       "Liệt Hổ Tướng",
+       49,
+       73,
+       53
+      ],
+      [
+       "Huyết Y Ma Tu",
+       55,
+       85,
+       67
+      ],
+      [
+       "Đề Hình Quan",
+       52,
+       60,
+       42
+      ],
+      [
+       "Kim Đạo Võ Tăng",
+       52,
+       21,
+       4
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       48,
+       33,
+       17
+      ],
+      [
+       "Mê Hạt Vệ",
+       46,
+       83,
+       67
+      ],
+      [
+       "Phỉ Vương",
+       39,
+       72,
+       56
+      ],
+      [
+       "Trưởng lão tông môn",
+       44,
+       45,
+       30
+      ],
+      [
+       "Ngọc Tủy Tinh",
+       45,
+       84,
+       71
+      ],
+      [
+       "Đồng Hạc Khôi",
+       61,
+       92,
+       79
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       50,
+       92,
+       80
+      ],
+      [
+       "Trấn Quan Tướng",
+       50,
+       32,
+       20
+      ],
+      [
+       "U Lĩnh Hùng",
+       53,
+       89,
+       77
+      ],
+      [
+       "Lôi Linh",
+       43,
+       98,
+       88
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       48,
+       60,
+       50
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       58,
+       91,
+       81
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       53,
+       91,
+       81
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       45,
+       96,
+       87
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       46,
+       9,
+       0
+      ],
+      [
+       "Thông Tý Viên",
+       47,
+       98,
+       89
+      ],
+      [
+       "Vân Ảnh Báo",
+       47,
+       100,
+       91
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       47,
+       91,
+       83
+      ],
+      [
+       "Cương Thi Tướng",
+       41,
+       46,
+       39
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       47,
+       45,
+       38
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       54,
+       98,
+       91
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       45,
+       87,
+       80
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       51,
+       80,
+       73
+      ],
+      [
+       "Thiết Vũ Điêu",
+       43,
+       72,
+       65
+      ],
+      [
+       "Truy Phong Ưng",
+       46,
+       96,
+       89
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       51,
+       96,
+       90
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       50,
+       100,
+       94
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       54,
+       50,
+       44
+      ],
+      [
+       "Thiết Tý Viên",
+       52,
+       96,
+       90
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       48,
+       8,
+       2
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       53,
+       100,
+       94
+      ],
+      [
+       "Chướng Khí Yêu",
+       42,
+       100,
+       95
+      ],
+      [
+       "Cầu Lôi Tinh",
+       56,
+       96,
+       91
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       44,
+       14,
+       9
+      ],
+      [
+       "Mạn Đà La Tinh",
+       43,
+       100,
+       95
+      ],
+      [
+       "Tuần Mộ Giao",
+       45,
+       87,
+       82
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       39,
+       23,
+       18
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       49,
+       100,
+       96
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       44,
+       61,
+       57
+      ],
+      [
+       "Kiếm Linh",
+       55,
+       100,
+       96
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       52,
+       92,
+       88
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       56,
+       100,
+       96
+      ],
+      [
+       "Thiên Cẩu",
+       54,
+       98,
+       94
+      ],
+      [
+       "Thiết Bối Hùng",
+       46,
+       91,
+       87
+      ],
+      [
+       "Thực Thiết Thú",
+       49,
+       98,
+       94
+      ],
+      [
+       "Trận Sư Bát Quái",
+       52,
+       50,
+       46
+      ],
+      [
+       "Tử Giáp Hạt",
+       57,
+       95,
+       91
+      ],
+      [
+       "Xích Diễm Linh",
+       60,
+       82,
+       78
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       46,
+       30,
+       26
+      ],
+      [
+       "Bích Lân Xà",
+       55,
+       96,
+       93
+      ],
+      [
+       "Hàn Vũ Bằng",
+       55,
+       76,
+       73
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       48,
+       46,
+       44
+      ],
+      [
+       "Bí Hí",
+       49,
+       90,
+       88
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       45,
+       11,
+       9
+      ],
+      [
+       "Họa Bì Quỷ",
+       43,
+       93,
+       91
+      ],
+      [
+       "Hồng Diệp Hồ",
+       50,
+       100,
+       98
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       48,
+       44,
+       42
+      ],
+      [
+       "Kim Cương Viên",
+       46,
+       91,
+       89
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       48,
+       31,
+       29
+      ],
+      [
+       "Sa Táng Thi",
+       46,
+       100,
+       98
+      ],
+      [
+       "Tật Phong Điệp",
+       42,
+       95,
+       93
+      ],
+      [
+       "Quỷ Đầu Chương",
+       55,
+       96,
+       95
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       56,
+       96,
+       95
+      ],
+      [
+       "Xích Văn Hổ",
+       54,
+       94,
+       93
+      ],
+      [
+       "Bàn Sơn Hùng",
+       45,
+       100,
+       100
+      ],
+      [
+       "Băng Thi",
+       59,
+       98,
+       98
+      ],
+      [
+       "Cổ Tùng Tinh",
+       59,
+       97,
+       97
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       38,
+       84,
+       84
+      ],
+      [
+       "Huyền Ti Chu",
+       42,
+       100,
+       100
+      ],
+      [
+       "Hủy",
+       47,
+       100,
+       100
+      ],
+      [
+       "Linh Chi Tinh",
+       57,
+       100,
+       100
+      ],
+      [
+       "Liệp Thưởng Khách",
+       58,
+       52,
+       52
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       44,
+       59,
+       59
+      ],
+      [
+       "Mao Cương",
+       64,
+       100,
+       100
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       56,
+       52,
+       52
+      ],
+      [
+       "Tam Túc Xích Nha",
+       51,
+       100,
+       100
+      ],
+      [
+       "Thủ Lũy Tướng",
+       48,
+       27,
+       27
+      ],
+      [
+       "Trầm Uyên Thi",
+       42,
+       100,
+       100
+      ],
+      [
+       "Tàng Kim Thử",
+       39,
+       97,
+       97
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       46,
+       87,
+       87
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       57,
+       100,
+       100
+      ],
+      [
+       "Độn Địa Thử",
+       48,
+       100,
+       100
+      ],
+      [
+       "Thanh Lân Giao",
+       50,
+       88,
+       92
+      ],
+      [
+       "Phúc Chu Khách",
+       46,
+       52,
+       63
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "hợp",
+     "thu": 5,
+     "luoi": 80,
+     "tran": 4800,
+     "day": {
+      "thang": 93.1,
+      "ha": 83.1,
+      "song10": 47.5,
+      "song20": 11.2,
+      "namNghi": 5.1,
+      "lanNghi": 1.5,
+      "mauCuoi": 77.0,
+      "hiep": 3.2,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 3.4,
+      "lenh": 0.0,
+      "thieu": 0.7
+     },
+     "de": {
+      "thang": 87.7,
+      "ha": 79.0,
+      "song10": 28.8,
+      "song20": 2.5,
+      "namNghi": 6.1,
+      "lanNghi": 1.9,
+      "mauCuoi": 68.9,
+      "hiep": 3.7,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 3.5,
+      "lenh": 99.1,
+      "thieu": 0.3
+     },
+     "chenh": {
+      "thang": [
+       -5.3,
+       -6.6,
+       -4.1
+      ],
+      "ha": [
+       -4.2,
+       -6.0,
+       -2.4
+      ]
+     },
+     "luoiKem": 63,
+     "dich": [
+      [
+       "Kim Đạo Võ Tăng",
+       52,
+       79,
+       42
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       46,
+       65,
+       37
+      ],
+      [
+       "Thủ Lũy Tướng",
+       48,
+       81,
+       60
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       45,
+       87,
+       67
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       48,
+       60,
+       40
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       44,
+       100,
+       80
+      ],
+      [
+       "Cương Thi Tướng",
+       41,
+       78,
+       61
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       50,
+       96,
+       80
+      ],
+      [
+       "Trấn Quan Tướng",
+       50,
+       60,
+       46
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       44,
+       68,
+       55
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       38,
+       97,
+       84
+      ],
+      [
+       "Kim Giác Tê",
+       45,
+       93,
+       80
+      ],
+      [
+       "Phỉ Vương",
+       39,
+       95,
+       82
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       47,
+       98,
+       85
+      ],
+      [
+       "Chân truyền Kết Đan",
+       54,
+       93,
+       81
+      ],
+      [
+       "Họa Bì Quỷ",
+       43,
+       98,
+       86
+      ],
+      [
+       "Liệt Hổ Tướng",
+       49,
+       90,
+       78
+      ],
+      [
+       "Trưởng lão tông môn",
+       44,
+       82,
+       70
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       63,
+       92,
+       81
+      ],
+      [
+       "Trận Sư Bát Quái",
+       52,
+       90,
+       79
+      ],
+      [
+       "Huyết Sát Chân Truyền",
+       46,
+       93,
+       83
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       48,
+       83,
+       73
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       48,
+       92,
+       83
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       48,
+       94,
+       85
+      ],
+      [
+       "Tuần Mộ Giao",
+       45,
+       96,
+       87
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       46,
+       83,
+       74
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       61,
+       87,
+       79
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       48,
+       85,
+       77
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       39,
+       72,
+       64
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       54,
+       81,
+       74
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       44,
+       100,
+       93
+      ],
+      [
+       "Liệp Thưởng Khách",
+       58,
+       86,
+       79
+      ],
+      [
+       "Ngọc Tủy Tinh",
+       45,
+       91,
+       84
+      ],
+      [
+       "Phúc Chu Khách",
+       46,
+       85,
+       78
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       58,
+       98,
+       91
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       46,
+       96,
+       89
+      ],
+      [
+       "Đề Hình Quan",
+       52,
+       92,
+       85
+      ],
+      [
+       "Hàn Vũ Bằng",
+       55,
+       96,
+       91
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       57,
+       96,
+       91
+      ],
+      [
+       "Thiết Bối Hùng",
+       46,
+       98,
+       93
+      ],
+      [
+       "Thiết Vũ Điêu",
+       43,
+       84,
+       79
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       53,
+       96,
+       91
+      ],
+      [
+       "Truy Phong Ưng",
+       46,
+       98,
+       93
+      ],
+      [
+       "Đồng Hạc Khôi",
+       61,
+       98,
+       93
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       52,
+       100,
+       96
+      ],
+      [
+       "Thanh Lân Giao",
+       50,
+       100,
+       96
+      ],
+      [
+       "U Lĩnh Hùng",
+       53,
+       98,
+       94
+      ],
+      [
+       "Vân Ảnh Báo",
+       47,
+       100,
+       96
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       47,
+       94,
+       91
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       45,
+       96,
+       93
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       56,
+       55,
+       52
+      ],
+      [
+       "Bí Hí",
+       49,
+       100,
+       98
+      ],
+      [
+       "Huyết Y Ma Tu",
+       55,
+       95,
+       93
+      ],
+      [
+       "Kim Cương Viên",
+       46,
+       100,
+       98
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       44,
+       91,
+       89
+      ],
+      [
+       "Mê Hạt Vệ",
+       46,
+       91,
+       89
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       54,
+       100,
+       98
+      ],
+      [
+       "Thiên Cẩu",
+       54,
+       100,
+       98
+      ],
+      [
+       "Thông Tý Viên",
+       47,
+       100,
+       98
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       56,
+       100,
+       98
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       53,
+       100,
+       98
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       45,
+       100,
+       98
+      ],
+      [
+       "Xích Diễm Linh",
+       60,
+       87,
+       85
+      ],
+      [
+       "Cổ Tùng Tinh",
+       59,
+       98,
+       97
+      ],
+      [
+       "Bàn Sơn Hùng",
+       45,
+       100,
+       100
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       48,
+       90,
+       90
+      ],
+      [
+       "Bích Lân Xà",
+       55,
+       98,
+       98
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       51,
+       100,
+       100
+      ],
+      [
+       "Chướng Khí Yêu",
+       42,
+       100,
+       100
+      ],
+      [
+       "Huyền Ti Chu",
+       42,
+       100,
+       100
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       49,
+       100,
+       100
+      ],
+      [
+       "Hủy",
+       47,
+       100,
+       100
+      ],
+      [
+       "Kiếm Linh",
+       55,
+       100,
+       100
+      ],
+      [
+       "Linh Chi Tinh",
+       57,
+       100,
+       100
+      ],
+      [
+       "Lôi Linh",
+       43,
+       98,
+       98
+      ],
+      [
+       "Mao Cương",
+       64,
+       100,
+       100
+      ],
+      [
+       "Mạn Đà La Tinh",
+       43,
+       100,
+       100
+      ],
+      [
+       "Quỷ Đầu Chương",
+       55,
+       100,
+       100
+      ],
+      [
+       "Sa Táng Thi",
+       46,
+       100,
+       100
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       45,
+       98,
+       98
+      ],
+      [
+       "Tam Túc Xích Nha",
+       51,
+       100,
+       100
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       56,
+       100,
+       100
+      ],
+      [
+       "Thiết Tý Viên",
+       52,
+       96,
+       96
+      ],
+      [
+       "Thực Thiết Thú",
+       49,
+       98,
+       98
+      ],
+      [
+       "Trầm Uyên Thi",
+       42,
+       100,
+       100
+      ],
+      [
+       "Tàng Kim Thử",
+       39,
+       100,
+       100
+      ],
+      [
+       "Tật Phong Điệp",
+       42,
+       100,
+       100
+      ],
+      [
+       "Tử Giáp Hạt",
+       57,
+       96,
+       96
+      ],
+      [
+       "Xích Văn Hổ",
+       54,
+       94,
+       94
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       57,
+       100,
+       100
+      ],
+      [
+       "Độn Địa Thử",
+       48,
+       100,
+       100
+      ],
+      [
+       "Băng Thi",
+       59,
+       98,
+       100
+      ],
+      [
+       "Cầu Lôi Tinh",
+       56,
+       98,
+       100
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       50,
+       96,
+       98
+      ],
+      [
+       "Hồng Diệp Hồ",
+       50,
+       98,
+       100
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       51,
+       92,
+       94
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       47,
+       79,
+       85
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 1,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 37.5,
+      "ha": 31.1,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 22.6,
+      "lanNghi": 6.8,
+      "mauCuoi": 23.8,
+      "hiep": 5.3,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.6,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 28.9
+     },
+     "de": {
+      "thang": 31.8,
+      "ha": 26.4,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 24.6,
+      "lanNghi": 7.5,
+      "mauCuoi": 17.4,
+      "hiep": 5.1,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.6,
+      "lenh": 94.1,
+      "thieu": 0.0,
+      "cu": 24.2
+     },
+     "chenh": {
+      "thang": [
+       -5.7,
+       -8.0,
+       -3.4
+      ],
+      "ha": [
+       -4.7,
+       -6.9,
+       -2.4
+      ],
+      "cu": [
+       -4.7,
+       -7.7,
+       -1.6
+      ]
+     },
+     "luoiKem": 31,
+     "dich": [
+      [
+       "Kiếm Linh",
+       22,
+       91,
+       50
+      ],
+      [
+       "Đồng Hạc Khôi",
+       18,
+       50,
+       17
+      ],
+      [
+       "Quỷ Đầu Chương",
+       28,
+       75,
+       43
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       29,
+       72,
+       41
+      ],
+      [
+       "Chướng Khí Yêu",
+       26,
+       69,
+       42
+      ],
+      [
+       "Sa Táng Thi",
+       22,
+       36,
+       9
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       26,
+       85,
+       58
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       23,
+       87,
+       61
+      ],
+      [
+       "Ngọc Tủy Tinh",
+       20,
+       65,
+       40
+      ],
+      [
+       "Mạn Đà La Tinh",
+       22,
+       82,
+       59
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       23,
+       70,
+       48
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       22,
+       36,
+       14
+      ],
+      [
+       "Xích Diễm Linh",
+       23,
+       52,
+       30
+      ],
+      [
+       "Tật Phong Điệp",
+       25,
+       72,
+       52
+      ],
+      [
+       "Thiết Tý Viên",
+       27,
+       63,
+       44
+      ],
+      [
+       "Kim Cương Viên",
+       29,
+       31,
+       14
+      ],
+      [
+       "Tam Túc Xích Nha",
+       24,
+       100,
+       83
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       24,
+       54,
+       38
+      ],
+      [
+       "Thực Thiết Thú",
+       34,
+       76,
+       62
+      ],
+      [
+       "Bí Hí",
+       23,
+       13,
+       0
+      ],
+      [
+       "Hồng Diệp Hồ",
+       23,
+       65,
+       52
+      ],
+      [
+       "Liệt Hổ Tướng",
+       23,
+       43,
+       30
+      ],
+      [
+       "Họa Bì Quỷ",
+       32,
+       81,
+       69
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       34,
+       53,
+       41
+      ],
+      [
+       "Thiết Bối Hùng",
+       27,
+       67,
+       56
+      ],
+      [
+       "Vân Ảnh Báo",
+       29,
+       66,
+       55
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       20,
+       15,
+       5
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       30,
+       73,
+       63
+      ],
+      [
+       "Thông Tý Viên",
+       28,
+       64,
+       54
+      ],
+      [
+       "Tàng Kim Thử",
+       24,
+       75,
+       67
+      ],
+      [
+       "Cương Thi Tướng",
+       30,
+       20,
+       13
+      ],
+      [
+       "Huyền Ti Chu",
+       26,
+       65,
+       58
+      ],
+      [
+       "Thiên Cẩu",
+       29,
+       76,
+       69
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       28,
+       57,
+       50
+      ],
+      [
+       "Xích Văn Hổ",
+       30,
+       50,
+       43
+      ],
+      [
+       "Cổ Tùng Tinh",
+       20,
+       40,
+       35
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       21,
+       5,
+       0
+      ],
+      [
+       "Phúc Chu Khách",
+       22,
+       5,
+       0
+      ],
+      [
+       "Cầu Lôi Tinh",
+       25,
+       36,
+       32
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       27,
+       89,
+       85
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       25,
+       4,
+       0
+      ],
+      [
+       "Linh Chi Tinh",
+       23,
+       100,
+       96
+      ],
+      [
+       "Phỉ Vương",
+       27,
+       4,
+       0
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       23,
+       13,
+       9
+      ],
+      [
+       "Trầm Uyên Thi",
+       28,
+       75,
+       71
+      ],
+      [
+       "Trận Sư Bát Quái",
+       24,
+       4,
+       0
+      ],
+      [
+       "Tử Giáp Hạt",
+       31,
+       23,
+       19
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       27,
+       44,
+       41
+      ],
+      [
+       "Bàn Sơn Hùng",
+       25,
+       56,
+       56
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       27,
+       0,
+       0
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       19,
+       0,
+       0
+      ],
+      [
+       "Chân truyền Kết Đan",
+       26,
+       0,
+       0
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       18,
+       0,
+       0
+      ],
+      [
+       "Huyết Sát Chân Truyền",
+       27,
+       0,
+       0
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       29,
+       0,
+       0
+      ],
+      [
+       "Huyết Y Ma Tu",
+       20,
+       0,
+       0
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       22,
+       0,
+       0
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       23,
+       0,
+       0
+      ],
+      [
+       "Kim Đạo Võ Tăng",
+       24,
+       0,
+       0
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       27,
+       0,
+       0
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       27,
+       0,
+       0
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       21,
+       0,
+       0
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       28,
+       0,
+       0
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       25,
+       76,
+       76
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       24,
+       0,
+       0
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       29,
+       0,
+       0
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       19,
+       0,
+       0
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       24,
+       0,
+       0
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       22,
+       95,
+       95
+      ],
+      [
+       "Thanh Lân Giao",
+       19,
+       58,
+       58
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       23,
+       0,
+       0
+      ],
+      [
+       "Thủ Lũy Tướng",
+       32,
+       0,
+       0
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       23,
+       0,
+       0
+      ],
+      [
+       "Truy Phong Ưng",
+       23,
+       61,
+       61
+      ],
+      [
+       "Trấn Quan Tướng",
+       16,
+       0,
+       0
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       26,
+       0,
+       0
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       20,
+       0,
+       0
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       32,
+       0,
+       0
+      ],
+      [
+       "Đề Hình Quan",
+       22,
+       5,
+       5
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       21,
+       71,
+       71
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       30,
+       37,
+       40
+      ],
+      [
+       "Băng Thi",
+       25,
+       60,
+       64
+      ],
+      [
+       "Trưởng lão tông môn",
+       26,
+       0,
+       4
+      ],
+      [
+       "U Lĩnh Hùng",
+       28,
+       14,
+       18
+      ],
+      [
+       "Độn Địa Thử",
+       27,
+       85,
+       89
+      ],
+      [
+       "Kim Giác Tê",
+       23,
+       17,
+       22
+      ],
+      [
+       "Thiết Vũ Điêu",
+       22,
+       18,
+       23
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       21,
+       0,
+       5
+      ],
+      [
+       "Mao Cương",
+       26,
+       69,
+       77
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       27,
+       44,
+       52
+      ],
+      [
+       "Liệp Thưởng Khách",
+       23,
+       0,
+       9
+      ],
+      [
+       "Lôi Linh",
+       23,
+       48,
+       57
+      ],
+      [
+       "Hủy",
+       17,
+       71,
+       82
+      ],
+      [
+       "Tuần Mộ Giao",
+       19,
+       26,
+       37
+      ],
+      [
+       "Hàn Vũ Bằng",
+       21,
+       33,
+       48
+      ],
+      [
+       "Bích Lân Xà",
+       24,
+       29,
+       46
+      ],
+      [
+       "Mê Hạt Vệ",
+       29,
+       0,
+       17
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 5,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 49.9,
+      "ha": 41.1,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 18.4,
+      "lanNghi": 5.5,
+      "mauCuoi": 35.4,
+      "hiep": 5.6,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.1,
+      "thuCon": 2.0,
+      "lenh": 0.0,
+      "thieu": 0.0
+     },
+     "de": {
+      "thang": 43.8,
+      "ha": 35.9,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 20.4,
+      "lanNghi": 6.2,
+      "mauCuoi": 29.1,
+      "hiep": 5.6,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.2,
+      "thuCon": 2.3,
+      "lenh": 96.9,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       -6.1,
+       -9.0,
+       -3.1
+      ],
+      "ha": [
+       -5.2,
+       -7.8,
+       -2.5
+      ]
+     },
+     "luoiKem": 29,
+     "dich": [
+      [
+       "Họa Bì Quỷ",
+       32,
+       97,
+       66
+      ],
+      [
+       "Kim Giác Tê",
+       23,
+       61,
+       30
+      ],
+      [
+       "Truy Phong Ưng",
+       23,
+       87,
+       57
+      ],
+      [
+       "Đồng Hạc Khôi",
+       18,
+       50,
+       22
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       34,
+       65,
+       38
+      ],
+      [
+       "Sa Táng Thi",
+       22,
+       68,
+       41
+      ],
+      [
+       "Tuần Mộ Giao",
+       19,
+       74,
+       47
+      ],
+      [
+       "Cổ Tùng Tinh",
+       20,
+       75,
+       50
+      ],
+      [
+       "Cầu Lôi Tinh",
+       25,
+       56,
+       32
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       22,
+       64,
+       41
+      ],
+      [
+       "Liệt Hổ Tướng",
+       23,
+       65,
+       43
+      ],
+      [
+       "Quỷ Đầu Chương",
+       28,
+       86,
+       64
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       23,
+       39,
+       17
+      ],
+      [
+       "U Lĩnh Hùng",
+       28,
+       43,
+       21
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       29,
+       86,
+       66
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       23,
+       96,
+       78
+      ],
+      [
+       "Bích Lân Xà",
+       24,
+       71,
+       54
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       30,
+       67,
+       50
+      ],
+      [
+       "Thiên Cẩu",
+       29,
+       83,
+       66
+      ],
+      [
+       "Trận Sư Bát Quái",
+       24,
+       38,
+       21
+      ],
+      [
+       "Vân Ảnh Báo",
+       29,
+       93,
+       76
+      ],
+      [
+       "Chướng Khí Yêu",
+       26,
+       81,
+       65
+      ],
+      [
+       "Thiết Tý Viên",
+       27,
+       85,
+       70
+      ],
+      [
+       "Kiếm Linh",
+       22,
+       95,
+       82
+      ],
+      [
+       "Xích Diễm Linh",
+       23,
+       52,
+       39
+      ],
+      [
+       "Phỉ Vương",
+       27,
+       19,
+       7
+      ],
+      [
+       "Tật Phong Điệp",
+       25,
+       84,
+       72
+      ],
+      [
+       "Thông Tý Viên",
+       28,
+       82,
+       71
+      ],
+      [
+       "Cương Thi Tướng",
+       30,
+       23,
+       13
+      ],
+      [
+       "Ngọc Tủy Tinh",
+       20,
+       65,
+       55
+      ],
+      [
+       "Bí Hí",
+       23,
+       13,
+       4
+      ],
+      [
+       "Đề Hình Quan",
+       22,
+       36,
+       27
+      ],
+      [
+       "Bàn Sơn Hùng",
+       25,
+       72,
+       64
+      ],
+      [
+       "Băng Thi",
+       25,
+       88,
+       80
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       24,
+       62,
+       54
+      ],
+      [
+       "Hồng Diệp Hồ",
+       23,
+       78,
+       70
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       23,
+       30,
+       22
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       27,
+       63,
+       56
+      ],
+      [
+       "Xích Văn Hổ",
+       30,
+       60,
+       53
+      ],
+      [
+       "Thực Thiết Thú",
+       34,
+       74,
+       68
+      ],
+      [
+       "Tử Giáp Hạt",
+       31,
+       45,
+       39
+      ],
+      [
+       "Mạn Đà La Tinh",
+       22,
+       82,
+       77
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       20,
+       25,
+       20
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       23,
+       78,
+       74
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       27,
+       19,
+       15
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       25,
+       80,
+       76
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       24,
+       29,
+       25
+      ],
+      [
+       "Tam Túc Xích Nha",
+       24,
+       100,
+       96
+      ],
+      [
+       "Độn Địa Thử",
+       27,
+       100,
+       96
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       27,
+       7,
+       4
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       30,
+       80,
+       77
+      ],
+      [
+       "Trầm Uyên Thi",
+       28,
+       96,
+       93
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       27,
+       4,
+       4
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       19,
+       0,
+       0
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       18,
+       0,
+       0
+      ],
+      [
+       "Huyết Sát Chân Truyền",
+       27,
+       0,
+       0
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       29,
+       0,
+       0
+      ],
+      [
+       "Huyết Y Ma Tu",
+       20,
+       10,
+       10
+      ],
+      [
+       "Hàn Vũ Bằng",
+       21,
+       67,
+       67
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       22,
+       0,
+       0
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       23,
+       35,
+       35
+      ],
+      [
+       "Kim Đạo Võ Tăng",
+       24,
+       0,
+       0
+      ],
+      [
+       "Linh Chi Tinh",
+       23,
+       100,
+       100
+      ],
+      [
+       "Liệp Thưởng Khách",
+       23,
+       26,
+       26
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       21,
+       0,
+       0
+      ],
+      [
+       "Mao Cương",
+       26,
+       77,
+       77
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       28,
+       4,
+       4
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       24,
+       0,
+       0
+      ],
+      [
+       "Phúc Chu Khách",
+       22,
+       9,
+       9
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       22,
+       95,
+       95
+      ],
+      [
+       "Thiết Bối Hùng",
+       27,
+       70,
+       70
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       26,
+       92,
+       92
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       23,
+       0,
+       0
+      ],
+      [
+       "Trấn Quan Tướng",
+       16,
+       0,
+       0
+      ],
+      [
+       "Tàng Kim Thử",
+       24,
+       88,
+       88
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       28,
+       61,
+       61
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       26,
+       15,
+       15
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       20,
+       0,
+       0
+      ],
+      [
+       "Kim Cương Viên",
+       29,
+       28,
+       31
+      ],
+      [
+       "Mê Hạt Vệ",
+       29,
+       21,
+       24
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       32,
+       0,
+       3
+      ],
+      [
+       "Chân truyền Kết Đan",
+       26,
+       4,
+       8
+      ],
+      [
+       "Lôi Linh",
+       23,
+       57,
+       61
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       21,
+       14,
+       19
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       19,
+       0,
+       5
+      ],
+      [
+       "Thiết Vũ Điêu",
+       22,
+       27,
+       32
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       21,
+       14,
+       19
+      ],
+      [
+       "Thủ Lũy Tướng",
+       32,
+       16,
+       22
+      ],
+      [
+       "Huyền Ti Chu",
+       26,
+       81,
+       88
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       29,
+       10,
+       17
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       21,
+       81,
+       90
+      ],
+      [
+       "Thanh Lân Giao",
+       19,
+       74,
+       84
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       27,
+       56,
+       67
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       25,
+       8,
+       20
+      ],
+      [
+       "Hủy",
+       17,
+       76,
+       88
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       27,
+       85,
+       100
+      ],
+      [
+       "Trưởng lão tông môn",
+       26,
+       8,
+       23
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 1,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 73.7,
+      "ha": 63.1,
+      "song10": 6.2,
+      "song20": 0.0,
+      "namNghi": 10.5,
+      "lanNghi": 3.4,
+      "mauCuoi": 53.5,
+      "hiep": 4.6,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.7,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 64.0
+     },
+     "de": {
+      "thang": 78.6,
+      "ha": 69.8,
+      "song10": 10.0,
+      "song20": 0.0,
+      "namNghi": 8.9,
+      "lanNghi": 2.9,
+      "mauCuoi": 56.6,
+      "hiep": 4.3,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.7,
+      "lenh": 99.5,
+      "thieu": 0.0,
+      "cu": 64.7
+     },
+     "chenh": {
+      "thang": [
+       4.9,
+       2.2,
+       7.5
+      ],
+      "ha": [
+       6.6,
+       3.4,
+       9.6
+      ],
+      "cu": [
+       0.7,
+       -1.4,
+       2.8
+      ]
+     },
+     "luoiKem": 6,
+     "dich": [
+      [
+       "Ngọc Tủy Tinh",
+       25,
+       76,
+       60
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       22,
+       82,
+       68
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       24,
+       92,
+       79
+      ],
+      [
+       "Cương Thi Tướng",
+       27,
+       52,
+       41
+      ],
+      [
+       "Thiết Vũ Điêu",
+       27,
+       78,
+       67
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       21,
+       48,
+       38
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       21,
+       38,
+       29
+      ],
+      [
+       "Đồng Hạc Khôi",
+       26,
+       100,
+       92
+      ],
+      [
+       "Thực Thiết Thú",
+       27,
+       100,
+       93
+      ],
+      [
+       "Họa Bì Quỷ",
+       23,
+       96,
+       91
+      ],
+      [
+       "Kim Cương Viên",
+       23,
+       96,
+       91
+      ],
+      [
+       "Lôi Linh",
+       22,
+       100,
+       95
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       22,
+       91,
+       86
+      ],
+      [
+       "Trưởng lão tông môn",
+       21,
+       67,
+       62
+      ],
+      [
+       "Hồng Diệp Hồ",
+       27,
+       100,
+       96
+      ],
+      [
+       "Sa Táng Thi",
+       23,
+       100,
+       96
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       25,
+       92,
+       88
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       23,
+       87,
+       83
+      ],
+      [
+       "Trấn Quan Tướng",
+       29,
+       38,
+       34
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       26,
+       92,
+       88
+      ],
+      [
+       "Độn Địa Thử",
+       23,
+       100,
+       96
+      ],
+      [
+       "Truy Phong Ưng",
+       28,
+       96,
+       93
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       27,
+       100,
+       100
+      ],
+      [
+       "Cầu Lôi Tinh",
+       28,
+       96,
+       96
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       25,
+       100,
+       100
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       22,
+       95,
+       95
+      ],
+      [
+       "Huyết Sát Chân Truyền",
+       15,
+       73,
+       73
+      ],
+      [
+       "Huyền Ti Chu",
+       21,
+       100,
+       100
+      ],
+      [
+       "Hàn Vũ Bằng",
+       24,
+       83,
+       83
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       25,
+       96,
+       96
+      ],
+      [
+       "Hủy",
+       22,
+       100,
+       100
+      ],
+      [
+       "Kim Giác Tê",
+       30,
+       73,
+       73
+      ],
+      [
+       "Kiếm Linh",
+       22,
+       100,
+       100
+      ],
+      [
+       "Linh Chi Tinh",
+       17,
+       100,
+       100
+      ],
+      [
+       "Liệt Hổ Tướng",
+       25,
+       84,
+       84
+      ],
+      [
+       "Mao Cương",
+       26,
+       100,
+       100
+      ],
+      [
+       "Mê Hạt Vệ",
+       22,
+       82,
+       82
+      ],
+      [
+       "Mạn Đà La Tinh",
+       33,
+       100,
+       100
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       21,
+       90,
+       90
+      ],
+      [
+       "Quỷ Đầu Chương",
+       26,
+       100,
+       100
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       25,
+       60,
+       60
+      ],
+      [
+       "Tam Túc Xích Nha",
+       26,
+       100,
+       100
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       25,
+       100,
+       100
+      ],
+      [
+       "Thiên Cẩu",
+       19,
+       100,
+       100
+      ],
+      [
+       "Thiết Tý Viên",
+       22,
+       100,
+       100
+      ],
+      [
+       "Trầm Uyên Thi",
+       28,
+       100,
+       100
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       14,
+       100,
+       100
+      ],
+      [
+       "Tuần Mộ Giao",
+       23,
+       91,
+       91
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       22,
+       100,
+       100
+      ],
+      [
+       "Tàng Kim Thử",
+       26,
+       100,
+       100
+      ],
+      [
+       "Tật Phong Điệp",
+       20,
+       100,
+       100
+      ],
+      [
+       "Vân Ảnh Báo",
+       22,
+       100,
+       100
+      ],
+      [
+       "Xích Diễm Linh",
+       19,
+       84,
+       84
+      ],
+      [
+       "Xích Văn Hổ",
+       28,
+       89,
+       89
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       24,
+       100,
+       100
+      ],
+      [
+       "Bàn Sơn Hùng",
+       29,
+       97,
+       100
+      ],
+      [
+       "Liệp Thưởng Khách",
+       32,
+       56,
+       59
+      ],
+      [
+       "Chân truyền Kết Đan",
+       21,
+       29,
+       33
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       30,
+       93,
+       97
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       25,
+       84,
+       88
+      ],
+      [
+       "Tử Giáp Hạt",
+       25,
+       76,
+       80
+      ],
+      [
+       "Chướng Khí Yêu",
+       35,
+       94,
+       100
+      ],
+      [
+       "Thiết Bối Hùng",
+       17,
+       76,
+       82
+      ],
+      [
+       "Cổ Tùng Tinh",
+       30,
+       93,
+       100
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       28,
+       86,
+       93
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       26,
+       85,
+       92
+      ],
+      [
+       "Bích Lân Xà",
+       27,
+       85,
+       93
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       23,
+       83,
+       91
+      ],
+      [
+       "Thông Tý Viên",
+       24,
+       92,
+       100
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       24,
+       25,
+       33
+      ],
+      [
+       "Đề Hình Quan",
+       22,
+       59,
+       68
+      ],
+      [
+       "Băng Thi",
+       20,
+       90,
+       100
+      ],
+      [
+       "U Lĩnh Hùng",
+       32,
+       59,
+       69
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       29,
+       34,
+       45
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       29,
+       10,
+       21
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       25,
+       40,
+       52
+      ],
+      [
+       "Phỉ Vương",
+       25,
+       32,
+       44
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       26,
+       50,
+       62
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       30,
+       7,
+       20
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       27,
+       26,
+       41
+      ],
+      [
+       "Huyết Y Ma Tu",
+       27,
+       81,
+       96
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       25,
+       36,
+       52
+      ],
+      [
+       "Thanh Lân Giao",
+       18,
+       72,
+       89
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       33,
+       61,
+       79
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       27,
+       44,
+       63
+      ],
+      [
+       "Phúc Chu Khách",
+       22,
+       45,
+       64
+      ],
+      [
+       "Trận Sư Bát Quái",
+       21,
+       48,
+       67
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       30,
+       50,
+       70
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       22,
+       59,
+       82
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       26,
+       38,
+       62
+      ],
+      [
+       "Bí Hí",
+       24,
+       62,
+       88
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       27,
+       41,
+       67
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       24,
+       38,
+       67
+      ],
+      [
+       "Kim Đạo Võ Tăng",
+       27,
+       4,
+       33
+      ],
+      [
+       "Thủ Lũy Tướng",
+       24,
+       25,
+       54
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       27,
+       7,
+       37
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       26,
+       31,
+       77
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 5,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 85.9,
+      "ha": 72.0,
+      "song10": 33.8,
+      "song20": 2.5,
+      "namNghi": 7.2,
+      "lanNghi": 2.1,
+      "mauCuoi": 67.0,
+      "hiep": 4.2,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.0,
+      "thuCon": 2.2,
+      "lenh": 0.0,
+      "thieu": 0.0
+     },
+     "de": {
+      "thang": 90.1,
+      "ha": 80.5,
+      "song10": 36.2,
+      "song20": 6.2,
+      "namNghi": 6.1,
+      "lanNghi": 1.8,
+      "mauCuoi": 72.2,
+      "hiep": 4.3,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.0,
+      "thuCon": 2.4,
+      "lenh": 99.8,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       4.2,
+       1.8,
+       6.5
+      ],
+      "ha": [
+       8.4,
+       5.7,
+       11.0
+      ]
+     },
+     "luoiKem": 8,
+     "dich": [
+      [
+       "Chân truyền Kết Đan",
+       21,
+       95,
+       81
+      ],
+      [
+       "Kim Giác Tê",
+       30,
+       83,
+       70
+      ],
+      [
+       "Ngọc Tủy Tinh",
+       25,
+       84,
+       72
+      ],
+      [
+       "Phỉ Vương",
+       25,
+       64,
+       56
+      ],
+      [
+       "Quỷ Diện Kiêu",
+       23,
+       91,
+       83
+      ],
+      [
+       "Cương Thi Tướng",
+       27,
+       63,
+       56
+      ],
+      [
+       "Họa Bì Quỷ",
+       23,
+       96,
+       91
+      ],
+      [
+       "Luyện Thi Ma Tu",
+       21,
+       67,
+       62
+      ],
+      [
+       "Tuần Điện Kim Khôi",
+       22,
+       100,
+       95
+      ],
+      [
+       "Cô Hồng Kiếm Khách",
+       25,
+       88,
+       84
+      ],
+      [
+       "Huyền Giáp Cổ Quy",
+       28,
+       93,
+       89
+      ],
+      [
+       "Lôi Linh",
+       22,
+       95,
+       91
+      ],
+      [
+       "Sa Táng Thi",
+       23,
+       100,
+       96
+      ],
+      [
+       "Thiết Phiến Thư Sinh",
+       22,
+       95,
+       91
+      ],
+      [
+       "Thiết Vũ Điêu",
+       27,
+       89,
+       85
+      ],
+      [
+       "Truy Phong Ưng",
+       28,
+       96,
+       93
+      ],
+      [
+       "Bàn Sơn Hùng",
+       29,
+       100,
+       100
+      ],
+      [
+       "Bạch Hồ U Hồn",
+       27,
+       100,
+       100
+      ],
+      [
+       "Chướng Khí Yêu",
+       35,
+       100,
+       100
+      ],
+      [
+       "Cầu Lôi Tinh",
+       28,
+       100,
+       100
+      ],
+      [
+       "Cổ Tùng Tinh",
+       30,
+       100,
+       100
+      ],
+      [
+       "Cửu Mệnh Huyền Miêu",
+       25,
+       100,
+       100
+      ],
+      [
+       "Huyết Sát Chân Truyền",
+       15,
+       100,
+       100
+      ],
+      [
+       "Huyết Y Ma Tu",
+       27,
+       100,
+       100
+      ],
+      [
+       "Huyền Ti Chu",
+       21,
+       100,
+       100
+      ],
+      [
+       "Hàn Nguyệt Phách",
+       24,
+       96,
+       96
+      ],
+      [
+       "Hàn Vũ Bằng",
+       24,
+       88,
+       88
+      ],
+      [
+       "Hỏa Nghĩ Hậu",
+       25,
+       100,
+       100
+      ],
+      [
+       "Hồng Diệp Hồ",
+       27,
+       100,
+       100
+      ],
+      [
+       "Hợp Hoan Chân Truyền",
+       33,
+       97,
+       97
+      ],
+      [
+       "Hủy",
+       22,
+       100,
+       100
+      ],
+      [
+       "Kim Cương Viên",
+       23,
+       100,
+       100
+      ],
+      [
+       "Kiếm Linh",
+       22,
+       100,
+       100
+      ],
+      [
+       "Linh Chi Tinh",
+       17,
+       100,
+       100
+      ],
+      [
+       "Liệt Hổ Tướng",
+       25,
+       88,
+       88
+      ],
+      [
+       "Mao Cương",
+       26,
+       100,
+       100
+      ],
+      [
+       "Mạn Đà La Tinh",
+       33,
+       100,
+       100
+      ],
+      [
+       "Mộc Sư Lâm Chướng",
+       25,
+       80,
+       80
+      ],
+      [
+       "Ngư Nhân Thống Lĩnh",
+       21,
+       95,
+       95
+      ],
+      [
+       "Ngự Thi Chân Truyền",
+       22,
+       95,
+       95
+      ],
+      [
+       "Quỷ Đầu Chương",
+       26,
+       100,
+       100
+      ],
+      [
+       "Sơn Tinh Cự Nhân",
+       25,
+       60,
+       60
+      ],
+      [
+       "Tam Túc Xích Nha",
+       26,
+       100,
+       100
+      ],
+      [
+       "Tam Vĩ Linh Hồ",
+       25,
+       100,
+       100
+      ],
+      [
+       "Thiên Cẩu",
+       19,
+       100,
+       100
+      ],
+      [
+       "Thiết Bối Hùng",
+       17,
+       88,
+       88
+      ],
+      [
+       "Thiết Sí Kim Trùng",
+       25,
+       92,
+       92
+      ],
+      [
+       "Thiết Tý Viên",
+       22,
+       100,
+       100
+      ],
+      [
+       "Thông Tý Viên",
+       24,
+       100,
+       100
+      ],
+      [
+       "Trầm Uyên Thi",
+       28,
+       100,
+       100
+      ],
+      [
+       "Tuyết Vũ Bằng",
+       14,
+       100,
+       100
+      ],
+      [
+       "Tuần Mộ Giao",
+       23,
+       96,
+       96
+      ],
+      [
+       "Tàng Kim Thử",
+       26,
+       100,
+       100
+      ],
+      [
+       "Tật Phong Điệp",
+       20,
+       100,
+       100
+      ],
+      [
+       "Tọa Hóa Tàn Hồn",
+       25,
+       88,
+       88
+      ],
+      [
+       "Vân Ảnh Báo",
+       22,
+       100,
+       100
+      ],
+      [
+       "Vạn Cổ Chân Truyền",
+       26,
+       100,
+       100
+      ],
+      [
+       "Xích Diễm Linh",
+       19,
+       84,
+       84
+      ],
+      [
+       "Đồng Giáp Khôi Lỗi",
+       24,
+       100,
+       100
+      ],
+      [
+       "Đồng Hạc Khôi",
+       26,
+       92,
+       92
+      ],
+      [
+       "Độn Địa Thử",
+       23,
+       100,
+       100
+      ],
+      [
+       "Tam Túc Kim Thiềm",
+       30,
+       97,
+       100
+      ],
+      [
+       "Bích Lân Xà",
+       27,
+       96,
+       100
+      ],
+      [
+       "Trưởng lão tông môn",
+       21,
+       86,
+       90
+      ],
+      [
+       "Xích Văn Hổ",
+       28,
+       89,
+       93
+      ],
+      [
+       "Băng Thi",
+       20,
+       95,
+       100
+      ],
+      [
+       "Huyết Nguyệt Lang",
+       22,
+       95,
+       100
+      ],
+      [
+       "Mê Hạt Vệ",
+       22,
+       86,
+       91
+      ],
+      [
+       "U Lĩnh Hùng",
+       32,
+       72,
+       78
+      ],
+      [
+       "Trấn Quan Tướng",
+       29,
+       62,
+       69
+      ],
+      [
+       "Đan Sư Cửu Chuyển",
+       26,
+       81,
+       88
+      ],
+      [
+       "Thiết Giáp Âm Binh",
+       26,
+       88,
+       96
+      ],
+      [
+       "Tử Giáp Hạt",
+       25,
+       84,
+       92
+      ],
+      [
+       "Bí Hí",
+       24,
+       79,
+       88
+      ],
+      [
+       "Phúc Chu Khách",
+       22,
+       64,
+       73
+      ],
+      [
+       "Thất Thải Độc Cổ",
+       23,
+       78,
+       87
+      ],
+      [
+       "Kim Đạo Võ Tăng",
+       27,
+       63,
+       74
+      ],
+      [
+       "Phong Sư Tật Ảnh",
+       27,
+       74,
+       85
+      ],
+      [
+       "Thanh Lân Giao",
+       18,
+       89,
+       100
+      ],
+      [
+       "Thực Thiết Thú",
+       27,
+       89,
+       100
+      ],
+      [
+       "Đại Nho Trúc Khê",
+       21,
+       52,
+       67
+      ],
+      [
+       "Hỏa Sư Phần Thiên",
+       24,
+       83,
+       100
+      ],
+      [
+       "Thủ Lũy Tướng",
+       24,
+       58,
+       75
+      ],
+      [
+       "Đề Hình Quan",
+       22,
+       82,
+       100
+      ],
+      [
+       "Bách Cổ Lão Mẫu",
+       26,
+       69,
+       88
+      ],
+      [
+       "Lôi Sư Chưởng Tâm",
+       26,
+       77,
+       96
+      ],
+      [
+       "Nhạc Sư Hàn Nhạn",
+       27,
+       74,
+       93
+      ],
+      [
+       "Trận Sư Bát Quái",
+       21,
+       76,
+       95
+      ],
+      [
+       "Hợp Hoan Tiên Tử",
+       30,
+       77,
+       97
+      ],
+      [
+       "Huyền Vũ Hộ Pháp",
+       29,
+       55,
+       76
+      ],
+      [
+       "Băng Sư Huyền Minh",
+       27,
+       56,
+       78
+      ],
+      [
+       "Huyết Sư Xích Trì",
+       27,
+       44,
+       67
+      ],
+      [
+       "Mai Hoa Thích Khách",
+       22,
+       68,
+       91
+      ],
+      [
+       "Thủ Tịch Đệ Tử",
+       29,
+       48,
+       72
+      ],
+      [
+       "Liệp Thưởng Khách",
+       32,
+       62,
+       88
+      ],
+      [
+       "Ám Sư Tức Đăng",
+       24,
+       62,
+       88
+      ],
+      [
+       "Phù Sư Thiên Lôi",
+       30,
+       27,
+       57
+      ]
+     ],
+     "thuVang": 0
+    }
+   ],
+   "xet": [
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -7,2",
+     "tỷ lệ thắng khi nuôi 1 thú giảm 7,2 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -8,9 tới -5,5",
+     "tỷ lệ thắng khi nuôi 1 thú giảm 7,2 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -4,6",
+     "tỷ lệ hạ được địch khi nuôi 1 thú giảm 4,6 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -6,5 tới -2,7",
+     "tỷ lệ hạ được địch khi nuôi 1 thú giảm 4,6 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -5,3",
+     "tỷ lệ thắng khi nuôi 5 thú giảm 5,3 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -6,6 tới -4,1",
+     "tỷ lệ thắng khi nuôi 5 thú giảm 5,3 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -4,2",
+     "tỷ lệ hạ được địch khi nuôi 5 thú giảm 4,2 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -6,0 tới -2,4",
+     "tỷ lệ hạ được địch khi nuôi 5 thú giảm 4,2 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Đủ món cho từng chức năng của phái",
+     true,
+     "đủ 2",
+     "thiếu món "
+    ],
+    [
+     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
+     true,
+     "0 chuỗi vắng thú",
+     "0 chuỗi trận thú không ra được"
+    ],
+    [
+     "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
+     true,
+     "98,5%, 99,1%",
+     "chỉ dùng chiêu lệnh ở 98,5% số trận"
+    ],
+    [
+     "Món chính khó kiếm ít hơn mẫu đầy đủ",
+     true,
+     "1 so với 4",
+     "không bớt được món khó kiếm nào"
+    ]
+   ],
+   "macDinh": true
+  },
+  "ngu_thu4": {
+   "mon": [
+    [
+     "item.duong_thu_quyet",
+     "tl",
+     "khe",
+     [
+      "item.bach_thu_thong_ngu",
+      "item.van_thu_quy_tong"
+     ]
+    ],
+    [
+     "item.phuc_thu_an_quyet",
+     "def",
+     "lenh",
+     []
+    ],
+    [
+     "item.luu_van_quyet",
+     "tl",
+     "",
+     []
+    ],
+    [
+     "item.bat_bao_kim_chung",
+     "def",
+     "",
+     []
+    ],
+    [
+     "item.ngung_huyet_chau",
+     "def",
+     "",
+     [
+      "item.huyen_bang_bao_kinh",
+      "item.khi_linh_bao_giam"
+     ]
+    ],
+    [
+     "item.liet_duong_than_kich",
+     "atk",
+     "",
+     [
+      "item.kho_mach_chi",
+      "item.ancient_tree_fist"
+     ]
+    ],
+    [
+     "item.ngu_thu_an",
+     "atk",
+     "",
+     [
+      "item.ancient_tree_fist",
+      "item.van_yeu_phien",
+      "item.bang_phach_than_cham",
+      "item.khu_yeu_tien",
+      "item.kho_mach_chi"
+     ]
+    ],
+    [
+     "item.khu_khoi_thuat",
+     "atk",
+     "",
+     []
+    ],
+    [
+     "item.hoa_tho_dong_nguyen_kinh",
+     "tl",
+     "",
+     [
+      "item.blazing_sun_body_art",
+      "item.da_an_tam_kinh"
+     ]
+    ],
+    [
+     "item.lang_hu_quyet",
+     "tl",
+     "",
+     [
+      "item.doan_hoa_chan_kinh",
+      "item.bat_nha_tam_kinh",
+      "item.hoa_phuong_niet_ban_kinh",
+      "item.thu_hoang_chan_kinh"
+     ]
+    ],
+    [
+     "item.kim_lan_ca_sa",
+     "def",
+     "",
+     [],
+     1
+    ]
+   ],
+   "nhom": [
+    "khe",
+    "lenh"
+   ],
+   "kho": {
+    "day": {
+     "chinh": [
+      "item.thu_hoang_chan_kinh",
+      "item.huyen_nham_chan_kinh",
+      "item.liet_ho_dao",
+      "item.liet_diem_ho_than_quyet",
+      "item.bach_thu_linh_bai",
+      "item.khu_yeu_tien",
+      "item.thu_cot_dich",
+      "item.ngu_thu_hoan"
+     ],
+     "them": [
+      "item.duong_thu_quyet"
+     ]
+    },
+    "de": {
+     "chinh": [
+      "item.duong_thu_quyet"
+     ],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 1,
+     "luoi": 80,
+     "tran": 4800,
+     "day": {
+      "thang": 49.8,
+      "ha": 40.8,
+      "song10": 0.6,
+      "song20": 0.0,
+      "namNghi": 18.5,
+      "lanNghi": 5.8,
+      "mauCuoi": 34.3,
+      "hiep": 6.1,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.7,
+      "lenh": 0.0,
+      "thieu": 0.4,
+      "cu": 37.4
+     },
+     "de": {
+      "thang": 60.1,
+      "ha": 45.2,
+      "song10": 2.5,
+      "song20": 0.0,
+      "namNghi": 16.0,
+      "lanNghi": 5.3,
+      "mauCuoi": 43.5,
+      "hiep": 8.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.4,
+      "lenh": 95.1,
+      "thieu": 1.1,
+      "cu": 50.1
+     },
+     "chenh": {
+      "thang": [
+       10.3,
+       7.9,
+       12.8
+      ],
+      "ha": [
+       4.4,
+       2.4,
+       6.3
+      ],
+      "cu": [
+       12.7,
+       10.4,
+       15.1
+      ]
+     },
+     "luoiKem": 14,
+     "dich": [
+      [
+       "Ly Long",
+       66,
+       47,
+       39
+      ],
+      [
+       "Thanh Loan",
+       68,
+       68,
+       65
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       73,
+       10,
+       8
+      ],
+      [
+       "Kim Sí Phong Vương",
+       75,
+       75,
+       73
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       74,
+       91,
+       89
+      ],
+      [
+       "Phi Hoàng Vương",
+       72,
+       83,
+       82
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       78,
+       0,
+       0
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       61,
+       64,
+       64
+      ],
+      [
+       "Lôi Văn Báo",
+       67,
+       75,
+       75
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       77,
+       0,
+       0
+      ],
+      [
+       "Thanh Ngưu",
+       66,
+       100,
+       100
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       67,
+       1,
+       1
+      ],
+      [
+       "Uyên Đăng Ngư",
+       61,
+       82,
+       82
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       79,
+       86,
+       86
+      ],
+      [
+       "Xích Kim Ô",
+       70,
+       83,
+       84
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       73,
+       77,
+       79
+      ],
+      [
+       "Kim Lân Mãng",
+       76,
+       91,
+       93
+      ],
+      [
+       "Phi Liêm",
+       79,
+       71,
+       73
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       71,
+       90,
+       93
+      ],
+      [
+       "Huyền Băng Tằm",
+       73,
+       97,
+       100
+      ],
+      [
+       "Lăng Vân Bằng",
+       71,
+       96,
+       99
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       76,
+       86,
+       89
+      ],
+      [
+       "Trầm Giang Quỷ",
+       61,
+       89,
+       92
+      ],
+      [
+       "Huyết Tôn Phệ Hải",
+       75,
+       0,
+       4
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       71,
+       0,
+       4
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       66,
+       79,
+       83
+      ],
+      [
+       "Bối Sơn Quy",
+       64,
+       47,
+       52
+      ],
+      [
+       "Cửu Tiết Hạt",
+       76,
+       82,
+       87
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       63,
+       3,
+       8
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       67,
+       81,
+       87
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       74,
+       82,
+       89
+      ],
+      [
+       "Phúc Hải Giao",
+       66,
+       73,
+       80
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       68,
+       0,
+       7
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       66,
+       92,
+       100
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       71,
+       14,
+       24
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       81,
+       85,
+       95
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       70,
+       40,
+       50
+      ],
+      [
+       "Toan Nghê",
+       60,
+       70,
+       80
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       65,
+       35,
+       46
+      ],
+      [
+       "Huyết Ảnh",
+       67,
+       72,
+       84
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       61,
+       77,
+       89
+      ],
+      [
+       "Huyền Quan Thi",
+       70,
+       81,
+       94
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       73,
+       77,
+       90
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       74,
+       78,
+       92
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       65,
+       0,
+       15
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       76,
+       46,
+       61
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       67,
+       75,
+       90
+      ],
+      [
+       "Tất Phương",
+       71,
+       62,
+       77
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       83,
+       45,
+       61
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       72,
+       44,
+       61
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       77,
+       5,
+       22
+      ],
+      [
+       "Trấn Uyên Giao",
+       63,
+       43,
+       60
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       74,
+       12,
+       30
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       65,
+       34,
+       52
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       80,
+       0,
+       21
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       70,
+       6,
+       27
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       70,
+       71,
+       93
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       77,
+       12,
+       34
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       72,
+       8,
+       31
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       79,
+       15,
+       38
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       65,
+       25,
+       49
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       64,
+       59,
+       83
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       70,
+       0,
+       26
+      ],
+      [
+       "Cổ Chung Linh",
+       56,
+       23,
+       50
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       60,
+       10,
+       38
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       85,
+       2,
+       31
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       82,
+       30,
+       60
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       75,
+       52,
+       83
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "hợp",
+     "thu": 5,
+     "luoi": 80,
+     "tran": 4800,
+     "day": {
+      "thang": 76.9,
+      "ha": 61.6,
+      "song10": 8.8,
+      "song20": 0.0,
+      "namNghi": 9.4,
+      "lanNghi": 3.1,
+      "mauCuoi": 59.6,
+      "hiep": 5.4,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 5.0,
+      "thuCon": 4.2,
+      "lenh": 0.0,
+      "thieu": 0.4
+     },
+     "de": {
+      "thang": 72.5,
+      "ha": 52.8,
+      "song10": 6.2,
+      "song20": 0.0,
+      "namNghi": 13.0,
+      "lanNghi": 4.1,
+      "mauCuoi": 56.7,
+      "hiep": 8.6,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 2.1,
+      "lenh": 98.8,
+      "thieu": 1.1
+     },
+     "chenh": {
+      "thang": [
+       -4.5,
+       -6.5,
+       -2.5
+      ],
+      "ha": [
+       -8.8,
+       -11.1,
+       -6.6
+      ]
+     },
+     "luoiKem": 50,
+     "dich": [
+      [
+       "Ly Long",
+       66,
+       73,
+       44
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       77,
+       71,
+       43
+      ],
+      [
+       "Trấn Uyên Giao",
+       63,
+       94,
+       70
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       77,
+       83,
+       66
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       65,
+       78,
+       62
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       82,
+       100,
+       85
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       73,
+       48,
+       33
+      ],
+      [
+       "Phi Liêm",
+       79,
+       91,
+       77
+      ],
+      [
+       "Thanh Loan",
+       68,
+       82,
+       68
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       65,
+       51,
+       38
+      ],
+      [
+       "Huyết Tôn Phệ Hải",
+       75,
+       24,
+       11
+      ],
+      [
+       "Toan Nghê",
+       60,
+       98,
+       85
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       83,
+       98,
+       86
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       66,
+       94,
+       83
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       61,
+       89,
+       80
+      ],
+      [
+       "Lôi Văn Báo",
+       67,
+       87,
+       78
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       77,
+       27,
+       18
+      ],
+      [
+       "Bối Sơn Quy",
+       64,
+       67,
+       59
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       72,
+       90,
+       82
+      ],
+      [
+       "Kim Sí Phong Vương",
+       75,
+       88,
+       80
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       71,
+       61,
+       54
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       74,
+       58,
+       51
+      ],
+      [
+       "Phúc Hải Giao",
+       66,
+       92,
+       85
+      ],
+      [
+       "Trầm Giang Quỷ",
+       61,
+       100,
+       93
+      ],
+      [
+       "Tất Phương",
+       71,
+       87,
+       80
+      ],
+      [
+       "Huyết Ảnh",
+       67,
+       90,
+       84
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       70,
+       57,
+       51
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       78,
+       5,
+       0
+      ],
+      [
+       "Cửu Tiết Hạt",
+       76,
+       97,
+       92
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       67,
+       96,
+       91
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       73,
+       90,
+       86
+      ],
+      [
+       "Uyên Đăng Ngư",
+       61,
+       93,
+       89
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       79,
+       96,
+       92
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       74,
+       95,
+       92
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       76,
+       96,
+       93
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       74,
+       95,
+       93
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       60,
+       87,
+       85
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       81,
+       100,
+       99
+      ],
+      [
+       "Phi Hoàng Vương",
+       72,
+       93,
+       92
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       67,
+       88,
+       87
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       67,
+       7,
+       6
+      ],
+      [
+       "Cổ Chung Linh",
+       56,
+       48,
+       48
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       65,
+       54,
+       54
+      ],
+      [
+       "Huyền Băng Tằm",
+       73,
+       100,
+       100
+      ],
+      [
+       "Kim Lân Mãng",
+       76,
+       96,
+       96
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       64,
+       98,
+       98
+      ],
+      [
+       "Lăng Vân Bằng",
+       71,
+       100,
+       100
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       76,
+       96,
+       96
+      ],
+      [
+       "Thanh Ngưu",
+       66,
+       100,
+       100
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       72,
+       53,
+       53
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       73,
+       95,
+       95
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       66,
+       100,
+       100
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       74,
+       96,
+       97
+      ],
+      [
+       "Huyền Quan Thi",
+       70,
+       93,
+       94
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       63,
+       29,
+       30
+      ],
+      [
+       "Xích Kim Ô",
+       70,
+       90,
+       91
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       80,
+       52,
+       54
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       71,
+       28,
+       30
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       75,
+       97,
+       99
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       71,
+       96,
+       99
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       70,
+       66,
+       69
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       65,
+       55,
+       58
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       70,
+       41,
+       44
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       61,
+       89,
+       93
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       79,
+       63,
+       67
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       70,
+       94,
+       99
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       85,
+       66,
+       75
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       68,
+       16,
+       43
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 1,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 31.3,
+      "ha": 26.8,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 24.7,
+      "lanNghi": 7.5,
+      "mauCuoi": 21.1,
+      "hiep": 5.7,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.7,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 19.0
+     },
+     "de": {
+      "thang": 41.5,
+      "ha": 31.5,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 21.7,
+      "lanNghi": 6.9,
+      "mauCuoi": 30.5,
+      "hiep": 9.1,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.4,
+      "lenh": 91.8,
+      "thieu": 0.0,
+      "cu": 34.2
+     },
+     "chenh": {
+      "thang": [
+       10.3,
+       6.9,
+       13.7
+      ],
+      "ha": [
+       4.7,
+       2.0,
+       7.3
+      ],
+      "cu": [
+       15.1,
+       12.4,
+       17.9
+      ]
+     },
+     "luoiKem": 7,
+     "dich": [
+      [
+       "Ngô Đồng Thụ Linh",
+       29,
+       76,
+       69
+      ],
+      [
+       "Phúc Hải Giao",
+       37,
+       76,
+       70
+      ],
+      [
+       "Thanh Loan",
+       35,
+       34,
+       29
+      ],
+      [
+       "Kim Sí Phong Vương",
+       30,
+       47,
+       43
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       35,
+       3,
+       0
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       34,
+       88,
+       85
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       39,
+       3,
+       0
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       33,
+       55,
+       52
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       33,
+       0,
+       0
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       29,
+       0,
+       0
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       29,
+       0,
+       0
+      ],
+      [
+       "Phi Liêm",
+       39,
+       8,
+       8
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       35,
+       0,
+       0
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       32,
+       0,
+       0
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       32,
+       0,
+       0
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       39,
+       0,
+       0
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       42,
+       0,
+       0
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       27,
+       7,
+       7
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       36,
+       3,
+       3
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       43,
+       0,
+       2
+      ],
+      [
+       "Huyền Băng Tằm",
+       38,
+       87,
+       89
+      ],
+      [
+       "Lôi Văn Báo",
+       35,
+       66,
+       69
+      ],
+      [
+       "Trầm Giang Quỷ",
+       33,
+       73,
+       76
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       29,
+       0,
+       3
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       31,
+       0,
+       3
+      ],
+      [
+       "Phi Hoàng Vương",
+       29,
+       72,
+       76
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       35,
+       6,
+       11
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       37,
+       11,
+       16
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       34,
+       76,
+       82
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       36,
+       0,
+       6
+      ],
+      [
+       "Thanh Ngưu",
+       35,
+       91,
+       97
+      ],
+      [
+       "Xích Kim Ô",
+       46,
+       59,
+       65
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       43,
+       42,
+       49
+      ],
+      [
+       "Cửu Tiết Hạt",
+       43,
+       63,
+       70
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       42,
+       0,
+       7
+      ],
+      [
+       "Uyên Đăng Ngư",
+       38,
+       58,
+       66
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       45,
+       76,
+       84
+      ],
+      [
+       "Huyết Tôn Phệ Hải",
+       35,
+       0,
+       9
+      ],
+      [
+       "Lăng Vân Bằng",
+       45,
+       78,
+       87
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       31,
+       45,
+       55
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       37,
+       0,
+       11
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       36,
+       0,
+       11
+      ],
+      [
+       "Tất Phương",
+       35,
+       26,
+       37
+      ],
+      [
+       "Kim Lân Mãng",
+       35,
+       74,
+       86
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       38,
+       61,
+       74
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       36,
+       56,
+       69
+      ],
+      [
+       "Huyền Quan Thi",
+       34,
+       50,
+       65
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       34,
+       0,
+       15
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       43,
+       72,
+       88
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       35,
+       60,
+       77
+      ],
+      [
+       "Huyết Ảnh",
+       29,
+       55,
+       72
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       28,
+       46,
+       64
+      ],
+      [
+       "Bối Sơn Quy",
+       36,
+       3,
+       22
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       32,
+       3,
+       22
+      ],
+      [
+       "Ly Long",
+       32,
+       12,
+       31
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       42,
+       55,
+       74
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       32,
+       6,
+       25
+      ],
+      [
+       "Cổ Chung Linh",
+       37,
+       3,
+       24
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       33,
+       9,
+       30
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       29,
+       17,
+       41
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       38,
+       34,
+       61
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       29,
+       55,
+       83
+      ],
+      [
+       "Toan Nghê",
+       29,
+       24,
+       52
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       36,
+       14,
+       42
+      ],
+      [
+       "Trấn Uyên Giao",
+       36,
+       3,
+       39
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       38,
+       21,
+       58
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       36,
+       28,
+       72
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       37,
+       3,
+       51
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 5,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 46.9,
+      "ha": 37.5,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 19.4,
+      "lanNghi": 6.0,
+      "mauCuoi": 34.5,
+      "hiep": 6.7,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 2.8,
+      "lenh": 0.0,
+      "thieu": 0.0
+     },
+     "de": {
+      "thang": 44.6,
+      "ha": 32.0,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 21.0,
+      "lanNghi": 6.7,
+      "mauCuoi": 33.4,
+      "hiep": 10.3,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.0,
+      "thuCon": 1.1,
+      "lenh": 96.2,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       -2.3,
+       -6.0,
+       1.5
+      ],
+      "ha": [
+       -5.5,
+       -8.1,
+       -2.9
+      ]
+     },
+     "luoiKem": 20,
+     "dich": [
+      [
+       "Băng Tôn Vạn Tái",
+       29,
+       79,
+       52
+      ],
+      [
+       "Thanh Loan",
+       35,
+       57,
+       31
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       32,
+       22,
+       0
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       33,
+       73,
+       52
+      ],
+      [
+       "Phi Liêm",
+       39,
+       28,
+       10
+      ],
+      [
+       "Trầm Giang Quỷ",
+       33,
+       79,
+       61
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       29,
+       86,
+       69
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       28,
+       71,
+       54
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       39,
+       15,
+       0
+      ],
+      [
+       "Phi Hoàng Vương",
+       29,
+       79,
+       66
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       37,
+       30,
+       19
+      ],
+      [
+       "Phúc Hải Giao",
+       37,
+       84,
+       73
+      ],
+      [
+       "Toan Nghê",
+       29,
+       66,
+       55
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       31,
+       65,
+       55
+      ],
+      [
+       "Kim Sí Phong Vương",
+       30,
+       63,
+       53
+      ],
+      [
+       "Uyên Đăng Ngư",
+       38,
+       71,
+       61
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       32,
+       31,
+       22
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       32,
+       34,
+       25
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       35,
+       11,
+       3
+      ],
+      [
+       "Huyết Ảnh",
+       29,
+       76,
+       69
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       29,
+       7,
+       0
+      ],
+      [
+       "Xích Kim Ô",
+       46,
+       72,
+       65
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       35,
+       80,
+       74
+      ],
+      [
+       "Lôi Văn Báo",
+       35,
+       77,
+       71
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       36,
+       78,
+       72
+      ],
+      [
+       "Bối Sơn Quy",
+       36,
+       19,
+       14
+      ],
+      [
+       "Cửu Tiết Hạt",
+       43,
+       86,
+       81
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       38,
+       84,
+       79
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       34,
+       97,
+       94
+      ],
+      [
+       "Ly Long",
+       32,
+       19,
+       16
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       32,
+       6,
+       3
+      ],
+      [
+       "Tất Phương",
+       35,
+       43,
+       40
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       43,
+       95,
+       93
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       43,
+       2,
+       0
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       33,
+       0,
+       0
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       34,
+       88,
+       88
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       35,
+       17,
+       17
+      ],
+      [
+       "Kim Lân Mãng",
+       35,
+       91,
+       91
+      ],
+      [
+       "Lăng Vân Bằng",
+       45,
+       89,
+       89
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       29,
+       0,
+       0
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       35,
+       0,
+       0
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       42,
+       0,
+       0
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       45,
+       82,
+       82
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       36,
+       19,
+       19
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       31,
+       0,
+       0
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       43,
+       58,
+       60
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       39,
+       3,
+       5
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       36,
+       61,
+       64
+      ],
+      [
+       "Thanh Ngưu",
+       35,
+       97,
+       100
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       42,
+       14,
+       17
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       27,
+       19,
+       22
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       33,
+       21,
+       27
+      ],
+      [
+       "Huyết Tôn Phệ Hải",
+       35,
+       3,
+       9
+      ],
+      [
+       "Huyền Băng Tằm",
+       38,
+       89,
+       95
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       38,
+       76,
+       82
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       36,
+       11,
+       17
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       37,
+       51,
+       57
+      ],
+      [
+       "Trấn Uyên Giao",
+       36,
+       36,
+       42
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       38,
+       61,
+       68
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       29,
+       3,
+       10
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       37,
+       22,
+       32
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       42,
+       69,
+       79
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       29,
+       69,
+       79
+      ],
+      [
+       "Cổ Chung Linh",
+       37,
+       8,
+       19
+      ],
+      [
+       "Huyền Quan Thi",
+       34,
+       59,
+       71
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       36,
+       36,
+       50
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       36,
+       3,
+       17
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       34,
+       12,
+       41
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 1,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 69.8,
+      "ha": 55.3,
+      "song10": 6.2,
+      "song20": 0.0,
+      "namNghi": 11.3,
+      "lanNghi": 3.7,
+      "mauCuoi": 49.3,
+      "hiep": 7.0,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.8,
+      "lenh": 0.0,
+      "thieu": 0.0,
+      "cu": 52.8
+     },
+     "de": {
+      "thang": 79.6,
+      "ha": 55.8,
+      "song10": 23.8,
+      "song20": 2.5,
+      "namNghi": 9.5,
+      "lanNghi": 3.3,
+      "mauCuoi": 55.5,
+      "hiep": 10.9,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.4,
+      "lenh": 99.8,
+      "thieu": 0.0,
+      "cu": 69.7
+     },
+     "chenh": {
+      "thang": [
+       9.9,
+       6.7,
+       13.0
+      ],
+      "ha": [
+       0.5,
+       -2.8,
+       3.9
+      ],
+      "cu": [
+       16.9,
+       13.6,
+       20.3
+      ]
+     },
+     "luoiKem": 6,
+     "dich": [
+      [
+       "Mộc Tôn Cổ Thụ",
+       32,
+       91,
+       78
+      ],
+      [
+       "Ly Long",
+       42,
+       67,
+       57
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       40,
+       92,
+       85
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       35,
+       100,
+       94
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       32,
+       94,
+       88
+      ],
+      [
+       "Kim Sí Phong Vương",
+       30,
+       87,
+       83
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       39,
+       100,
+       97
+      ],
+      [
+       "Lôi Văn Báo",
+       30,
+       90,
+       87
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       39,
+       100,
+       97
+      ],
+      [
+       "Phi Liêm",
+       33,
+       94,
+       91
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       31,
+       97,
+       94
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       41,
+       95,
+       93
+      ],
+      [
+       "Trầm Giang Quỷ",
+       38,
+       97,
+       95
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       29,
+       93,
+       93
+      ],
+      [
+       "Cửu Tiết Hạt",
+       37,
+       84,
+       84
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       36,
+       100,
+       100
+      ],
+      [
+       "Huyết Ảnh",
+       35,
+       100,
+       100
+      ],
+      [
+       "Huyền Băng Tằm",
+       34,
+       100,
+       100
+      ],
+      [
+       "Huyền Quan Thi",
+       35,
+       89,
+       89
+      ],
+      [
+       "Lăng Vân Bằng",
+       42,
+       100,
+       100
+      ],
+      [
+       "Phi Hoàng Vương",
+       29,
+       93,
+       93
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       39,
+       100,
+       100
+      ],
+      [
+       "Thanh Loan",
+       47,
+       72,
+       72
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       36,
+       94,
+       94
+      ],
+      [
+       "Uyên Đăng Ngư",
+       40,
+       92,
+       92
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       36,
+       92,
+       94
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       34,
+       68,
+       71
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       37,
+       35,
+       38
+      ],
+      [
+       "Kim Lân Mãng",
+       35,
+       97,
+       100
+      ],
+      [
+       "Phúc Hải Giao",
+       35,
+       91,
+       94
+      ],
+      [
+       "Thanh Ngưu",
+       34,
+       97,
+       100
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       29,
+       0,
+       3
+      ],
+      [
+       "Trấn Uyên Giao",
+       35,
+       71,
+       74
+      ],
+      [
+       "Tất Phương",
+       37,
+       81,
+       84
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       34,
+       94,
+       97
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       29,
+       34,
+       38
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       31,
+       77,
+       81
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       31,
+       94,
+       100
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       37,
+       62,
+       68
+      ],
+      [
+       "Toan Nghê",
+       31,
+       94,
+       100
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       30,
+       93,
+       100
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       30,
+       3,
+       10
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       39,
+       92,
+       100
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       34,
+       71,
+       79
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       32,
+       91,
+       100
+      ],
+      [
+       "Xích Kim Ô",
+       20,
+       85,
+       95
+      ],
+      [
+       "Bối Sơn Quy",
+       35,
+       43,
+       54
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       39,
+       64,
+       77
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       30,
+       20,
+       33
+      ],
+      [
+       "Huyết Tôn Phệ Hải",
+       41,
+       5,
+       20
+      ],
+      [
+       "Cổ Chung Linh",
+       37,
+       57,
+       73
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       31,
+       52,
+       68
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       44,
+       50,
+       66
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       39,
+       67,
+       85
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       32,
+       53,
+       75
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       34,
+       50,
+       74
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       40,
+       68,
+       92
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       40,
+       0,
+       25
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       36,
+       42,
+       67
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       31,
+       42,
+       68
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       27,
+       67,
+       96
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       41,
+       56,
+       88
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       45,
+       31,
+       64
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       38,
+       47,
+       82
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       33,
+       55,
+       91
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       37,
+       35,
+       92
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       38,
+       13,
+       71
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       41,
+       10,
+       76
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 5,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 89.3,
+      "ha": 70.0,
+      "song10": 38.8,
+      "song20": 15.0,
+      "namNghi": 4.5,
+      "lanNghi": 1.5,
+      "mauCuoi": 73.2,
+      "hiep": 6.1,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 3.5,
+      "lenh": 0.0,
+      "thieu": 0.0
+     },
+     "de": {
+      "thang": 84.0,
+      "ha": 58.0,
+      "song10": 28.8,
+      "song20": 1.2,
+      "namNghi": 9.8,
+      "lanNghi": 3.0,
+      "mauCuoi": 60.7,
+      "hiep": 10.6,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 3.0,
+      "thuCon": 1.4,
+      "lenh": 99.9,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       -5.4,
+       -7.8,
+       -2.9
+      ],
+      "ha": [
+       -12.0,
+       -14.8,
+       -9.0
+      ]
+     },
+     "luoiKem": 33,
+     "dich": [
+      [
+       "Huyết Tôn Phệ Hải",
+       41,
+       68,
+       29
+      ],
+      [
+       "Ly Long",
+       42,
+       88,
+       60
+      ],
+      [
+       "Bối Sơn Quy",
+       35,
+       77,
+       51
+      ],
+      [
+       "Hợp Hoan Lão Quái",
+       37,
+       65,
+       43
+      ],
+      [
+       "Bá Thể Tán Nhân",
+       29,
+       69,
+       48
+      ],
+      [
+       "Ngũ Độc Trưởng Lão",
+       36,
+       89,
+       69
+      ],
+      [
+       "Luyện Thi Trưởng Lão",
+       37,
+       95,
+       78
+      ],
+      [
+       "Phiên Thiên Lão Quái",
+       30,
+       47,
+       30
+      ],
+      [
+       "Phi Liêm",
+       33,
+       100,
+       85
+      ],
+      [
+       "Huyết Hải Lão Ma",
+       34,
+       94,
+       82
+      ],
+      [
+       "Mộc Tôn Cổ Thụ",
+       32,
+       100,
+       88
+      ],
+      [
+       "Thổ Tôn Bàn Thạch",
+       40,
+       100,
+       88
+      ],
+      [
+       "Lôi Văn Báo",
+       30,
+       97,
+       87
+      ],
+      [
+       "Xích Kim Ô",
+       20,
+       100,
+       90
+      ],
+      [
+       "Âm Hòe Thụ Ma",
+       40,
+       98,
+       88
+      ],
+      [
+       "Ẩn Sơn Tán Nhân",
+       30,
+       60,
+       50
+      ],
+      [
+       "Cửu Tiết Hạt",
+       37,
+       95,
+       86
+      ],
+      [
+       "Tất Phương",
+       37,
+       95,
+       86
+      ],
+      [
+       "Vô Ảnh Sát Tôn",
+       45,
+       73,
+       64
+      ],
+      [
+       "Thanh Loan",
+       47,
+       74,
+       66
+      ],
+      [
+       "Trấn Uyên Giao",
+       35,
+       97,
+       89
+      ],
+      [
+       "Nho Tôn Thanh Giám",
+       41,
+       100,
+       93
+      ],
+      [
+       "Bạch Cốt Ma Tướng",
+       36,
+       100,
+       94
+      ],
+      [
+       "Phúc Hải Giao",
+       35,
+       100,
+       94
+      ],
+      [
+       "Uyên Đăng Ngư",
+       40,
+       98,
+       92
+      ],
+      [
+       "Thanh Đồng Cự Khôi",
+       36,
+       97,
+       92
+      ],
+      [
+       "Trận Tôn Tỏa Long",
+       41,
+       95,
+       90
+      ],
+      [
+       "Kim Sí Phong Vương",
+       30,
+       97,
+       93
+      ],
+      [
+       "Băng Tôn Vạn Tái",
+       29,
+       100,
+       97
+      ],
+      [
+       "Cổ Khôi Xạ Thủ",
+       39,
+       77,
+       74
+      ],
+      [
+       "Huyết Ma Trưởng Lão",
+       33,
+       94,
+       91
+      ],
+      [
+       "Huyết Ảnh",
+       35,
+       100,
+       97
+      ],
+      [
+       "Hải Ca Ngư Cơ",
+       32,
+       100,
+       97
+      ],
+      [
+       "Kim Lân Mãng",
+       35,
+       100,
+       97
+      ],
+      [
+       "Phi Hoàng Vương",
+       29,
+       100,
+       97
+      ],
+      [
+       "Phù Tôn Cửu Tiêu",
+       38,
+       100,
+       97
+      ],
+      [
+       "Phệ Kim Trùng Vương",
+       39,
+       100,
+       97
+      ],
+      [
+       "Thính Kinh Bạch Viên",
+       31,
+       97,
+       94
+      ],
+      [
+       "Đan Tôn Trường Sinh",
+       34,
+       100,
+       97
+      ],
+      [
+       "Trấn Tháp Võ Tăng",
+       44,
+       82,
+       80
+      ],
+      [
+       "Trầm Kiếm Tàn Hồn",
+       39,
+       87,
+       85
+      ],
+      [
+       "Bạch Ngạch Hổ",
+       39,
+       100,
+       100
+      ],
+      [
+       "Cửu Cao Tiên Hạc",
+       35,
+       100,
+       100
+      ],
+      [
+       "Cửu U Quỷ Tốt",
+       36,
+       100,
+       100
+      ],
+      [
+       "Huyền Băng Tằm",
+       34,
+       100,
+       100
+      ],
+      [
+       "Huyền Giáp Thống Lĩnh",
+       32,
+       84,
+       84
+      ],
+      [
+       "Hắc Sát Hổ Tướng",
+       31,
+       100,
+       100
+      ],
+      [
+       "Hắc Thủy Huyền Ngạc",
+       31,
+       81,
+       81
+      ],
+      [
+       "Khí Tôn Vạn Bảo",
+       27,
+       100,
+       100
+      ],
+      [
+       "Kim Đồng Ưng Tôn",
+       30,
+       100,
+       100
+      ],
+      [
+       "Lăng Vân Bằng",
+       42,
+       100,
+       100
+      ],
+      [
+       "Ngô Đồng Thụ Linh",
+       39,
+       100,
+       100
+      ],
+      [
+       "Phong Tôn Quyển Vân",
+       32,
+       100,
+       100
+      ],
+      [
+       "Thanh Ngưu",
+       34,
+       100,
+       100
+      ],
+      [
+       "Thôn Kim Thử Tôn",
+       39,
+       97,
+       97
+      ],
+      [
+       "Thôn Nguyệt Thiềm",
+       37,
+       70,
+       70
+      ],
+      [
+       "Thú Tôn Bách Hống",
+       41,
+       100,
+       100
+      ],
+      [
+       "Toan Nghê",
+       31,
+       100,
+       100
+      ],
+      [
+       "Trưởng lão Nguyên Anh",
+       29,
+       7,
+       7
+      ],
+      [
+       "Trầm Giang Quỷ",
+       38,
+       100,
+       100
+      ],
+      [
+       "Viêm Lân Sa Tích",
+       34,
+       100,
+       100
+      ],
+      [
+       "Chấp Pháp Trưởng Lão",
+       40,
+       60,
+       62
+      ],
+      [
+       "Huyền Quan Thi",
+       35,
+       91,
+       94
+      ],
+      [
+       "Kim Tôn Liệt Huyết",
+       34,
+       97,
+       100
+      ],
+      [
+       "Liệt Địa Tê Vương",
+       31,
+       65,
+       68
+      ],
+      [
+       "Thiên Cơ Khôi Sư",
+       31,
+       71,
+       74
+      ],
+      [
+       "Cổ Chung Linh",
+       37,
+       68,
+       73
+      ],
+      [
+       "Sát Tôn Đoạn Hồn",
+       38,
+       76,
+       95
+      ]
+     ],
+     "thuVang": 0
+    }
+   ],
+   "xet": [
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     true,
+     "chênh +10,3",
+     "tỷ lệ thắng khi nuôi 1 thú giảm -10,3 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ +7,9 tới +12,8",
+     "tỷ lệ thắng khi nuôi 1 thú giảm -10,3 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     true,
+     "chênh +4,4",
+     "tỷ lệ hạ được địch khi nuôi 1 thú giảm -4,4 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ +2,4 tới +6,3",
+     "tỷ lệ hạ được địch khi nuôi 1 thú giảm -4,4 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -4,5",
+     "tỷ lệ thắng khi nuôi 5 thú giảm 4,5 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     true,
+     "từ -6,5 tới -2,5",
+     "tỷ lệ thắng khi nuôi 5 thú giảm 4,5 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     true,
+     "chênh -8,8",
+     "tỷ lệ hạ được địch khi nuôi 5 thú giảm 8,8 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     false,
+     "từ -11,1 tới -6,6",
+     "tỷ lệ hạ được địch khi nuôi 5 thú giảm 8,8 điểm, chưa chắc nằm trong 10 điểm"
+    ],
+    [
+     "Đủ món cho từng chức năng của phái",
+     true,
+     "đủ 2",
+     "thiếu món "
+    ],
+    [
+     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
+     true,
+     "0 chuỗi vắng thú",
+     "0 chuỗi trận thú không ra được"
+    ],
+    [
+     "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
+     true,
+     "95,1%, 98,8%",
+     "chỉ dùng chiêu lệnh ở 95,1% số trận"
+    ],
+    [
+     "Món chính khó kiếm ít hơn mẫu đầy đủ",
+     true,
+     "1 so với 8",
+     "không bớt được món khó kiếm nào"
+    ]
+   ],
+   "macDinh": false
+  },
+  "ngu_thu5": {
+   "mon": [
+    [
+     "item.muc_yeu_kinh",
+     "tl",
+     "khe",
+     [
+      "item.van_thu_quy_tong",
+      "item.bach_thu_thong_ngu",
+      "item.thu_hoang_chan_kinh"
+     ]
+    ],
+    [
+     "item.phuc_thu_an_quyet",
+     "def",
+     "lenh",
+     []
+    ],
+    [
+     "item.khu_khoi_thuat",
+     "atk",
+     "",
+     []
+    ],
+    [
+     "item.thu_menh_tam_kinh",
+     "tl",
+     "",
+     [
+      "item.hoa_tho_dong_nguyen_kinh",
+      "item.cao_son_luu_thuy",
+      "item.lang_ba_ngu_phong_kinh",
+      "item.bat_nha_tam_kinh",
+      "item.doan_hoa_chan_kinh"
+     ]
+    ],
+    [
+     "item.ho_tam_noi_giap",
+     "def",
+     "",
+     [
+      "item.kim_lan_ca_sa",
+      "item.khi_linh_bao_giam",
+      "item.long_tuong_ba_the",
+      "item.bach_thu_linh_bai",
+      "item.kim_lan_hai_ban"
+     ]
+    ],
+    [
+     "item.bat_bao_kim_chung",
+     "def",
+     "",
+     [
+      "item.khi_linh_bao_giam",
+      "item.hoi_am_thuan",
+      "item.long_tuong_ba_the",
+      "item.huyen_vu_thuan"
+     ]
+    ],
+    [
+     "item.hu_anh_quyet",
+     "tl",
+     "",
+     [
+      "item.lam_dong_quyet",
+      "item.hon_nguyen_luyen_the_kinh",
+      "item.bat_nha_tam_kinh",
+      "item.han_dam_kinh"
+     ]
+    ],
+    [
+     "item.la_han_kim_chau",
+     "atk",
+     "",
+     [
+      "item.khon_yeu_tac",
+      "item.pha_son_than_quyen",
+      "item.van_yeu_phien",
+      "item.dao_hai_chuy",
+      "item.ban_son_an"
+     ]
+    ],
+    [
+     "item.thong_ty_kim_con",
+     "atk",
+     "",
+     [
+      "item.ancient_tree_fist",
+      "item.hon_thien_lang",
+      "item.ngu_thu_hoan",
+      "item.xich_diem_than_cham",
+      "item.bang_phach_than_cham"
+     ]
+    ],
+    [
+     "item.blazing_sun_body_art",
+     "tl",
+     "",
+     [
+      "item.hoa_phuong_niet_ban_kinh",
+      "item.bat_nha_tam_kinh",
+      "item.hon_nguyen_luyen_the_kinh",
+      "item.hao_nhien_chan_kinh",
+      "item.chinh_tam_thanh_y_kinh"
+     ]
+    ],
+    [
+     "item.huyen_bang_bao_kinh",
+     "def",
+     "",
+     [],
+     1
+    ]
+   ],
+   "nhom": [
+    "khe",
+    "lenh"
+   ],
+   "kho": {
+    "day": {
+     "chinh": [
+      "item.thu_hoang_chan_kinh",
+      "item.duong_thu_quyet",
+      "item.cao_son_luu_thuy",
+      "item.hao_nhien_chan_kinh",
+      "item.hon_thien_lang",
+      "item.yeu_hoang_phien",
+      "item.xich_diem_than_cham",
+      "item.pha_son_than_quyen",
+      "item.bach_thu_linh_bai",
+      "item.ngu_thu_hoan",
+      "item.khon_yeu_tac"
+     ],
+     "them": []
+    },
+    "de": {
+     "chinh": [
+      "item.muc_yeu_kinh"
+     ],
+     "them": []
+    }
+   },
+   "so": [
+    {
+     "he": "hợp",
+     "thu": 1,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 43.6,
+      "ha": 40.1,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 20.3,
+      "lanNghi": 6.1,
+      "mauCuoi": 32.0,
+      "hiep": 4.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.2,
+      "thuCon": 0.9,
+      "lenh": 0.0,
+      "thieu": 0.9,
+      "cu": 18.2
+     },
+     "de": {
+      "thang": 26.0,
+      "ha": 25.1,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 26.4,
+      "lanNghi": 7.8,
+      "mauCuoi": 15.6,
+      "hiep": 6.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.4,
+      "lenh": 97.2,
+      "thieu": 0.8,
+      "cu": 13.3
+     },
+     "chenh": {
+      "thang": [
+       -17.6,
+       -20.0,
+       -15.3
+      ],
+      "ha": [
+       -15.0,
+       -17.2,
+       -12.9
+      ],
+      "cu": [
+       -4.8,
+       -6.4,
+       -3.4
+      ]
+     },
+     "luoiKem": 40,
+     "dich": [
+      [
+       "Cổ Chiến Khôi Tướng",
+       73,
+       60,
+       15
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       76,
+       53,
+       24
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       73,
+       30,
+       3
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       70,
+       60,
+       33
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       65,
+       31,
+       5
+      ],
+      [
+       "Phiên Giang Giao",
+       75,
+       69,
+       43
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       73,
+       84,
+       59
+      ],
+      [
+       "Thương Nguyệt Lang",
+       71,
+       76,
+       51
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       71,
+       23,
+       0
+      ],
+      [
+       "Tử Điện Báo Vương",
+       74,
+       77,
+       54
+      ],
+      [
+       "Vân Triện Chân Quân",
+       74,
+       23,
+       1
+      ],
+      [
+       "Liệt Sơn Hùng",
+       72,
+       43,
+       22
+      ],
+      [
+       "Canh Kim Chân Quân",
+       80,
+       20,
+       0
+      ],
+      [
+       "Huyết Ma Ảnh",
+       69,
+       52,
+       32
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       75,
+       57,
+       37
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       76,
+       84,
+       64
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       78,
+       19,
+       0
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       74,
+       96,
+       80
+      ],
+      [
+       "Phụ Nhạc Quy",
+       71,
+       27,
+       11
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       63,
+       16,
+       0
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       78,
+       68,
+       53
+      ],
+      [
+       "Thái thượng trưởng lão",
+       68,
+       15,
+       0
+      ],
+      [
+       "Liệt Không Ưng",
+       70,
+       59,
+       46
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       75,
+       12,
+       0
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       69,
+       10,
+       0
+      ],
+      [
+       "Vạn Oán Quỷ",
+       78,
+       51,
+       42
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       77,
+       9,
+       1
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       71,
+       8,
+       0
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       71,
+       6,
+       0
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       75,
+       99,
+       93
+      ],
+      [
+       "Thái Nhạc Hùng",
+       69,
+       88,
+       83
+      ],
+      [
+       "Thái Âm Chân Quân",
+       75,
+       5,
+       0
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       71,
+       1,
+       0
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "hợp",
+     "thu": 5,
+     "luoi": 40,
+     "tran": 2400,
+     "day": {
+      "thang": 70.6,
+      "ha": 61.8,
+      "song10": 1.2,
+      "song20": 0.0,
+      "namNghi": 11.3,
+      "lanNghi": 3.7,
+      "mauCuoi": 53.6,
+      "hiep": 4.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 5.0,
+      "thuCon": 4.5,
+      "lenh": 0.0,
+      "thieu": 0.9
+     },
+     "de": {
+      "thang": 45.8,
+      "ha": 39.7,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 19.9,
+      "lanNghi": 5.9,
+      "mauCuoi": 32.7,
+      "hiep": 8.2,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 5.0,
+      "thuCon": 3.1,
+      "lenh": 98.9,
+      "thieu": 0.8
+     },
+     "chenh": {
+      "thang": [
+       -24.8,
+       -27.6,
+       -22.0
+      ],
+      "ha": [
+       -22.1,
+       -24.2,
+       -20.0
+      ]
+     },
+     "luoiKem": 40,
+     "dich": [
+      [
+       "Kiếm Tâm Chân Quân",
+       75,
+       68,
+       4
+      ],
+      [
+       "Canh Kim Chân Quân",
+       80,
+       58,
+       11
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       63,
+       68,
+       22
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       71,
+       55,
+       10
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       71,
+       58,
+       13
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       73,
+       71,
+       27
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       71,
+       46,
+       6
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       77,
+       52,
+       16
+      ],
+      [
+       "Thái thượng trưởng lão",
+       68,
+       40,
+       4
+      ],
+      [
+       "Cổ Chiến Khôi Tướng",
+       73,
+       85,
+       51
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       69,
+       43,
+       13
+      ],
+      [
+       "Vân Triện Chân Quân",
+       74,
+       53,
+       23
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       65,
+       69,
+       40
+      ],
+      [
+       "Thái Âm Chân Quân",
+       75,
+       41,
+       12
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       71,
+       30,
+       3
+      ],
+      [
+       "Huyết Ma Ảnh",
+       69,
+       77,
+       52
+      ],
+      [
+       "Liệt Sơn Hùng",
+       72,
+       62,
+       39
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       78,
+       59,
+       36
+      ],
+      [
+       "Vạn Oán Quỷ",
+       78,
+       81,
+       59
+      ],
+      [
+       "Phụ Nhạc Quy",
+       71,
+       58,
+       38
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       70,
+       90,
+       71
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       76,
+       76,
+       59
+      ],
+      [
+       "Thương Nguyệt Lang",
+       71,
+       92,
+       75
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       75,
+       81,
+       67
+      ],
+      [
+       "Tử Điện Báo Vương",
+       74,
+       85,
+       72
+      ],
+      [
+       "Liệt Không Ưng",
+       70,
+       81,
+       71
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       73,
+       93,
+       84
+      ],
+      [
+       "Phiên Giang Giao",
+       75,
+       81,
+       72
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       76,
+       91,
+       82
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       78,
+       87,
+       82
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       74,
+       99,
+       97
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       75,
+       100,
+       99
+      ],
+      [
+       "Thái Nhạc Hùng",
+       69,
+       96,
+       96
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 1,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 18.3,
+      "ha": 17.7,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 29.1,
+      "lanNghi": 8.5,
+      "mauCuoi": 12.5,
+      "hiep": 3.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.6,
+      "lenh": 0.0,
+      "thieu": 0.1,
+      "cu": 7.4
+     },
+     "de": {
+      "thang": 11.1,
+      "ha": 11.0,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 31.5,
+      "lanNghi": 9.2,
+      "mauCuoi": 5.2,
+      "hiep": 5.2,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.5,
+      "lenh": 88.8,
+      "thieu": 0.0,
+      "cu": 6.5
+     },
+     "chenh": {
+      "thang": [
+       -7.2,
+       -9.2,
+       -5.2
+      ],
+      "ha": [
+       -6.7,
+       -8.4,
+       -4.8
+      ],
+      "cu": [
+       -0.9,
+       -1.8,
+       -0.2
+      ]
+     },
+     "luoiKem": 17,
+     "dich": [
+      [
+       "Cổ Chiến Khôi Tướng",
+       37,
+       38,
+       11
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       34,
+       53,
+       26
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       33,
+       61,
+       39
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       38,
+       24,
+       3
+      ],
+      [
+       "Phiên Giang Giao",
+       40,
+       38,
+       18
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       36,
+       44,
+       25
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       34,
+       62,
+       44
+      ],
+      [
+       "Liệt Sơn Hùng",
+       36,
+       17,
+       0
+      ],
+      [
+       "Thái Nhạc Hùng",
+       36,
+       58,
+       44
+      ],
+      [
+       "Thương Nguyệt Lang",
+       34,
+       26,
+       12
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       38,
+       34,
+       21
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       38,
+       11,
+       0
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       35,
+       14,
+       6
+      ],
+      [
+       "Tử Điện Báo Vương",
+       34,
+       26,
+       18
+      ],
+      [
+       "Vạn Oán Quỷ",
+       36,
+       17,
+       11
+      ],
+      [
+       "Huyết Ma Ảnh",
+       34,
+       9,
+       6
+      ],
+      [
+       "Canh Kim Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       31,
+       0,
+       0
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       35,
+       0,
+       0
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       37,
+       0,
+       0
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       36,
+       0,
+       0
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       35,
+       0,
+       0
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       34,
+       65,
+       65
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       36,
+       0,
+       0
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       38,
+       0,
+       0
+      ],
+      [
+       "Thái thượng trưởng lão",
+       38,
+       0,
+       0
+      ],
+      [
+       "Thái Âm Chân Quân",
+       40,
+       0,
+       0
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       39,
+       0,
+       0
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Vân Triện Chân Quân",
+       38,
+       0,
+       0
+      ],
+      [
+       "Phụ Nhạc Quy",
+       40,
+       0,
+       2
+      ],
+      [
+       "Liệt Không Ưng",
+       36,
+       25,
+       28
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "thường",
+     "thu": 5,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 33.3,
+      "ha": 29.6,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 23.8,
+      "lanNghi": 7.1,
+      "mauCuoi": 24.9,
+      "hiep": 4.9,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.1,
+      "thuCon": 3.1,
+      "lenh": 0.0,
+      "thieu": 0.1
+     },
+     "de": {
+      "thang": 21.1,
+      "ha": 20.0,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 28.0,
+      "lanNghi": 8.2,
+      "mauCuoi": 13.6,
+      "hiep": 6.9,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 2.4,
+      "lenh": 94.1,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       -12.2,
+       -16.3,
+       -8.4
+      ],
+      "ha": [
+       -9.6,
+       -12.8,
+       -6.5
+      ]
+     },
+     "luoiKem": 18,
+     "dich": [
+      [
+       "Chu Thiên Chân Quân",
+       38,
+       37,
+       8
+      ],
+      [
+       "Liệt Không Ưng",
+       36,
+       61,
+       36
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       38,
+       24,
+       0
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       35,
+       43,
+       20
+      ],
+      [
+       "Canh Kim Chân Quân",
+       38,
+       21,
+       0
+      ],
+      [
+       "Thương Nguyệt Lang",
+       34,
+       59,
+       38
+      ],
+      [
+       "Cổ Chiến Khôi Tướng",
+       37,
+       54,
+       35
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       36,
+       19,
+       0
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       34,
+       68,
+       50
+      ],
+      [
+       "Tử Điện Báo Vương",
+       34,
+       41,
+       24
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       33,
+       76,
+       61
+      ],
+      [
+       "Huyết Ma Ảnh",
+       34,
+       21,
+       6
+      ],
+      [
+       "Thái Âm Chân Quân",
+       40,
+       15,
+       0
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       36,
+       58,
+       44
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       36,
+       14,
+       0
+      ],
+      [
+       "Thái thượng trưởng lão",
+       38,
+       13,
+       0
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       37,
+       11,
+       0
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       34,
+       76,
+       65
+      ],
+      [
+       "Vân Triện Chân Quân",
+       38,
+       11,
+       0
+      ],
+      [
+       "Vạn Oán Quỷ",
+       36,
+       36,
+       25
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       38,
+       47,
+       37
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       38,
+       39,
+       29
+      ],
+      [
+       "Phụ Nhạc Quy",
+       40,
+       15,
+       8
+      ],
+      [
+       "Liệt Sơn Hùng",
+       36,
+       19,
+       14
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       39,
+       5,
+       0
+      ],
+      [
+       "Phiên Giang Giao",
+       40,
+       52,
+       48
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       31,
+       3,
+       0
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       35,
+       3,
+       0
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       38,
+       3,
+       0
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       34,
+       88,
+       85
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       38,
+       3,
+       0
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       35,
+       0,
+       0
+      ],
+      [
+       "Thái Nhạc Hùng",
+       36,
+       81,
+       81
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 1,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 60.2,
+      "ha": 53.6,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 14.7,
+      "lanNghi": 4.6,
+      "mauCuoi": 43.0,
+      "hiep": 4.7,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.1,
+      "thuCon": 0.9,
+      "lenh": 0.0,
+      "thieu": 0.1,
+      "cu": 27.0
+     },
+     "de": {
+      "thang": 46.9,
+      "ha": 41.3,
+      "song10": 0.0,
+      "song20": 0.0,
+      "namNghi": 19.5,
+      "lanNghi": 6.1,
+      "mauCuoi": 30.8,
+      "hiep": 8.3,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 1.0,
+      "thuCon": 0.4,
+      "lenh": 99.3,
+      "thieu": 0.0,
+      "cu": 26.7
+     },
+     "chenh": {
+      "thang": [
+       -13.2,
+       -17.2,
+       -9.6
+      ],
+      "ha": [
+       -12.2,
+       -16.2,
+       -8.4
+      ],
+      "cu": [
+       -0.3,
+       -3.2,
+       2.7
+      ]
+     },
+     "luoiKem": 20,
+     "dich": [
+      [
+       "Cổ Chiến Khôi Tướng",
+       31,
+       94,
+       52
+      ],
+      [
+       "Kiếm Tâm Chân Quân",
+       38,
+       47,
+       5
+      ],
+      [
+       "Canh Kim Chân Quân",
+       40,
+       58,
+       18
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       38,
+       37,
+       3
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       36,
+       53,
+       22
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       36,
+       53,
+       22
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       40,
+       48,
+       18
+      ],
+      [
+       "Thái thượng trưởng lão",
+       37,
+       32,
+       5
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       36,
+       44,
+       19
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       37,
+       35,
+       14
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       36,
+       44,
+       25
+      ],
+      [
+       "Thái Âm Chân Quân",
+       34,
+       32,
+       15
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       34,
+       15,
+       0
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       35,
+       77,
+       63
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       36,
+       17,
+       3
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       36,
+       58,
+       44
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       38,
+       82,
+       71
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       35,
+       69,
+       60
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       36,
+       14,
+       8
+      ],
+      [
+       "Liệt Sơn Hùng",
+       40,
+       40,
+       35
+      ],
+      [
+       "Liệt Không Ưng",
+       39,
+       85,
+       82
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       38,
+       100,
+       97
+      ],
+      [
+       "Thái Nhạc Hùng",
+       38,
+       87,
+       84
+      ],
+      [
+       "Thương Nguyệt Lang",
+       37,
+       92,
+       89
+      ],
+      [
+       "Vân Triện Chân Quân",
+       35,
+       46,
+       43
+      ],
+      [
+       "Huyết Ma Ảnh",
+       38,
+       71,
+       71
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       40,
+       100,
+       100
+      ],
+      [
+       "Tử Điện Báo Vương",
+       32,
+       81,
+       81
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       37,
+       92,
+       95
+      ],
+      [
+       "Phiên Giang Giao",
+       32,
+       88,
+       91
+      ],
+      [
+       "Phụ Nhạc Quy",
+       33,
+       39,
+       42
+      ],
+      [
+       "Vạn Oán Quỷ",
+       33,
+       79,
+       82
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       39,
+       77,
+       90
+      ]
+     ],
+     "thuVang": 0
+    },
+    {
+     "he": "lệch",
+     "thu": 5,
+     "luoi": 20,
+     "tran": 1200,
+     "day": {
+      "thang": 80.6,
+      "ha": 69.1,
+      "song10": 10.0,
+      "song20": 0.0,
+      "namNghi": 7.5,
+      "lanNghi": 2.5,
+      "mauCuoi": 61.5,
+      "hiep": 4.8,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 3.7,
+      "lenh": 0.0,
+      "thieu": 0.1
+     },
+     "de": {
+      "thang": 63.8,
+      "ha": 51.6,
+      "song10": 2.5,
+      "song20": 0.0,
+      "namNghi": 14.0,
+      "lanNghi": 4.3,
+      "mauCuoi": 44.4,
+      "hiep": 10.2,
+      "vuotTran": 0.0,
+      "matKiem": 0.0,
+      "tieuHuyet": 0.0,
+      "dotMa": 0.0,
+      "thuRa": 4.0,
+      "thuCon": 2.2,
+      "lenh": 99.8,
+      "thieu": 0.0
+     },
+     "chenh": {
+      "thang": [
+       -16.8,
+       -20.4,
+       -13.2
+      ],
+      "ha": [
+       -17.5,
+       -20.9,
+       -14.2
+      ]
+     },
+     "luoiKem": 20,
+     "dich": [
+      [
+       "Kiếm Tâm Chân Quân",
+       38,
+       89,
+       29
+      ],
+      [
+       "Huyền Hoàng Chân Quân",
+       37,
+       68,
+       27
+      ],
+      [
+       "Tốn Phong Chân Quân",
+       34,
+       62,
+       21
+      ],
+      [
+       "Thi Vương Hộ Pháp",
+       38,
+       71,
+       32
+      ],
+      [
+       "Thái Âm Chân Quân",
+       34,
+       68,
+       29
+      ],
+      [
+       "Kinh Lôi Chân Quân",
+       36,
+       50,
+       17
+      ],
+      [
+       "Cổ Chiến Khôi Tướng",
+       31,
+       97,
+       68
+      ],
+      [
+       "Chu Thiên Chân Quân",
+       36,
+       89,
+       61
+      ],
+      [
+       "Canh Kim Chân Quân",
+       40,
+       82,
+       55
+      ],
+      [
+       "Cổ Vương Hộ Pháp",
+       40,
+       60,
+       35
+      ],
+      [
+       "Dẫn Lôi Trụ Linh",
+       35,
+       94,
+       69
+      ],
+      [
+       "Thái thượng trưởng lão",
+       37,
+       62,
+       38
+      ],
+      [
+       "Huyết Ma Hộ Pháp",
+       36,
+       86,
+       64
+      ],
+      [
+       "Huyết Ma Ảnh",
+       38,
+       95,
+       74
+      ],
+      [
+       "Đào Ngột Dư Duệ",
+       38,
+       87,
+       68
+      ],
+      [
+       "Vân Triện Chân Quân",
+       35,
+       83,
+       66
+      ],
+      [
+       "Thanh Nang Chân Quân",
+       36,
+       47,
+       33
+      ],
+      [
+       "Liệt Sơn Hùng",
+       40,
+       50,
+       38
+      ],
+      [
+       "Thiên Mị Hộ Pháp",
+       36,
+       78,
+       67
+      ],
+      [
+       "Thôn Sa Cự Trùng",
+       36,
+       75,
+       67
+      ],
+      [
+       "Phụ Nhạc Quy",
+       33,
+       64,
+       58
+      ],
+      [
+       "Thái Nhạc Hùng",
+       38,
+       95,
+       89
+      ],
+      [
+       "Tuyệt Tích Chân Quân",
+       36,
+       64,
+       58
+      ],
+      [
+       "Vạn Oán Quỷ",
+       33,
+       94,
+       88
+      ],
+      [
+       "Phiên Giang Giao",
+       32,
+       97,
+       94
+      ],
+      [
+       "Liệt Không Ưng",
+       39,
+       92,
+       90
+      ],
+      [
+       "Cửu Dực Thiên Ngô",
+       35,
+       89,
+       89
+      ],
+      [
+       "Phệ Nguyệt Lang",
+       38,
+       100,
+       100
+      ],
+      [
+       "Thanh Vũ Tiên Hạc",
+       40,
+       100,
+       100
+      ],
+      [
+       "Tử Điện Báo Vương",
+       32,
+       88,
+       88
+      ],
+      [
+       "Thương Nguyệt Lang",
+       37,
+       95,
+       97
+      ],
+      [
+       "Bạch Mi Viên Tôn",
+       37,
+       97,
+       100
+      ],
+      [
+       "Huyền Lân Xà Quân",
+       39,
+       95,
+       100
+      ]
+     ],
+     "thuVang": 0
+    }
+   ],
+   "xet": [
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     false,
+     "chênh -17,6",
+     "tỷ lệ thắng khi nuôi 1 thú giảm 17,6 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     false,
+     "từ -20,0 tới -15,3",
+     ""
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: giảm không quá 10 điểm",
+     false,
+     "chênh -15,0",
+     "tỷ lệ hạ được địch khi nuôi 1 thú giảm 15,0 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 1 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     false,
+     "từ -17,2 tới -12,9",
+     ""
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     false,
+     "chênh -24,8",
+     "tỷ lệ thắng khi nuôi 5 thú giảm 24,8 điểm"
+    ],
+    [
+     "Tỷ lệ thắng hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     false,
+     "từ -27,6 tới -22,0",
+     ""
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm",
+     false,
+     "chênh -22,1",
+     "tỷ lệ hạ được địch khi nuôi 5 thú giảm 22,1 điểm"
+    ],
+    [
+     "Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm",
+     false,
+     "từ -24,2 tới -20,0",
+     ""
+    ],
+    [
+     "Đủ món cho từng chức năng của phái",
+     true,
+     "đủ 2",
+     "thiếu món "
+    ],
+    [
+     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
+     true,
+     "0 chuỗi vắng thú",
+     "0 chuỗi trận thú không ra được"
+    ],
+    [
+     "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
+     true,
+     "97,2%, 98,9%",
+     "chỉ dùng chiêu lệnh ở 97,2% số trận"
+    ],
+    [
+     "Món chính khó kiếm ít hơn mẫu đầy đủ",
+     true,
+     "1 so với 11",
+     "không bớt được món khó kiếm nào"
+    ]
+   ],
+   "macDinh": false
+  }
+ },
+ "nguon": {
+  "item.am_cot_kiem": "Tiệm: Tiệm quan tài, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 3,3 tiệm mỗi năm)",
+  "item.am_trieu_chuong": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.ancient_tree_fist": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.ban_son_an": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.bang_phach_than_cham": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.bat_bao_kim_chung": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.bat_nha_tam_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.bi_hi_tran_bi": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,3 tiệm mỗi năm)",
+  "item.blazing_sun_body_art": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.bo_de_niem_chau": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.chinh_tam_thanh_y_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.cuu_u_ma_chau": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.da_an_tam_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.dao_hai_chuy": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.do_kiep_loi_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.doan_hoa_chan_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.doat_nguyen_ma_kinh": "Tiệm: Hắc thị, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.duong_huyet_quyet": "Tiệm: Tiệm quan tài, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,3 tiệm mỗi năm)",
+  "item.han_dam_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.ho_tam_noi_giap": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.hoa_huyet_dai_phap": "Tiệm: Hắc thị, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,3 tiệm mỗi năm)",
+  "item.hoa_phuong_niet_ban_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.hoa_tho_dong_nguyen_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.hoi_am_thuan": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.hon_nguyen_luyen_the_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.hu_anh_quyet": "Tiệm: Phường thị tu sĩ, Thư viện, Phân hội Vạn Bảo (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.huyen_bang_bao_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.huyen_vu_thuan": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.huyet_anh_chi": "Tiệm: Tiệm quan tài, Phường thị tu sĩ, Hắc thị (cả bản đồ khoảng 1,9 tiệm mỗi năm)",
+  "item.huyet_bao_chi": "Tiệm: Tiệm quan tài, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.huyet_giap_ma_cong": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,7 tiệm mỗi năm)",
+  "item.huyet_ha_ma_kinh": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,7 tiệm mỗi năm)",
+  "item.huyet_hai_chan_kinh": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Thư viện (cả bản đồ khoảng 0,7 tiệm mỗi năm)",
+  "item.huyet_hoa_cham": "Tiệm: Tiệm quan tài, Lò rèn, Hắc thị (cả bản đồ khoảng 3,4 tiệm mỗi năm)",
+  "item.huyet_mang_kinh": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,6 tiệm mỗi năm)",
+  "item.huyet_nguyet_liem": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.huyet_phuoc_chu": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,7 tiệm mỗi năm)",
+  "item.huyet_sat_phien": "Tiệm: Hắc thị, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 2,4 tiệm mỗi năm)",
+  "item.huyet_than_tai_tao": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 0,6 tiệm mỗi năm)",
+  "item.huyet_trao_cong": "Tiệm: Hắc thị, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.khi_linh_bao_giam": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.kho_mach_chi": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.khu_khoi_thuat": "Bán sẵn: Lầu cơ quan (5 nơi)",
+  "item.kim_giao_tien": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.kim_lan_ca_sa": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.kim_lan_hai_ban": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.la_han_kim_chau": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.lam_dong_quyet": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.lang_ba_ngu_phong_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.lang_hu_quyet": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.liet_duong_than_kich": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,3 tiệm mỗi năm)",
+  "item.long_tuong_ba_the": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.luu_van_quyet": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 0,9 tiệm mỗi năm)",
+  "item.minh_phu_lenh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,3 tiệm mỗi năm)",
+  "item.ngu_thu_an": "Bán sẵn: Lều thuộc da (76 nơi, 360 linh thạch)",
+  "item.ngung_huyet_chau": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.pha_giap_toan": "Tiệm: Phường thị tu sĩ, Lò rèn, Phân hội Vạn Bảo (cả bản đồ khoảng 1,5 tiệm mỗi năm)",
+  "item.phe_huyet_ma_dao": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.phuc_thu_an_quyet": "Tiệm: Thư viện, Phường thị tu sĩ, Phân hội Vạn Bảo (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.tam_duong_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.thai_thuong_huyen_thuy_kinh": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Thư viện (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.thanh_nang_duoc_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.thien_cong_hap": "Bán sẵn: Lầu cơ quan (5 nơi)",
+  "item.thien_dien_phap_y": "Tiệm: Phân hội Vạn Bảo, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.thong_ty_kim_con": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,2 tiệm mỗi năm)",
+  "item.thu_huyet_tram": "Tiệm: Tiệm quan tài, Hắc thị, Lò rèn (cả bản đồ khoảng 3,1 tiệm mỗi năm)",
+  "item.thu_menh_tam_kinh": "Tiệm: Phân hội Vạn Bảo, Thư viện, Phường thị tu sĩ (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.thuc_huyet_liem": "Tiệm: Tiệm quan tài, Lò rèn, Phường thị tu sĩ (cả bản đồ khoảng 2,5 tiệm mỗi năm)",
+  "item.trien_hon_ti": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.tu_huyet_ho_lo": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Phường thị tu sĩ (cả bản đồ khoảng 1,0 tiệm mỗi năm)",
+  "item.van_doc_kim_than": "Tiệm: Phân hội Vạn Bảo, Hắc thị, Thư viện (cả bản đồ khoảng 0,6 tiệm mỗi năm)",
+  "item.van_yeu_phien": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.vo_anh_ngoa": "Tiệm: Phân hội Vạn Bảo, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 1,1 tiệm mỗi năm)",
+  "item.xich_huyet_thuan": "Tiệm: Hắc thị, Phường thị tu sĩ, Lò rèn (cả bản đồ khoảng 2,2 tiệm mỗi năm)"
+ },
+ "lan1": {
+  "ma_huyet4": {
+   "macDinh": true,
+   "so": [
+    [
+     "hợp",
+     0,
+     40,
+     93.4,
+     93.0,
+     [
+      -0.4,
+      -1.3,
+      0.5
+     ],
+     [
+      -4.1,
+      -5.9,
+      -2.4
+     ]
+    ],
+    [
+     "thường",
+     0,
+     20,
+     44.5,
+     62.5,
+     [
+      18.0,
+      13.8,
+      22.4
+     ],
+     [
+      13.3,
+      10.2,
+      17.0
+     ]
+    ],
+    [
+     "lệch",
+     0,
+     20,
+     86.0,
+     90.5,
+     [
+      4.5,
+      1.5,
+      7.3
+     ],
+     [
+      3.0,
+      0.1,
+      5.8
+     ]
+    ]
+   ]
+  },
+  "ma_huyet5": {
+   "macDinh": true,
+   "so": [
+    [
+     "hợp",
+     0,
+     80,
+     56.2,
+     48.0,
+     [
+      -8.2,
+      -9.7,
+      -6.6
+     ],
+     [
+      -4.9,
+      -6.1,
+      -3.5
+     ]
+    ],
+    [
+     "thường",
+     0,
+     40,
+     15.5,
+     12.7,
+     [
+      -2.8,
+      -4.5,
+      -1.0
+     ],
+     [
+      -2.4,
+      -3.9,
+      -0.8
+     ]
+    ],
+    [
+     "lệch",
+     0,
+     40,
+     50.5,
+     48.2,
+     [
+      -2.4,
+      -5.0,
+      0.3
+     ],
+     [
+      -2.4,
+      -4.2,
+      -0.5
+     ]
+    ]
+   ]
+  },
+  "ngu_thu3": {
+   "macDinh": true,
+   "so": [
+    [
+     "hợp",
+     1,
+     40,
+     76.9,
+     71.1,
+     [
+      -5.8,
+      -7.6,
+      -3.9
+     ],
+     [
+      -4.1,
+      -5.9,
+      -2.3
+     ]
+    ],
+    [
+     "hợp",
+     5,
+     40,
+     92.8,
+     88.8,
+     [
+      -4.0,
+      -5.5,
+      -2.5
+     ],
+     [
+      -1.9,
+      -4.0,
+      0.3
+     ]
+    ],
+    [
+     "thường",
+     1,
+     20,
+     35.3,
+     32.3,
+     [
+      -3.0,
+      -5.5,
+      -0.6
+     ],
+     [
+      -2.8,
+      -5.3,
+      -0.3
+     ]
+    ],
+    [
+     "thường",
+     5,
+     20,
+     49.5,
+     44.0,
+     [
+      -5.5,
+      -7.8,
+      -3.4
+     ],
+     [
+      -5.2,
+      -7.6,
+      -2.8
+     ]
+    ],
+    [
+     "lệch",
+     1,
+     20,
+     75.5,
+     76.7,
+     [
+      1.2,
+      -2.4,
+      5.2
+     ],
+     [
+      2.5,
+      -1.2,
+      6.6
+     ]
+    ],
+    [
+     "lệch",
+     5,
+     20,
+     85.4,
+     89.7,
+     [
+      4.2,
+      1.6,
+      6.9
+     ],
+     [
+      6.5,
+      2.7,
+      10.2
+     ]
+    ]
+   ]
+  },
+  "ngu_thu4": {
+   "macDinh": false,
+   "so": [
+    [
+     "hợp",
+     1,
+     40,
+     51.5,
+     57.8,
+     [
+      6.3,
+      2.8,
+      9.6
+     ],
+     [
+      2.1,
+      -0.5,
+      4.7
+     ]
+    ],
+    [
+     "hợp",
+     5,
+     40,
+     77.2,
+     69.2,
+     [
+      -7.9,
+      -10.9,
+      -5.1
+     ],
+     [
+      -11.3,
+      -14.5,
+      -8.3
+     ]
+    ],
+    [
+     "thường",
+     1,
+     20,
+     33.2,
+     43.2,
+     [
+      9.9,
+      7.3,
+      12.4
+     ],
+     [
+      5.2,
+      2.8,
+      7.6
+     ]
+    ],
+    [
+     "thường",
+     5,
+     20,
+     51.0,
+     48.8,
+     [
+      -2.2,
+      -6.8,
+      2.8
+     ],
+     [
+      -5.8,
+      -8.8,
+      -2.4
+     ]
+    ],
+    [
+     "lệch",
+     1,
+     20,
+     70.4,
+     80.2,
+     [
+      9.7,
+      5.2,
+      14.2
+     ],
+     [
+      -0.1,
+      -5.0,
+      4.9
+     ]
+    ],
+    [
+     "lệch",
+     5,
+     20,
+     90.3,
+     83.8,
+     [
+      -6.5,
+      -10.4,
+      -2.7
+     ],
+     [
+      -10.2,
+      -13.6,
+      -6.4
+     ]
+    ]
+   ]
+  },
+  "ngu_thu5": {
+   "macDinh": false,
+   "so": [
+    [
+     "hợp",
+     1,
+     40,
+     45.6,
+     27.0,
+     [
+      -18.6,
+      -20.8,
+      -16.5
+     ],
+     [
+      -14.9,
+      -16.9,
+      -12.9
+     ]
+    ],
+    [
+     "hợp",
+     5,
+     40,
+     71.5,
+     47.9,
+     [
+      -23.6,
+      -26.3,
+      -20.9
+     ],
+     [
+      -19.8,
+      -22.1,
+      -17.3
+     ]
+    ],
+    [
+     "thường",
+     1,
+     20,
+     21.2,
+     12.5,
+     [
+      -8.7,
+      -11.4,
+      -6.2
+     ],
+     [
+      -8.1,
+      -10.7,
+      -5.8
+     ]
+    ],
+    [
+     "thường",
+     5,
+     20,
+     34.7,
+     23.0,
+     [
+      -11.7,
+      -15.3,
+      -8.2
+     ],
+     [
+      -9.3,
+      -12.5,
+      -6.2
+     ]
+    ],
+    [
+     "lệch",
+     1,
+     20,
+     58.4,
+     48.2,
+     [
+      -10.2,
+      -13.1,
+      -7.5
+     ],
+     [
+      -8.8,
+      -12.0,
+      -5.9
+     ]
+    ],
+    [
+     "lệch",
+     5,
+     20,
+     78.1,
+     66.3,
+     [
+      -11.8,
+      -15.3,
+      -8.2
+     ],
+     [
+      -13.2,
+      -16.2,
+      -10.1
+     ]
+    ]
+   ]
+  }
+ }
+}

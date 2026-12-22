@@ -6,6 +6,7 @@ python3 tools/mo_phong_mau/gom-de-kiem.py mau /tmp/hoan.jsonl --ra /tmp/de.json
     Đổi kết quả viec/hoan-de.cjs thành mẫu cùng dạng với data/build-mauV2.json, để đưa cho viec/so-dai.cjs (biến MAU).
 python3 tools/mo_phong_mau/gom-de-kiem.py so /tmp/day.jsonl /tmp/de.jsonl --mau /tmp/de.json --ra docs/v2-matrix/de-kiem-0.3.4b.json
     Gom kết quả viec/so-dai.cjs: so mẫu dễ kiếm với mẫu đầy đủ theo cặp cùng lưới, chấm luật chọn mặc định (docs/v8-build-de-kiem.md).
+    --lan1 nhận tệp kết quả của một lần đo trước, để tài liệu ghi cả hai lần cạnh nhau.
 python3 tools/mo_phong_mau/gom-de-kiem.py bang docs/v2-matrix/de-kiem-0.3.4b.json --mon /tmp/mon.json --ra docs/v8-build-de-kiem.md
     Viết lại các bảng kết quả trong tài liệu, giữa hai dấu <!-- bang --> và <!-- /bang -->. mon.json xuất bằng xuat-mon.cjs.
 """
@@ -211,6 +212,10 @@ def so(args):
             kq['macDinh'] = all(x[1] for x in kq['xet'])
     dung = {x for kq in out['o'].values() for m in kq['mon'] or [] for x in [m[0], *m[3], *(m[5] if len(m) > 5 else [])]}
     out['nguon'] = {i: nguon_do(tiem, i) for i in sorted(dung) if nguon_do(tiem, i)}
+    if args.lan1:
+        # Lần đo trước, để so: [nhân vật, số thú, số lưới, thắng mẫu đầy đủ, thắng đồ dễ kiếm, chênh thắng, chênh hạ được địch]
+        out['lan1'] = {c: {'macDinh': kq.get('macDinh'), 'so': [[r['he'], r['thu'], r['luoi'], r['day']['thang'], r['de']['thang'], r['chenh']['thang'], r['chenh']['ha']] for r in kq['so'] if 'de' in r]}
+                       for c, kq in json.loads(args.lan1.read_text(encoding='utf-8'))['o'].items() if kq['xet']}
     args.ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     for cell, kq in out['o'].items():
         print(cell, 'món chính khó kiếm', {t: len(v['chinh']) for t, v in kq['kho'].items()}, '' if not kq['xet'] else 'ĐẠT' if kq['macDinh'] else 'KHÔNG ĐẠT')
@@ -227,7 +232,7 @@ def xet(cell, kq):
     out = []
     for r in hop:
         chuong = f", chuồng {r['thu']} thú" if r['thu'] else ''
-        khi = f" khi mang {r['thu']} thú" if r['thu'] else ''
+        khi = f" khi nuôi {r['thu']} thú" if r['thu'] else ''
         for khoa, ten in (('thang', 'Tỷ lệ thắng'), ('ha', 'Tỷ lệ hạ được địch')) + ((('cu', 'Tỷ lệ thắng, phép đo cũ'),) if huyet else ()):
             d, lo, hi = r['chenh'][khoa]
             dat = d >= -NGUONG_GIAM
@@ -291,11 +296,28 @@ def bang(args):
             dau_o = [o_ten(cell) + thu(r), so_vn(r['day']['thang'])]
             kho = [len(v['chinh']) for v in o['kho'].values()]
             if 'de' not in r:
-                rows.append([*dau_o, 'không cần', '', f'{kho[0]}', '**Mẫu đầy đủ**, vốn đã dễ kiếm'])
+                rows.append([*dau_o, 'chưa có' if kho[0] else 'không cần', '', '', f'{kho[0]}', '**Mẫu đầy đủ**' + ('' if kho[0] else ', vốn đã dễ kiếm')])
                 continue
             d, lo, hi = r['chenh']['thang']
-            rows.append([*dau_o, so_vn(r['de']['thang']), f'{dau(d)} (từ {dau(lo)} tới {dau(hi)})', f'{kho[0]} → {kho[1]}', '**Đồ dễ kiếm**' if o['macDinh'] else '**Mẫu đầy đủ**'])
-    ra += ['### Kết luận từng ô, nhân vật hợp hệ', bang_md(['Ô', 'Mẫu đầy đủ thắng %', 'Đồ dễ kiếm thắng %', 'Chênh, điểm phần trăm (khoảng tin cậy 95%)', 'Món chính khó kiếm', 'Mặc định'], rows)]
+            rows.append([*dau_o, so_vn(r['de']['thang']), f'{dau(d)} (từ {dau(lo)} tới {dau(hi)})', 'đạt' if d >= -NGUONG_GIAM else 'không đạt', f'{kho[0]} → {kho[1]}', '**Đồ dễ kiếm**' if o['macDinh'] else '**Mẫu đầy đủ**'])
+    ra += ['### Kết luận từng ô, nhân vật hợp hệ\n\nCột **Giảm không quá 10 điểm** chỉ xét tỷ lệ thắng ở hàng đó. Cột **Mặc định** xét đủ mọi điều kiện của Phần 2, chấm chung cho cả ô.',
+           bang_md(['Ô', 'Mẫu đầy đủ thắng %', 'Đồ dễ kiếm thắng %', 'Chênh, điểm phần trăm (khoảng tin cậy 95%)', 'Giảm không quá 10 điểm', 'Món chính khó kiếm', 'Mặc định'], rows)]
+    # Lần đo trước
+    if kq.get('lan1'):
+        rows, lech, doi = [], [], []
+        ghi = lambda a, b, d: f'{so_vn(a)} → {so_vn(b)} ({dau(d[0])}; từ {dau(d[1])} tới {dau(d[2])})'
+        loai = lambda dat: 'đồ dễ kiếm' if dat else 'mẫu đầy đủ'
+        for cell, truoc in kq['lan1'].items():
+            o = kq['o'][cell]
+            if truoc['macDinh'] != o['macDinh']:
+                doi.append(o_ten(cell))
+            for he, so_thu, luoi, a, b, d, _ in truoc['so']:
+                r = next(x for x in o['so'] if (x['he'], x['thu']) == (he, so_thu))
+                lech.append(abs(r['chenh']['thang'][0] - d[0]))
+                rows.append([o_ten(cell) + ', ' + HE_TEN[he].lower() + thu(r), f'{luoi}', ghi(a, b, d), f"{r['luoi']}", ghi(r['day']['thang'], r['de']['thang'], r['chenh']['thang']), loai(truoc['macDinh']), loai(o['macDinh'])])
+        ra += ['### Lần đo đầu và lần đo chính thức\n\nLần đo đầu chạy trước khi sửa bước xếp lưới (Phần 2). Mọi kết luận trong tài liệu và trong mod lấy từ lần đo chính thức. '
+               + (f"Ô đổi kết luận: {', '.join(doi)}. " if doi else 'Không ô nào đổi kết luận. ') + f'Mức chênh tỷ lệ thắng giữa hai mẫu lệch nhiều nhất {so_vn(max(lech))} điểm giữa hai lần đo.',
+               bang_md(['Ô và nhân vật', 'Số lưới, lần đầu', 'Thắng % lần đầu', 'Số lưới, chính thức', 'Thắng % chính thức', 'Mặc định theo lần đầu', 'Mặc định chính thức'], rows)]
     # Từng nhân vật
     ra.append('### Số đo theo từng nhân vật\n\nMỗi ô ghi mẫu đầy đủ → đồ dễ kiếm.')
     for cell, o in kq['o'].items():
@@ -314,15 +336,20 @@ def bang(args):
         ra += ['#### ' + o_ten(cell), bang_md(['Món', 'Vai', 'Cơ chế', 'Nguồn đo được', 'Món thay', 'Đang có món này thì dùng thay'], rows)]
         ra.append('Món khó kiếm của mẫu đầy đủ: ' + (ke_ten(o['kho']['day']['chinh']) or 'không có') + (f" (thêm: {ke_ten(o['kho']['day']['them'])})" if o['kho']['day']['them'] else '') + '.')
     # Chỗ thua
-    ra.append(f'### Chỗ mẫu đồ dễ kiếm thua mẫu đầy đủ\n\nTụt mạnh là giảm từ {SUT} điểm trở lên. Đối thủ xếp theo mức tụt, tỷ lệ ghi mẫu đầy đủ → đồ dễ kiếm.')
+    lan = [d[1] for o in kq['o'].values() for r in o['so'] for d in r.get('dich', [])]
+    ra.append(f'### Chỗ mẫu đồ dễ kiếm thua mẫu đầy đủ\n\nTụt mạnh là giảm từ {SUT} điểm trở lên ở tỷ lệ thắng, hạ được địch hoặc sống sót. Đối thủ xếp theo mức tụt, tỷ lệ ghi mẫu đầy đủ → đồ dễ kiếm. '
+              f'Mỗi hàng chỉ gặp một đối thủ từ {min(lan)} tới {max(lan)} lần, nên tỷ lệ của từng đối thủ dao động nhiều, chỉ dùng để biết chỗ yếu.')
     rows = []
     for cell, o in kq['o'].items():
         for r in o['so']:
             if 'de' not in r:
                 continue
             thua = [f'{t} {a}% → {b}%' for t, _, a, b in r['dich'] if a - b >= SUT]
-            rows.append([o_ten(cell) + ', ' + HE_TEN[r['he']].lower() + thu(r), dau(r['chenh']['thang'][0]), f"{r['luoiKem']}/{r['luoi']}", ('**có** ' if r['chenh']['thang'][0] <= -SUT else 'không'), '; '.join(thua[:4]) + (f'; và {len(thua) - 4} đối thủ khác' if len(thua) > 4 else '') or 'không đối thủ nào'])
-    ra.append(bang_md(['Ô và nhân vật', 'Chênh', 'Số lưới kém hơn', 'Tụt mạnh', 'Đối thủ tụt mạnh nhất'], rows))
+            song = round(r['de']['song10'] - r['day']['song10'], 1)
+            tut = [ten for ten, d in (('thắng', r['chenh']['thang'][0]), ('hạ được địch', r['chenh']['ha'][0]), ('sống sau 10 trận', song)) if d <= -SUT]
+            rows.append([o_ten(cell) + ', ' + HE_TEN[r['he']].lower() + thu(r), dau(r['chenh']['thang'][0]), dau(r['chenh']['ha'][0]), dau(song), f"{r['luoiKem']}/{r['luoi']}", f"**{', '.join(tut)}**" if tut else 'không',
+                         '; '.join(thua[:4]) + (f'; và {len(thua) - 4} đối thủ khác' if len(thua) > 4 else '') or 'không đối thủ nào'])
+    ra.append(bang_md(['Ô và nhân vật', 'Chênh thắng', 'Chênh hạ được địch', 'Chênh sống sau 10 trận không nghỉ', 'Số lưới thắng ít hơn', 'Tụt mạnh', 'Đối thủ tụt mạnh nhất'], rows))
     # Luật
     ra.append('### Chấm từng điều kiện của luật mặc định')
     for cell, o in kq['o'].items():
@@ -352,6 +379,7 @@ p = sub.add_parser('so')
 p.add_argument('vao', type=Path, nargs='+')
 p.add_argument('--mau', type=Path, required=True, help='Tệp MAU đã đưa cho so-dai.cjs')
 p.add_argument('--ten', default='de', help='Tên mẫu dễ kiếm trong tệp MAU')
+p.add_argument('--lan1', type=Path, help='Tệp kết quả của lần đo trước')
 p.add_argument('--game', default='0.3.4b index-CC67sGJg.js')
 p.add_argument('--ra', type=Path, required=True)
 p.set_defaults(ham=so)
