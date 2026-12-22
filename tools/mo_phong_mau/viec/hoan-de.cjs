@@ -31,13 +31,18 @@ const fn = async ({ k, r, best, wt, de, khoMot, day }) => {
     }
     return mat;
   };
-  // 1. Bỏ món nào bỏ đi mà điểm không giảm, bắt đầu từ món vô ích nhất.
-  for (;;) {
-    const [id, d] = [...(await doQuan())].sort((a, b) => a[1] - b[1])[0];
-    if (d > 0.002) break;
-    bo = bo.filter((x) => x !== id);
-    diem = du(bo);
-  }
+  // Bỏ món nào bỏ đi mà điểm không giảm, bắt đầu từ món vô ích nhất. Trả về độ quan trọng của các món còn lại.
+  const tia = async () => {
+    for (;;) {
+      const mat = await doQuan(),
+        [id, d] = [...mat].sort((a, b) => a[1] - b[1])[0];
+      if (d > 0.002) return mat;
+      bo = bo.filter((x) => x !== id);
+      diem = du(bo, them);
+    }
+  };
+  // 1. Bỏ món thừa.
+  await tia();
   const goc = diem;
   // 2. Món thêm: chỉ lấp ô trống, nên chỉ nhận món làm điểm tăng.
   const uv = [...new Set([...day.filter((m) => m[4] && de.includes(m[0])).map((m) => m[0]), ...wt.map((x) => x[0])])].filter((id) => duoc(id) && !bo.includes(id) && !khoMot.includes(id));
@@ -97,7 +102,8 @@ const fn = async ({ k, r, best, wt, de, khoMot, day }) => {
     }
     await nghi();
   }
-  const mat = await doQuan(),
+  // Đã có món thêm và đã đổi món thì có món thành thừa, nên bỏ món thừa thêm lần nữa.
+  const mat = await tia(),
     quan = (id) => (mat.get(id) === Infinity ? 1 : mat.get(id));
   bo.sort((a, b) => (chuc(b).length > 0) - (chuc(a).length > 0) || quan(b) - quan(a));
   const thay = await bangThay(4);

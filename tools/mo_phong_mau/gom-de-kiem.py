@@ -150,17 +150,20 @@ def dich_thua(luoi, foes, ten_dich, ten):
 
 def nguon_do(tiem, item_id):
     """Nguồn đo bằng hàm bày kệ của game (ke-tiem-0.3.4b.json). Rỗng khi món không phải đồ dễ kiếm."""
-    san = tiem['coDinh'].get(item_id)
-    if san:
-        return 'Bán sẵn: ' + ', '.join(f"{tiem['tiem'][s][0]} ({n} nơi" + (f', {gia} linh thạch' if gia else '') + ')' for s, n, gia, _ in san[:2])
+    ra = []
     muc, noi = tiem['ke'].get(item_id, [0, {}])
-    if muc < tiem['nguong']:
-        return ''
-    # Vạn Bảo, Hắc thị… có vài id khác nhau cùng một tên.
-    ten = Counter()
-    for s, phan in noi.items():
-        ten[tiem['tiem'][s][0]] += phan
-    return 'Tiệm: ' + ', '.join(t for t, _ in ten.most_common(3)) + ' (cả bản đồ khoảng ' + f'{muc:.1f}'.replace('.', ',') + ' tiệm mỗi năm)'
+    if muc >= tiem['nguong']:
+        # Vạn Bảo, Hắc thị… có vài id khác nhau cùng một tên.
+        ten = Counter()
+        for s, phan in noi.items():
+            ten[tiem['tiem'][s][0]] += phan
+        ra.append('Tiệm: ' + ', '.join(t for t, _ in ten.most_common(3)) + ' (cả bản đồ khoảng ' + f'{muc:.1f}'.replace('.', ',') + ' tiệm mỗi năm)')
+    # Chợ của tộc yêu và tiệm riêng của đường tà có điều kiện vào: chỉ ghi khi không còn tiệm nào khác, và ghi rõ.
+    san = tiem['coDinh'].get(item_id, [])
+    mo = [x for x in san if not tiem['tiem'][x[0]][2]]
+    if mo or (san and not ra):
+        ra.append('Bán sẵn: ' + ', '.join(f"{tiem['tiem'][s][0]} ({n} nơi" + (f', {gia} linh thạch' if gia else '') + ('' if mo else ', có điều kiện vào') + ')' for s, n, gia, _ in (mo or san)[:2]))
+    return '; '.join(ra)
 
 
 def so(args):
@@ -213,32 +216,39 @@ def so(args):
         print(cell, 'món chính khó kiếm', {t: len(v['chinh']) for t, v in kq['kho'].items()}, '' if not kq['xet'] else 'ĐẠT' if kq['macDinh'] else 'KHÔNG ĐẠT')
         for r in kq['so']:
             print(' ', r['he'], 'thú', r['thu'], 'đầy đủ', r['day']['thang'], *(['dễ kiếm', r['de']['thang'], 'chênh', r['chenh']] if 'de' in r else []))
-        for dk, dat, txt in kq['xet']:
+        for dk, dat, txt, _ in kq['xet']:
             print('   ', '✓' if dat else '✗', dk, txt)
 
 
 def xet(cell, kq):
-    """Luật ở Phần 2 của docs/v8-build-de-kiem.md. Trả về [điều kiện, đạt, số đo]."""
+    """Luật ở Phần 2 của docs/v8-build-de-kiem.md. Trả về [điều kiện, đạt, số đo, câu ngắn cho người chơi khi không đạt]."""
     huyet = cell.startswith('ma_huyet')
     hop = [r for r in kq['so'] if r['he'] == 'hợp']
     out = []
     for r in hop:
         chuong = f", chuồng {r['thu']} thú" if r['thu'] else ''
+        khi = f" khi mang {r['thu']} thú" if r['thu'] else ''
         for khoa, ten in (('thang', 'Tỷ lệ thắng'), ('ha', 'Tỷ lệ hạ được địch')) + ((('cu', 'Tỷ lệ thắng, phép đo cũ'),) if huyet else ()):
             d, lo, hi = r['chenh'][khoa]
-            out.append([f'{ten} hợp hệ{chuong}: giảm không quá {NGUONG_GIAM} điểm', d >= -NGUONG_GIAM, f'chênh {dau(d)}'])
-            out.append([f'{ten} hợp hệ{chuong}: cận xấu của khoảng tin cậy 95% trong {NGUONG_GIAM} điểm', lo >= -NGUONG_GIAM, f'từ {dau(lo)} tới {dau(hi)}'])
+            dat = d >= -NGUONG_GIAM
+            nho = ten[0].lower() + ten[1:] + khi
+            out.append([f'{ten} hợp hệ{chuong}: giảm không quá {NGUONG_GIAM} điểm', dat, f'chênh {dau(d)}', f'{nho} giảm {so_vn(-d)} điểm'])
+            # Ước lượng đã trượt thì khoảng tin cậy không cho người chơi biết thêm gì.
+            out.append([f'{ten} hợp hệ{chuong}: cận xấu của khoảng tin cậy 95% trong {NGUONG_GIAM} điểm', lo >= -NGUONG_GIAM, f'từ {dau(lo)} tới {dau(hi)}',
+                        f'{nho} giảm {so_vn(-d)} điểm, chưa chắc nằm trong {NGUONG_GIAM} điểm' if dat else ''])
     thieu = [v for k, v in CHUC[cell[:-1]].items() if k not in kq['nhom']]
-    out.append(['Đủ món cho từng chức năng của phái', not thieu, 'thiếu ' + ', '.join(thieu) if thieu else 'đủ ' + str(len(CHUC[cell[:-1]]))])
+    out.append(['Đủ món cho từng chức năng của phái', not thieu, 'thiếu ' + ', '.join(thieu) if thieu else 'đủ ' + str(len(CHUC[cell[:-1]])), 'thiếu món ' + ', '.join(thieu)])
     if huyet:
-        out.append(['Tiêu huyết nguyên ở ít nhất nửa số trận', hop[0]['de']['tieuHuyet'] >= 50, so_vn(hop[0]['de']['tieuHuyet']) + '%'])
+        tieu = hop[0]['de']['tieuHuyet']
+        out.append(['Tiêu huyết nguyên ở ít nhất nửa số trận', tieu >= 50, so_vn(tieu) + '%', f'chỉ tiêu huyết nguyên ở {so_vn(tieu)}% số trận'])
         a, b = hop[0]['day']['vuotTran'], hop[0]['de']['vuotTran']
-        out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'mẫu đầy đủ {so_vn(a)}%, đồ dễ kiếm {so_vn(b)}%'])
+        out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'mẫu đầy đủ {so_vn(a)}%, đồ dễ kiếm {so_vn(b)}%', f'lượt vượt trần ma niệm cao hơn {so_vn(b - a)} điểm'])
     else:
-        out.append(['Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra', not sum(r['thuVang'] for r in hop), f"{sum(r['thuVang'] for r in hop)} chuỗi vắng thú"])
-        out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', all(r['de']['lenh'] >= 50 for r in hop), ', '.join(so_vn(r['de']['lenh']) + '%' for r in hop)])
+        vang, lenh = sum(r['thuVang'] for r in hop), [r['de']['lenh'] for r in hop]
+        out.append(['Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra', not vang, f'{vang} chuỗi vắng thú', f'{vang} chuỗi trận thú không ra được'])
+        out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', min(lenh) >= 50, ', '.join(so_vn(x) + '%' for x in lenh), f'chỉ dùng chiêu lệnh ở {so_vn(min(lenh))}% số trận'])
     a, b = (len(kq['kho'][t]['chinh']) for t in kq['kho'])
-    out.append(['Món chính khó kiếm ít hơn mẫu đầy đủ', b < a, f'{b} so với {a}'])
+    out.append(['Món chính khó kiếm ít hơn mẫu đầy đủ', b < a, f'{b} so với {a}', 'không bớt được món khó kiếm nào'])
     return out
 
 
@@ -317,7 +327,7 @@ def bang(args):
     ra.append('### Chấm từng điều kiện của luật mặc định')
     for cell, o in kq['o'].items():
         if o['xet']:
-            ra += ['#### ' + o_ten(cell), bang_md(['Điều kiện', 'Kết quả', 'Số đo'], [[dk, 'đạt' if dat else '**không đạt**', txt] for dk, dat, txt in o['xet']])]
+            ra += ['#### ' + o_ten(cell), bang_md(['Điều kiện', 'Kết quả', 'Số đo'], [[dk, 'đạt' if dat else '**không đạt**', txt] for dk, dat, txt, _ in o['xet']])]
     mo, dong = '<!-- bang -->', '<!-- /bang -->'
     cu_md = args.ra.read_text(encoding='utf-8')
     truoc, giua, sau = cu_md.partition(mo)
