@@ -78,7 +78,7 @@ window.HY = (() => {
     (km.biDong.toc_do || 0) * 5 +
     ((km.biDong.khi_huyet || 0) + (km.biDong.ho_the || 0)) * 60 -
     (km.diemNghich || 0);
-  // Xếp mọi món trong ids: nhiều thứ tự, giữ cách có mọi món Thông và giá trị cao nhất.
+  // Xếp mọi món trong ids: nhiều thứ tự, giữ cách có mọi món Thông và giá trị cao nhất. Có trọng số thì lượt chẵn xếp món nặng trước, lượt lẻ thứ tự ngẫu nhiên.
   function place(nv, ids, tries = 24, seed = 7, nang = null) {
     const w = (id) => nang?.get(id) ?? 1;
     const r = lcg(seed);
@@ -87,7 +87,7 @@ window.HY = (() => {
     nv.kinhMach.daLinhNgo = ids.slice();
     const size = (id) => (ct.items.get(id).hinh || []).join('').replace(/\./g, '').length;
     for (let t = 0; t < tries; t++) {
-      const order = ids.slice().sort((a, b) => (nang ? w(b) - w(a) : 0) || (t ? r.next() - 0.5 : size(b) - size(a)));
+      const order = ids.slice().sort((a, b) => (nang && t % 2 === 0 ? w(b) - w(a) : 0) || (t ? r.next() - 0.5 : size(b) - size(a)));
       nv.kinhMach.manh = [];
       let ok = true,
         n = 0;

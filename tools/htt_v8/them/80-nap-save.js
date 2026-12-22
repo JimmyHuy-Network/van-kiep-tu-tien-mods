@@ -9,9 +9,13 @@ const napLech = (r, m) => !!(m && r && (m.k !== napKhoa(r) || (Number(r.nam) || 
 function huyNapSave(r) { if (!napLech(r, CFG.sanMoc)) return false;
   alog('📂 Thấy save khác lúc trước (' + (CFG.sanMoc.k !== napKhoa(r) ? 'kiếp khác' : 'năm ' + (Math.round((Number(CFG.sanMoc.nam) || 0) * 100) / 100) + ' → ' + (Math.round((Number(r.nam) || 0) * 100) / 100)) + '): mod không tự chạy tiếp. Bấm Chạy nếu muốn.');
   CFG.sanDang = 0; CFG.sanMoc = null; AUTO.choTay = false; saveCfg(); safe(autoBadge); return true; }
-HUY_KHOI.push(() => { setInterval(() => safe(() => { const r = runNow(); if (!r || r.ketThuc) return;
+/* So save đang chạy với mốc vừa thấy; nạp save khác thì dừng ngay. true = vừa dừng.
+   Gọi ở đầu MỖI nhịp tự động (vá 'nạp save: kiểm trước mỗi nhịp tự động'): nếu chỉ kiểm theo đồng hồ 1,5 giây thì mod còn chơi thêm vài tháng trên save vừa nạp. */
+function huyNapKiem() { const r = runNow(); if (!r || r.ketThuc) return false; let dung = false;
   if (napLech(r, NAP.moc) && (AUTO.on || AUTO.choTay || CFG.sanDang)) { const m = NAP.moc; const kiepKhac = m.k !== napKhoa(r);
     const why = '📂 Nạp save (' + (kiepKhac ? 'kiếp khác' : 'năm ' + (Math.round(m.nam * 100) / 100) + ' → ' + (Math.round((Number(r.nam) || 0) * 100) / 100)) + '): mod dừng, không tự chạy tiếp. Bấm Chạy nếu muốn.';
-    AUTO.choTay = false; if (AUTO.on) autoStop(why); else alog(why); CFG.sanDang = 0; CFG.sanMoc = null; saveCfg(); safe(autoBadge); }
+    AUTO.choTay = false; if (AUTO.on) autoStop(why); else alog(why); CFG.sanDang = 0; CFG.sanMoc = null; AUTO.choTay = false; saveCfg(); safe(autoBadge); dung = true; }
   NAP.moc = { k: napKhoa(r), nam: Number(r.nam) || 0 };
-  if ((AUTO.on || CFG.sanDang) && Date.now() - NAP.luu > 20000) { NAP.luu = Date.now(); CFG.sanMoc = NAP.moc; saveCfg(); } }), 1500); });
+  if ((AUTO.on || CFG.sanDang) && Date.now() - NAP.luu > 20000) { NAP.luu = Date.now(); CFG.sanMoc = NAP.moc; saveCfg(); }
+  return dung; }
+HUY_KHOI.push(() => { setInterval(() => safe(huyNapKiem), 1500); });

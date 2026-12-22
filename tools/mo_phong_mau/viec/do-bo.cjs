@@ -1,6 +1,7 @@
 // Dò bộ món cho từng phái ở từng cảnh giới. Biến môi trường: KS phái, RS cảnh giới, MS mili giây dò mỗi ô, SEED hạt giống dò.
+// O danh sách ô viết liền, ví dụ quy5,ngu_thu0 (thay cho KS và RS). DAU tệp kết quả dò trước: dò tiếp từ hai bộ tốt nhất của lần đó.
 // Kết quả: best bộ tốt nhất, second bộ nhì, drop điểm mất khi bỏ từng món, alt món thay, must nhóm món giữ cơ chế riêng của phái.
-const fn = async ({ k, r, ms, seed }) => {
+const fn = async ({ k, r, ms, seed, dau }) => {
   const O = OPT,
     { ct } = HY,
     P = O.people(k, r),
@@ -16,9 +17,11 @@ const fn = async ({ k, r, ms, seed }) => {
     pick = (L) => L[Math.floor(rnd() * L.length)];
   const must = Object.values(po.must),
     okMust = (ids) => must.every((L) => ids.some((id) => L.includes(id)));
+  // Ít nhất nửa số món và nửa số chiêu đúng phái. Phái chưa có đủ chiêu ở cảnh giới này (Ngự thú Phàm Nhân không có chiêu nào) thì dùng hết chiêu đang có là đủ.
+  const chieuPhai = [...po.on].filter(skill).length;
   const nOnMin = (ids) => {
     const s = ids.filter(skill);
-    return ids.filter(on).length >= Math.min(po.on.size, Math.ceil(ids.length * 0.5)) && s.filter(on).length * 2 >= s.length;
+    return ids.filter(on).length >= Math.min(po.on.size, Math.ceil(ids.length * 0.5)) && s.filter(on).length >= Math.min(chieuPhai, s.length / 2);
   };
   const memoD = new Map(),
     memoE = new Map();
@@ -35,6 +38,10 @@ const fn = async ({ k, r, ms, seed }) => {
           return null;
         }
         L.push(d.nv);
+      }
+      if (P.vua.some((sp) => !O.dress(ids, sp, 2))) {
+        memoD.set(key, null);
+        return null;
       }
       memoD.set(key, L);
       if (memoD.size > 400) memoD.delete(memoD.keys().next().value);
@@ -97,10 +104,8 @@ const fn = async ({ k, r, ms, seed }) => {
     ON = po.ids.filter(on),
     OFF = po.ids.filter((id) => !on(id));
   const cu0 = cuTr[0].filter((id) => inPool.has(id)).slice(0, max);
-  {
-    const x = [...new Set([...start(), ...cu0])].slice(0, max);
-    if (legal(x) && wear(x)) pool.push(x);
-  }
+  // Bộ dò trước có món giờ không còn được xét thì bỏ riêng món đó.
+  for (const x of [...dau.map((x) => x.filter((id) => inPool.has(id))), [...new Set([...start(), ...cu0])].slice(0, max)]) if (legal(x) && wear(x)) pool.push(x);
   for (let t = 0; t < 40 && pool.length < 4; t++) {
     let ids = start();
     for (let j = 0; j < 14 && ids.length < Math.min(max, 5); j++) {
@@ -196,13 +201,28 @@ const fn = async ({ k, r, ms, seed }) => {
   return { k, r, s: bs, best, second: o[1], drop, alt, must: po.must, on: ON.length, pool: po.ids.length, evals, fights, nTR: TR.length, cu: cuTr };
 };
 const MS = Number(process.env.MS || 60000),
+  SEED = Number(process.env.SEED || 0),
   KS = (process.env.KS || 'ma_huyet').split(','),
   RS = (process.env.RS || '5,4,3,2,1,0').split(',').map(Number);
-module.exports = KS.flatMap((k) =>
-  RS.map((r) => ({
-    name: k + r,
-    cfg: { kmMauBo: { 0: 'phai:' + k } },
-    arg: { k, r, ms: r ? MS : MS * 0.5, seed: Number(process.env.SEED || 0) },
-    fn,
-  })),
-);
+const cells = process.env.O ? process.env.O.split(',').map((x) => [x.slice(0, -1), Number(x.slice(-1))]) : KS.flatMap((k) => RS.map((r) => [k, r]));
+const truoc = {};
+if (process.env.DAU)
+  for (const line of require('node:fs').readFileSync(process.env.DAU, 'utf8').split('\n').filter(Boolean)) {
+    const row = JSON.parse(line).r;
+    if (row?.best) (truoc[row.k + row.r] ||= []).push([row.s, row.best], ...(row.second ? [[row.second.s, row.second.ids]] : []));
+  }
+module.exports = cells.map(([k, r]) => ({
+  name: k + r,
+  cfg: { kmMauBo: { 0: 'phai:' + k } },
+  arg: {
+    k,
+    r,
+    ms: r ? MS : MS * 0.5,
+    seed: SEED,
+    dau: (truoc[k + r] || [])
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 2)
+      .map((x) => x[1]),
+  },
+  fn,
+}));

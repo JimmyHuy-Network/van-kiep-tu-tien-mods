@@ -370,7 +370,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   const MAU_VAI = (v) => v === 'tl' ? 'Tâm pháp tu luyện' : v === 'atk' ? 'Chiêu chủ lực' : v === 'def' ? 'Hộ thân' : v === 'dp' ? 'Món đột phá' : /^bo:/.test(v) ? 'Bộ ' + v.slice(3) : v;
   const MAU_BAC = ['Tạp dịch', 'Ngoại môn', 'Nội môn', 'Chân truyền', 'Trưởng lão']; const MAU_GRADE = [0, 2, 4, 5, 5];   /* = PHAM_CAP_BAC của game (đã kiểm code 0.3.2, hàm M2) */
   const mauGd = (cg) => Math.max(1, Math.min(5, Number(cg) || 0));   /* Phàm Nhân dùng mẫu Luyện Khí */
-  const MAU_C = { k: '', v: null };
+  const MAU_C = { k: '', v: null, lanXep: 0 };
   /* tm4-1030 (Huy): build mẫu đọc từ repo (data/build-mauV2.json) để đổi build mẫu không cần ra bản mod mới. Bản nhúng ở trên là dự phòng khi offline / tệp repo hỏng.
      Kiểm schema 1 cũ hoặc schema 2 có combos (phái + hướng tu, mỗi giai đoạn có lõi/thay thế). Cache localStorage, hạn 6 giờ. Tắt bằng CFG.mauRepo = false. */
   const MAU_URL = 'https://raw.githubusercontent.com/JimmyHuy-Network/van-kiep-tu-tien-mods/main/data/build-mauV2.json';
@@ -566,14 +566,14 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       out.setAttribute('aria-busy', 'true');
       message('Đang tìm cách xếp món đang có…');
       try {
-        const model = kmMay(start.ctx, {templateIds:start.owned, templateNang:displayed.nang, that:true, pathBoard:board});
-        const found = await model?.giai(model.cheNghich === 'tranh', () => {}, 2000, start.fixed);
+        const model = kmMay(start.ctx, {templateIds:start.owned, templateNang:displayed.nang, that:true, pathBoard:board, hat:7 + 7919 * MAU_C.lanXep++});
+        const found = await model?.giai(model.cheNghich === 'tranh', () => {}, 8000, start.fixed);
         const now = state();
         if (!now || now.stamp !== start.stamp) { message(expired); return; }
         const plan = found?.plan;
         const active = new Set((found?.sau?.manh || []).filter(p => p.thong).map(p => p.item?.id || p.item));
         const unplaced = start.owned.filter(id => !active.has(id));
-        if (unplaced.length) lines.push('Chưa xếp Thông trong cách tìm được: ' + names(unplaced));
+        if (unplaced.length) lines.push('Chưa xếp Thông trong cách tìm được: ' + names(unplaced) + '. Bấm lại để thử cách xếp khác.');
         // Bộ đi đường để che ma khí, không để đánh, nên không nhắc vòng chiêu còn thiếu.
         const condition = cach.them ? null : huyDkTheoPlan(now.ctx, displayed.k, plan || now.fixed);
         if (condition?.ok === false || condition?.ready === false) {
@@ -1073,44 +1073,74 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
           best = { plan: grid.manh.slice(), n, sau, d, moi, boNghich };
       };
       consider();
-      // Vài lượt đầu thử thứ tự mẫu, đảo và dịch vòng; sau đó xáo ngẫu nhiên có hạt giống, món nặng đi trước.
-      // Mảnh chưa nối được thử lại sau khi có cầu nối. Dừng khi gắn đủ mẫu.
-      let hat = 7;
+      let hat = opt.hat || 7;
       const xao = () => { hat = (Math.imul(hat, 1664525) + 1013904223) >>> 0; return hat / 2 ** 32; };
-      const thuTu = i => {
-        if (i === 1) return ids.slice().reverse();
-        const shift = Math.max(0, i - 1);
-        if (shift < ids.length) return ids.slice(shift).concat(ids.slice(0, shift));
-        return ids.map(id => [id, (opt.templateNang?.get(id) ?? 1) * (0.4 + xao())]).sort((x, y) => y[1] - x[1]).map(x => x[0]);
-      };
-      const attempts = ids.length > 2 ? 400 : ids.length;
-      search: for (let i = 0; i < attempts && !hetGio(); i++) {
-        grid.manh = fixed.slice();
-        const pending = new Set(thuTu(i));
-        let changed = true;
-        while (pending.size && changed) {
-          changed = false;
-          for (const id of pending) {
-            if (!cho(id)) continue;
-            let top = null;
-            for (const p of K.validPlacements(sim, ct, id, rot)) {
-              if (hetGio()) break search;
-              await nhuong();
-              grid.manh.push(p);
-              const km = check(id);
-              if (km) {
-                const d = diemChon(km);
-                if (d.hang >= 0 && (!top || honHan(d, top.d))) top = { p, d };
-              }
-              grid.manh.pop();
-            }
-            if (!top) continue;
-            grid.manh.push(top.p);
-            pending.delete(id); changed = true;
-            consider();
-          }
+      const tron = list => list.map(x => [xao(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+      const oTrong = id => (ct.items.get(id).hinh || []).join('').replace(/\./g, '').length;
+      // Đặt một món vào chỗ điểm cao nhất. ngau: lấy chỗ hợp lệ đầu tiên bốc trúng, để thoát thế kẹt mà không phải tính mọi chỗ.
+      const dat = async (id, ngau) => {
+        const moiCho = K.validPlacements(sim, ct, id, rot);
+        let top = null;
+        for (const p of ngau ? tron(moiCho) : moiCho) {
+          if (hetGio()) return false;
+          await nhuong();
+          grid.manh.push(p);
+          const km = check(id), d = km && diemChon(km);
+          grid.manh.pop();
+          if (!(d?.hang >= 0)) continue;
+          if (!top || honHan(d, top.d)) top = { p, d };
+          if (ngau) break;
         }
-        if (!pending.size) break;
+        if (!top) return false;
+        grid.manh.push(top.p);
+        return true;
+      };
+      // Đặt lần lượt. Món chưa nối được thử lại sau khi có cầu nối.
+      const dien = async (list, tiLeNgau) => {
+        for (let con = list, doi = true; con.length && doi && !hetGio();) {
+          doi = false;
+          const sau = [];
+          for (const id of con) if (cho(id) && await dat(id, xao() < tiLeNgau)) doi = true; else sau.push(id);
+          con = sau;
+        }
+        consider();
+      };
+      const thieu = () => ids.filter(id => !grid.manh.some(p => p.item === id));
+      const boDut = () => {   // tháo cầu nối thì mảnh phía sau cũng phải tháo theo
+        for (;;) {
+          const km = tinh(sim), con = grid.manh.filter((p, i) => fixed.includes(p) || km?.manh[i]?.thong);
+          if (con.length === grid.manh.length) return;
+          grid.manh = con;
+        }
+      };
+      /* Chỉ xếp lại từ đầu theo thứ tự khác thì mẫu 10, 11 món hay sót một món dù còn cách xếp đủ.
+         Vì vậy sau mỗi lượt xếp, tháo vài mảnh rồi xếp lại với món đang thiếu đi trước, và giữ cách tốt hơn.
+         Lượt đầu bắt đầu từ các món mẫu đang gắn sẵn, nên bấm lại không đề nghị cách kém hơn cách đang dùng. */
+      const du = () => best && best.plan.length === fixed.length + ids.length;
+      const duChinh = () => best && ids.every(id => (opt.templateNang?.get(id) ?? 1) < 1 || best.plan.some(p => p.item === id));
+      // Đủ mẫu thì chỉ dùng thêm chút giờ để tìm chỗ điểm cao hơn. Còn thiếu món thêm thì nửa giờ, còn thiếu món chính thì hết giờ.
+      const xong = () => {
+        const t = tinhMs + performance.now() - slice;
+        return hetGio() || du() && t >= ms / 8 || duChinh() && t >= ms / 2;
+      };
+      const luot = ids.length > 2 ? 400 : ids.length;
+      for (let i = 0; i < luot && !xong(); i++) {
+        grid.manh = i ? fixed.slice() : fixed.concat(old.filter(p => ids.includes(p.item) && !fixed.some(q => q.item === p.item)));
+        boDut();
+        await dien(i === 0 ? thieu() : i === 1 ? ids.slice().sort((a, b) => oTrong(b) - oTrong(a)) : tron(ids), i > 1 ? .3 : 0);
+        let cur = grid.manh, n = nang(cur), d = diemChon(tinh(sim));
+        for (let j = 0; j < 30 && cur.length > fixed.length && !xong(); j++) {
+          // Tháo những mảnh nằm gần nhau, để trống ra một khoảng liền.
+          const doi = cur.filter(p => !fixed.includes(p)), goc = doi[Math.floor(xao() * doi.length)];
+          const bo = doi.map(p => [Math.hypot(p.x - goc.x, p.y - goc.y) + 2 * xao(), p]).sort((x, y) => x[0] - y[0]).map(x => x[1]).slice(0, 1 + Math.floor(xao() * 3));
+          grid.manh = cur;
+          const truoc = thieu();
+          grid.manh = cur.filter(p => !bo.includes(p));
+          boDut();
+          await dien([...tron(truoc), ...tron(thieu().filter(id => !truoc.includes(id)))], .3);
+          const nMoi = nang(grid.manh), dMoi = diemChon(tinh(sim));
+          if (nMoi > n || nMoi === n && (truoc.length || honHan(dMoi, d))) { cur = grid.manh; n = nMoi; d = dMoi; }
+        }
       }
       if (best) for (const p of best.plan) boNghich.delete(p.item);
       return best;

@@ -87,6 +87,7 @@ async function setCharacter(page, character) {
     if (c.open === 'canh_gioi') km.trangThai = K.khuonCua(content, nv).vung.map(z => z >= 0 && z <= nv.canhGioi ? 'thong' : 'an');
     else if (c.open !== false) km.trangThai.fill('thong');
     if (c.color) { let n = c.voSac || 0; km.mau = km.mau.map((m, i) => km.trangThai[i] !== 'thong' ? m : n-- > 0 ? 'vo_sac' : c.color); }
+    if (c.colors) km.mau = c.colors;
     if (c.path) { nv.path = c.path; delete nv.pathShift; delete nv.kieuTuSi; }
     Object.assign(nv.chiSo, c.stats);
     nv.tuiDo = Object.fromEntries([...c.bag || [], ...c.grid || []].map(id => [id, 1]));

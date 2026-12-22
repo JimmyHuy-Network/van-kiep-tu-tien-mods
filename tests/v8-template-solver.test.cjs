@@ -13,7 +13,7 @@ assert(start >= 0 && end > start);
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
 // Đồng hồ giả: mỗi lần tính tốn `cost` ms, mỗi lần nhường cho game vẽ mất `wait` ms. Không phụ thuộc tốc độ máy chạy test.
-function fixture(templateIds, {wait = 0, weights, cost = 0, cells = [0,1,2], best = false} = {}) {
+function fixture(templateIds, {wait = 0, weights, cost = 0, cells = [0,1,2], best = false, fits = () => true, power = manh => -manh.length} = {}) {
   const nv = {
     tuiDo:{a:3, b:1, bad:1, closed:1, evil:1, n:1, clash:1},
     natal:{item:'n'}, kinhMach:{manh:[pos('lock',0), pos('extra',1)]}
@@ -30,12 +30,12 @@ function fixture(templateIds, {wait = 0, weights, cost = 0, cells = [0,1,2], bes
     validPlacements(s, ct, id, rot) {
       assert.equal(ct,content);
       assert.deepEqual([...rot],[0,1,2,3]);
-      return cells.filter(x=>!s.kinhMach.manh.some(q=>q.x===x)).map(x=>pos(id,x));
+      return cells.filter(x=>!s.kinhMach.manh.some(q=>q.x===x) && fits(id,x,s.kinhMach.manh)).map(x=>pos(id,x));
     },
     tinhKinhMach(s) {
       clock.t += cost;
       const manh = s.kinhMach.manh.map(p=>({...p, thong:p.item!=='closed'}));
-      return {manh, linhLuc:-manh.length, diemNghich:manh.some(p=>p.item==='clash') ? 1 : 0};
+      return {manh, linhLuc:power(manh), diemNghich:manh.some(p=>p.item==='clash') ? 1 : 0};
     }
   };
   const kmMay = runInNewContext(src.slice(start,end+4)+'\nkmMay', {
@@ -85,6 +85,25 @@ test('Không đủ ô: giữ món có trọng số cao, bỏ món thêm', async 
   nv.tuiDo.c = 1;
   const result = await giai(false, () => {}, 300);
   assert.deepEqual(Array.from(result.plan, p => p.item).sort(), ['b','c']);
+});
+
+// b chỉ nối được sau a và chỉ vừa ô 0, mà ô 0 cũng là chỗ điểm cao nhất của a: đổi thứ tự bao nhiêu lần cũng không đủ, phải dời a.
+const kep = {
+  fits:(id, x, manh) => id !== 'b' || x === 0 && manh.some(p => p.item === 'a'),
+  power:manh => manh.length + (manh.some(p => p.item === 'a' && p.x === 0) ? 5 : 0)
+};
+
+test('Chỗ điểm cao nhất của món này chặn món kia: dời món để đủ mẫu', async () => {
+  const {giai} = fixture(['a','b'], kep);
+  assert.deepEqual(Array.from((await giai(false, () => {}, 300)).plan, p => p.item).sort(), ['a','b']);
+});
+
+test('Bấm lại khi đang dùng đủ mẫu thì không nhận cách kém hơn', async () => {
+  const {nv,giai} = fixture(['a','b','c'], {cells:[0,1,2,3,4,5], power:manh => manh.reduce((t, p) => t + p.x * p.item.charCodeAt(0), 0)});
+  nv.tuiDo.c = 1;
+  nv.kinhMach.manh = [pos('a',3), pos('b',4), pos('c',5)];
+  const result = await giai(false, () => {}, 100);
+  assert.deepEqual(Array.from(result.plan, p => [p.item, p.x]).sort(), [['a',3],['b',4],['c',5]]);
 });
 
 test('Giữ nguyên khóa ngoài mẫu, từ chối tọa độ khóa đã cũ', async () => {

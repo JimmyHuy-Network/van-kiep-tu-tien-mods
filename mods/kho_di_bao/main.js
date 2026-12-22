@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.1';
+  const VER = '0.2.2';
   const GAME_VERSION = '0.3.4';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
@@ -71,22 +71,18 @@
     const f = tt?.core?.['progress/challenge']?.challengeOf;
     return !!(typeof f === 'function' && content ? f(meta, content)?.noCarvings : meta?.challenge?.noCarvings);
   }
-  // Receipt contains no character stats. Keep it outside save rollback so an
-  // earlier local save cannot be used to drink or re-arm the same source again.
-  const receiptKey = (key) => 'mod:' + ID + ':da-uong:' + encodeURIComponent(key);
-  const receipt = (key) => {
-    try { return localStorage.getItem(receiptKey(key)) === '1'; }
-    catch { return true; }
+  // Dấu đã uống nằm trong save của kiếp, cùng chỗ với chỉ số vừa nâng. Nạp save trước lúc uống
+  // thì chỉ số lùi về mức cũ, nên viên trong save đó phải uống lại được.
+  // applied là dấu của bản 0.1.0, bản đó cộng chỉ số ngay lúc sinh.
+  const drunk = (run, key) => {
+    const d = run?.modData?.[ID];
+    return !!d && (d.consumed === key || d.applied === key);
   };
-  function markDrunk(key) {
-    try { localStorage.setItem(receiptKey(key), '1'); }
-    catch { throw new Error('Không ghi được biên nhận Túc Kiếp Quy Nguyên Đan; chưa dùng đan.'); }
-  }
   const carryApi = () => tt.core['progress/relicCarry'];
   function totalSlots(meta) { return cap === null ? nativeSlots?.(meta) : cap; }
   function eligible(meta, content = tt?.content) {
     const p = prior(meta);
-    return !!(enabled && p && !receipt(p.key) && !noCarvings(meta, content) &&
+    return !!(enabled && p && !drunk(tt.state().run, p.key) && !noCarvings(meta, content) &&
       (totalSlots(meta) ?? 0) > 0 && content.items.has(BAT_DIET.id));
   }
   function selected(meta, content) {
@@ -102,7 +98,7 @@
   function dose(run, meta) {
     const p = prior(meta);
     const d = run?.modData?.[ID]?.pill;
-    if (!p || !d || d.source !== p.key || d.target !== runKey(run) || receipt(p.key) || noCarvings(meta) ||
+    if (!p || !d || d.source !== p.key || d.target !== runKey(run) || noCarvings(meta) ||
       run.kiep !== p.kiep + 1 || run.banDo !== p.map || run.fromCode || run.ketThuc ||
       run.difficulty === 'oneLife' || run.challenge?.noCarvings) return null;
     return p;
@@ -112,6 +108,21 @@
     if (!dose(run, meta)) return PILL_NAME + ' không thuộc kiếp này hoặc đã dùng.';
     if (!copyStats(run.nhanVat)) return 'Không đọc được đủ năm chỉ số gốc.';
     return '';
+  }
+
+  const holding = (run) => !!(run.nhanVat.tuiDo?.[BAT_DIET.id] || run.nhanVat.choCat?.[BAT_DIET.id]);
+  // Tắt mod rồi vào tiếp thì game bỏ viên đan khỏi túi, còn dấu đã phát vẫn ở modData. Khi game báo mod này
+  // vừa được thêm lại vào kiếp thì trả đúng viên đó. Mỗi lần nạp kiếp chỉ xét một lượt.
+  let checked;
+  function returnPill() {
+    const report = tt.game.modReport;
+    const { run, meta, saveLock } = tt.state();
+    if (!enabled || !report || report === checked || !run || run.tran || saveLock) return;
+    checked = report;
+    if (report.added?.includes(ID) && dose(run, meta) && !holding(run)) {
+      tt.game.modAction(ID, 'tra_dan');
+      tt.ui.toast('Đã trả lại ' + PILL_NAME + ' vào túi.');
+    }
   }
 
   function mountVongXuyen(Native) {
@@ -128,7 +139,7 @@
       const soO = Math.max(0, totalSlots(meta) ?? 0);
       const guides = carryApi().relicCarryGuides(meta, tt.content);
       const hint = blocked ? 'Đan không mang được khi bật Bỏ chân linh đã khắc.' :
-        p && receipt(p.key) ? 'Đã dùng ' + PILL_NAME + ' của kiếp này.' :
+        p && drunk(st.run, p.key) ? 'Đã dùng ' + PILL_NAME + ' của kiếp này.' :
         !p ? 'Chưa có chỉ số gốc kiếp trước. Kết thúc một kiếp khi mod đã bật để dùng.' :
         soO === 0 ? 'Không còn ô mang thường. Món tự theo hồn vẫn không chiếm ô.' :
         Object.entries(STATS).map(([k, label]) => label + ' ' + p.stats[k]).join(' · ');
@@ -248,11 +259,17 @@
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: 'ea00015c' });
         mod.patch(RUN, 'createRun', next => function (env, meta, opts) {
-          const p = enabled && env === tt.game.env && selected(meta, env.content) ? prior(meta) : null;
+          const own = enabled && env === tt.game.env ? prior(meta) : null;
+          const used = !!own && drunk(tt.state().run, own.key);
+          const p = own && !used && selected(meta, env.content) ? own : null;
           const run = next.apply(this, arguments);
+          // Roll lại kiếp đã uống: kiếp thay thế không có viên mới, và mang dấu để lượt roll sau nữa cũng vậy.
+          if (used && run.kiep === own.kiep + 1 && run.banDo === own.map) {
+            (run.modData ??= {})[ID] = { consumed: own.key };
+          }
           // The engine also calls this on previews; only edit the returned
           // draft, never the previous character or the original meta.
-          if (p && env === tt.game.env && p.key === prior(tt.state().meta)?.key &&
+          if (p && p.key === prior(tt.state().meta)?.key &&
             run.kiep === p.kiep + 1 && run.banDo === p.map && !run.fromCode &&
             run.difficulty !== 'oneLife' && !run.challenge?.noCarvings &&
             tt.content.items.has(BAT_DIET.id)) {
@@ -265,6 +282,10 @@
           return run;
         }, { expect: 'b25cfd22' });
         mod.addEffect('kho_di_bao_uong', () => {});
+        mod.addAction('tra_dan', ctx => {
+          if (dose(ctx.run, ctx.meta) && !holding(ctx.run)) ctx.run.nhanVat.tuiDo[BAT_DIET.id] = 1;
+          return 'khong_tick';
+        });
         mod.patch('core/kernel/effects', 'itemUseBlockReason', next => function (nv, item) {
           const why = next.apply(this, arguments);
           if (!enabled || item?.id !== BAT_DIET.id) return why;
@@ -288,8 +309,6 @@
           const n = nv.tuiDo[id];
           const result = next.apply(this, arguments);
           if ((nv.tuiDo[id] ?? 0) !== n - 1) return result;
-          try { markDrunk(p.key); }
-          catch (e) { nv.tuiDo[id] = n; return refuse(e.message); }
           for (const k of Object.keys(STATS)) nv.chiSo[k] = Math.max(base[k], p.stats[k]);
           delete nv.tuiDo[id];
           ctx.run.modData[ID] = { consumed: p.key };
@@ -302,12 +321,8 @@
           return;
         }
         enabled = true;
-        // 0.1.0 already granted these stats at birth. Do not provide a pill
-        // for the same source if an earlier save is restored in this profile.
-        const legacy = game.state().run?.modData?.[ID]?.applied;
-        if (typeof legacy === 'string' && !receipt(legacy)) {
-          try { markDrunk(legacy); } catch (e) { mod.log(e.message); }
-        }
+        returnPill();
+        game.subscribe(returnPill);
       },
     });
   }
@@ -479,5 +494,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.1", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.2", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

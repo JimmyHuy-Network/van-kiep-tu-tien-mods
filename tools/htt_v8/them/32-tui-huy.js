@@ -39,6 +39,8 @@ function huyGiuThem(ctx) { const nv = ctx.run.nhanVat; const o = new Map();
   if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of safe(() => [...M.map.keys()], []) || []) if (!o.has(id)) o.set(id, 'thuộc build mẫu');
   for (const id of nv.favoriteItems || nv.yeuThich || []) if (!o.has(id)) o.set(id, 'món yêu thích');
   const dh = safe(() => (ctx.run.tongMon && ctx.run.tongMon.slot ? fn('progress/tong_mon', 'sectOrder')(ctx) : null), null); if (dh && dh.id && !o.has(dh.id)) o.set(dh.id, 'đơn của tông đang cần');
+  // Mảnh mà nhiệm vụ của mod Hệ Thống Hộ Đạo đã chốt: mất mảnh là nhiệm vụ đứng lại.
+  const hd = ctx.run.modData?.he_thong_ho_dao?.task?.target?.id; if (hd && !o.has(hd)) o.set(hd, 'nhiệm vụ Hộ Đạo đang cần');
   return o; }
 function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch';
   const th = safe(() => huyGiuThem(ctx).get(id), '') || ''; if (th) return th;

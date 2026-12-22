@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.2.4';
+    const BAN = '0.2.5';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -555,10 +555,12 @@
         if (!box.isConnected) return;
         const ly = lyDoKhongLuu();
         const ban = dangBan();
-        const an = !CFG.nutCp || !!ly || ban;
+        // Tự Săn của mod khác vào trận rồi ra liên tục: bảng đang mở mà cứ ẩn theo trận thì không bấm kịp nút nào.
+        const an = !CFG.nutCp || !!ly || (ban && panel.hidden);
         box.hidden = an;
         if (an && !panel.hidden) dong(false);
-        dat.disabled = ve.disabled = dangLam || !!ly || ban;
+        ve.disabled = dangLam || !!ly;
+        dat.disabled = ve.disabled || ban; // nạp mốc cũ thì không phụ thuộc trận đang đánh
         const ttCp = trangThai && ['cp', 'vecp'].includes(trangThai.loai) && Date.now() - trangThai.luc < 10 * 60000 ? trangThai.chu : '';
         if (ketQua.textContent !== ttCp) ketQua.textContent = ttCp;
         veViTri();
@@ -922,5 +924,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.2.4", "Tự Lưu Save");
+})("tu_luu_save", "0.2.5", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

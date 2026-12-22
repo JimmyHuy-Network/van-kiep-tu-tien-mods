@@ -88,7 +88,7 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   };
   const find = text => view().find(e => e.props?.['aria-label'] === text);
   const die = () => map.get('core/kernel/run:endLife')(meta, run);
-  return { game, meta, map, items, buffs, die, find, listeners, actions,
+  return { game, meta, map, items, buffs, die, find, listeners, actions, after,
     pick: (...ids) => map.get(carry+':selectRelicCarry')(meta,game.content,ids),
     choices: () => map.get(carry+':relicCarryCandidates')(meta,game.content),
     chosen: () => map.get(carry+':relicCarryChosen')(meta,game.content),
@@ -148,11 +148,41 @@ test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luy�
   assert.equal(before.nhanVat.chiSo.ngo_tinh,70);
   assert.equal(before.nhanVat.chiSo.khi_van,base.khi_van);
   assert.equal(before.nhanVat.chiSo.dao_tam,13);
-  const replay = f.replay(beforeDrinking);
-  assert.equal(f.use(),'khong_tick');
-  assert.equal(replay.nhanVat.tuiDo[item],1);
-  assert.equal(replay.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
   assert.equal(f.next({seed:'after-drink'}).nhanVat.tuiDo[item],undefined);
+  assert.equal(f.next({seed:'after-drink-2'}).nhanVat.tuiDo[item],undefined,'roll nhiều lượt sau khi uống cũng không cấp lại');
+  const replay = f.replay(beforeDrinking);
+  f.use();
+  assert.equal(replay.nhanVat.tuiDo[item],undefined);
+  assert.equal(replay.nhanVat.chiSo.ngo_tinh,70,'về save trước lúc uống thì uống lại được');
+  replay.nhanVat.tuiDo[item]=1;
+  replay.nhanVat.chiSo.ngo_tinh=base.ngo_tinh;
+  assert.equal(f.use(),'khong_tick','một kiếp chỉ uống một lần');
+  assert.equal(replay.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
+});
+
+test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không trả khi đã uống hoặc đang cất', () => {
+  const f = fixture();
+  f.die();
+  f.pick(item);
+  const strip = () => { const r = f.next(); r.nhanVat.canhGioi = 1; return r; };
+  const reload = added => { f.game.game.modReport = {added}; f.after.forEach(fn => fn()); };
+  const lost = strip();
+  delete lost.nhanVat.tuiDo[item];
+  reload([]);
+  assert.equal(lost.nhanVat.tuiDo[item], undefined, 'tải lại bình thường thì không phát thêm');
+  reload(['kho_di_bao']);
+  assert.equal(lost.nhanVat.tuiDo[item], 1);
+  f.after.forEach(fn => fn());
+  assert.equal(f.buffs.called, 1);
+  f.use();
+  reload(['kho_di_bao']);
+  assert.equal(lost.nhanVat.tuiDo[item], undefined, 'đã uống');
+  f.replay({...oldRun, modData:{}});
+  const stored = strip();
+  delete stored.nhanVat.tuiDo[item];
+  stored.nhanVat.choCat = {[item]: 1};
+  reload(['kho_di_bao']);
+  assert.equal(stored.nhanVat.tuiDo[item], undefined, 'đang nằm trong chỗ cất');
 });
 
 test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mệnh hoặc Bỏ chân linh', () => {

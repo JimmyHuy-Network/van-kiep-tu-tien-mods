@@ -148,9 +148,9 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
     await setCharacter(page, {...blood, grid:worn, cfg:{...manual, kmMauBo:{0:'phai:ma'}}});
     const ma = await read();
     assert.equal(ma.bo[0].khoa, 'ma|');
-    const old = new Set([...data.ung.ma[1], ...data.mau.ma[1]].map(x => x[0]));
+    const mauMa = data.tran.ma[1].mon.map(x => x[0]);   // Ma tu cũng có mẫu đã thử trận riêng
     const list = ma.mau.filter(x => x[2] === 1).map(x => x[0]);
-    assert(list.length > 3 && list.every(id => old.has(id)), list.join());
+    assert(list.length > 3 && list.every(id => mauMa.includes(id)), list.join());
     await setCharacter(page, {...blood, grid:worn, cfg:manual});
     const huyet = (await read()).mau.filter(x => x[2] === 1).map(x => x[0]);
     assert.deepEqual(template[1].mon.map(x => x[0]).filter(id => !huyet.includes(id)), []);

@@ -7,7 +7,11 @@
 3. Vào kiếp mới bằng Luân hồi gốc hoặc tính năng roll của V8. Bạn nhận một viên **Túc Kiếp Quy Nguyên Đan** (Nghịch Thiên) trong túi, không tự tăng chỉ số. Nếu dùng V8 để roll lại ngay đầu kiếp, hãy làm trước khi uống.
 4. Từ **Luyện Khí**, vào **Túi đồ**, chọn viên rồi **Dùng**. Mỗi chỉ số gốc trong Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt chỉ tăng nếu nó thấp hơn số của kiếp trước. Không cộng dồn, không tính trang bị hay hiệu ứng tạm.
 
-Phàm Nhân không dùng được và không mất viên. Lượt roll V8 thay một kiếp sau khi đã uống không cấp lại viên và không chuyển chỉ số đã uống sang seed mới. Biên nhận chống dùng lại lưu trong trình duyệt: nhập lại save trước lúc uống trên cùng trình duyệt có thể còn hiện viên, nhưng không uống lại được. Biên nhận không đồng bộ sang trình duyệt hoặc máy khác; không có bảo đảm chống quay lại trên thiết bị khác. Nâng cấp từ 0.1.0 không sửa số đã được cấp và ghi nhận dấu dùng cũ nếu kiếp có dấu đó còn trong save đang mở.
+Phàm Nhân không dùng được và không mất viên. Lượt roll V8 thay một kiếp sau khi đã uống không cấp lại viên và không chuyển chỉ số đã uống sang seed mới, dù roll thêm nhiều lượt. Mỗi kiếp uống một lần.
+
+Dấu đã uống nằm trong save của kiếp, cùng chỗ với chỉ số vừa nâng. Vì vậy về Checkpoint hoặc nhập save trước lúc uống thì chỉ số lùi về mức cũ, viên đan có lại trong túi và uống lại được; đưa save sang máy khác cũng giữ đúng dấu này. Bản đầu của 0.2.1 lưu dấu trong trình duyệt, nên sau khi về Checkpoint thì mất chỉ số mà viên đan không uống lại được nữa. Nâng cấp từ 0.1.0 không sửa số đã được cấp; kiếp còn dấu của bản đó không được phát thêm viên.
+
+Tắt mod rồi chọn **Bỏ phần của mod, vào tiếp** thì game bỏ viên đan khỏi túi. Bật lại mod thì viên đó được trả vào túi nếu kiếp này chưa uống. Đưa save qua một máy không cài mod rồi nhập về cũng vậy.
 
 **Số ô mang bất diệt** mặc định **Theo game** (1 ô thường, tăng theo nâng cấp), hoặc tùy chỉnh 0–20. Đây là số ô dành cho vật đủ điều kiện, không phải số bản sao. Độ Hồn Linh và các món tự theo hồn vẫn không chiếm ô. Túc Kiếp Quy Nguyên Đan không dùng được cùng **Bỏ chân linh đã khắc** hoặc **Kiếp Tuyệt Mệnh**, và không tự cấp ở chiến dịch mới hay khi nhập mã kiếp.
 
