@@ -12,6 +12,7 @@ Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạ
      chúng thấy mọi hàm của lõi (CFG, AUTO, safe, el, btn, VIEWS…). Mỗi tệp tự đăng ký việc chạy lúc khởi động
      bằng HUY_KHOI.push((tt, mod) => …).
 """
+import json
 import sys
 from pathlib import Path
 
@@ -521,6 +522,12 @@ def dung():
         if cu not in s:
             loi.append(f'chữ "{cu}": không còn trong mã, bỏ khỏi CHU')
         s = s.replace(cu, moi)
+    # build mẫu đi kèm mod lấy thẳng từ tệp dữ liệu, không giữ bản chép tay thứ hai trong mã
+    cho_mau = '/*@BUILD_MAU*/null'
+    if s.count(cho_mau) != 1:
+        loi.append('không thấy chỗ đặt build mẫu đi kèm (' + cho_mau + ')')
+    mau = json.loads((ROOT / 'data' / 'build-mauV2.json').read_text(encoding='utf-8'))
+    s = s.replace(cho_mau, json.dumps(mau, ensure_ascii=False, separators=(',', ':')))
     if loi:
         print('\n'.join('✗ ' + x for x in loi))
         sys.exit(1)
