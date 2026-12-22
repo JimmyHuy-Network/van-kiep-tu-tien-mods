@@ -41,6 +41,9 @@ VA = [
      "CFG.daChao = VER; if (WIN.el) { saveCfg(); return; } CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); WIN.open(null); }), 2500);", 1),
     ('đan: vùng đả thông theo hàm của game', "'với tới vùng bậc ' + reach(it, 'unlock_cell')", "huyVungDan(reach(it, 'unlock_cell'))", 1),
     ('đan: vùng chữa ô tổn theo hàm của game', "'với tới vùng bậc ' + reach(it, 'heal_cell')", "huyVungDan(reach(it, 'heal_cell'))", 1),
+    # Lần đầu dùng mod, Hé lộ tự bật vài giây sau khi vào kiếp. Mở bảng sớm hơn thì nút 🔮 trên thanh tiêu đề vẫn ghi Tắt tới lần mở sau.
+    ('Hé lộ: cho nơi khác vẽ lại nút tiêu đề', "};    ve3(); return hl; })(),", "};    WIN._ve3 = ve3; ve3(); return hl; })(),", 1),
+    ('Hé lộ: tự bật lần đầu thì nút tiêu đề cũng đổi', "saveCfg(); cdChay('map', redrawMap); CTX_RUN = null; DATA_VER++; } };", "saveCfg(); cdChay('map', redrawMap); CTX_RUN = null; DATA_VER++; safe(() => WIN._ve3?.()); } };", 1),
     # Không đưa DOM của hướng cũ lên màn hình trong lúc đợi khung hình sau.
     ('lộ trình: đọc lại hướng ngay khi vào mục', """let entry = cache.get(key);
 if (!keep && (!entry || entry.ver !== DATA_VER)) {""",

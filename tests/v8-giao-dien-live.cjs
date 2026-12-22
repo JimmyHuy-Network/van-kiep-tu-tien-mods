@@ -187,6 +187,17 @@ describe('V8 giao diện trên game thật (Chromium)', {concurrency:Number(proc
     assert.equal(await expanded(page, 'Đang canh (1)'), 'true');
   });
 
+  run('Lần đầu dùng mod: Hé lộ tự bật khi bảng đang mở thì nút trên thanh tiêu đề đổi theo', {}, async page => {
+    await setCharacter(page, {bag, cfg:{heLo:false, heLo431:0}});
+    await open(page);
+    const title = page.locator('.htt-hl-gat');
+    assert.equal(await title.getAttribute('aria-pressed'), 'false');
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).heLo === true, cfgKey, {timeout:30000});
+    await settle(page);
+    assert.equal(await title.getAttribute('aria-pressed'), 'true');
+    assert.match(await title.innerText(), /Bật/);
+  });
+
   run('Lần đầu dùng mod: tự mở bảng sớm thì mục đang xem không bị đổi sang Hướng dẫn', {}, async page => {
     await setCharacter(page, {bag});
     await page.evaluate(key => { const cfg = JSON.parse(localStorage.getItem(key)); cfg.daChao = ''; sessionStorage.setItem('v8-test-cfg', JSON.stringify(cfg)); }, cfgKey);
