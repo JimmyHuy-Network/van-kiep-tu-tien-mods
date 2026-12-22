@@ -66,3 +66,15 @@ Mẫu dễ kiếm chỉ thành mặc định của một ô khi đạt đủ:
 5. Số món chính khó kiếm phải ít hơn mẫu đầy đủ.
 
 Không đạt điều nào thì mẫu đầy đủ vẫn là mặc định, mẫu dễ kiếm là lựa chọn người chơi tự bấm, và bảng ghi rõ lý do. Phàm thể, lệch hệ và chuỗi không nghỉ không tham gia luật trên nhưng phải báo riêng, kể cả khi mẫu dễ kiếm thua.
+
+### Đo lại lần hai, vì bước xếp lưới không lặp lại được
+
+Sau khi đo xong cả sáu ô, mình đo lặp lại 4 lưới đầu của hai ô để kiểm chính phép đo. Trong 24 lượt có 16 lượt trùng từng trận, 8 lượt lệch.
+
+Nguyên nhân nằm ở `HY.place`: bước này xáo thứ tự món bằng một hàm so sánh gọi thẳng số ngẫu nhiên. Số lần so sánh đổi khi trình duyệt tối ưu mã, nên cùng seed mà vài giây đầu của mỗi trang lại ra thứ tự khác. Lưới xếp ra vẫn hợp lệ và hai mẫu chịu như nhau, nhưng chạy lại thì không ra đúng con số cũ. Đã sửa bằng cách gán sẵn một số ngẫu nhiên cho từng món rồi mới sắp.
+
+Chốt trước khi chạy lần hai:
+
+- Đo lại cả sáu ô, hai mẫu trong cùng một trang, giữ nguyên lưới, đối thủ, thế giới, seed và luật ở trên. Mẫu dễ kiếm giữ nguyên, không dò lại.
+- Lần hai là kết quả chính thức của mọi ô, kể cả khi xấu hơn hoặc đổi kết luận. Kết quả lần một vẫn ghi ở Phần 3 để so.
+- Không có lần ba, trừ lượt gấp đôi số lưới theo điều 3, tính lại từ đầu cho lần hai.

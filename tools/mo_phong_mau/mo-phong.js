@@ -87,7 +87,10 @@ window.HY = (() => {
     nv.kinhMach.daLinhNgo = ids.slice();
     const size = (id) => (ct.items.get(id).hinh || []).join('').replace(/\./g, '').length;
     for (let t = 0; t < tries; t++) {
-      const order = ids.slice().sort((a, b) => (nang && t % 2 === 0 ? w(b) - w(a) : 0) || (t ? r.next() - 0.5 : size(b) - size(a)));
+      // Gán sẵn một số ngẫu nhiên cho từng món rồi mới sắp. Gọi r.next() ngay trong hàm so sánh thì số lần so sánh đổi
+      // khi trình duyệt tối ưu mã, nên cùng seed mà vài giây đầu của trang ra thứ tự khác.
+      const so = new Map(ids.map((id) => [id, t ? r.next() : -size(id)]));
+      const order = ids.slice().sort((a, b) => (nang && t % 2 === 0 ? w(b) - w(a) : 0) || so.get(a) - so.get(b));
       nv.kinhMach.manh = [];
       let ok = true,
         n = 0;
