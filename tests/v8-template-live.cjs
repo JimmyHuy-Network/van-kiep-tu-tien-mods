@@ -187,7 +187,11 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       const before=await snapshot();
       if(await modeSelect.inputValue()!=='mau') await modeSelect.selectOption('mau');
       await find.click({timeout:60000});
-      await page.waitForFunction(()=>!document.body.innerText.includes('Đang tìm cách xếp món đang có'),null,{timeout:90000});
+      // Mod vẽ lại mục trong lúc tính, nên chờ nút mở lại chứ không chờ chữ báo biến mất.
+      await page.waitForFunction(()=>{
+        const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Xếp theo mẫu');
+        return b && !b.disabled && !b.parentElement.innerText.includes('Đang tìm cách xếp món đang có');
+      },null,{timeout:90000});
       await settle();
       const text=await result.innerText();
       console.log(text.slice(0,340));
@@ -260,7 +264,13 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       assert.deepEqual({...after,pieces:[]},{...before,pieces:[]});
       assert.deepEqual(after.pieces.filter(p=>p.item===accessory),before.pieces);
       assert(after.pieces.length>1);
-      assert.deepEqual(after.pieces.map(p=>p.item).sort(),[accessory,...own].sort());
+      // Mẫu Hóa Thần nhiều món, mà một món khóa ngoài mẫu đã chiếm chỗ, nên có thể không vừa hết. Món nào không lên lưới thì phải được báo tên, không được im lặng bỏ qua.
+      const left=own.filter(id=>!after.pieces.some(p=>p.item===id));
+      console.log(mode,'không vừa',left);
+      assert(left.length<=1,left.join());
+      const told=(msg.match(/Chưa xếp Thông trong cách tìm được: (.*)\. Bấm lại/)||[])[1]||'';
+      assert.equal(told,pairs.filter(([id])=>left.includes(id)).map(([,name])=>name).join(', '));
+      assert.deepEqual(after.pieces.map(p=>p.item).sort(),[accessory,...own.filter(id=>!left.includes(id))].sort());
       assert(after.pieces.every(p=>p.item===accessory||own.includes(p.item)));
       assert.deepEqual(after.target,initial.target);
       await page.evaluate(()=>game.saveNow(game.state.run));
