@@ -4768,16 +4768,18 @@ a.append(section('td_tm', '🏯 Tự tông vụ', (b) => {
 /* Phân biệt thay đổi DOM của game với thay đổi do chính mod vẽ. Các bộ theo dõi toàn trang chỉ cần chạy khi game đổi màn;
    nếu không, mỗi lần mod vẽ lại cửa sổ của mình lại kéo theo một lượt quét cả trang. */
 const HUY_NUT_MOD = '[class^="htt-"],[class*=" htt-"],[id^="htt-"],[data-htt-chip],[data-htt-ly],[data-htt-danchip],[data-htt-dly],[data-htt-khoaly]';
-function huyCuaMod(node) {
+/* Ô chữ game hiện khi rê chuột: gắn rồi gỡ ở mỗi món đi qua, không có gì cho mod đọc. */
+const HUY_BO_QUA = HUY_NUT_MOD + ',.ui-hover-tip';
+function huyKhongXet(node) {
   const e = node.nodeType === 1 ? node : node.parentElement;
-  return !!e && !!e.closest(HUY_NUT_MOD);
+  return !!e && !!e.closest(HUY_BO_QUA);
 }
 function huyDomGame(records) {
   for (const r of records) {
-    if (huyCuaMod(r.target)) continue;
+    if (huyKhongXet(r.target)) continue;
     for (const list of [r.addedNodes, r.removedNodes]) for (const n of list) {
       /* chữ rời đã gỡ ra không còn cha: coi là của game cho chắc */
-      if (!huyCuaMod(n)) return true;
+      if (!huyKhongXet(n)) return true;
     }
   }
   return false;

@@ -24,3 +24,7 @@ test('Nhận chữ của game vừa thêm hoặc đã gỡ rời', () => {
   assert.equal(huyDomGame([record(node(false), [node(false, 3)])]), true);
   assert.equal(huyDomGame([record(node(false), [], [node(null, 3)])]), true);
 });
+test('Bỏ qua ô chữ game hiện rồi gỡ khi rê chuột qua món', () => {
+  const tip = {nodeType:1, closest:selector => selector.split(',').includes('.ui-hover-tip') ? {} : null};
+  assert.equal(huyDomGame([record(node(false), [tip]), record(node(false), [], [tip])]), false);
+});

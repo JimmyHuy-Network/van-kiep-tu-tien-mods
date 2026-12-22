@@ -79,10 +79,17 @@ describe('V8 việc chạy ngầm trên game thật', {concurrency:Number(proces
   run('Đứng yên trong tiệm thì không đọc lại kệ hàng; đổi tab vẫn vẽ lại nhãn', async (page, context) => {
     await setCharacter(page, {bag:['item.thiet_kiem', 'item.thanh_phong_kiem', 'item.canh_kim_quyet', 'item.thanh_van_kiem_quyet'], stones:99999, explored:60});
     await enterShop(page);
-    // Lúc mới vào, mod còn thử giá trị từng món trên kệ; chờ việc đó xong rồi mới đếm.
-    for (let i = 0; i < 8 && (await calls(page, context, ['vdQuet'], () => sleep(1500))).vdQuet; i++);
+    // Lúc mới vào, mod còn thử giá trị từng món trên kệ rồi lập build mục tiêu; đó là việc có ích, chờ xong mới đếm.
+    await page.waitForFunction(() => { const mua = __HTT_MUA(); return !mua.dang_tinh && !mua.hang_doi && mua.da_tinh; }, null, {timeout:40000, polling:500});
+    await sleep(1500);
     const count = await calls(page, context, ['danGhiGia', 'danQuetLai', 'vdQuet'], () => sleep(4000));
     assert.deepEqual(count, {danGhiGia:0, danQuetLai:0, vdQuet:0});
+
+    const hover = await calls(page, context, ['vdQuet'], async () => {
+      for (let i = 0; i < 4; i++) { await page.locator('.ui-trade .ui-item-tile').nth(i).hover(); await page.locator('.ui-hover-tip').waitFor(); await sleep(500); }
+      await page.mouse.move(2, 2); await sleep(900);
+    });
+    assert.deepEqual(hover, {vdQuet:0}, 'Rê chuột qua món không làm mod đọc lại kệ');
 
     const marks = () => page.locator('.ui-trade [data-htt-don], .ui-trade [data-htt-loai], .ui-trade [data-htt-build]').count();
     await shopTab(page, 'Bán');
