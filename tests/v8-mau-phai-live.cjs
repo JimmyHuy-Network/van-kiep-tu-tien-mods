@@ -1,6 +1,7 @@
 // node --test tests/v8-mau-phai-live.cjs   (PHAI=quy,phu để thử vài phái)
 // Mẫu đã thử trận của từng phái trên game web thật: chọn hướng, đủ món trong túi, xem trước rồi áp dụng.
 // Món chính phải Thông hết, đúng cảnh giới, không có dị bảo. Mỗi phái một hồ sơ trình duyệt sạch với kiếp thử.
+// Ở đây luôn chọn Mẫu đầy đủ. Mẫu đồ dễ kiếm có test riêng: v8-mau-de-kiem-live.cjs.
 const assert = require('node:assert/strict');
 const {after, before, describe, test} = require('node:test');
 const {readFileSync} = require('node:fs');
@@ -34,17 +35,17 @@ describe('V8 mẫu đã thử trận của từng phái', {concurrency:Number(pr
     try {
       for (const content of simulator) await page.addScriptTag({content});
       const people = await page.evaluate(k => [0, 1, 2, 3, 4, 5].map(r => { const p = OPT.people(k, r).tr[0]; return {...p, colors:HY.person(p).kinhMach.mau}; }), school);
-      for (const [realm, {mon}] of Object.entries(data.tran[school])) {
+      for (const [realm, {mon, thang, dai}] of Object.entries(data.tran[school])) {
         const who = people[realm], main = mon.filter(x => !x[4]).map(x => x[0]);
         await setCharacter(page, {realm:+realm, body:who.body, elements:who.he, open:'canh_gioi', colors:who.colors, path:who.path, stats:{tam_ma:who.path === 'ta' ? 20 : 0, dao_tam:3},
-          bag:mon.map(x => x[0]), cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauBo:{0:'phai:' + school}}});
+          bag:mon.map(x => x[0]), cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauLoai:'day', kmMauBo:{0:'phai:' + school}}});
         const save = await page.evaluate(() => JSON.stringify(game.state.run));
         await openV8Panel(page); await press(page, 'Bản thân'); await press(page, 'Kinh mạch');
         const fold = page.locator('[data-khung="km_mau"]').first(), head = fold.locator('> .htt-khung-dau');
         if (await head.getAttribute('aria-expanded') === 'false') { await head.dispatchEvent('click'); await settle(page); }
         const text = await fold.innerText();
-        assert.match(text, /Bộ này đã thử [\d.,]+ trận/, school + ' ' + TEN[realm]);
-        assert.equal(/Chưa thắng ổn định/.test(text), Math.min(...data.tran[school][realm].thang) < 60, 'Ghi rõ mẫu chưa thắng ổn định');
+        assert.match(text, dai ? /mỗi chuỗi 30 trận liền/ : /Bộ này đã thử [\d.,]+ trận/, school + ' ' + TEN[realm]);
+        assert.equal(/chưa thắng ổn định/i.test(text), Math.min(...dai ? dai.day.flat() : thang) < 60, 'Ghi rõ mẫu chưa thắng ổn định');
         await page.getByLabel('Chế độ Tự xếp').selectOption('mau'); await settle(page);
         // Bộ 10, 11 món đôi khi còn sót một món. Mod bảo bấm lại để thử cách khác, nên ở đây cũng làm như vậy, tối đa ba lần, và in ra số lần.
         for (let lan = 1; ; lan++) {

@@ -9,7 +9,7 @@ const {installedGame, setCharacter, settle, sleep} = require('./v8-game-fixture.
 
 const data = JSON.parse(readFileSync(path.join(__dirname, '../data/build-mauV2.json'), 'utf8'));
 const template = data.tran.ma_huyet, item = id => 'item.' + id;
-const manual = {kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:true, kmMauBo:{0:'phai:ma_huyet'}};
+const manual = {kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:true, kmMauLoai:'day', kmMauBo:{0:'phai:ma_huyet'}};   // mẫu đầy đủ; đồ dễ kiếm có test riêng: v8-mau-de-kiem-live.cjs
 // Nhân vật Luyện Khí Đại viên mãn: Thiên linh căn Thủy, Huyền Vũ thể, 24 ô Thủy và 3 ô Vô sắc, bản tâm 3.
 const blood = {realm:1, body:'the_chat.huyen_vu', elements:['thuy'], open:'canh_gioi', color:'thuy', voSac:3, path:'ta', stats:{tam_ma:20, dao_tam:3}, cfg:manual};
 const worn = ['duong_huyet_quyet', 'am_sat_quyet', 'huyet_anh_chi', 'thu_huyet_tram'].map(item);
