@@ -1,0 +1,212 @@
+// node --test tests/v8-km-state-live.cjs   (V8_TEST_ZIP=... để thử một ZIP khác)
+// Trạng thái Kinh mạch qua giao diện mod trên game web thật: xem trước, áp dụng, hoàn tác, tự xếp, đổi bộ, F5 và Theo build mẫu.
+const assert = require('node:assert/strict');
+const {after, before, describe, test} = require('node:test');
+const {openV8Panel} = require('./v8-support.cjs');
+const {cfgKey, installedGame, reload, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
+
+const basic = ['item.thanh_phong_kiem', 'item.canh_kim_quyet', 'item.thanh_van_kiem_quyet'];
+const first = 'item.thiet_kiem';
+// Bốn món mẫu Kiếm tu, Trúc Cơ, Kim, Kiếm cốt trong bản mẫu nhúng.
+const template = ['item.suong_nhan_ngung_than_kinh', 'item.tu_kim_phi_kiem', 'item.thuong_lan_kiem', 'item.thu_thuy_kiem_quyet'];
+const manual = {kmTuDong:false, kmBuildTuDong:false};
+const sword = {kmMauBo:{0:'phai:kiem'}};
+const has = xs => [...xs].sort();
+
+let installed;
+before(async () => { installed = await installedGame(); console.log('ZIP', installed.sha); }, {timeout:90000});
+after(() => installed?.dispose());
+
+const run = (name, body, timeout = 90000) => test(name, {timeout}, async () => {
+  const {page, close} = await installed.boot();
+  try { await body(page); assert.deepEqual(page.errors, []); }
+  finally { await close(); }
+});
+const button = (page, name) => page.getByRole('button', {name, exact:true});
+const press = async (page, name) => { await button(page, name).first().dispatchEvent('click'); await settle(page); };
+const applyName = '✓ Áp dụng', undoName = '↶ Hoàn tác lần xếp trước';
+const state = page => page.evaluate(key => {
+  const nv = game.state.run.nhanVat, km = nv.kinhMach, cfg = JSON.parse(localStorage.getItem(key));
+  return {items:km.manh.map(p => p.item).sort(), board:km.activeLoadout, cfg};
+}, cfgKey);
+const wholeRun = page => page.evaluate(() => JSON.stringify(game.state.run));
+const passYear = page => page.evaluate(() => { game.state.run.nam += 1; });
+async function meridians(page) {
+  await openV8Panel(page);
+  await press(page, 'Bản thân');
+  await press(page, 'Kinh mạch');
+  await sleep(100);
+}
+async function best(page) {
+  await page.locator('[data-htt-km-run-best]').dispatchEvent('click');
+  await button(page, applyName).first().waitFor();
+  await settle(page);
+}
+async function byTemplate(page) {
+  await page.getByRole('combobox', {name:'Chế độ Tự xếp'}).selectOption('mau');
+  await settle(page);
+  await press(page, 'Xếp theo mẫu');
+  await page.waitForFunction(() => !document.body.innerText.includes('Đang tìm cách xếp món đang có'));
+  await settle(page);
+  return button(page, 'Xếp theo mẫu').locator('..').innerText();
+}
+
+describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_TEST_JOBS) || 3}, () => {
+  run('Xem trước của Bộ 1 không áp được sang Bộ 2 hoặc lưới đã đổi', async page => {
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:manual});
+    await meridians(page);
+    const save = await wholeRun(page);
+    await best(page);
+    assert.equal(await wholeRun(page), save, 'Xem trước không sửa save');
+    await page.evaluate(() => game.switchLoadout(1));
+    await press(page, applyName);
+    assert.deepEqual((await state(page)).items, []);
+    await page.evaluate(() => game.switchLoadout(0));
+    await sleep(3300);
+    await meridians(page);
+    await best(page);
+    await page.evaluate(() => { game.goHetManh(); });
+    await press(page, applyName);
+    assert.deepEqual((await state(page)).items, []);
+  });
+
+  run('Số Vừa gắn khớp hàm game sau khi áp, số Đủ lực nằm ở cột riêng', async page => {
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], learned:[first], cfg:manual});
+    await meridians(page);
+    await best(page);
+    const table = page.locator('[data-htt-km-before-after]').first();
+    assert.match(await table.innerText(), /Đang dùng\s+Vừa gắn\s+Đủ lực/);
+    const row = await table.evaluate(box => {
+      const cells = [...box.querySelectorAll('span, strong')].map(e => e.textContent), i = cells.indexOf('Linh lực');
+      return cells.slice(i + 1, i + 4).map(t => Number(t.replace(/[^\d,]/g, '').replace(',', '.')));
+    });
+    await press(page, applyName);
+    const real = await page.evaluate(() => {
+      const [names, get] = __tuTienPatch['core/character/kinh_mach'];
+      return get()[names.split(',').indexOf('tinhKinhMach')](game.state.run.nhanVat, game.env.content).linhLuc;
+    });
+    assert(Math.abs(row[1] - real) <= 0.051, `${row[1]} / ${real}`);
+    assert(row[2] > row[1]);
+  });
+
+  run('Hoàn tác giữ được khi game bận, không hiện ở bộ khác, và không bị tự xếp đè', async page => {
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:{...manual, kmTuDong:true}});
+    await page.waitForFunction(() => game.state.run.nhanVat.kinhMach.manh.length > 1, null, {timeout:40000});
+    await sleep(400);
+    await meridians(page);
+    const arranged = (await state(page)).items;
+    await page.evaluate(() => { window.__active = game.state.run.active; game.state.run.active = {id:'ev.x'}; });
+    await press(page, undoName);
+    await page.evaluate(() => { game.state.run.active = window.__active; });
+    assert.deepEqual((await state(page)).items, arranged);
+    await page.evaluate(() => game.switchLoadout(1));
+    await sleep(3300);
+    await meridians(page);
+    assert.equal(await button(page, undoName).count(), 0);
+    await page.evaluate(() => game.switchLoadout(0));
+    await sleep(3300);
+    await meridians(page);
+    await press(page, undoName);
+    assert.deepEqual((await state(page)).items, [first]);
+    assert.equal(await button(page, undoName).count(), 0);
+    await sleep(15300);
+    await passYear(page);
+    await sleep(8000);
+    assert.deepEqual((await state(page)).items, [first], 'Tự xếp không đè lựa chọn hoàn tác');
+  });
+
+  run('Cách áp tay theo mẫu còn nguyên sau F5 dù bật tự xếp; món mới làm tự xếp chạy lại', async page => {
+    await setCharacter(page, {bag:[...basic, first, ...template], cfg:{...manual, kmTuDong:true, ...sword}});
+    await page.evaluate(() => { game.state.run.nhanVat.kinhMach.manh = []; });
+    await meridians(page);
+    await byTemplate(page);
+    await press(page, applyName);
+    assert.deepEqual((await state(page)).items, has(template));
+    await page.evaluate(() => game.saveNow(game.state.run));
+    await reload(page);
+    await sleep(16000);
+    await passYear(page);
+    await sleep(7000);
+    assert.deepEqual((await state(page)).items, has(template));
+    await page.evaluate(() => { game.state.run.nhanVat.tuiDo['item.trong_nhac_kiem_phap'] = 1; });
+    await passYear(page);
+    await page.waitForFunction(n => game.state.run.nhanVat.kinhMach.manh.length > n, template.length, {timeout:15000});
+  }, 120000);
+
+  run('Build mục tiêu đã xóa không hiện lại khi đổi bộ và F5', async page => {
+    const kmBuild = {seed:'__SEED__', bo:0, cg:2, mt:'chien', plan:[{item:template[1], x:0, y:0, xoay:0}], mua:[template[1]]};
+    await setCharacter(page, {bag:basic, grid:[first], cfg:{...manual, kmMuc:'chien', kmBuild}});
+    for (const board of [1, 0]) { await page.evaluate(i => game.switchLoadout(i), board); await sleep(3300); }
+    await reload(page);
+    await meridians(page);
+    const summary = page.getByText(/Build mục tiêu$/).first();
+    await summary.dispatchEvent('click');
+    await settle(page);
+    assert.equal(await page.locator('[data-htt-saved-plan]').count(), 1, 'Danh sách còn nguyên sau khi đổi bộ và F5');
+    await press(page, 'Xóa build mục tiêu');
+    for (const board of [1, 0]) { await page.evaluate(i => game.switchLoadout(i), board); await sleep(3300); }
+    await page.evaluate(() => game.saveNow(game.state.run));
+    await reload(page);
+    await meridians(page);
+    assert.equal(await page.locator('[data-htt-saved-plan]').count(), 0);
+    const {cfg} = await state(page);
+    assert.equal(cfg.kmBuild, null);
+    assert(!cfg.kmBuildBo?.[0]);
+  });
+
+  run('Tự lập build cho Bộ 1 chạy xong sau khi đã đổi sang Bộ 2 thì không ghi đè build Bộ 2', async page => {
+    const other = {seed:'__SEED__', bo:1, cg:2, mt:'chien', plan:[{item:'item.hoa_van_kiem_phap', x:0, y:0, xoay:0}], mua:['item.hoa_van_kiem_phap']};
+    const direction = {muc:'chien', duong:null};
+    await setCharacter(page, {bag:basic, grid:[first], stones:99999, explored:40, cfg:{...manual, kmBuildTuDong:true, kmMuc:'chien',
+      kmBoAct:0, kmBoHuong:[direction, direction, direction], kmBuild:null, kmBuildBo:[null, other]}});
+    await sleep(2000);
+    await page.evaluate(() => game.switchLoadout(1));
+    await sleep(12000);
+    const {cfg} = await state(page);
+    assert.equal(cfg.kmBuild?.bo, 1);
+    assert.deepEqual(cfg.kmBuild.mua, other.mua);
+  });
+
+  for (const [name, own] of [['0/4', []], ['2/4', template.slice(1, 3)], ['4/4', template]])
+    run('Theo build mẫu Trúc Cơ, Kim, Kiếm cốt: có ' + name, async page => {
+      // Để khóa tự động ở mặc định: khóa đó không được làm kẹt món đang gắn.
+      await setCharacter(page, {bag:own, grid:[first, ...basic.slice(0, 2)], cfg:{...manual, ...sword}});
+      await page.waitForFunction(id => game.state.run.nhanVat.lockedItems?.includes(id), first);
+      await meridians(page);
+      const save = await wholeRun(page), text = await byTemplate(page);
+      assert.equal(await wholeRun(page), save, 'Xem trước không sửa save');
+      assert.equal(await page.getByRole('combobox', {name:'Chế độ Tự xếp'}).inputValue(), 'mau');
+      if (!own.length) {
+        assert.match(text, /Không có món nào của mẫu/);
+        assert.equal(await button(page, applyName).count(), 0);
+        return;
+      }
+      if (own.length < 4) assert.match(text, /Chưa có: Sương Nhận Ngưng Thần Kinh, Thu Thủy Kiếm Quyết/);
+      else assert.doesNotMatch(text, /Chưa có|Chưa xếp Thông/);
+      assert.match(text, /Trả về túi: .*Thiết Kiếm/);
+      await press(page, applyName);
+      assert.deepEqual((await state(page)).items, has(own), 'Chỉ gắn món mẫu, không lấp món khác');
+    });
+
+  run('Theo build mẫu: đủ món nhưng không có chỗ đặt thì báo rõ, không tự đổi chế độ', async page => {
+    await setCharacter(page, {bag:template, blocked:true, cfg:{...manual, ...sword}});
+    await meridians(page);
+    const text = await byTemplate(page);
+    assert.match(text, /Chưa tìm được bố cục/);
+    assert.match(text, /Chưa xếp Thông/);
+    assert.equal(await button(page, applyName).count(), 0);
+    assert.equal(await page.getByRole('combobox', {name:'Chế độ Tự xếp'}).inputValue(), 'mau');
+    assert.deepEqual((await state(page)).items, []);
+  });
+
+  run('Khóa món bằng tay trong lúc xem trước làm phương án hết hạn; món khóa tay được giữ nguyên', async page => {
+    await setCharacter(page, {bag:template, grid:[first], cfg:{...manual, khoaBo:false, khoaBuild:false, ...sword}});
+    await meridians(page);
+    await byTemplate(page);
+    await page.evaluate(id => game.toggleItemLock(id), first);
+    await press(page, applyName);
+    assert.deepEqual((await state(page)).items, [first]);
+    await meridians(page);
+    assert.match(await byTemplate(page), /Giữ nguyên: Thiết Kiếm/);
+  });
+});

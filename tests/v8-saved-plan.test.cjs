@@ -20,7 +20,7 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
     CFG:cfg, boAct:()=>1, seedKey:()=>'s', G:()=>({shopView:()=>shop}),
     safe:(fn,d)=>{try{return fn();}catch{return d;}}, S:{}, el, SO_TRON:['①','②'], num:String,
     nguonMon:()=>({loai:'thay',gia:999}),nguonTxt:n=>String(n.gia),
-    huyMoNguon:()=>el('details','','Tra tất cả nguồn')
+    huyMoNguon:()=>el('details','','Tra tất cả nguồn'), MUC:{}, huyNgoTinh:()=>0,
   });
   assert.equal(load(ctx).ds.map(x=>x.id).join(','),'a,b,c');
   const stale = {plan:b,reason:'lỗi',combo:{plan:b,ds:[{id:'b',dong:1}]}};
@@ -33,10 +33,11 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
   const prev = structuredClone(nv);
   const cmp = compare(ctx,load(ctx));
   assert.equal(cmp.before['Linh lực'],5);
-  assert.equal(cmp.after['Linh lực'],10);
+  assert.equal(cmp.now['Linh lực'],10);
   assert.deepEqual(nv,prev,'Chỉ mô phỏng trên bản sao');
-  const comparison = stats(cmp.before,cmp.after,cmp.units,'khi đủ lĩnh ngộ').text;
-  assert.match(comparison,/Chỉ số Trước → Sau.*Linh lực  5 .*→ 10/);
+  const comparison = stats(cmp.before,cmp.now,cmp.units,'ghi chú',cmp.full).text;
+  assert.match(comparison,/Chỉ số Trước → Sau.*Đang dùng.*Vừa gắn.*Linh lực.*5.*→ 10/);
+  assert.doesNotMatch(comparison,/Đủ lực/,'Không có số giả định thì không thêm cột');
   assert.doesNotMatch(comparison,/Hộ thể/);
   nv.canhGioi=3;
   assert.equal(compare(ctx,load(ctx)),null);

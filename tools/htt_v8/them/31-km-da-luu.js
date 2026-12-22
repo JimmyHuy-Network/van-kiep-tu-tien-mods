@@ -1,5 +1,38 @@
 // Danh sách thuộc kế hoạch của bộ, không thuộc cache cửa hàng.
 // Chỉ khôi phục ID và thứ tự. Luôn đọc lại túi, kệ và giá khi vẽ.
+function huyBuildHopLe(b, run, sk, board) {
+  return !!b && !!sk && b.seed === sk &&
+    (b.kiep == null || b.kiep === run.kiep) &&
+    (board == null || b.bo == null || b.bo === board);
+}
+
+// Dấu để biết một lần tính build còn dùng được hay không.
+function huyBuildDau(nv) {
+  return nv ? JSON.stringify([mauKiep(), boAct(nv), CFG.kmMuc, CFG.kmDuong || null, HUY_BUILD_LAN]) : '';
+}
+let HUY_BUILD_LAN = 0;
+
+// Xóa build của bộ đang dùng, cả bản cất theo bộ. tay = người chơi bấm Xóa:
+// mod không tự lập lại cho tới khi có món mới, lên cảnh giới, đổi mục tiêu hoặc bấm Lập.
+function huyXoaBuild(tay = false) {
+  const ctx = ctxNow(), nv = ctx?.run?.nhanVat;
+  safe(boDongBo);
+  if (nv && CFG.kmBuildBo) CFG.kmBuildBo[boAct(nv)] = null;
+  CFG.kmBuild = null;
+  HUY_BUILD_LAN++;
+  MUA.manualBuild = MUA.combo = null;
+  MUA.k = '';
+  MUA.kq.clear();
+  KM_TD.k = '';
+  KM_TD.bk = tay && nv ? kmKhoaTuLap(ctx) : '';
+  CFG.kmBuildXoa = tay && nv ? kmKhoaTuLap(ctx) : null;
+  DATA_VER++;
+  saveCfg();
+}
+function huyBuildDaXoa(ctx) {
+  return !!CFG.kmBuildXoa && !CFG.kmBuild && CFG.kmBuildXoa === kmKhoaTuLap(ctx);
+}
+
 function huyBuildDaLuu(ctx, report) {
   const nv = ctx?.run?.nhanVat;
   if (!nv) return null;
@@ -7,12 +40,10 @@ function huyBuildDaLuu(ctx, report) {
   if (!sk) return null;
   const separate = CFG.kmBoRieng !== false;
   const synced = !separate || !Number.isInteger(CFG.kmBoAct) || CFG.kmBoAct === board;
-  const valid = b => b && b.seed === sk &&
-    (b.kiep == null || b.kiep === ctx.run.kiep) &&
-    (!separate || b.bo == null || b.bo === board);
-  const saved = CFG.kmBuildBo?.[board];
-  const b = synced && valid(CFG.kmBuild) ? CFG.kmBuild : separate && valid(saved) ? saved : null;
-  if (!b) return null;
+  // Bộ đã đồng bộ thì kmBuild là bản duy nhất, null nghĩa là đã xóa.
+  // Bản cất theo bộ chỉ đọc khi game vừa đổi bộ mà mod chưa kịp đồng bộ.
+  const b = synced ? CFG.kmBuild : CFG.kmBuildBo?.[board];
+  if (!huyBuildHopLe(b, ctx.run, sk, separate ? board : null)) return null;
   const array = xs => Array.isArray(xs) ? xs : [];
   const targets = new Set([...array(b.mua), ...array(b.plan).map(q=>q?.item)]
     .filter(id=>typeof id==='string' && id.length));
@@ -27,28 +58,66 @@ function huyBuildDaLuu(ctx, report) {
   return {ds,board,plan:b};
 }
 
+// So lưới đang dùng với một cách xếp, đều bằng hàm game trên bản sao.
+// before: số thật lúc này. now: số thật ngay sau khi gắn (món lần đầu gắn chỉ có một phần lực).
+// full: số giả định khi mọi món đã lĩnh ngộ đủ. nam: số năm lâu nhất để tới mức đó.
+function huyKmSoLuoi(ctx, model, plan) {
+  return safe(() => {
+    const nv = ctx.run.nhanVat, K = model.K || {};
+    const before = model.tinh(structuredClone(nv));
+    const sim = structuredClone(nv), km = sim.kinhMach;
+    km.manh = plan.map(p => ({...p}));
+    km.mastery ||= {};
+    const learned = new Set(km.daLinhNgo || []);
+    const wisdom = safe(() => huyNgoTinh(nv, ctx.content), null) || 0;
+    let nam = 0;
+    for (const {item} of km.manh) {
+      const years = safe(() => K.namLinhNgo(ctx.content.items.get(item), wisdom), 0) || 0;
+      if (years > 0 && !learned.has(item)) km.mastery[item] ??= 0;
+      nam = Math.max(nam, years * (1 - Math.min(1, km.mastery[item] ?? 1)));
+    }
+    const now = model.tinh(sim);
+    km.mastery = {};
+    const full = model.tinh(sim);
+    return before && now && full ? {before:model.cs(before), now:model.cs(now), full:model.cs(full), nam} : null;
+  }, null);
+}
+function huyKmGhiChuSo(so) {
+  return 'Đang dùng và Vừa gắn là số thật tính bằng hàm game.' + (so?.nam > 0.05 ?
+    ' Đủ lực là số giả định, có sau khoảng ' + (so.nam < 10 ? num(so.nam, 1) : num(Math.round(so.nam))) + ' năm đeo để lĩnh ngộ.' : '');
+}
+
 // Hiển thị chênh lệch của hàm game, không dùng điểm xếp hạng để giả làm chỉ số.
-function huyKmTruocSau(before, after, units, note) {
+// full (nếu có và khác after) là cột giả định, luôn ghi rõ tên cột.
+function huyKmTruocSau(before, after, units, note, full) {
   const box = el('div', S.card + ';display:grid;gap:4px');
   box.setAttribute('data-htt-km-before-after', '');
-  box.append(el('strong', '', 'Chỉ số Trước → Sau'), el('div', S.sub, note));
+  box.append(el('strong', '', 'Chỉ số Trước → Sau'));
   if (!before || !after) {
     box.append(el('div', S.sub, 'Chưa tính được so sánh cho cách xếp này.'));
     return box;
   }
-  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:3px 8px');
+  const rows = [];
   for (const [key, x] of Object.entries(before)) {
-    const y = after[key];
-    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    const y = after[key], z = full ? full[key] : y;
+    if (![x, y, z].every(Number.isFinite)) continue;
     const isTraining = key === 'Tốc độ'; // biDong.toc_do là hệ số tu luyện, không phải tốc đánh.
-    const scale = isTraining ? 100 : 1;
-    if (num(x * scale, 1) === num(y * scale, 1)) continue;
     const unit = isTraining ? '%' : units[key] || '';
-    const label = isTraining ? 'Tu luyện (kinh mạch)' : key;
-    grid.append(el('span', '', label), el('span', 'text-align:right', num(x * scale, 1) + unit),
-      el('strong', 'text-align:right', '→ ' + num(y * scale, 1) + unit));
+    const text = [x, y, z].map(v => num(v * (isTraining ? 100 : 1), 1) + unit);
+    if (text[0] === text[1] && text[0] === text[2]) continue;
+    rows.push({label: isTraining ? 'Tu luyện (kinh mạch)' : key, text, x, y});
   }
-  box.append(grid.childNodes.length ? grid : el('div', S.sub, 'Không thấy thay đổi ở các chỉ số hiển thị.'));
+  const third = rows.some(r => r.text[1] !== r.text[2]);
+  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) repeat(' + (third ? 3 : 2) + ',auto);gap:3px 10px;align-items:baseline');
+  const right = 'text-align:right;font-variant-numeric:tabular-nums';
+  if (rows.length) grid.append(el('span', S.sub, ''), ...['Đang dùng', 'Vừa gắn', 'Đủ lực'].slice(0, third ? 3 : 2)
+    .map(t => el('span', S.sub + ';text-align:right', t)));
+  for (const r of rows) {
+    const color = r.y > r.x ? MUC.xanh : r.y < r.x ? MUC.do : 'inherit';
+    grid.append(el('span', '', r.label), el('span', right, r.text[0]), el('strong', right + ';color:' + color, '→ ' + r.text[1]));
+    if (third) grid.append(el('span', right + ';opacity:.75', r.text[2]));
+  }
+  box.append(rows.length ? grid : el('div', S.sub, 'Không thấy thay đổi ở các chỉ số hiển thị.'), el('div', S.sub, note));
   return box;
 }
 
@@ -56,23 +125,11 @@ function huyKmSoBuildDaLuu(ctx, combo) {
   const nv = ctx.run.nhanVat, plan = combo?.plan;
   if (!plan || plan.cg !== nv.canhGioi || plan.mt !== CFG.kmMuc || !Array.isArray(plan.plan) || !plan.plan.length)
     return null;
+  if (plan.plan.some(p => !ctx.content.items.get(p.item))) return null;
   return safe(() => {
     const model = kmMay(ctx);
-    const before = structuredClone(nv);
-    // Cùng quy ước với lúc lập build: cả hai cách xếp đều ở mức lĩnh ngộ đủ.
-    before.kinhMach.mastery = {};
-    const after = structuredClone(before);
-    after.kinhMach.manh = plan.plan.map(p => ({...p}));
-    after.tuiDo ||= {};
-    const planned = new Set();
-    for (const {item} of after.kinhMach.manh) {
-      if (!ctx.content.items.get(item)) return null;
-      planned.add(item);
-      after.tuiDo[item] = Math.max(1, after.tuiDo[item] || 0);
-    }
-    after.kinhMach.daLinhNgo = [...new Set([...(after.kinhMach.daLinhNgo || []), ...planned])];
-    const a = model.tinh(before), b = model.tinh(after);
-    return a && b ? {before:model.cs(a), after:model.cs(b), units:model.DV} : null;
+    const so = huyKmSoLuoi(ctx, model, plan.plan);
+    return so ? {...so, units:model.DV} : null;
   }, null);
 }
 

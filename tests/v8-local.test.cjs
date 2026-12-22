@@ -79,6 +79,7 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
+    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
     safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo: () => null,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
     C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
@@ -130,6 +131,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
     structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
+    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
     huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
     keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
@@ -197,6 +199,7 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
     '\n({huyLapBuild,huyBuildReport})', {
       CFG:cfg, MUA:mua, KM_TD:{}, DATA_VER:0, document:{querySelector:()=>null}, ctxNow:()=>ctx,
       boAct:()=>board, muaKhoa:()=> 'run', comboKhoa:()=> 'offers', seedKey:()=> 'seed',
+      huyBuildDau:()=>String(board), kmKhoaTuLap:()=> 'món',
       muaCombo:async (_ctx,_shop,manual)=>{assert.equal(manual,true); beforeResolve?.(); return reply;},
       safe:fn=>fn(), toast:text=>{toastText=text;}, act:()=>{}, note:()=>{}, saveCfg:()=>{}, itemName:(_,id)=>id,
     });

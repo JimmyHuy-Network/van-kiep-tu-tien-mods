@@ -1,0 +1,81 @@
+# V8: trạng thái Kinh mạch
+
+Tài liệu này mô tả ai được phép đổi lưới, khi nào một kết quả đã tính hết hạn, và chỗ lưu của từng loại dữ liệu. Mã nằm ở `tools/htt_v8/them/30-kinh-mach.js`, `31-km-da-luu.js` và `31-km-view.js`.
+
+## Ba thứ dễ nhầm
+
+| Tên trong mod | Là gì | Có đổi lưới không |
+|---|---|---|
+| Build mẫu | Danh sách món tham khảo theo phái và cảnh giới, lấy từ repo | Không. Chỉ đổi lưới khi chọn Theo build mẫu rồi bấm Áp dụng |
+| Build mục tiêu | Danh sách món cần kiếm mà mod lập cho riêng nhân vật, lưu theo từng bộ | Không. Tự xếp có thể ghim món của nó khi bật "bám build mục tiêu" |
+| Tự xếp | Xếp các món đang có vào lưới | Có |
+
+Tự xếp có hai chế độ do người chơi chọn:
+
+- **Tốt nhất từ đồ đang có**: so mọi cách xếp theo mục tiêu đã chọn.
+- **Theo build mẫu**: chỉ xếp món của mẫu đang có. Món thiếu hoặc không đặt vừa được ghi tên. Mod không chuyển sang chế độ kia và không lấp ô trống bằng món ngoài mẫu.
+
+## Luồng xem trước và áp dụng
+
+```mermaid
+stateDiagram-v2
+  [*] --> Nghi
+  Nghi --> DangTinh: bấm Tính / Xếp theo mẫu
+  DangTinh --> XemTruoc: tính xong, dấu không đổi
+  DangTinh --> HetHan: dấu đổi trong lúc tính
+  XemTruoc --> Nghi: Bỏ / Hủy (save không đổi)
+  XemTruoc --> HetHan: dấu đổi trước khi bấm Áp dụng
+  HetHan --> Nghi: vẽ lại và báo, không đụng lưới
+  XemTruoc --> GiuTay: Áp dụng thành công
+  XemTruoc --> Nghi: game từ chối, trả lưới như cũ
+  GiuTay --> GiuTay: Hoàn tác thành công
+  GiuTay --> TuXep: có món mới / lên cảnh giới / đổi tùy chọn / Cho tự xếp chạy lại
+  Nghi --> TuXep: bật tự xếp và danh sách món đã đổi
+  TuXep --> Nghi: áp cách tốt hơn, ghi Hoàn tác
+```
+
+**Dấu xem trước** (`kmDauXem`) gồm: kiếp, bộ, món đang có, cảnh giới, tùy chọn xếp, vị trí từng mảnh, trạng thái ô, đường tu, bản mệnh và khóa do người chơi đặt. Đổi một trong số đó thì phương án đã tính không áp được nữa. Khóa do mod tự đặt và độ thuần thục tăng theo thời gian không nằm trong dấu.
+
+## Quyền ưu tiên
+
+1. Người chơi áp tay hoặc hoàn tác luôn thắng tự xếp. Mod ghi mốc "giữ tay" cho đúng bộ đó và mốc này còn sau F5.
+2. Tự xếp chỉ chạy lại khi có món kinh mạch mới, lên cảnh giới, đổi tùy chọn xếp, hoặc bấm "Cho tự xếp chạy lại". Dời món trong màn hình của game không làm tự xếp chạy.
+3. Tự lập build chạy ngầm bỏ kết quả nếu trong lúc tính đã đổi bộ, đổi kiếp, xóa hoặc thay build.
+
+## Khóa món
+
+| Khóa | Tốt nhất từ đồ đang có | Theo build mẫu |
+|---|---|---|
+| Người chơi tự khóa trong game | Được phép thay. Khóa của game chỉ chặn bán và nộp | Giữ nguyên tại chỗ |
+| Mod tự khóa (món trong bộ, build) | Được phép thay | Được phép thay |
+| Món bắt buộc của đường tu | Nhóm đang Thông không bị mất | Giữ nguyên tại chỗ |
+
+## Hoàn tác
+
+Một bản ghi duy nhất cho lần áp gần nhất, kèm kiếp, bộ và lưới ngay sau khi áp. Nút Hoàn tác chỉ hiện khi cả ba còn khớp. Nếu game đang bận, lần bấm không có tác dụng và bản ghi vẫn còn. Bản ghi của phiên bản cũ không có dấu bộ nên không dùng.
+
+## So sánh hai cách xếp
+
+So theo thứ tự: số nhóm bắt buộc đang Thông, rồi điểm theo mục tiêu. Hai điểm lệch nhau dưới một phần tỉ được coi là bằng nhau để sai số làm tròn không làm mod xếp đi xếp lại. Vì vậy 1000 lên 1001 được nhận khi các điều kiện khác ngang nhau.
+
+## Số Trước → Sau
+
+- **Đang dùng**: lưới hiện tại, tính bằng hàm game với độ thuần thục thật.
+- **Vừa gắn**: số thật ngay sau khi áp. Món mới gắn chưa thuần thục nên thường thấp.
+- **Đủ lực**: số giả định khi mọi món đã thuần thục. Cột này chỉ hiện khi khác cột Vừa gắn.
+
+## Chỗ lưu
+
+Tất cả nằm trong cấu hình của mod ở localStorage, không ghi vào save.
+
+| Khóa | Nội dung |
+|---|---|
+| `kmBuild`, `kmBuildBo[i]` | Build mục tiêu của bộ đang dùng và bản cất theo từng bộ |
+| `kmBuildXoa` | Bộ và kiếp mà người chơi đã xóa build, để tự lập không tạo lại ngay |
+| `kmMoc` | Theo kiếp và bộ: món đã xếp (`k`), món đã lập build (`bk`), mốc giữ tay (`tay`) |
+| `kmCu`, `kmCuMau` | Lưới trước lần áp gần nhất và dấu kiếp, bộ, lưới sau khi áp |
+
+## Test
+
+- `node --test tests/v8-km-state.test.cjs`: quy tắc ở trên, không cần game.
+- `node --test tests/v8-km-state-live.cjs`: các luồng trên game web thật với nhân vật dùng một lần. `V8_TEST_ZIP` chọn ZIP, `V8_TEST_JOBS` chọn số ca chạy song song.
