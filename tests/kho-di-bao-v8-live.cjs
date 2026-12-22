@@ -194,10 +194,12 @@ test('Kho Dị Bảo 0.2.1 + V8: đan qua tự luân hồi, đúng một lần',
   await page.waitForFunction(()=>window.game?.state.run?.modData?.kho_di_bao?.consumed);
   assert.equal((await read()).stats.than_thuc,41);
   await page.evaluate(s=>game.importSave(s),oldPill);
-  assert.equal((await read()).pill,1,'save cũ giữ bản sao vật lý nhưng biên nhận khóa uống lại');
-  await page.evaluate(id=>game.useItem(id),item);
-  assert.match(await page.evaluate(id=>tuTien.core['kernel/effects'].itemUseBlockReason(game.state.run.nhanVat,tuTien.content.items.get(id),game.state.run.flags,tuTien.content),item), /đã dùng/);
+  assert.equal((await read()).pill,1,'save trước lúc uống còn viên đan, chỉ số cũng ở mức cũ');
   assert((await read()).stats.than_thuc<41);
+  await page.evaluate(id=>game.useItem(id),item);
+  const again=await read();
+  assert.equal(again.pill,0);
+  assert.deepEqual(again.stats,drank.stats,'uống lại cho đúng kết quả cũ, không cộng dồn');
   await page.evaluate(save=>game.importSave(save),original);
   await page.waitForFunction(()=>window.game?.state.run?.kiep===1);
   assert.equal((await read()).pill,0);

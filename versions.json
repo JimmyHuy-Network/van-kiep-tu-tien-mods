@@ -110,13 +110,13 @@
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
       "version": "0.2.1",
-      "ngay": "2026-12-21",
+      "ngay": "2026-12-22",
       "ghiChu": "Túc Kiếp Quy Nguyên Đan có linh ảnh riêng và chọn bằng ô bảo vật gốc tại Bến Vong Xuyên.",
       "zip": "dist/kho_di_bao.zip",
       "release": "Kho-Di-Bao-0.2.1.zip",
       "tag": "kho_di_bao-v0.2.1",
       "files": {
-        "main.js": "62df84a8bca2b2ecb36e467400ff433b26cf2678425871e3324eee349a223d94",
+        "main.js": "bda5e20712d133df28c4cf8fa7699eb859b5836a6d3b929507a343d6635c1b3d",
         "mod.yaml": "36a76bfd2eb24958fcca8850e0287eb5669e4fcfa730f44b1ac021136895c7f1",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
