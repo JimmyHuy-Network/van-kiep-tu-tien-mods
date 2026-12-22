@@ -82,6 +82,10 @@ Mỗi bộ giữ một bản ghi cho lần áp gần nhất ở bộ đó, kèm 
 
 So theo thứ tự: số nhóm bắt buộc đang Thông, rồi điểm theo mục tiêu. Hai điểm lệch nhau dưới một phần tỉ được coi là bằng nhau để sai số làm tròn không làm mod xếp đi xếp lại. Vì vậy 1000 lên 1001 được nhận khi các điều kiện khác ngang nhau.
 
+## Máy chậm hoặc túi nhiều món
+
+Mỗi lần tính có giới hạn thời gian. Hết giờ mà chưa thử hết món thì tự xếp không kết luận là không còn cách hơn: lần kiểm sau tính lâu gấp đôi, tối đa ba lần, rồi mới đứng yên tới khi có món mới. Theo build mẫu và nút Tốt nhất không tính lúc nhường cho game vẽ vào giới hạn này quá nửa thời gian.
+
 ## Số Trước → Sau
 
 - **Đang dùng**: lưới hiện tại, tính bằng hàm game với độ thuần thục thật.
