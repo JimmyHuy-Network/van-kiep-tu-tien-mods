@@ -48,11 +48,20 @@ SEED=1,2,3 MS=240000 node $chay $viec/do-de.cjs $cu /tmp/do1.jsonl
 DAU=/tmp/do1.jsonl SEED=4,5 MS=200000 node $chay $viec/do-de.cjs $cu /tmp/do2.jsonl
 DO=/tmp/do1.jsonl,/tmp/do2.jsonl node $chay $viec/hoan-de.cjs $cu /tmp/hoan.jsonl
 python3 $gomDe mau /tmp/hoan.jsonl --ra /tmp/de.json
-node $chay $viec/so-dai.cjs $cu /tmp/day.jsonl                                                      # mẫu đầy đủ
-O=ma_huyet4,ma_huyet5,ngu_thu3,ngu_thu4,ngu_thu5 MAU=/tmp/de.json DAY=0 node $chay $viec/so-dai.cjs $cu /tmp/de.jsonl
-python3 $gomDe so /tmp/day.jsonl /tmp/de.jsonl --mau /tmp/de.json --ra $ra
+# Đo chính thức, hai mẫu trong cùng một trang.
+MAU=/tmp/de.json node $chay $viec/so-dai.cjs $cu /tmp/so.jsonl
+# Ô nào ước lượng đạt mà cận xấu chưa đạt thì đo thêm đúng một lần để đủ gấp đôi số lưới. Lần đo chính thức là hai ô này.
+O=ngu_thu3,ngu_thu4 MAU=/tmp/de.json TU=40 LUOI=80,0,0 node $chay $viec/so-dai.cjs $cu /tmp/gap.jsonl
+O=ngu_thu3,ngu_thu4 MAU=/tmp/de.json TU=20 LUOI=0,40,40 node $chay $viec/so-dai.cjs $cu /tmp/gap.jsonl
+python3 $gomDe so /tmp/so.jsonl /tmp/gap.jsonl --mau /tmp/de.json --ra $ra
 python3 tools/htt_v8/gen_mau_tran.py /tmp/mon.json --de-kiem $ra --ngay 2026-12-23
 python3 $gomDe bang $ra --mon /tmp/mon.json --ra docs/v8-build-de-kiem.md
+```
+
+Muốn đo lại mẫu đang có trong dữ liệu mà không dò lại thì lấy `/tmp/de.json` từ `data/build-mauV2.json`, rồi chạy từ bước đo chính thức:
+
+```sh
+python3 -c "import json; t = json.load(open('data/build-mauV2.json'))['tran']; json.dump({k + r: {'de': o['de']['mon']} for k, v in t.items() for r, o in v.items() if o.get('de')}, open('/tmp/de.json', 'w'))"
 ```
 
 ## Luật chọn món
