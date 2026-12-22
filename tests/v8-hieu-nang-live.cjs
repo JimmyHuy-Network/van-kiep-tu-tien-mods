@@ -32,28 +32,41 @@ async function calls(page, context, names, body) {
   return count;
 }
 
-// Đặt nhân vật ở nơi đã đi qua có tiệm (thử tiệm bày nhiều món trước), rồi vào tiệm bằng đúng nút của game.
+// Đặt nhân vật ở nơi đã đi qua có tiệm (thử tiệm bày nhiều món kinh mạch trước, vì mod chỉ tính giá trị cho loại món đó), rồi vào tiệm bằng đúng nút của game.
 async function enterShop(page) {
   const shops = await page.evaluate(() => {
     const core = key => { const [names, get] = __tuTienPatch['core/' + key], fns = get(); return Object.fromEntries(names.split(',').map((n, i) => [n, fns[i]])); };
-    const ctx = game.readCtx(), {placeActivities} = core('encounter/director'), {shelfStock} = core('encounter/shop/market'), out = [];
+    const ctx = game.readCtx(), {placeActivities} = core('encounter/director'), {shelfStock} = core('encounter/shop/market'), {laManh} = core('character/kinh_mach'), out = [];
     for (const slot of ctx.run.daKhamPha) for (const {id, lockedReason} of placeActivities(ctx, slot) || []) {
       const def = ctx.content.encounters.get(id);
-      if (!lockedReason && def?.kind === 'cua_hang' && !def.dau_gia) out.push({slot, name:def.ten, size:shelfStock(ctx, id, slot).length});
+      if (!lockedReason && def?.kind === 'cua_hang' && !def.dau_gia) out.push({slot, name:def.ten, size:shelfStock(ctx, id, slot).filter(x => laManh(ctx.content.items.get(x.itemId))).length});
     }
-    return out.sort((a, b) => b.size - a.size).slice(0, 5);
+    return out.filter(x => x.size > 1).sort((a, b) => b.size - a.size).slice(0, 5);
   });
+  const seen = [];   // tiệm nào không vào được thì ghi lại rồi thử tiệm kế
   for (const shop of shops) {
     await page.evaluate(slot => { game.state.run.viTri = slot; return game.saveNow(game.state.run); }, shop.slot);
     await reload(page);
-    await page.getByRole('button', {name:/^Vào /}).first().click();
-    const door = page.getByRole('button', {name:shop.name, exact:true}).first();
-    if (!await door.waitFor({timeout:4000}).then(() => true, () => false)) continue;
+    const visible = locator => locator.waitFor({timeout:6000}).then(() => true, () => false);
+    const enter = page.getByRole('button', {name:/^Vào /}).first(), door = page.getByRole('button', {name:shop.name, exact:true}).first();
+    if (!await visible(enter)) { seen.push(shop.name + ': ' + (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(130, 430)); continue; }
+    await enter.click();
+    if (!await visible(door)) { seen.push(shop.name + ': không thấy cửa tiệm'); continue; }
     await door.click();
     await page.locator('.ui-trade .ui-item-tile').first().waitFor();
+    if (seen.length) console.log('Tiệm bỏ qua:', seen.join(' | '));
     return;
   }
-  assert.fail('Không vào được tiệm nào: ' + JSON.stringify(shops));
+  assert.fail('Không vào được tiệm nào: ' + seen.join(' | '));
+}
+// Ô nằm khuất thì trình duyệt cuộn tới, và game đóng khung chú thích khi cuộn: rê ra rồi rê lại cho tới khi khung hiện.
+async function hoverTile(page, i) {
+  for (let t = 0; t < 8; t++) {
+    await page.locator('.ui-trade .ui-item-tile').nth(i).hover();
+    if (await page.locator('.ui-hover-tip').waitFor({timeout:2500}).then(() => true, () => false)) return;
+    await page.mouse.move(2, 2);
+  }
+  assert.fail('Rê chuột vào ô ' + i + ' mà game không hiện chú thích');
 }
 const shopTab = async (page, name) => { await page.locator('.ui-trade [role="tab"]').filter({hasText:name}).first().click(); await sleep(1500); };
 
@@ -86,17 +99,17 @@ describe('V8 việc chạy ngầm trên game thật', {concurrency:Number(proces
     assert.deepEqual(count, {danGhiGia:0, danQuetLai:0, vdQuet:0});
 
     const hover = await calls(page, context, ['vdQuet'], async () => {
-      for (let i = 0; i < 4; i++) { await page.locator('.ui-trade .ui-item-tile').nth(i).hover(); await page.locator('.ui-hover-tip').waitFor(); await sleep(500); }
+      for (let i = 0; i < 4; i++) { await hoverTile(page, i); await sleep(500); }
       await page.mouse.move(2, 2); await sleep(900);
     });
     assert.deepEqual(hover, {vdQuet:0}, 'Rê chuột qua món không làm mod đọc lại kệ');
 
-    const marks = () => page.locator('.ui-trade [data-htt-don], .ui-trade [data-htt-loai], .ui-trade [data-htt-build]').count();
+    const mark = '.ui-trade [data-htt-don], .ui-trade [data-htt-loai], .ui-trade [data-htt-build]';
+    const marks = want => page.waitForFunction(([css, n]) => { const c = document.querySelectorAll(css).length; return (n ? c === n : c > 0) && c; }, [mark, want], {timeout:15000}).then(h => h.jsonValue());
     await shopTab(page, 'Bán');
     const first = await marks();
-    assert.ok(first > 0, 'Tab Bán có nhãn của mod');
     await shopTab(page, 'Mua');
     await shopTab(page, 'Bán');
-    assert.equal(await marks(), first, 'Quay lại tab Bán vẫn đủ nhãn');
-  });
+    await marks(first);   // quay lại tab Bán vẫn đủ nhãn
+  }, 180000);
 });
