@@ -204,9 +204,15 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
   run('Tự lập build cho Bộ 1 chạy xong sau khi đã đổi sang Bộ 2 thì không ghi đè build Bộ 2', async page => {
     const other = {seed:'__SEED__', bo:1, cg:2, mt:'chien', plan:[{item:'item.hoa_van_kiem_phap', x:0, y:0, xoay:0}], mua:['item.hoa_van_kiem_phap']};
     const direction = {muc:'chien', duong:null};
-    await setCharacter(page, {bag:basic, grid:[first], stones:99999, explored:40, cfg:{...manual, kmBuildTuDong:true, kmMuc:'chien',
+    // Mod bắt đầu lập build là chép nhân vật trong muaCombo. Dùng chỗ đó để biết chắc Bộ 1 đang tính dở rồi mới đổi bộ.
+    await page.addInitScript(() => {
+      const goc = window.structuredClone;
+      window.structuredClone = (...a) => { if (/muaCombo/.test(new Error().stack)) window.dangLapBuild = true; return goc(...a); };
+    });
+    // Đổi sang rồi thì Bộ 2 cũng tự lập build của chính nó. Chốt build để chỉ còn kết quả tính dở của Bộ 1 có thể ghi đè.
+    await setCharacter(page, {bag:basic, grid:[first], stones:99999, explored:40, cfg:{...manual, kmBuildTuDong:true, kmChot:true, kmMuc:'chien',
       kmBoAct:0, kmBoHuong:[direction, direction, direction], kmBuild:null, kmBuildBo:[null, other]}});
-    await sleep(2000);
+    await page.waitForFunction(() => window.dangLapBuild, null, {timeout:20000});
     await page.evaluate(() => game.switchLoadout(1));
     await sleep(12000);
     const {cfg} = await state(page);
