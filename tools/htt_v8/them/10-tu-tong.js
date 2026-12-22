@@ -23,7 +23,18 @@ const maChanSonMon = (ctx, slot) => { const p = maRui(ctx, slot); let kq; if (p 
   return kq; };
 /* 8.3.5 (rà chồng chéo): "Dùng đồ ma đạo" bật ở tông chính đạo thì Tự xếp gắn đồ ma, Tự Tông Vụ dừng 'tmMa' (tỉ lệ bị lộ > 0), Huy tháo tay, 15 giây sau Tự xếp gắn lại.
    Giờ: tông vụ / cơ duyên đã bị chặn vì ma khí (AUTO.tmMa) thì Tự xếp coi đồ ma là cấm (và tháo đồ ma đang gắn) cho tới khi bấm chạy Tự Săn; ở tông ma đạo vẫn được dùng. Không thêm công tắc. */
-function huyChoMa(ctx) { ctx = ctx || ctxNow(); if (ctx && tongLaMa(ctx)) return true; if (!CFG.choMa) return false; return !(AUTO.tmMa && (AUTO.mode === 'tong' || AUTO.mode === 'cd')); }
+function huyChoMa(ctx, bo) {
+  ctx = ctx || ctxNow();
+  if (ctx && tongLaMa(ctx)) return true;
+  if (!CFG.choMa && !(ctx && huyHuongTaDuocDung(ctx, bo))) return false;
+  return !(AUTO.tmMa && (AUTO.mode === 'tong' || AUTO.mode === 'cd'));
+}
+/* Bộ theo hướng tà mà cấm đồ ma thì không còn món nào đúng hướng. Người chơi tự chọn hướng tà là đủ để dùng đồ ma cho bộ đó.
+   Hướng tà do mod tự nhận chỉ tính khi không ở tông nào: ở tông chính đạo, đồ ma có thể làm bị trục xuất nên vẫn cần bật tay. */
+function huyHuongTaDuocDung(ctx, bo) {
+  const i = Number.isInteger(bo) ? bo : boAct(ctx.run.nhanVat);
+  return huyHuongBo(ctx, i).ta && (mauChonBo(i) !== 'auto' || !rrTm(ctx.run).co);
+}
 const maPct = (p) => p > 0 ? Math.round(p * 100) + '%' : 'chưa rõ';
 
 /* ── bế quan không ăn vào hạn việc đang nhận / tông giao (dùng ở beQuanTho của Tự săn và trấn thủ) ── */

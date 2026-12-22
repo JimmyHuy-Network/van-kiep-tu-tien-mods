@@ -1,6 +1,6 @@
-/* ===== 7.2.0: ⚡ Chọn nhanh theo đường tu ở mục Luân hồi (port 5.0.3 rrNhanh). Cần BUILD_MAU (them/30-kinh-mach.js), RR_PHAI (50-luan-hoi.js).
+/* ===== 7.2.0: ⚡ Chọn nhanh theo hướng tu ở mục Luân hồi (port 5.0.3 rrNhanh). Cần BUILD_MAU (them/30-kinh-mach.js), RR_PHAI (50-luan-hoi.js).
    Chèn trước nhóm "Linh căn" của gốc bằng vá "luân hồi: chọn nhanh". ===== */
-/* tm4-1500 (Huy: roll có mục chọn nhanh theo đường tu). Chọn một đường tu → mod tự điền hệ linh căn + thể chất (và tùy chọn tông khởi đầu) hợp nhất, người chơi vẫn chỉnh tay sau đó.
+/* tm4-1500 (Huy: roll có mục chọn nhanh theo hướng tu). Chọn một hướng tu → mod tự điền hệ linh căn + thể chất (và tùy chọn tông khởi đầu) hợp nhất, người chơi vẫn chỉnh tay sau đó.
    - Hệ: đếm hệ của món tâm pháp + chiêu trong ứng viên build mẫu của phái (mọi cảnh giới, data/build-mauV2.json); lấy hệ chiếm ≥ 25% (tối đa 2), cách xét "Có ít nhất 1".
      Theo code game: ô kinh mạch mang màu hệ linh căn; mảnh đúng màu ×1,30, cùng gốc biến dị (Lôi, Phong → Mộc; Băng, Ám → Thủy) ×1,075, lệch ×0,85.
    - Thể chất: chấm theo dac_tinh thật của game: uy_luc_he của hệ phái dùng, kiem_uy_luc (kiếm tu), the_uy_luc + khí huyết/hộ thể (thể tu), doc_uy_luc (độc tu), dan_tran (đan/trận/phù), ép ô Băng/Ám khi phái dùng hệ đó, tốc độ tu luyện, phản phệ tà công (đường tà). Lấy mọi thể chất điểm ≥ 0,2 (cộng uy hệ chỉ tính khi hệ đó chiếm ≥ 15% món của phái).
@@ -25,7 +25,7 @@ function rrNhanh(ctx, k, kemTong) { const R0 = CFG.reroll; const U = (BUILD_MAU.
     if (ta && typeof d.phan_phe === 'number' && d.phan_phe !== 1) { s += (1 - d.phan_phe) * 0.3; ly.push('phản phệ tà công ×' + d.phan_phe); }
     if (s >= 0.2) diem.push({ id: x.id, ten: x.ten, s, ly }); }
   diem.sort((a2, b2) => b2.s - a2.s);
-  /* tm4-1630 (Huy: không có thể chất hợp phái thì chọn cái mạnh nhất chung, đừng bỏ trống): chấm theo đặc tính dùng cho mọi đường tu:
+  /* tm4-1630 (Huy: không có thể chất hợp phái thì chọn cái mạnh nhất chung, đừng bỏ trống): chấm theo đặc tính dùng cho mọi hướng tu:
      tốc độ tu luyện ×1, hộ thể ×1, khí huyết ×0,3, kháng hiệu ứng ×0,3, trừ phản phệ tà công nếu là đường tà; lấy tối đa 3 thể chất điểm ≥ 0,1 (đạt khi ra một trong số đó). */
   const tcDp = !diem.length; if (tcDp) { for (const x of TC) { const d = x.dac_tinh || {}; let s = (d.toc_do || 0) + (d.ho_the || 0) + 0.3 * (d.khi_huyet || 0) + 0.3 * (d.khang_hieu_ung || 0); const ly = [];
       if (d.toc_do) ly.push('tu luyện ' + (d.toc_do > 0 ? '+' : '') + Math.round(d.toc_do * 100) + '%'); if (d.ho_the) ly.push('hộ thể +' + Math.round(d.ho_the * 100) + '%'); if (d.khi_huyet) ly.push('khí huyết ' + (d.khi_huyet > 0 ? '+' : '') + Math.round(d.khi_huyet * 100) + '%');
@@ -78,7 +78,7 @@ function huyRrNhanh(b, ctx, R0, again) {
               R0.tmPhai = [];
             }
           };
-          const g = nhom('⚡ Chọn nhanh theo đường tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { if (!coTongPhai(v)) boTongTuChonNhanh(); rrNhanh(ctx, v, kem && coTongPhai(v)); act('roll: chọn nhanh ' + v); again(); }),
+          const g = nhom('⚡ Chọn nhanh theo hướng tu', chonNut(ks.map((k) => [k, safe(() => ctx.content.schools.get('school.' + k)?.ten, null) || MAU_TEN[k] || k]), (v) => !!NH && NH.k === v, (v) => { if (!coTongPhai(v)) boTongTuChonNhanh(); rrNhanh(ctx, v, kem && coTongPhai(v)); act('roll: chọn nhanh ' + v); again(); }),
             NH && coTongPhai(NH.k) ? batTat('Kèm tông khởi đầu cùng phái', () => kem, (v) => {
               if (v) rrNhanh(ctx, NH.k, true);
               else { boTongTuChonNhanh(); R0.nhanh = { ...NH, tong: false }; saveCfg(); }
@@ -86,7 +86,7 @@ function huyRrNhanh(b, ctx, R0, again) {
             }, 'Bật để thêm điều kiện Phải có tông khởi đầu cùng phái.') : null,
             el('div', S.sub, NH ? 'Đã điền theo ' + NH.ten + ': hệ ' + (NH.he.join(', ') || 'chưa xác định được (thiếu dữ liệu build mẫu: vào Kinh mạch → 📘 Build mẫu bấm Tải lại, rồi chọn lại)') + (NH.heDp && NH.he.length ? ' (phái không dồn vào hệ nào, lấy 2 hệ nhiều nhất)' : '') + ' · thể chất ' + (NH.tc.length ? NH.tc.join('; ') : 'giữ trống') + (NH.tcDp ? ' (không thể chất nào cộng riêng cho phái này, lấy loại mạnh chung: tu nhanh, bền)' : '') + (typeof NH.tlTc === 'number' && NH.tc.length ? ' · tỉ lệ gốc ra một trong các thể chất này ~' + Math.round(NH.tlTc * 100) + '%' : '') + (NH.pham ? ' · linh căn ' + NH.pham.join(', ') + (typeof NH.tlLc === 'number' ? ' (ra đúng phẩm + hệ ~' + (NH.tlLc * 100 < 10 ? (NH.tlLc * 100).toFixed(1).replace('.', ',') : Math.round(NH.tlLc * 100)) + '%)' : '') : '') + (NH.muc ? ' · mức: ' + NH.muc : '') + (NH.tuMin ? ' · tu vi/năm ≥ ' + num(NH.tuMin, 1) + ' (95% mức thấp nhất của các cặp phẩm × thể chất đã chọn, theo chỉ số hiện tại)' : '') + (typeof NH.pTong === 'number' ? (() => { const p = NH.pTong; if (!(p > 0)) return ' · ⚠ không có tổ hợp nào ra được: chỉnh tay bên dưới'; return ' · cả hai cùng đạt ~' + (p * 100 < 0.01 ? (p * 100).toFixed(4).replace('.', ',') : p * 100 < 1 ? (p * 100).toFixed(2).replace('.', ',') : Math.round(p * 100)) + '% → trung bình ~' + num(Math.ceil(1 / Math.max(p, 1e-6))) + ' lần thử, chưa tính tu vi/năm (ước tính ở nấc linh căn thấp nhất, bấm Ước tính tỉ lệ để có số thật); Thử tối đa = 0 (không giới hạn, bấm Chạy roll lần nữa để dừng)'; })() : '') + (NH.tong ? ' · tông khởi đầu cùng phái' : '') + '. Có thể chỉnh tay ở Yêu cầu chi tiết để nới.'
               : 'Mod tự điền linh căn, thể chất và tu vi/năm hợp nhất với đường đó. Tổ hợp càng hiếm thì roll càng lâu.'),
-            NH ? null : giaiThich('Chạm một đường tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó. Không giới hạn số lần thử, roll có thể rất lâu.'),
+            NH ? null : giaiThich('Chạm một hướng tu: mod điền hệ linh căn (theo hệ món trong build mẫu của phái, vì ô kinh mạch mang màu linh căn và mảnh đúng màu mạnh ×1,30) và thể chất có đặc tính hợp phái (cộng uy hệ, kiếm cốt, thiết cốt, ép ô, phản phệ tà công…). Chọn tổ hợp tốt nhất mà game ra được: phẩm linh căn tu nhanh nhất hợp hệ (Thiên / Biến dị), thể chất tốt nhất, tu vi/năm tối thiểu theo tổ hợp đó. Không giới hạn số lần thử, roll có thể rất lâu.'),
             NH ? el('div', S.sub + ';color:#a56a00', '⚠ Chọn nhanh đặt Thử tối đa = 0 (không giới hạn): roll chạy tới khi đạt, có thể rất lâu. Muốn giới hạn thì sửa ô Thử tối đa bên dưới.') : null);
           b.append(g); }
 }

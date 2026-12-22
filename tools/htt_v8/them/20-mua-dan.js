@@ -6,7 +6,7 @@ CFG.dan = Object.assign({ tuMua: false, giu: 3, giuLT: 200, namLT: 300 }, CFG.da
 /* 8.3.5 (Huy: tách đếm đan chữa thương và đan hồi khí huyết): giu / min là của đan CHỮA THƯƠNG; giuMau / minMau là của đan HỒI KHÍ HUYẾT. Cấu hình cũ chưa có thì lấy đúng số cũ (trước đây hai loại dùng chung một số), từ đó chỉnh riêng. */
 if (CFG.dan.giuMau === undefined) CFG.dan.giuMau = CFG.dan.giu;
 const danGiuMau = () => Math.max(0, Math.floor(Number(CFG.dan.giuMau) || 0));
-/* hàm game: core/character/heal_item.healOf (lượng đỡ thương), kernel/effects.healTooWeak (đan quá yếu với cảnh giới), itemUseBlockReason (kháng đan, luật đường tu…) */
+/* hàm game: core/character/heal_item.healOf (lượng đỡ thương), kernel/effects.healTooWeak (đan quá yếu với cảnh giới), itemUseBlockReason (kháng đan, luật hướng tu…) */
 let DAN_H = null; const danHam = () => { if (DAN_H && DAN_H.healOf) return DAN_H; DAN_H = { healOf: khoHam('character/heal_item', 'healOf'), chan: khoHam('kernel/effects', 'itemUseBlockReason'), yeu: khoHam('kernel/effects', 'healTooWeak') }; return DAN_H; };
 const danHealOf = (it) => { if (!it) return 0; const H = danHam(); if (H.healOf) return Number(safe(() => H.healOf(it), 0)) || 0;
   let n = 0; for (const e of it.dung || []) { if (e && typeof e.thuong_the === 'number') return 0; if (e && typeof e.heal === 'number') n += e.heal; } return n; };

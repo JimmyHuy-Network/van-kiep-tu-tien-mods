@@ -19,7 +19,7 @@ function huyLoTrinhHuong(ctx) {
   const select = el('select', 'width:100%;max-width:100%;min-height:36px');
   select.setAttribute('aria-label', 'Hướng tu để xem');
   const paths = [...new Set(huyDkThemPhai(ctx))];
-  const current = String(huyDuongCuaBo(ctx) || '').replace(/^school\./, '');
+  const huong = huyHuongBo(ctx), current = huong.k;
   for (const key of ['', ...paths]) {
     const option = el('option', '', key ? huyTenHuong(ctx, key) : 'Theo bộ đang dùng');
     option.value = key;
@@ -29,14 +29,14 @@ function huyLoTrinhHuong(ctx) {
   const board = boAct(ctx.run.nhanVat);
   const hint = String(HUY_HUONG_XEM?.life === seedKey() && HUY_HUONG_XEM.board === board ? HUY_HUONG_XEM.path : '').replace(/^school\./, '');
   HUY_HUONG_XEM = null;
-  const scopeKey = JSON.stringify([mauKiep(),board,current]);
+  const scopeKey = JSON.stringify([mauKiep(),board,huong.khoa]);
   const preview = HUY_HUONG_TAM?.scopeKey === scopeKey ? HUY_HUONG_TAM.value : null;
   select.value = paths.includes(hint) ? hint : preview !== null ? preview : paths.includes(current) ? current : '';
   if (paths.includes(hint)) HUY_HUONG_TAM = {scopeKey,value:hint};
   const body = el('div', 'display:grid;gap:4px;min-width:0');
   const draw = () => {
     const key = select.value || current;
-    const activeName = huyTenHuong(ctx, current) || 'chưa xác định';
+    const activeName = huong.ten || 'chưa xác định';
     const note = 'Bộ ' + (board + 1) + ' đang dùng · ' + activeName;
     const scope = key === current ? note : note + '. Đang xem thử ' + huyTenHuong(ctx, key) + ', không đổi Build.';
     const state = huyBuildDieuKien(ctx, key);
@@ -63,7 +63,7 @@ function huyLoTrinhHuong(ctx) {
     body.append(el('div', S.txt, 'Bước tiếp theo · ' + next));
   };
   select.onchange = () => { HUY_HUONG_TAM = {scopeKey,value:select.value}; draw(); };
-  box.append(select, body);
+  box.append(huyDongHuong(ctx, board, 'Bộ ' + (board + 1) + ' đang theo'), select, body);
   const support = safe(() => huyLoTrinhBoTro(ctx), null);
   if (support) box.append(support);
   draw();

@@ -38,7 +38,7 @@ function fixture(templateIds) {
   const kmMay = runInNewContext(src.slice(start,end+4)+'\nkmMay', {
     structuredClone, performance, setTimeout, CFG:{}, C:()=>K,
     safe(f,d) { try { return f(); } catch { return d; } },
-    huyDuongCuaBo:()=>'', huyBuildDieuKien:()=>null, huyDkNhom:()=>[],
+    huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyBuildDieuKien:()=>null, huyDkNhom:()=>[],
     huyChoMa:()=>false, laDoMa:(_,id)=>id==='evil', uyMa:()=>({uy:0}),
     kmKhoaManh:p=>[p.item,p.x,p.y,p.xoay].join('|')
   });

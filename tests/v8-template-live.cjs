@@ -135,7 +135,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       const r=game.state.run;
       const seed=String(r.seed)+'|'+String(r.namBatDau);
       const cfg=JSON.parse(localStorage.getItem(key)||'{}');
-      Object.assign(cfg,{kmMau:true,khoaBuild:false,khoaBo:false,kmTuDong:false,kmBuildTuDong:false,kmChot:true,
+      Object.assign(cfg,{kmMoc:null,kmMauBo:{0:'phai:kiem'},kmMau:true,khoaBuild:false,khoaBo:false,kmTuDong:false,kmBuildTuDong:false,kmChot:true,
         kmBuild:{seed,plan:[{item:'item.duong_hon_quyet'}],mua:['item.duong_hon_quyet']}});
       const err=await game.importSave(await game.exportSave());
       if(err) throw Error(String(err));

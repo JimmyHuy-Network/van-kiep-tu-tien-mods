@@ -1,8 +1,3 @@
-function huyDuongCuaBo(ctx, bo = boAct(ctx.run.nhanVat), duong) {
-  const h = mauHuong(ctx.run.nhanVat, bo);
-  return mauPhai(ctx, duong === undefined ? h.duong : duong, bo)?.k || h.duong ||
-    safe(() => fn('character/path', 'styleOf')(ctx.run.nhanVat), null);
-}
 function huyDkTheoPlan(ctx, path, plan) {
   if (!Array.isArray(plan)) return null;
   const nv = ctx.run.nhanVat;

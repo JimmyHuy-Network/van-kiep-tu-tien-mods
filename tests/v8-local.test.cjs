@@ -80,7 +80,7 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
     huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
-    safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo: () => null,
+    safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
     C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
       id === 'blocked' || (id === 'unlocked' && x.canhGioi < 2) ? 'cảnh giới' : null }),
@@ -133,7 +133,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
     huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
-    huyDuongCuaBo: () => null, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
+    huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
     keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
     itemName: (_, id) => id,
   });
@@ -172,7 +172,7 @@ test('So đồ chỉ đọc dùng bộ Chiến đấu có đồ, kiểm hướng
       CFG: { kmBuild: B, kmChot: true }, structuredClone, boAct: () => 1, boDs: n => n.kinhMach.loadouts,
       mauHuong: () => ({ muc: 'chien' }), kmMay: () => M, num: String,
       itemName: (_, id) => id, seedKey: () => 1, nguonMon: () => source,
-      huyDuongCuaBo: () => null, huyBuildDieuKien: () => ({ids: []}),
+      huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyBuildDieuKien: () => ({ids: []}),
     });
   const text = await preview(ctx);
   assert.match(text, /Bộ 2 trống.*Mốc Bộ 1 · 10 \/ 10/);
@@ -373,7 +373,7 @@ test('Build dùng chung: đúng loại, chỉ tính mảnh Thông, và giữ yê
   const ctx = {run:{nhanVat:nv},content:{items}};
   const build = vm.runInNewContext([
     modBlock('const HUY_KHE =', '/* ── them/29-build-hien-thi.js'),
-    modBlock('function huyDuongCuaBo(', '/* ── them/30-kinh-mach.js'),
+    modBlock('function huyDkTheoPlan(', '/* ── them/29-huong-bo.js'),
     '({huyBuildDieuKien,huyDkGiuManh,huyDkNguonChac,huyDkHang})',
   ].join('\n'), {
     C(name) {

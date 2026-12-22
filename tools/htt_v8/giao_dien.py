@@ -87,7 +87,7 @@ VA = [
 
     ('giao diện: Luân hồi nói thẳng các bước',
      "b.append(giaiThich('① Vào kiếp mới, chưa đi hay làm gì · ② chọn linh căn, hệ, thể chất bên dưới · ③ bấm CHẠY ROLL. Thử bao nhiêu lần cũng không tốn gì, vào kiếp thì kiếp chỉ +1.'));",
-     "b.append(el('div', S.txt, 'Vào kiếp mới, chưa đi đâu. Chọn một đường tu ở dưới rồi bấm Chạy roll. Thử bao nhiêu lần cũng không tốn gì, vào kiếp chỉ tính +1.'));", 1),
+     "b.append(el('div', S.txt, 'Vào kiếp mới, chưa đi đâu. Chọn một hướng tu ở dưới rồi bấm Chạy roll. Thử bao nhiêu lần cũng không tốn gì, vào kiếp chỉ tính +1.'));", 1),
 
     # ── Túi đồ: bộ lọc nằm ngay dưới nút bán ──
     ('giao diện: Túi đồ câu dẫn', "' loại đồ · nút Bán dùng bộ lọc ở bảng 💰 Bán bên dưới, giống Bán nhanh của game.'));", "' loại đồ trong túi.'), huyBanKhung(banBang(ctx, dau)));", 1),

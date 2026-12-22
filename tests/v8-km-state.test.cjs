@@ -31,7 +31,7 @@ function solver(score, {bag, grid}) {
   const on = k => (k?.manh || []).map(p => p.item).filter(id => need.has(id));
   const kmMay = runInNewContext(block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
     structuredClone, performance, setTimeout, CFG:{kmNghichCD:'can'}, C:()=>K, safe, num:String,
-    huyDuongCuaBo:()=>'phu', huyChoMa:()=>false, laDoMa:()=>false, uyMa:()=>({uy:0}), thaoMax:()=>2,
+    huyHuongBo:() => ({k:'phu', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyChoMa:()=>false, laDoMa:()=>false, uyMa:()=>({uy:0}), thaoMax:()=>2,
     toHop:function* () {}, itemName:(_, id) => id,
     huyBuildDieuKien:()=>({ids:[...need]}), huyDkNhom:r => r ? [{ids:r.ids}] : [],
     huyDkHang:(k, groups) => groups.filter(g => on(k).some(id => g.has(id))).length,
@@ -64,10 +64,11 @@ function state() {
   const nv = {canhGioi:2, tieuCanhGioi:0, tuiDo:{a:1, b:1, da:3}, lockedItems:[], kinhMach:{manh:[pos('a', 0)], activeLoadout:0}};
   const env = {nv, life:'k1', CFG:{khoaMod:{seed:'s', ids:[]}, kmMuc:'chien'}, saves:0};
   const api = runInNewContext(block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
-    block('const kmMoc = ()', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
+    block('const kmMoc = (bo)', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
     '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
-    runNow:()=>({nhanVat:nv}), saveCfg:()=>{env.saves++;}, huyChoMa:()=>false, C:()=>({laManh:it=>it?.km}),
+    runNow:()=>({nhanVat:nv}), saveCfg:()=>{env.saves++;}, huyChoMa:()=>false,
+    huyHuongBo:() => ({khoa:'phu|'}), C:()=>({laManh:it=>it?.km}),
   });
   const items = new Map([['a', {km:1}], ['b', {km:1}], ['c', {km:1}], ['da', {}]]);
   return {...api, env, nv, ctx:{run:{nhanVat:nv}, content:{items}}};
@@ -178,7 +179,7 @@ test('Tự lập build ngầm: đổi bộ, xóa hoặc thay build giữa chừn
     const {muaCombo} = runInNewContext(block('const gopMon =', 'async function muaChay(') + '\n({muaCombo})', {
       CFG, structuredClone, performance, setTimeout, MUA:{kq:new Map()}, AUTO:{}, MUA_MT:{}, kmMay:()=>M,
       huyBuildDau:()=>mark, runNow:()=>({nhanVat:nv}), boAct:()=>0, muaKhoa:()=>'m', seedKey:()=>'s', safe,
-      C:()=>({laManh:()=>true, canhGioiDungManh:()=>0, itemPlaceError:()=>null}), mauCua:()=>null, huyDuongCuaBo:()=>null,
+      C:()=>({laManh:()=>true, canhGioiDungManh:()=>0, itemPlaceError:()=>null}), mauCua:()=>null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
       huyBuildDieuKien:()=>null, huyDkNhom:()=>[], huyDkGiuManh:()=>true, huyDkTheoPlan:()=>null, saveCfg(){}, nguonMon:()=>null,
       keIds:()=>[], dgIds:()=>[], tongKe:()=>[], chanMua:()=>false, itemName:(_, id)=>id,
     });

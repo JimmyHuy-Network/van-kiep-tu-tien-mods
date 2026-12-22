@@ -8,7 +8,7 @@ function huyBuildHopLe(b, run, sk, board) {
 
 // Dấu để biết một lần tính build còn dùng được hay không.
 function huyBuildDau(nv) {
-  return nv ? JSON.stringify([mauKiep(), boAct(nv), CFG.kmMuc, CFG.kmDuong || null, HUY_BUILD_LAN]) : '';
+  return nv ? JSON.stringify([mauKiep(), boAct(nv), CFG.kmMuc, mauChonBo(boAct(nv)), HUY_BUILD_LAN]) : '';
 }
 let HUY_BUILD_LAN = 0;
 
