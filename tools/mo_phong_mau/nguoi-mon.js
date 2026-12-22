@@ -7,6 +7,8 @@ window.OPT = (() => {
     let x = s >>> 0;
     return () => (x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 2 ** 32;
   };
+  // Đồ ma đạo theo mã game: gắn vào là tỏa ma khí, ở tông chính đạo bị lộ thì bị trục xuất. Mẫu của hướng chính đạo không được có.
+  const doMa = (i) => !!mod('character/evilSchool').evilSchoolOf(i);
   const src = mod('content/itemSources').itemSources(ct);
   const OK = new Set(['shelf', 'enemy', 'loot', 'encounter', 'recipe', 'forage', 'enemy_family']);
   const BODY = {
@@ -52,10 +54,14 @@ window.OPT = (() => {
     return { k, ta: p.duong === 'ta', dir, he: [...he] };
   }
   const kiem = (id, r) => (src.get(id) || []).some((z) => OK.has(z.kind) && (z.minCg ?? 0) <= r);
+  // Dễ kiếm: tiệm thường có bán, hoặc kẻ địch thường hay rơi, ở cảnh giới này trở xuống. Đấu giá, rơi hiếm, luyện chế và sự kiện ngẫu nhiên không tính.
+  const DE = new Set(['shelf', 'enemy', 'loot', 'forage', 'enemy_family']);
+  const deKiem = (id, r) =>
+    (src.get(id) || []).some((z) => DE.has(z.kind) && (z.minCg ?? 0) <= r && !(z.kind === 'shelf' && ct.encounters.get(z.from)?.dau_gia));
   function pool(k, r, cu = []) {
     const sc = school(k),
       all = [...ct.items.values()].filter(
-        (i) => K.laManh(i) && cgOf(i) <= r && !i.thuoc && !(i.di_bao || i.tag?.includes('di_bao')) && kiem(i.id, r),
+        (i) => K.laManh(i) && cgOf(i) <= r && !i.thuoc && !(i.di_bao || i.tag?.includes('di_bao')) && kiem(i.id, r) && (sc.ta || !doMa(i)),
       );
     const old = new Set(cu),
       on = new Set(all.filter((i) => sc.dir(i) || old.has(i.id)).map((i) => i.id));
@@ -100,6 +106,8 @@ window.OPT = (() => {
         { ...P, ten: 'thường', tier: 1, body: 'the_chat.pham_the', he: [a, b], dao: 5, d0: 0.9, gridSeed: 5 },
         { ...P, ten: 'lệch', tier: 2, body: 'the_chat.pham_the', he: [lech[0]], dao: 0, d0: 0, gridSeed: 9 },
       ],
+      // Chỉ để kiểm bộ món có vừa lưới khác không, không đánh trận. Lưới Phàm Nhân, Luyện Khí nhỏ nên bộ vừa ba lưới dò vẫn hay không vừa lưới khác.
+      vua: r > 1 ? [] : [101, 102, 103, 104].map((gridSeed, i) => ({ ...P, tier: 2, body: i % 2 ? 'the_chat.pham_the' : body, he: [i < 2 ? a : lech[i]], dao: 3, d0: 0, gridSeed })),
       te: [
         { ...P, ten: 'hợp', tier: 2, body, he: [a], dao: 3, d0: 0.3, gridSeed: 77 },
         { ...P, ten: 'thường', tier: 0, body: 'the_chat.pham_the', he: [b], dao: 4, d0: 0.9, gridSeed: 21 },
@@ -222,5 +230,5 @@ window.OPT = (() => {
               ? 'thiếu sát thương'
               : 'thua sát nút';
   const score = (c) => (c.w + 0.08 * c.hp) / c.n;
-  return { split, modTemplate, school, pool, people, dress, chain, score, rngOf, cap, lyDo, mainHe, bag, MAX, cgOf, kiem, src, KIND };
+  return { split, modTemplate, school, pool, people, dress, chain, score, rngOf, cap, lyDo, mainHe, bag, MAX, cgOf, kiem, deKiem, doMa, src, KIND };
 })();
