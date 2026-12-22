@@ -2,8 +2,12 @@
 
 python3 tools/mo_phong_mau/gom-de-kiem.py ke /tmp/ke.jsonl --ra docs/v2-matrix/ke-tiem-0.3.4b.json
     Gom kết quả viec/ke-tiem.cjs: trung bình mỗi năm bao nhiêu tiệm cố định bán món đó, và món bán sẵn quanh năm.
+python3 tools/mo_phong_mau/gom-de-kiem.py mau /tmp/hoan.jsonl --ra /tmp/de.json
+    Đổi kết quả viec/hoan-de.cjs thành mẫu cùng dạng với data/build-mauV2.json, để đưa cho viec/so-dai.cjs (biến MAU).
 python3 tools/mo_phong_mau/gom-de-kiem.py so /tmp/day.jsonl /tmp/de.jsonl --mau /tmp/de.json --ra docs/v2-matrix/de-kiem-0.3.4b.json
     Gom kết quả viec/so-dai.cjs: so mẫu dễ kiếm với mẫu đầy đủ theo cặp cùng lưới, chấm luật chọn mặc định (docs/v8-build-de-kiem.md).
+python3 tools/mo_phong_mau/gom-de-kiem.py bang docs/v2-matrix/de-kiem-0.3.4b.json --mon /tmp/mon.json --ra docs/v8-build-de-kiem.md
+    Viết lại các bảng kết quả trong tài liệu, giữa hai dấu <!-- bang --> và <!-- /bang -->. mon.json xuất bằng xuat-mon.cjs.
 """
 import argparse
 import json
@@ -49,6 +53,30 @@ def ke(args):
     args.ra.write_text(',\n'.join(parts) + '}\n', encoding='utf-8')
     easy = [i for i, v in out['ke'].items() if v[0] >= NGUONG]
     print(len(out['ke']), 'món có lên kệ,', len(easy), 'món dễ kiếm theo kệ,', len(out['coDinh']), 'món bán sẵn')
+
+
+YEU = -0.07      # món thay làm điểm dò giảm quá mức này (khoảng 10 điểm tỷ lệ thắng) thì không ghi
+THU_TU = ['khe', 'lenh', 'tran', 'no', 'dot', 'tieu', 'chong', 'nap']   # một món giữ nhiều chức năng thì ghi chức năng hiếm món nhất
+
+
+def mau(args):
+    out = {}
+    for r in doc(args.vao).values():
+        # Món của mẫu đầy đủ: không kém thì nên dùng ngay khi đang có, kém ít thì xếp chung với món thay.
+        hon, tam = defaultdict(list), defaultdict(list)
+        for h, (cho, d) in sorted(r['hon'].items(), key=lambda x: -x[1][1]):
+            (hon if d >= 0 else tam)[cho].append((h, d))
+        hon = defaultdict(list, {cho: [h for h, _ in xs] for cho, xs in hon.items()})
+        da_dung = {h for xs in hon.values() for h in xs}   # mỗi món chỉ đứng ở một chỗ
+        rows = []
+        for i, vai, chuc in r['mon']:
+            thay = dict(sorted([*r['thay'].get(i, []), *tam[i]], key=lambda x: -x[1]))
+            thay = [x for x, d in thay.items() if d >= YEU and x not in da_dung][:5]
+            rows.append([i, vai, next((n for n in THU_TU if n in chuc), ''), thay, 0, hon[i]] if hon[i] else [i, vai, next((n for n in THU_TU if n in chuc), ''), thay])
+        rows += [[i, vai, '', [], 1] for i, vai in r['them']]
+        out[f"{r['k']}{r['r']}"] = {'de': rows}
+    args.ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print({k: len(v['de']) for k, v in out.items()})
 
 
 CHINH = 30      # trận mỗi chuỗi chính
@@ -120,11 +148,26 @@ def dich_thua(luoi, foes, ten_dich, ten):
     return sorted(rows, key=lambda x: (x[3] - x[2], x[0]))
 
 
+def nguon_do(tiem, item_id):
+    """Nguồn đo bằng hàm bày kệ của game (ke-tiem-0.3.4b.json). Rỗng khi món không phải đồ dễ kiếm."""
+    san = tiem['coDinh'].get(item_id)
+    if san:
+        return 'Bán sẵn: ' + ', '.join(f"{tiem['tiem'][s][0]} ({n} nơi" + (f', {gia} linh thạch' if gia else '') + ')' for s, n, gia, _ in san[:2])
+    muc, noi = tiem['ke'].get(item_id, [0, {}])
+    if muc < tiem['nguong']:
+        return ''
+    # Vạn Bảo, Hắc thị… có vài id khác nhau cùng một tên.
+    ten = Counter()
+    for s, phan in noi.items():
+        ten[tiem['tiem'][s][0]] += phan
+    return 'Tiệm: ' + ', '.join(t for t, _ in ten.most_common(3)) + ' (cả bản đồ khoảng ' + f'{muc:.1f}'.replace('.', ',') + ' tiệm mỗi năm)'
+
+
 def so(args):
     tiem = json.loads((GOC / 'docs/v2-matrix/ke-tiem-0.3.4b.json').read_text(encoding='utf-8'))
     de = lambda i: i in tiem['coDinh'] or tiem['ke'].get(i, [0])[0] >= tiem['nguong']
     day = json.loads((GOC / 'data/build-mauV2.json').read_text(encoding='utf-8'))['tran']
-    mau = json.loads(args.mau.read_text(encoding='utf-8'))
+    de_kiem = json.loads(args.mau.read_text(encoding='utf-8'))
     foes, ten_dich, nhom, o = {}, {}, {}, defaultdict(dict)
     for path in args.vao:
         for r in doc(path).values():
@@ -140,7 +183,7 @@ def so(args):
     out = {'game': args.game, 'nguongGiam': NGUONG_GIAM, 'o': {}}
     for cell in sorted({k[0] for k in o}):
         ten = args.ten
-        mon = {'day': day[cell[:-1]][cell[-1]]['mon'], ten: (mau.get(cell) or {}).get(ten)}
+        mon = {'day': day[cell[:-1]][cell[-1]]['mon'], ten: (de_kiem.get(cell) or {}).get(ten)}
         kq = out['o'][cell] = {'mon': mon[ten], 'nhom': nhom[cell], 'kho': {}, 'so': [], 'xet': []}
         for t, ds in mon.items():
             if ds:
@@ -163,6 +206,8 @@ def so(args):
         if mon[ten]:
             kq['xet'] = xet(cell, kq)
             kq['macDinh'] = all(x[1] for x in kq['xet'])
+    dung = {x for kq in out['o'].values() for m in kq['mon'] or [] for x in [m[0], *m[3], *(m[5] if len(m) > 5 else [])]}
+    out['nguon'] = {i: nguon_do(tiem, i) for i in sorted(dung) if nguon_do(tiem, i)}
     args.ra.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     for cell, kq in out['o'].items():
         print(cell, 'món chính khó kiếm', {t: len(v['chinh']) for t, v in kq['kho'].items()}, '' if not kq['xet'] else 'ĐẠT' if kq['macDinh'] else 'KHÔNG ĐẠT')
@@ -181,20 +226,105 @@ def xet(cell, kq):
         chuong = f", chuồng {r['thu']} thú" if r['thu'] else ''
         for khoa, ten in (('thang', 'Tỷ lệ thắng'), ('ha', 'Tỷ lệ hạ được địch')) + ((('cu', 'Tỷ lệ thắng, phép đo cũ'),) if huyet else ()):
             d, lo, hi = r['chenh'][khoa]
-            out.append([f'{ten} hợp hệ{chuong}: giảm không quá {NGUONG_GIAM} điểm', d >= -NGUONG_GIAM, f'chênh {d:+}'])
-            out.append([f'{ten} hợp hệ{chuong}: cận xấu của khoảng tin cậy 95% trong {NGUONG_GIAM} điểm', lo >= -NGUONG_GIAM, f'từ {lo:+} tới {hi:+}'])
+            out.append([f'{ten} hợp hệ{chuong}: giảm không quá {NGUONG_GIAM} điểm', d >= -NGUONG_GIAM, f'chênh {dau(d)}'])
+            out.append([f'{ten} hợp hệ{chuong}: cận xấu của khoảng tin cậy 95% trong {NGUONG_GIAM} điểm', lo >= -NGUONG_GIAM, f'từ {dau(lo)} tới {dau(hi)}'])
     thieu = [v for k, v in CHUC[cell[:-1]].items() if k not in kq['nhom']]
     out.append(['Đủ món cho từng chức năng của phái', not thieu, 'thiếu ' + ', '.join(thieu) if thieu else 'đủ ' + str(len(CHUC[cell[:-1]]))])
     if huyet:
-        out.append(['Tiêu huyết nguyên ở ít nhất nửa số trận', hop[0]['de']['tieuHuyet'] >= 50, f"{hop[0]['de']['tieuHuyet']}%"])
+        out.append(['Tiêu huyết nguyên ở ít nhất nửa số trận', hop[0]['de']['tieuHuyet'] >= 50, so_vn(hop[0]['de']['tieuHuyet']) + '%'])
         a, b = hop[0]['day']['vuotTran'], hop[0]['de']['vuotTran']
-        out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'{a}% và {b}%'])
+        out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'mẫu đầy đủ {so_vn(a)}%, đồ dễ kiếm {so_vn(b)}%'])
     else:
         out.append(['Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra', not sum(r['thuVang'] for r in hop), f"{sum(r['thuVang'] for r in hop)} chuỗi vắng thú"])
-        out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', all(r['de']['lenh'] >= 50 for r in hop), ', '.join(f"{r['de']['lenh']}%" for r in hop)])
+        out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', all(r['de']['lenh'] >= 50 for r in hop), ', '.join(so_vn(r['de']['lenh']) + '%' for r in hop)])
     a, b = (len(kq['kho'][t]['chinh']) for t in kq['kho'])
     out.append(['Món chính khó kiếm ít hơn mẫu đầy đủ', b < a, f'{b} so với {a}'])
     return out
+
+
+O_TEN = {'ma_huyet': 'Huyết tu', 'ngu_thu': 'Ngự thú'}
+REALM = {'3': 'Kết Đan', '4': 'Nguyên Anh', '5': 'Hóa Thần'}
+HE_TEN = {'hợp': 'Hợp hệ', 'thường': 'Phàm thể', 'lệch': 'Lệch hệ'}
+VAI = {'tl': 'Tâm pháp', 'atk': 'Chiêu chủ lực', 'def': 'Hộ thân'}
+SUT = 10   # chênh từ mức này trở lên thì nêu riêng là tụt mạnh
+
+
+def so_vn(x):
+    return f'{x:.1f}'.replace('.', ',')
+
+
+def dau(x):
+    return ('+' if x > 0 else '') + so_vn(x)
+
+
+def hang(cells):
+    return '| ' + ' | '.join(str(c) for c in cells) + ' |'
+
+
+def bang_md(dau_de, rows):
+    return '\n'.join([hang(dau_de), hang(['---'] * len(dau_de)), *map(hang, rows)])
+
+
+def bang(args):
+    kq = json.loads(args.vao.read_text(encoding='utf-8'))
+    src = json.loads((GOC / 'data/build-mauV2.json').read_text(encoding='utf-8'))['src']
+    nguon = lambda i: kq['nguon'].get(i) or '**Khó kiếm.** ' + src[i]
+    ten = {i['id']: i['ten'] for i in json.loads(args.mon.read_text(encoding='utf-8'))['items']}
+    ke_ten = lambda ids: ', '.join(ten[i] for i in ids)
+    o_ten = lambda c: O_TEN[c[:-1]] + ' ' + REALM[c[-1]]
+    thu = lambda r: f" ({r['thu']} thú)" if r['thu'] else ''
+    ra = []
+    # Kết luận từng ô
+    rows = []
+    for cell, o in kq['o'].items():
+        for r in (x for x in o['so'] if x['he'] == 'hợp'):
+            dau_o = [o_ten(cell) + thu(r), so_vn(r['day']['thang'])]
+            kho = [len(v['chinh']) for v in o['kho'].values()]
+            if 'de' not in r:
+                rows.append([*dau_o, 'không cần', '', f'{kho[0]}', '**Mẫu đầy đủ**, vốn đã dễ kiếm'])
+                continue
+            d, lo, hi = r['chenh']['thang']
+            rows.append([*dau_o, so_vn(r['de']['thang']), f'{dau(d)} (từ {dau(lo)} tới {dau(hi)})', f'{kho[0]} → {kho[1]}', '**Đồ dễ kiếm**' if o['macDinh'] else '**Mẫu đầy đủ**'])
+    ra += ['### Kết luận từng ô, nhân vật hợp hệ', bang_md(['Ô', 'Mẫu đầy đủ thắng %', 'Đồ dễ kiếm thắng %', 'Chênh, điểm phần trăm (khoảng tin cậy 95%)', 'Món chính khó kiếm', 'Mặc định'], rows)]
+    # Từng nhân vật
+    ra.append('### Số đo theo từng nhân vật\n\nMỗi ô ghi mẫu đầy đủ → đồ dễ kiếm.')
+    for cell, o in kq['o'].items():
+        huyet = cell.startswith('ma_huyet')
+        cap = lambda r, k, dv='': so_vn(r['day'][k]) + (' → ' + so_vn(r['de'][k]) if 'de' in r else '') + dv
+        rows = [[HE_TEN[r['he']] + thu(r), f"{r['tran']:,}".replace(',', '.'), cap(r, 'thang'), dau(r['chenh']['thang'][0]) if 'de' in r else '', cap(r, 'ha'), cap(r, 'cu') if 'cu' in r['day'] else '', cap(r, 'song10'), cap(r, 'song20'), cap(r, 'namNghi'),
+                 *([cap(r, 'vuotTran'), cap(r, 'matKiem'), cap(r, 'tieuHuyet')] if huyet else [cap(r, 'thuRa'), cap(r, 'thuCon'), cap(r, 'lenh')])] for r in o['so']]
+        ra += ['#### ' + o_ten(cell), bang_md(['Nhân vật', 'Số trận mỗi mẫu', 'Thắng %', 'Chênh', 'Hạ địch %', 'Phép đo cũ %', 'Sống sau 10 trận không nghỉ %', 'Sau 20 trận %', 'Năm dưỡng thương trên 10 trận',
+                                               *(['Lượt vượt trần ma niệm %', 'Nguy cơ mất kiểm soát %', 'Trận có tiêu huyết nguyên %'] if huyet else ['Thú ra trận', 'Thú còn đứng cuối trận', 'Trận dùng chiêu lệnh %'])], rows)]
+    # Món và nguồn
+    ra.append('### Mẫu đồ dễ kiếm gồm gì, lấy ở đâu\n\nTần suất đếm bằng hàm bày kệ của game trên 226 cặp nơi và tiệm. Món ghi **Khó kiếm** không thường có ở tiệm cố định nào.')
+    for cell, o in kq['o'].items():
+        if not o['mon']:
+            continue
+        rows = [[ten[m[0]] + (' (thêm khi còn ô)' if len(m) > 4 and m[4] else ''), VAI[m[1]], CHUC[cell[:-1]].get(m[2], ''), nguon(m[0]), ke_ten(m[3]), ke_ten(m[5]) if len(m) > 5 else ''] for m in o['mon']]
+        ra += ['#### ' + o_ten(cell), bang_md(['Món', 'Vai', 'Cơ chế', 'Nguồn đo được', 'Món thay', 'Đang có món này thì dùng thay'], rows)]
+        ra.append('Món khó kiếm của mẫu đầy đủ: ' + (ke_ten(o['kho']['day']['chinh']) or 'không có') + (f" (thêm: {ke_ten(o['kho']['day']['them'])})" if o['kho']['day']['them'] else '') + '.')
+    # Chỗ thua
+    ra.append(f'### Chỗ mẫu đồ dễ kiếm thua mẫu đầy đủ\n\nTụt mạnh là giảm từ {SUT} điểm trở lên. Đối thủ xếp theo mức tụt, tỷ lệ ghi mẫu đầy đủ → đồ dễ kiếm.')
+    rows = []
+    for cell, o in kq['o'].items():
+        for r in o['so']:
+            if 'de' not in r:
+                continue
+            thua = [f'{t} {a}% → {b}%' for t, _, a, b in r['dich'] if a - b >= SUT]
+            rows.append([o_ten(cell) + ', ' + HE_TEN[r['he']].lower() + thu(r), dau(r['chenh']['thang'][0]), f"{r['luoiKem']}/{r['luoi']}", ('**có** ' if r['chenh']['thang'][0] <= -SUT else 'không'), '; '.join(thua[:4]) + (f'; và {len(thua) - 4} đối thủ khác' if len(thua) > 4 else '') or 'không đối thủ nào'])
+    ra.append(bang_md(['Ô và nhân vật', 'Chênh', 'Số lưới kém hơn', 'Tụt mạnh', 'Đối thủ tụt mạnh nhất'], rows))
+    # Luật
+    ra.append('### Chấm từng điều kiện của luật mặc định')
+    for cell, o in kq['o'].items():
+        if o['xet']:
+            ra += ['#### ' + o_ten(cell), bang_md(['Điều kiện', 'Kết quả', 'Số đo'], [[dk, 'đạt' if dat else '**không đạt**', txt] for dk, dat, txt in o['xet']])]
+    mo, dong = '<!-- bang -->', '<!-- /bang -->'
+    cu_md = args.ra.read_text(encoding='utf-8')
+    truoc, giua, sau = cu_md.partition(mo)
+    if not giua or dong not in sau:
+        raise SystemExit(f'{args.ra} thiếu dấu {mo} và {dong}')
+    args.ra.write_text(truoc + mo + '\n\n' + '\n\n'.join(ra) + '\n\n' + dong + sau.partition(dong)[2], encoding='utf-8')
+    print('đã viết', len(ra), 'khối vào', args.ra)
 
 
 parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -204,6 +334,10 @@ p.add_argument('vao', type=Path)
 p.add_argument('--game', default='0.3.4b index-CC67sGJg.js')
 p.add_argument('--ra', type=Path, required=True)
 p.set_defaults(ham=ke)
+p = sub.add_parser('mau')
+p.add_argument('vao', type=Path)
+p.add_argument('--ra', type=Path, required=True)
+p.set_defaults(ham=mau)
 p = sub.add_parser('so')
 p.add_argument('vao', type=Path, nargs='+')
 p.add_argument('--mau', type=Path, required=True, help='Tệp MAU đã đưa cho so-dai.cjs')
@@ -211,5 +345,10 @@ p.add_argument('--ten', default='de', help='Tên mẫu dễ kiếm trong tệp M
 p.add_argument('--game', default='0.3.4b index-CC67sGJg.js')
 p.add_argument('--ra', type=Path, required=True)
 p.set_defaults(ham=so)
+p = sub.add_parser('bang')
+p.add_argument('vao', type=Path)
+p.add_argument('--mon', type=Path, required=True, help='mon.json xuất bằng xuat-mon.cjs, chỉ để lấy tên món')
+p.add_argument('--ra', type=Path, required=True)
+p.set_defaults(ham=bang)
 args = parser.parse_args()
 args.ham(args)

@@ -198,5 +198,55 @@ window.DAI = (() => {
     }
     return out.slice(0, n);
   }
-  return { ctxOf, nguoi, CHUC, chucNang, nangCua, chuong, dung, tran, nghi, chuoi, thuTu };
+
+  // Thước chấm lúc dò, chỉ dùng người, lưới và nửa đối thủ của tập dò. Khối b gồm ba người, mỗi người một chuỗi 12 trận.
+  // Khối 0..2 và 3..5 đổi lưới, đổi thế giới, đổi cỡ chuồng. Điểm: thắng, máu còn lại, máu địch còn lại; hợp hệ nặng gấp đôi mỗi người kia.
+  // Có món mà không dùng tới thì chưa phải giữ cơ chế: số trận tiêu huyết nguyên (Huyết tu) hoặc dùng chiêu lệnh (Ngự thú) dưới 60% thì trừ điểm.
+  function thuoc(k, r) {
+    const foes = OPT.split(k, r).tr,
+      ng = nguoi(k, r, 'do', 3),
+      nuoi = !!OPT.KIND[k],
+      SO = 6,
+      cat = Math.floor(foes.length / 3),
+      PHAN = [0.5, 0.25, 0.25],
+      nho = new Map(),
+      mac = new Map(),
+      dem = { tran: 0 };
+    // bo: danh sách id, món quan trọng đứng trước; them: món thêm khi còn ô trống.
+    const khoa = (bo, them) => bo.slice().sort().join() + '+' + them.slice().sort().join();
+    const matDo = (bo, them, i, l, c) => {
+      const key = [i, l, c, khoa(bo, them)].join('|');
+      if (!mac.has(key)) {
+        mac.set(key, dung([...bo.map((id) => [id, '', chucNang(k, id).length ? 'x' : '']), ...them.map((id) => [id, '', '', [], 1])], ng[i].sp[l], 3, c).nv);
+        if (mac.size > 600) mac.delete(mac.keys().next().value);
+      }
+      return mac.get(key);
+    };
+    const khoi = (bo, b, them = []) => {
+      const key = b + '#' + khoa(bo, them);
+      if (nho.has(key)) return nho.get(key);
+      let s = 0;
+      for (let i = 0; i < 3; i++) {
+        const nv = matDo(bo, them, i, (b + (b > 2)) % 3, nuoi ? (b % 2 ? 1 : 5) : 0),
+          { L } = chuoi(nv, foes.slice((b % 3) * cat, ((b % 3) + 1) * cat), 'do' + b, ['do' + b, 'dp' + b], true);
+        let x = 0,
+          dung = 0;
+        for (const y of L) {
+          x += 0.7 * (y.kq === 'T' || y.kq === 'c') + 0.15 * (1 + y.mau - y.dich);
+          dung += nuoi ? y.soLenh > 0 : y.hnTieu > 0;
+        }
+        s += PHAN[i] * (x / L.length - 0.3 * Math.max(0, 0.6 - dung / L.length));
+        dem.tran += L.length;
+      }
+      nho.set(key, s);
+      return s;
+    };
+    const du = (bo, them) => {
+      let s = 0;
+      for (let b = 0; b < SO; b++) s += khoi(bo, b, them);
+      return s / SO;
+    };
+    return { SO, khoi, du, dem };
+  }
+  return { ctxOf, nguoi, CHUC, chucNang, thuoc, nangCua, chuong, dung, tran, nghi, chuoi, thuTu };
 })();

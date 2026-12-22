@@ -14,6 +14,17 @@ Chạy trong trang game web thật, gọi thẳng `core/combat/setup`, `core/com
 | `gom-ket-qua.py` | Gom số đo thành `docs/v2-matrix/tran-0.3.4.json` |
 | `tai-lieu.py` | Viết `docs/v8-mau-26-phai.md` từ số đo |
 
+Phần đồ dễ kiếm của Huyết tu và Ngự thú (`docs/v8-build-de-kiem.md`):
+
+| Tệp | Việc |
+|---|---|
+| `tran-dai.js` | Chuỗi trận dài đúng luật game: trận thường nên linh thú được ra trận, ma niệm và vết thương dồn từ trận này sang trận sau |
+| `viec/ke-tiem.cjs` | Đếm món trên kệ của mọi tiệm cố định bằng hàm bày kệ của game |
+| `viec/do-de.cjs` | Dò mẫu chỉ gồm món dễ kiếm, giữ đủ cơ chế phái |
+| `viec/hoan-de.cjs` | Bỏ món thừa, xếp thứ tự, tìm món thêm, món thay và món của mẫu đầy đủ nên dùng khi đang có |
+| `viec/so-dai.cjs` | Đo mẫu đầy đủ và mẫu dễ kiếm trên cùng người, lưới, đối thủ, thế giới và seed |
+| `gom-de-kiem.py` | Gom số đo, chấm luật chọn mặc định, viết bảng vào tài liệu |
+
 ```sh
 cu=mod-truoc-khi-doi.zip; chay=tools/mo_phong_mau/chay.cjs; viec=tools/mo_phong_mau/viec; ra=docs/v2-matrix/tran-0.3.4.json
 node tools/mo_phong_mau/xuat-mon.cjs $cu /tmp/mon.json
@@ -30,6 +41,20 @@ python3 tools/htt_v8/gen_mau_tran.py /tmp/mon.json --ket-qua $ra --ngay 2026-12-
 python3 tools/mo_phong_mau/tai-lieu.py /tmp/mon.json --ket-qua $ra --ra docs/v8-mau-26-phai.md
 ```
 
+```sh
+gomDe=tools/mo_phong_mau/gom-de-kiem.py; ke=docs/v2-matrix/ke-tiem-0.3.4b.json; ra=docs/v2-matrix/de-kiem-0.3.4b.json
+node $chay $viec/ke-tiem.cjs $cu /tmp/ke.jsonl && python3 $gomDe ke /tmp/ke.jsonl --ra $ke
+SEED=1,2,3 MS=240000 node $chay $viec/do-de.cjs $cu /tmp/do1.jsonl
+DAU=/tmp/do1.jsonl SEED=4,5 MS=200000 node $chay $viec/do-de.cjs $cu /tmp/do2.jsonl
+DO=/tmp/do1.jsonl,/tmp/do2.jsonl node $chay $viec/hoan-de.cjs $cu /tmp/hoan.jsonl
+python3 $gomDe mau /tmp/hoan.jsonl --ra /tmp/de.json
+node $chay $viec/so-dai.cjs $cu /tmp/day.jsonl                                                      # mẫu đầy đủ
+O=ma_huyet4,ma_huyet5,ngu_thu3,ngu_thu4,ngu_thu5 MAU=/tmp/de.json DAY=0 node $chay $viec/so-dai.cjs $cu /tmp/de.jsonl
+python3 $gomDe so /tmp/day.jsonl /tmp/de.jsonl --mau /tmp/de.json --ra $ra
+python3 tools/htt_v8/gen_mau_tran.py /tmp/mon.json --de-kiem $ra --ngay 2026-12-23
+python3 $gomDe bang $ra --mon /tmp/mon.json --ra docs/v8-build-de-kiem.md
+```
+
 ## Luật chọn món
 
 - Chỉ món gắn được và kiếm được ở cảnh giới đó. Không Dị Bảo, không món riêng của tông.
@@ -38,7 +63,8 @@ python3 tools/mo_phong_mau/tai-lieu.py /tmp/mon.json --ket-qua $ra --ra docs/v8-
 
 ## Giới hạn
 
-- Ba nhân vật thử: hợp hệ và thể chất, phàm thể, phàm thể lệch hệ. Mỗi chỉ số 10 điểm (đổi bằng `CS` ở `truoc-sau.cjs`). Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ. Không có bản mệnh, đan, bùa buff hay đồng đội, trừ linh sủng của Ngự thú, Khôi lỗi, Thi, Quỷ và phù, trận bàn của Phù, Trận.
+- Ba nhân vật thử: hợp hệ và thể chất, phàm thể, phàm thể lệch hệ. Mỗi chỉ số 10 điểm (đổi bằng `CS` ở `truoc-sau.cjs`). Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ. Không có bản mệnh, đan, bùa buff hay đồng đội, trừ phù và trận bàn của Phù, Trận.
+- `HY.fight` là trận ép (`batBuoc`), game không cho linh thú ra trận ép. Vì vậy số trong `tran-0.3.4.json` của Ngự thú, Khôi lỗi, Thi, Quỷ chưa tính sức đồng hành. `tran-dai.js` đánh trận thường nên không bị chỗ này.
 - Đối thủ thường và tinh anh cùng cảnh giới. Boss, dị bảo và món riêng của tông không nằm trong phép thử.
 - Lượt của người chơi do máy đánh của game chọn, không phải người bấm.
 - Nửa đối thủ để đo không bao giờ dùng lúc dò hay lúc quyết định thay mẫu.

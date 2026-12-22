@@ -5,10 +5,7 @@
 const fn = async ({ k, r, ms, seed, de, khoMot, dau, max }) => {
   const { ct, K } = HY,
     O = OPT,
-    { tr: TR } = O.split(k, r),
     sc = O.school(k),
-    thu = !!O.KIND[k],
-    ng = DAI.nguoi(k, r, 'do', 3),
     rnd = O.rngOf(104729 * seed + 977 * r + k.length),
     t0 = performance.now();
   const TA = ['ma', 'huyet', 'thi', 'quy', 'nghich', 'hop_hoan', 'doc'];
@@ -27,51 +24,11 @@ const fn = async ({ k, r, ms, seed, de, khoMot, dau, max }) => {
   const okMust = (ids) => must.every((L) => ids.some((id) => L.includes(id)));
   const hop = (ids) => ids.length <= max && okMust(ids) && ids.filter((id) => mot.includes(id)).length <= 1;
   const nhomCua = (id) => must.filter((L) => L.includes(id));
-  const memo = new Map(),
-    mac = new Map();
-  let tranDa = 0;
-  const wear = (ids, i, l, c) => {
-    const key = i + '|' + l + '|' + c + '|' + ids.slice().sort().join();
-    if (!mac.has(key)) {
-      const mon = ids.map((id) => [id, '', nhomCua(id).length ? 'x' : '']);
-      mac.set(key, DAI.dung(mon, ng[i].sp[l], 3, c).nv);
-      if (mac.size > 600) mac.delete(mac.keys().next().value);
-    }
-    return mac.get(key);
-  };
-  // Khối b: ba người, mỗi người một chuỗi 12 trận. Khối 0..2 và 3..5 đổi lưới, đổi thế giới, đổi cỡ chuồng.
-  // Có món mà không dùng tới thì chưa phải giữ cơ chế: số trận tiêu huyết nguyên (Huyết tu) hoặc dùng chiêu lệnh (Ngự thú) dưới 60% thì trừ điểm.
-  const nB = 6,
-    cat = Math.floor(TR.length / 3),
-    PHAN = [0.5, 0.25, 0.25];
-  const khoi = (ids, b) => {
-    const key = ids.slice().sort().join() + '#' + b;
-    if (memo.has(key)) return memo.get(key);
-    let s = 0;
-    for (let i = 0; i < 3; i++) {
-      const foes = TR.slice((b % 3) * cat, ((b % 3) + 1) * cat),
-        c = DAI.chuoi(wear(ids, i, (b + (b > 2)) % 3, thu ? (b % 2 ? 1 : 5) : 0), foes, 'do' + b, ['do' + b, 'dp' + b], true);
-      let x = 0,
-        dung = 0;
-      for (const y of c.L) {
-        x += 0.7 * (y.kq === 'T' || y.kq === 'c') + 0.15 * (1 + y.mau - y.dich);
-        dung += thu ? y.soLenh > 0 : y.hnTieu > 0;
-      }
-      s += PHAN[i] * (x / c.L.length - 0.3 * Math.max(0, 0.6 - dung / c.L.length));
-      tranDa += c.L.length;
-    }
-    memo.set(key, s);
-    return s;
-  };
-  const du = (ids) => {
-    let s = 0;
-    for (let b = 0; b < nB; b++) s += khoi(ids, b);
-    return s / nB;
-  };
+  const { SO, khoi, du, dem } = DAI.thuoc(k, r);
   const hon = (ids, cur) => {
     let a = 0,
       c = 0;
-    for (let b = 0; b < nB; b++) {
+    for (let b = 0; b < SO; b++) {
       a += khoi(ids, b);
       c += khoi(cur, b);
       if (a < c - 0.08 / (b + 1)) return false;
@@ -105,7 +62,7 @@ const fn = async ({ k, r, ms, seed, de, khoMot, dau, max }) => {
     }
     pool.push(ids);
   }
-  let S = pool.map(du),
+  let S = pool.map((x) => du(x)),
     vong = 0,
     giai = 0;
   while (performance.now() - t0 < ms) {
@@ -144,7 +101,7 @@ const fn = async ({ k, r, ms, seed, de, khoMot, dau, max }) => {
     if (vong % 4 === 0) await new Promise((z) => setTimeout(z));
   }
   const o = pool.map((x, i) => ({ ids: x, s: +S[i].toFixed(4) })).sort((a, b) => b.s - a.s);
-  return { k, r, seed, best: o[0].ids, s: o[0].s, vong, tran: tranDa, soMon: ds.length, wt: [...wt].sort((a, b) => b[1] - a[1]).slice(0, 40) };
+  return { k, r, seed, best: o[0].ids, s: o[0].s, vong, tran: dem.tran, soMon: ds.length, wt: [...wt].sort((a, b) => b[1] - a[1]).slice(0, 40) };
 };
 const fs = require('node:fs'),
   path = require('node:path');
