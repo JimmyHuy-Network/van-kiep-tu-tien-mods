@@ -35,6 +35,8 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('đan: vùng đả thông theo hàm của game', "'với tới vùng bậc ' + reach(it, 'unlock_cell')", "huyVungDan(reach(it, 'unlock_cell'))", 1),
+    ('đan: vùng chữa ô tổn theo hàm của game', "'với tới vùng bậc ' + reach(it, 'heal_cell')", "huyVungDan(reach(it, 'heal_cell'))", 1),
     # Không đưa DOM của hướng cũ lên màn hình trong lúc đợi khung hình sau.
     ('lộ trình: đọc lại hướng ngay khi vào mục', """let entry = cache.get(key);
 if (!keep && (!entry || entry.ver !== DATA_VER)) {""",

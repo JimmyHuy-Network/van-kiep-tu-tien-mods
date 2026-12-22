@@ -1368,8 +1368,8 @@ const km = nv.kinhMach || {}; const tac = (km.trangThai || []).filter((x) => x =
 a.append(fold('km', '🌀 Kinh mạch tắc, tổn' + (tac ? ': ' + tac + ' ô tắc' : ''), 'Đả thông ô tắc, chữa ô tổn', (b) => {
 b.append(giaiThich('Theo game: ô tắc dùng đan đả thông (chọn ô ở màn Kinh mạch); ô tổn phải chữa thành ô tắc trước rồi mới đả thông. Mỗi đan chỉ với tới một số vùng, đan phẩm cao với xa hơn.'));
 const reach = (it, k) => (it.dung || []).find((x) => x && x[k] !== undefined)?.[k];
-b.append(nhomT('Đả thông ô tắc')); itemLines(b, ctx, itemsBy(ctx, (it) => reach(it, 'unlock_cell') !== undefined && (it.canh_gioi ?? 0) <= cg1), (it) => 'với tới vùng bậc ' + reach(it, 'unlock_cell'));
-b.append(nhomT('Chữa ô tổn')); itemLines(b, ctx, itemsBy(ctx, (it) => reach(it, 'heal_cell') !== undefined && (it.canh_gioi ?? 0) <= cg1), (it) => 'với tới vùng bậc ' + reach(it, 'heal_cell'));
+b.append(nhomT('Đả thông ô tắc')); itemLines(b, ctx, itemsBy(ctx, (it) => reach(it, 'unlock_cell') !== undefined && (it.canh_gioi ?? 0) <= cg1), (it) => huyVungDan(reach(it, 'unlock_cell')));
+b.append(nhomT('Chữa ô tổn')); itemLines(b, ctx, itemsBy(ctx, (it) => reach(it, 'heal_cell') !== undefined && (it.canh_gioi ?? 0) <= cg1), (it) => huyVungDan(reach(it, 'heal_cell')));
 b.append(el('div', S.sub, 'Chỉ hiện đan dùng được tới cảnh giới kế của bạn.'));
 }, tac ? 'vang' : null));
 const khoa = [];
@@ -4975,6 +4975,15 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(hang('Sắp hết đan hồi khí huyết khi còn dưới (viên)', 'Mặc định 2 (cấu hình cũ: lấy số cũ của đan chữa thương). Chỉ báo khi bật dùng đan trong trận. 0 = không báo.', soO(() => Number(CFG.dan.minMau ?? 2), (v) => { CFG.dan.minMau = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
     b2.append(batTat('Tự Săn: cho dùng đan hồi khí huyết / linh lực trong trận', () => !!CFG.dan.tranDung, (v) => { CFG.dan.tranDung = v; }, 'Mặc định: Tắt. Bật thì trận do mod tự đánh sẽ uống đan khi khí huyết dưới 45%, linh lực dưới 30%; không dùng đan bộc phát. Đan đã uống là mất.'));
     b2.append(batTat('Viền cam 💊 / ❤ ở tiệm', () => CFG.dan.vien !== false, (v) => { CFG.dan.vien = v; safe(danQuet); }, 'Mặc định: Bật. Ở tab Đổi / Mua: ô đan dùng được có viền cam và nhãn 💊 (bậc thương đỡ được) hoặc ❤ (% khí huyết hồi), kèm 1 dòng tóm tắt dưới bộ lọc.')); }));
+}
+/* Vùng kinh mạch mà đan đả thông / chữa ô tổn với tới. Dữ liệu ghi số ô (1) hoặc {so, bac}, còn vùng thật do game tính theo bậc và độ khó,
+   nên hỏi thẳng hàm của game. */
+function huyVungDan(dung) {
+  if (dung?.chung === true) return 'dùng được ở mọi vùng';
+  const canh = C('kernel/realms')?.CANH_GIOI || [];
+  const cao = safe(() => C('character/kinh_mach').vungCuaBac(Number(dung?.bac ?? 1)), -1);
+  if (!canh[cao]) return 'vùng với tới xem trong mô tả món';
+  return cao >= canh.length - 1 ? 'dùng được ở mọi vùng' : 'chỉ tới vùng ' + canh[cao].ten + ' trở xuống';
 }
 /* ── them/29-build-dieu-kien.js ── */
 /* 0.3.4: familiar/slots.familiarTechniques + openKinds. Chỉ kiểm điều kiện

@@ -114,3 +114,12 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(batTat('Tự Săn: cho dùng đan hồi khí huyết / linh lực trong trận', () => !!CFG.dan.tranDung, (v) => { CFG.dan.tranDung = v; }, 'Mặc định: Tắt. Bật thì trận do mod tự đánh sẽ uống đan khi khí huyết dưới 45%, linh lực dưới 30%; không dùng đan bộc phát. Đan đã uống là mất.'));
     b2.append(batTat('Viền cam 💊 / ❤ ở tiệm', () => CFG.dan.vien !== false, (v) => { CFG.dan.vien = v; safe(danQuet); }, 'Mặc định: Bật. Ở tab Đổi / Mua: ô đan dùng được có viền cam và nhãn 💊 (bậc thương đỡ được) hoặc ❤ (% khí huyết hồi), kèm 1 dòng tóm tắt dưới bộ lọc.')); }));
 }
+/* Vùng kinh mạch mà đan đả thông / chữa ô tổn với tới. Dữ liệu ghi số ô (1) hoặc {so, bac}, còn vùng thật do game tính theo bậc và độ khó,
+   nên hỏi thẳng hàm của game. */
+function huyVungDan(dung) {
+  if (dung?.chung === true) return 'dùng được ở mọi vùng';
+  const canh = C('kernel/realms')?.CANH_GIOI || [];
+  const cao = safe(() => C('character/kinh_mach').vungCuaBac(Number(dung?.bac ?? 1)), -1);
+  if (!canh[cao]) return 'vùng với tới xem trong mô tả món';
+  return cao >= canh.length - 1 ? 'dùng được ở mọi vùng' : 'chỉ tới vùng ' + canh[cao].ten + ' trở xuống';
+}
