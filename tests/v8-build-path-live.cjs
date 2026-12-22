@@ -77,12 +77,13 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
     // Only use the newly created disposable campaign and its public catalog.
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // Đổi cỡ trước khi vào kiếp: game 0.3.4 tự sập khi đang trong kiếp mà bề ngang đi qua mốc 700 px, kể cả không cài mod.
+    await page.setViewportSize({width:390,height:844});
     const skip = page.getByText('Bỏ qua',{exact:true}).first();
     await skip.or(page.getByRole("button",{name:"Khởi đầu",exact:true})).first().waitFor();
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:60000});
-    await page.setViewportSize({width:390,height:844});
     // Keep the automatic optimizer from changing the deliberately inactive fixture.
     await openV8Panel(page);
     await page.getByRole('button',{name:'Bản thân',exact:true}).click();

@@ -53,6 +53,9 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   await page.getByText('Cài ' + mod + '?', { exact: true }).waitFor();
   await button('Cài').last().click();
   await page.getByText(mod + version, { exact: true }).first().waitFor();
+  // Game 0.3.4 tự sập ("Thiên đạo rối loạn", kể cả không cài mod) khi đang trong kiếp mà bề ngang đi qua mốc 700 px, nên chọn cỡ điện thoại trước khi vào kiếp
+  // và lúc xoay ngang vẫn giữ dưới mốc đó.
+  await page.setViewportSize({ width: 390, height: 844 });
   await button('Tải lại').last().click();
   await page.waitForFunction(() => typeof window.__TLS_DO === 'function');
   assert.equal(await launcher.isVisible(), false, 'không nổi ở màn chưa vào kiếp');
@@ -61,7 +64,6 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   await button('Khởi đầu').click();
   await launcher.waitFor();
   assert.equal(await page.locator('#' + id).count(), 1);
-  await page.setViewportSize({ width: 390, height: 844 });
   const buttonBounds = () => launcher.boundingBox();
   const inside = (r, w, h) => r && r.x >= 0 && r.x + r.width <= w && r.y >= 0 && r.y + r.height <= h;
   const drag = async (x, y) => {
@@ -102,12 +104,12 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   assert(inside(await menu.boundingBox(), 390, 844), 'popover không tràn ở góc dưới phải');
   await launcher.click();
   await menu.waitFor({ state: 'hidden' });
-  await page.setViewportSize({ width: 844, height: 390 });
+  await page.setViewportSize({ width: 690, height: 390 });
   await page.waitForFunction(() => document.querySelector('#tu_luu_save-checkpoint').getBoundingClientRect().bottom <= 390);
   const landscape = await buttonBounds();
-  assert(inside(landscape, 844, 390) && landscape.x >= 780 && landscape.y >= 330, JSON.stringify(landscape));
+  assert(inside(landscape, 690, 390) && landscape.x >= 626 && landscape.y >= 330, JSON.stringify(landscape));
   await launcher.click();
-  assert(inside(await menu.boundingBox(), 844, 390), 'popover không tràn khi xoay ngang');
+  assert(inside(await menu.boundingBox(), 690, 390), 'popover không tràn khi xoay ngang');
   await launcher.click();
   await page.setViewportSize({ width: 390, height: 844 });
   await launcher.click();

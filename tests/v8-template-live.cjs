@@ -78,12 +78,13 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
     // Only use the newly created disposable campaign and its public catalog.
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    // Đổi cỡ trước khi vào kiếp: game 0.3.4 tự sập khi đang trong kiếp mà bề ngang đi qua mốc 700 px, kể cả không cài mod.
+    await page.setViewportSize({width:390,height:844});
     const skip = page.getByText('Bỏ qua',{exact:true}).first();
     await skip.or(page.getByRole("button",{name:"Khởi đầu",exact:true})).first().waitFor();
     if(await skip.isVisible()) await skip.click();
     await page.getByRole('button',{name:'Khởi đầu',exact:true}).click({timeout:10000});
     await page.waitForFunction(()=>!!window.game?.state?.run?.nhanVat,null,{timeout:60000});
-    await page.setViewportSize({width:390,height:844});
     const button=name=>page.getByRole('button',{name,exact:true});
     const picker=page.locator('select:has(option[value="phai:ngu_thu"])').first();
     const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(()=>requestAnimationFrame(()=>resolve()),0))));
