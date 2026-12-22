@@ -498,7 +498,8 @@ Món đứng trước quan trọng hơn. "Khó kiếm" là món không tiệm th
 
 ## Giới hạn
 
-- Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ, không có bản mệnh, đan, bùa buff hay đồng đội. Riêng Ngự thú, Khôi lỗi, Thi tu và Quỷ tu có một linh sủng, Phù tu có phù trong túi, Trận tu có trận bàn.
+- Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ, không có bản mệnh, đan, bùa buff hay đồng đội. Riêng Phù tu có phù trong túi, Trận tu có trận bàn.
+- Đây là trận ép (`batBuoc`), và game không cho linh thú ra trận ép. Vì vậy số của Ngự thú, Khôi lỗi, Thi tu và Quỷ tu là số của nhân vật đánh một mình, chưa tính sức đồng hành. Ngự thú và Huyết tu từ Kết Đan tới Hóa Thần đã đo lại bằng trận thường ở `docs/v8-build-de-kiem.md`.
 - Không gồm boss, Dị Bảo và món riêng của tông.
 - Hướng chính đạo không có đồ ma đạo, vì gắn vào là tỏa ma khí.
 - Mỗi ô đo 132 tới 388 trận một nhân vật, nên chênh nhau dưới khoảng 5 điểm thì coi như ngang.
