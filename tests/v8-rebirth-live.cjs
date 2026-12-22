@@ -74,7 +74,7 @@ test('game thật (opt-in): Luân hồi V8 trong chiến dịch tổng hợp', {
   });
   const auto=page.getByText(/^Đạt yêu cầu thì tự vào kiếp/).first();
   console.log('AUTO CONTROL',await auto.innerText({timeout:5000}));
-  await click(/CHẠY ROLL/);
+  await click(/Chạy roll/);
   await page.getByText(/Đã vào kiếp mới/).first().waitFor({timeout:15000});
   const defaultActual = await read();
   const defaultReport = await page.getByText('✓ Đã vào kiếp mới', { exact:true }).first()
@@ -95,7 +95,7 @@ test('game thật (opt-in): Luân hồi V8 trong chiến dịch tổng hợp', {
     await click(/^Kim$/);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).reroll.heMode),'du');
     await click(/^Kim$/);
-    const fast = page.getByText(/^⚡ Dò nhanh/).first().locator('xpath=ancestor::div[contains(@class,"hud-cau-hinh-hang")][1]').getByRole('button',{name:/Bật|Tắt/});
+    const fast = page.getByText(/^⚡?\s*Dò nhanh/).first().locator('xpath=ancestor::div[contains(@class,"hud-cau-hinh-hang")][1]').getByRole('button',{name:/Bật|Tắt/});
     await fast.dispatchEvent('click');
     assert.equal(await shown(/^Tự đủ số lần/),false);
     await fast.dispatchEvent('click');
@@ -117,11 +117,12 @@ test('game thật (opt-in): Luân hồi V8 trong chiến dịch tổng hợp', {
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).reroll.tmPhe),'ma');
     console.log('PASS controls switch back');
   }
+  await page.locator('[data-khung="rr_ct"] > .htt-khung-dau[aria-expanded="false"]').dispatchEvent('click');
   for(const [parent,faction] of [[/^Phải không có$/,null],[/^Phải có$/,/^Chính đạo$/],[/^Phải có$/,/^Ma đạo$/]]){
     await click(parent);
     if(faction) await click(faction);
     await page.evaluate(()=>{window.auditPreviousRun=game.state.run;});
-    await click(/CHẠY ROLL/);
+    await click(/Chạy roll/);
     const enter=btn(/Vào kiếp này/).first();
     await enter.waitFor({timeout:85000});
     const card=await enter.evaluate(e=>e.parentElement.parentElement.innerText);

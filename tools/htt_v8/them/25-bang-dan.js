@@ -45,7 +45,7 @@ function danGoiY(ctx, loai) { const V = danUngVien(ctx)[loai] || []; const thg =
   const co = V.map((x) => ({ x, sg: danShopGia(x.id) })).filter((y) => y.sg); const du = co.filter((y) => loai !== 'thuong' || y.x.heal >= thg).sort((a, b) => a.sg.gia - b.sg.gia);
   const y = du[0] || co[0]; if (y) return 'Mua ' + y.x.it.ten + ' ở ' + y.sg.ten + ' (' + num(y.sg.gia) + ' ' + y.sg.dv + ').';
   const x = V.find((z) => loai !== 'thuong' || z.heal >= thg) || V[0]; if (!x) return 'Chưa thấy đan nào hợp cảnh giới.'; const n = danNguon(ctx, x.id, 1);
-  return 'Nên tìm ' + x.it.ten + (n.length ? ': ' + n[0] : '') + ' (xem Tự động → Tự Săn → 💊).'; }
+  return 'Nên tìm ' + x.it.ten + (n.length ? ': ' + n[0] : '') + ' (xem Tu hành → Tự Săn → Đan dược).'; }
 /* báo khi bị thương mà hết đan, hoặc số viên dùng được dưới ngưỡng (gọi trong runChecks để thẻ báo sống đúng nhịp kiểm của gốc) */
 function danBao(ctx) { if (CFG.dan.canhBao === false) return; const nv = ctx.run.nhanVat; const T = danTui(ctx); let min = Math.max(0, Math.floor(Number(CFG.dan.min) || 0)); if (CFG.dan.tuMua) min = Math.min(min, Math.max(0, Math.floor(Number(CFG.dan.giu) || 0))); let minM = Math.max(0, Math.floor(Number(CFG.dan.minMau) || 0)); if (CFG.dan.tuMua) minM = Math.min(minM, danGiuMau());   /* 8.3.5: tự mua chỉ mua tới 'giữ đủ' nên ngưỡng báo không vượt số đó */ const thg = Number(nv.thuongThe) || 0; const o = { open: ['td', 'san'] };
   if (thg > 0 && !T.nThuong) notify('tho', 'dan|thuong', 'Bị thương mà túi không có đan chữa dùng được', danGoiY(ctx, 'thuong'), Object.assign(o, { st: 'h' + thg }));
@@ -58,7 +58,21 @@ function danTileId(o) { const t = norm(o.getAttribute('aria-label') || ''); for 
   for (let i = 0; f && i < 6; i++, f = f.return) { const it = f.memoizedProps && f.memoizedProps.it; if (it && typeof it === 'object' && typeof it.id === 'string') { if (!t || norm(it.ten || '') === t || norm(safe(() => ctxNow().content.items.get(it.id).ten, '') || '') === t) return it.id; break; } } } return null; }
 function danCss() { if (document.getElementById('htt-dan-css')) return; const st = document.createElement('style'); st.id = 'htt-dan-css';
   st.textContent = '[data-htt-dan]{box-shadow:inset 0 0 0 3px #c05621 !important;position:relative}[data-htt-dan]::before{content:attr(data-htt-dan);position:absolute;bottom:1px;left:1px;font-size:10px;line-height:1.1;padding:0 3px;border-radius:4px;background:#c05621;color:#fff;z-index:2;pointer-events:none}'; document.head.append(st); }
-function danQuet() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
+/* Dấu của màn tiệm: tab, từng ô, túi, ví, thương thế, cài đặt đan và nhãn mod đang vẽ. Dấu không đổi thì khỏi hỏi lại kệ hàng của game. */
+let DAN_DAU = '';
+function danDau(d) {
+  const r = runNow(), nv = r?.nhanVat; if (!nv) return '';
+  const tiles = [...d.querySelectorAll('.ui-item-tile')].map((o) => o.getAttribute('aria-label') + (o.getAttribute('aria-pressed') === 'true' ? '*' : ''));
+  return JSON.stringify([seedKey(), r.nam, r.viTri, r.active?.id, d.querySelector('[role="tab"][aria-selected="true"]')?.textContent, tiles, nv.tuiDo, nv.linhThach, nv.congHien,
+    nv.thuongThe, nv.canhGioi, nv.tieuCanhGioi, CFG.dan, d.querySelectorAll('[data-htt-dan]').length, d.querySelectorAll('[data-htt-danchip],[data-htt-dly]').length, !!d.querySelector('.ui-trade-detail-info')]);
+}
+function danQuet() {
+  const d = document.querySelector('.ui-trade');
+  if (d && DAN_DAU && danDau(d) === DAN_DAU) return;
+  danQuetLai();
+  DAN_DAU = d && d.isConnected ? danDau(d) : '';
+}
+function danQuetLai() { safe(danGhiGia); const xoa = () => { for (const e of document.querySelectorAll('[data-htt-dan]')) e.removeAttribute('data-htt-dan'); for (const c of document.querySelectorAll('[data-htt-danchip],[data-htt-dly]')) c.remove(); };
   const d = document.querySelector('.ui-trade'); if (!d || CFG.dan.vien === false) { xoa(); return; } const ctx = ctxNow(); if (!ctx) return;
   const tab = d.querySelector('[role="tab"][aria-selected="true"]'); const lb = tab ? norm(tab.textContent || '') : ''; if (!/^(doi|mua)/.test(lb)) { xoa(); return; }
   danCss(); const ct = ctx.content; const T = danTui(ctx); let n = 0; const moTa = new Map();   /* 7.2.8 (test 7.2.7): lời mod khi chạm ô đan, như 5.0.3 */
@@ -99,4 +113,13 @@ function huyDanBang(b, ctx) { if (!ctx || !ctx.run) return; const nv = ctx.run.n
     b2.append(hang('Sắp hết đan hồi khí huyết khi còn dưới (viên)', 'Mặc định 2 (cấu hình cũ: lấy số cũ của đan chữa thương). Chỉ báo khi bật dùng đan trong trận. 0 = không báo.', soO(() => Number(CFG.dan.minMau ?? 2), (v) => { CFG.dan.minMau = Math.max(0, Math.min(99, Math.floor(v) || 0)); }, 0, 99)));
     b2.append(batTat('Tự Săn: cho dùng đan hồi khí huyết / linh lực trong trận', () => !!CFG.dan.tranDung, (v) => { CFG.dan.tranDung = v; }, 'Mặc định: Tắt. Bật thì trận do mod tự đánh sẽ uống đan khi khí huyết dưới 45%, linh lực dưới 30%; không dùng đan bộc phát. Đan đã uống là mất.'));
     b2.append(batTat('Viền cam 💊 / ❤ ở tiệm', () => CFG.dan.vien !== false, (v) => { CFG.dan.vien = v; safe(danQuet); }, 'Mặc định: Bật. Ở tab Đổi / Mua: ô đan dùng được có viền cam và nhãn 💊 (bậc thương đỡ được) hoặc ❤ (% khí huyết hồi), kèm 1 dòng tóm tắt dưới bộ lọc.')); }));
+}
+/* Vùng kinh mạch mà đan đả thông / chữa ô tổn với tới. Dữ liệu ghi số ô (1) hoặc {so, bac}, còn vùng thật do game tính theo bậc và độ khó,
+   nên hỏi thẳng hàm của game. */
+function huyVungDan(dung) {
+  if (dung?.chung === true) return 'dùng được ở mọi vùng';
+  const canh = C('kernel/realms')?.CANH_GIOI || [];
+  const cao = safe(() => C('character/kinh_mach').vungCuaBac(Number(dung?.bac ?? 1)), -1);
+  if (!canh[cao]) return 'vùng với tới xem trong mô tả món';
+  return cao >= canh.length - 1 ? 'dùng được ở mọi vùng' : 'chỉ tới vùng ' + canh[cao].ten + ' trở xuống';
 }

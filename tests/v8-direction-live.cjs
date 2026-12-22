@@ -108,7 +108,7 @@ test('V8: tự đồng bộ hướng tu qua ZIP trên game thật', { timeout: 1
       await button('Bản thân').dispatchEvent('click');
       await button('Kinh mạch').dispatchEvent('click');
       await settle();
-      if (!await picker.isVisible()) await page.getByText(/^📘 Build mẫu/).first().dispatchEvent('click');
+      if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
       if (key) await choose(key);
     }
     async function choose(key) {
@@ -172,11 +172,11 @@ test('V8: tự đồng bộ hướng tu qua ZIP trên game thật', { timeout: 1
     await build();
     if (!await button('So đồ có sẵn · chỉ xem').isVisible())
       await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click');
-    const links=button('Xem cách chơi trong Lộ trình');
-    await links.nth(1).dispatchEvent('click');
+    const link=box=>page.locator(`[data-khung="${box}"]`).getByRole('button',{name:'Xem cách chơi trong Lộ trình',exact:true});
+    await link('km_mau').dispatchEvent('click');
     await inspect('sample-link','phu');
     await build();
-    await links.first().dispatchEvent('click');
+    await link('km_build').dispatchEvent('click');
     await inspect('target-link','ngu_thu');
     assert.deepEqual(await config(),prior);
     const switchTo=async index=>{

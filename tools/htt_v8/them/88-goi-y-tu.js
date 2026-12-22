@@ -80,17 +80,15 @@ function gyViewImpl(a, ctx, again) {
   top.append(el('div', S.txt, (xt ? 'Xuất thân: ' + xt + ' · ' : '') + 'Đạo hiện tại: ' + (nv.path === 'ta' ? 'tà' : 'chính') + ' · ' + realmName(nv.canhGioi | 0, nv.tieuCanhGioi | 0)));
   top.append(el('div', S.sub, (T.gia ? 'Chưa thông ô kinh mạch nào, tạm tính theo hệ linh căn.' : 'Màu ô kinh mạch đã thông: ' + (T.chinh.join(', ') || 'chủ yếu Vô sắc') + '.')));
   a.append(top);
-  const chips = el('div', 'display:flex;gap:6px;flex-wrap:wrap;align-items:center'); chips.append(el('span', S.sub, 'Lọc đạo:'));
-  for (const [v, t] of [['all', 'Tất cả'], ['chinh', '🌿 Chính / trung lập'], ['ta', '🌑 Tà / ma']]) chips.append(btn(t, () => { lsSet('gyDao', v); act('gợi ý: lọc ' + v); again(); }, dao === v ? 'nut-phu' : 'nut-nho'));
-  a.append(chips);
+  a.append(hang('Lọc đạo', null, chonNut([['all', 'Tất cả'], ['chinh', '🌿 Chính / trung lập'], ['ta', '🌑 Tà / ma']], (v) => dao === v, (v) => { lsSet('gyDao', v); act('gợi ý: lọc ' + v); again(); })));
   const huong = safe(() => gyHuong(ctx, T), []); const hDuyet = huong.filter((h) => loc(h.duong === 'ta'));
-  const dangDi = safe(() => { const p = mauPhai(ctx); return p && p.k; }, null);
+  const dangDi = safe(() => huyHuongBo(ctx).k, null);
   a.append(section('gy_huong', '🧭 Hướng tu hợp bạn', (b) => {
     if (!hDuyet.length) { b.append(el('div', S.sub, 'Không có hướng nào khớp bộ lọc.')); return; }
     hDuyet.slice(0, 6).forEach((h, i) => { const ta = h.duong === 'ta';
       const doi = ta && nv.path !== 'ta' ? '\n⚠ Tà đạo: bạn đang đi chính đạo. Muốn thành tà tu phải để ≥1/3 ô kinh mạch là món tà, đổi đạo mất 5–60 năm tùy cảnh giới (theo game).' : (!ta && nv.path === 'ta' && h.duong === 'chinh' ? '\n⚠ Bạn đang đi tà đạo: sang phái chính phải bỏ bớt món tà khỏi kinh mạch.' : '');
-      b.append(card((i + 1) + '. ' + h.ten + ' · tư chất ' + gyX(h.r) + (ta ? ' · 🌑 tà' : h.duong === 'chinh' ? ' · 🌿 chính' : ''), (h.vd ? 'Chiêu hợp nhất: ' + h.vd.ten + (h.vd.ly ? ' — ' + h.vd.ly : '') : '') + doi + (dangDi === h.k ? '\n✔ Đang là đường tu của bạn trong build mẫu.' : ''), i === 0 ? 'xanh' : null)); });
-    b.append(el('div', S.sub, 'Tư chất ×1,25 nghĩa là linh căn, thể chất và màu ô kinh mạch của bạn làm build mẫu của phái đó mạnh thêm khoảng 25% so với người không có tư chất đó. Chưa so sức mạnh gốc giữa các phái. Chọn đường tu ở Kinh mạch.'));
+      b.append(card((i + 1) + '. ' + h.ten + ' · tư chất ' + gyX(h.r) + (ta ? ' · 🌑 tà' : h.duong === 'chinh' ? ' · 🌿 chính' : ''), (h.vd ? 'Chiêu hợp nhất: ' + h.vd.ten + (h.vd.ly ? ' — ' + h.vd.ly : '') : '') + doi + (dangDi === h.k ? '\n✔ Đang là hướng tu của bạn trong build mẫu.' : ''), i === 0 ? 'xanh' : null)); });
+    b.append(el('div', S.sub, 'Tư chất ×1,25 nghĩa là linh căn, thể chất và màu ô kinh mạch của bạn làm build mẫu của phái đó mạnh thêm khoảng 25% so với người không có tư chất đó. Chưa so sức mạnh gốc giữa các phái. Chọn hướng tu ở Kinh mạch → Build mẫu và hướng tu.'));
   }, true, 'Phái nào tư chất của bạn khuếch đại nhiều nhất'));
   const ds = safe(() => gyTong(ctx, T, huong), []); const dsL = ds.filter((r) => loc(r.ma));
   a.append(section('gy_tong', '🏯 Tông môn hợp bạn', (b) => {
@@ -109,6 +107,7 @@ function gyViewImpl(a, ctx, again) {
     b.append(el('div', S.sub, 'Xếp theo độ hợp tư chất, có trừ điểm tông khó đậu. Đậu tuyển tính bằng chính hàm của game ở nơi đó (tông lớn, cấp nền cao thì khó hơn); Phàm nhân / Luyện Khí phải tới đúng kỳ tuyển. * = phái không có trong build mẫu nên tính theo màu hệ.'
       + (safe(() => (window.tuTienMods || []).some((m) => m && m.id === 'ma_tu_chi_nam'), false) ? ' Mod Ma Tu Chỉ Nam có danh sách tông ma riêng xếp theo phái tà, thứ tự có thể khác bảng này.' : '')));
   }, true, 'Phái, hệ, chính / ma, xác suất đậu, kỳ tuyển, nơi đến'));
+  if (CFG.build !== false) a.append(buildCard(ctx));
 }
 const own0 = (ctx) => !!ctx && !!safe(() => G().tongMonView && G().tongMonView(), null);
 VIEWS.gyv = (a, ctx, again) => gyViewImpl(a, ctx, again);

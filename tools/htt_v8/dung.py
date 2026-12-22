@@ -12,8 +12,11 @@ Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạ
      chúng thấy mọi hàm của lõi (CFG, AUTO, safe, el, btn, VIEWS…). Mỗi tệp tự đăng ký việc chạy lúc khởi động
      bằng HUY_KHOI.push((tt, mod) => …).
 """
+import json
 import sys
 from pathlib import Path
+
+from giao_dien import CHU, VA as VA_GIAO_DIEN
 
 GOC_VER = '4.13.0'
 VER = '8.12.10'
@@ -35,6 +38,13 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('lần đầu dùng: không đổi mục khi người chơi đã tự mở bảng', "CFG.daChao = VER; CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); if (!WIN.el) WIN.open(null); }), 2500);",
+     "CFG.daChao = VER; if (WIN.el) { saveCfg(); return; } CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); WIN.open(null); }), 2500);", 1),
+    ('đan: vùng đả thông theo hàm của game', "'với tới vùng bậc ' + reach(it, 'unlock_cell')", "huyVungDan(reach(it, 'unlock_cell'))", 1),
+    ('đan: vùng chữa ô tổn theo hàm của game', "'với tới vùng bậc ' + reach(it, 'heal_cell')", "huyVungDan(reach(it, 'heal_cell'))", 1),
+    # Lần đầu dùng mod, Hé lộ tự bật vài giây sau khi vào kiếp. Mở bảng sớm hơn thì nút 🔮 trên thanh tiêu đề vẫn ghi Tắt tới lần mở sau.
+    ('Hé lộ: cho nơi khác vẽ lại nút tiêu đề', "};    ve3(); return hl; })(),", "};    WIN._ve3 = ve3; ve3(); return hl; })(),", 1),
+    ('Hé lộ: tự bật lần đầu thì nút tiêu đề cũng đổi', "saveCfg(); cdChay('map', redrawMap); CTX_RUN = null; DATA_VER++; } };", "saveCfg(); cdChay('map', redrawMap); CTX_RUN = null; DATA_VER++; safe(() => WIN._ve3?.()); } };", 1),
     # Không đưa DOM của hướng cũ lên màn hình trong lúc đợi khung hình sau.
     ('lộ trình: đọc lại hướng ngay khi vào mục', """let entry = cache.get(key);
 if (!keep && (!entry || entry.ver !== DATA_VER)) {""",
@@ -42,7 +52,11 @@ if (!keep && (!entry || entry.ver !== DATA_VER)) {""",
 if (key !== 'td/mt') HUY_HUONG_TAM = null;
 if (pathEntry) { ++DUNG.n; CTX_RUN = null; safe(boDongBo); }
 let entry = pathEntry ? null : cache.get(key);
-if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {""", 1),
+if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
+    # DATA_VER chỉ tăng ở lần kiểm sau, trễ vài giây khi máy bận. Mở mục trong khoảng đó thì thấy bản vẽ từ trước khi game đổi (vừa nhập tông mà vẫn hiện hướng cũ).
+    ('mục đã vẽ chỉ dùng lại khi game chưa đổi', "const DUNG = { n: 0 };\n", "const DUNG = { n: 0 };\nconst BAN_RUN = { run: null, so: 0 }; const soBanRun = () => { const r = runNow(); if (r !== BAN_RUN.run) { BAN_RUN.run = r; BAN_RUN.so++; } return BAN_RUN.so; };\nconst cuMuc = (e) => !e || e.ver !== DATA_VER || e.so !== soBanRun();\n", 1),
+    ('mục đã vẽ: dựng lại khi game đã đổi', "if (!entry || entry.ver !== DATA_VER || keep) {", "if (keep || cuMuc(entry)) {", 1),
+    ('mục đã vẽ: nhớ bản game lúc vẽ', "entry = { box, ver: DATA_VER }; cache.set(key, entry);", "entry = { box, ver: DATA_VER, so: soBanRun() }; cache.set(key, entry);", 2),
     ('lộ trình: cách chơi theo hướng tu', "goalBlock(a, ctx, dp, next, max);",
      "goalBlock(a, ctx, dp, next, max);\na.append(huyLoTrinhHuong(ctx));\nsafe(() => a.append(huyLoTrinhDiHoa(ctx)));", 1),
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
@@ -266,6 +280,13 @@ if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {""", 1),
     ('thống kê: nhãn lượt theo chế độ', "s2.lan + ' lượt săn · '", "s2.lan + ' lượt ' + (s2 === (AUTO.stM || {}).tong ? 'tông vụ' : s2 === (AUTO.stM || {}).cd ? 'cơ duyên' : 'săn') + ' · '", 1),
 
     # — chỗ cắm phần thêm của Huy —
+    # — hiệu năng: xếp hạng thiên hạ chỉ tính ngầm khi dòng xếp hạng đang ở trên màn. Trước đây cứ mỗi 5 năm trong game là mod tính lại sức
+    #   của mọi tu sĩ dù panel đóng, trong khi kết quả chỉ hiện ở mục Nhân vật. Số đã tính vẫn giữ (CFG.hangCl) nên dừng giữa chừng không mất công. —
+    ('xếp hạng: chỉ tính ngầm khi đang xem', "const buoc = () => { if (HANG.nen && hangBan()) {",
+     "const buoc = () => { if (HANG.nen && !hangXem()) { HANG.busy = false; return; } if (HANG.nen && hangBan()) {", 1),
+    ('xếp hạng: nhịp ngầm', "const hangBan = () =>", "const hangXem = () => !!document.querySelector('.htt-root .htt-xh');\nconst hangBan = () =>", 1),
+    ('xếp hạng: bỏ nhịp khi không xem', "if (HANG.busy || hangBan()) return; const c = ctxNow();", "if (HANG.busy || !hangXem() || hangBan()) return; const c = ctxNow();", 1),
+    ('Hé lộ: chỉ quét khi game đổi DOM', "new MutationObserver(() => { if (HL_RAF) return; HL_RAF =", "new MutationObserver((ms) => { if (HL_RAF || !huyDomGame(ms)) return; HL_RAF =", 1),
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
      "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
     # 7.0.0 (test 2026-12-09): game.duKienTran có kết quả "địch tháo chạy" (thang = false, ketQua.enemyFled) = không thua:
@@ -481,7 +502,7 @@ def dung():
         sys.exit('tệp gốc có CRLF, dự kiến LF')
     s = goc
     loi = []
-    for ten, cu, moi, n in VA:
+    for ten, cu, moi, n in VA + VA_GIAO_DIEN:
         c = s.count(cu)
         if c != n:
             loi.append(f'vá "{ten}": gặp {c} lần, cần {n}')
@@ -501,6 +522,16 @@ def dung():
         loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
     else:
         s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+    for cu, moi in CHU:
+        if cu not in s:
+            loi.append(f'chữ "{cu}": không còn trong mã, bỏ khỏi CHU')
+        s = s.replace(cu, moi)
+    # build mẫu đi kèm mod lấy thẳng từ tệp dữ liệu, không giữ bản chép tay thứ hai trong mã
+    cho_mau = '/*@BUILD_MAU*/null'
+    if s.count(cho_mau) != 1:
+        loi.append('không thấy chỗ đặt build mẫu đi kèm (' + cho_mau + ')')
+    mau = json.loads((ROOT / 'data' / 'build-mauV2.json').read_text(encoding='utf-8'))
+    s = s.replace(cho_mau, json.dumps(mau, ensure_ascii=False, separators=(',', ':')))
     if loi:
         print('\n'.join('✗ ' + x for x in loi))
         sys.exit(1)
@@ -510,7 +541,7 @@ def dung():
     duoi = ('\n' + cu[i:].replace('\r\n', '\n')) if i >= 0 else ''
     with DICH.open('w', encoding='utf-8', newline='\n') as f:
         f.write(DAU + s.rstrip('\n') + '\n' + duoi.lstrip('\n'))
-    print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA)} vá + {len(them)} tệp thêm → bản {VER}')
+    print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA) + len(VA_GIAO_DIEN)} vá + {len(them)} tệp thêm → bản {VER}')
 
 
 if __name__ == '__main__':

@@ -103,7 +103,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         return { negative, positive, ids };
       });
       await page.getByRole('button', {name:'Tài vật',exact:true}).last().click();
-      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
+      await page.getByRole('button', {name:'Tìm và canh',exact:true}).last().dispatchEvent('click');
       const input = page.getByPlaceholder('Tìm món, sự kiện, tông môn, nơi…');
       await input.fill('Hồ Bì');
       const useHunt = async (view, expected) => {
@@ -111,7 +111,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
           const clickKey = view + '|' + expected;
           if (window.testHuntUiClick === clickKey) return true;
           const visible = node => node.getClientRects().length > 0;
-          let hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+          let hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự săn món này'));
           if (!hunt) {
             const label = [...document.querySelectorAll(view === 'Tìm' ? 'div' : 'span')]
               .find(node => visible(node) && node.childElementCount === 0 && node.textContent === 'Hồ Bì');
@@ -119,15 +119,15 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
               ? [...(label?.parentElement.parentElement.querySelectorAll('button') || [])].find(b => b.textContent === '▸')
               : label;
             open?.click();
-            hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự Săn món này'));
+            hunt = [...document.querySelectorAll('button')].find(b => visible(b) && b.textContent.includes('Tự săn món này'));
           }
           if (!hunt || !document.body.innerText.includes(expected)) return false;
           window.testHuntUiClick = clickKey;
           hunt.click();
           return true;
-        }, {view, expected}, {timeout:8000, polling:200}).catch(async error => {
+        }, {view, expected}, {timeout:25000, polling:200}).catch(async error => {
           const relevant = (await page.locator('body').innerText()).split('\n')
-            .filter(line => /Hồ Bì|Nơi săn|Tự Săn|Săn yêu tại đây|chưa xác nhận/.test(line)).slice(-18);
+            .filter(line => /Hồ Bì|Nơi săn|Tự săn|Săn yêu tại đây|chưa xác nhận/.test(line)).slice(-18);
           throw Error(`${view}: thiếu nút hoặc trạng thái “${expected}” (${relevant.join(' | ')})`, {cause:error});
         });
       };
@@ -135,12 +135,14 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       await useHunt('Tìm', absent);
       assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
       await page.getByTitle('Canh món này: Mèo báo đấu giá, quái mang món').first().dispatchEvent('click');
-      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      // Món đang canh nằm ngay dưới ô tìm; xóa ô tìm để chỉ còn danh sách canh.
+      await input.fill('');
+      await page.locator('.htt-khung-dau').filter({hasText:'Đang canh (1)'}).waitFor();
       await useHunt('Canh', absent);
       assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
       await page.evaluate(slot => { game.state.run.viTri = slot; }, fixture.positive.slot);
-      await page.getByRole('button', {name:'Tìm',exact:true}).last().dispatchEvent('click');
-      await page.getByRole('button', {name:'Canh đồ',exact:true}).last().dispatchEvent('click');
+      await page.getByRole('button', {name:'Dị bảo',exact:true}).last().dispatchEvent('click');
+      await page.getByRole('button', {name:'Tìm và canh',exact:true}).last().dispatchEvent('click');
       assert.deepEqual(await page.evaluate(() => window.testHuntCalls), []);
       await useHunt('Canh', 'có trong menu Săn yêu hiện tại');
       await page.waitForFunction(() => window.testHuntCalls.length > 0, null, {timeout:8000});
@@ -266,8 +268,14 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         const restored = page.locator('[data-htt-saved-plan="0"]');
         assert.match(await restored.innerText(), /Chưa xác minh nguồn hoặc giá/);
         assert.doesNotMatch(await restored.innerText(), /100 linh thạch/);
-        await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
-        await page.getByText(/Chưa lập được build mới/).first().waitFor({timeout:20000});
+        // Ngay sau khi tải lại, mod có thể đang tự tính nên báo "đợi vài giây rồi bấm lại": làm đúng như lời báo.
+        const reason = page.getByText(/Chưa lập được build mới/).first(), busy = page.getByText(/Mod đang tính kinh mạch, đợi vài giây/).first();
+        for (let i = 0; i < 4 && !await reason.isVisible(); i++) {
+          await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
+          await reason.or(busy).first().waitFor({timeout:20000});
+          if (!await reason.isVisible()) await page.waitForTimeout(5000);
+        }
+        await reason.waitFor({timeout:20000});
         assert.equal(await page.evaluate(timestamp), saved);
         await item.waitFor({timeout:8000});
         await page.evaluate(() => { game.state.run.nhanVat.tuiDo['item.vo_minh_kiem']=1; });

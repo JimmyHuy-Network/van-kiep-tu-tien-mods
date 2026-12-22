@@ -30,20 +30,31 @@ function dblPhanTichSuKien(def, relics) {
   for (const c of def.choices || []) ch(c, {}, 0);
   const seen = new Set(); return out.filter((o) => { const k = o.item + '|' + o.choice + '|' + o.nhanh; if (seen.has(k)) return false; seen.add(k); return true; });
 }
+// món được trao và trận được mở ở bất kỳ tầng nào của một sự kiện
+function dblTrongSuKien(root) {
+  const mon = new Set(), tran = new Set();
+  (function di(o) {
+    if (Array.isArray(o)) { for (const v of o) if (v && typeof v === 'object') di(v); return; }
+    for (const k in o) { const v = o[k]; if (v && typeof v === 'object') di(v); else if (k === 'add_item') mon.add(v); else if (k === 'combat') tran.add(v); }
+  })(root);
+  return { mon, tran };
+}
 // quét toàn bộ sự kiện + địch một lần cho mỗi bản nội dung game
 function dblNap(ctx) {
   if (DBL.ct === ctx.content && DBL.nguon) return;
   const ct = ctx.content; const relics = new Set([...ct.items.values()].filter((i) => (i.tag || []).includes('di_bao')).map((i) => i.id));
-  const nguon = new Map(); const mark = [...relics].map((id) => '"add_item":"' + id + '"');
-  for (const e of ct.encounters.values()) { const s = JSON.stringify(e); if (!mark.some((m) => s.includes(m))) continue;
+  const nguon = new Map();
+  const suKien = [...ct.encounters.values()].map((e) => ({ e, ...dblTrongSuKien(e) }));
+  for (const { e, mon } of suKien) { if (![...mon].some((id) => relics.has(id))) continue;
     for (const o of safe(() => dblPhanTichSuKien(e, relics), []) || []) { if (!nguon.has(o.item)) nguon.set(o.item, []); nguon.get(o.item).push(o); } }
   const roiChac = new Map(); const boss = [];
   for (const [id, en] of ct.enemies) { const roi = Array.isArray(en.roi) ? en.roi : [];
     for (const e of roi) { if (e && e.roi_di_bao !== undefined) boss.push({ id, en, p: Number(e.roi_di_bao) });
       const it = e && dblIdItem(e.add_item); if (it && relics.has(it)) { if (!roiChac.has(it)) roiChac.set(it, []); roiChac.get(it).push({ enemy: id, en, dk: e.if || null }); } } }
   // sự kiện chứa trận đánh với địch rơi chắc (+ bí cảnh chứa sự kiện đó)
-  for (const arr of roiChac.values()) for (const x of arr) { x.evs = []; const key = '"combat":"' + x.enemy + '"';
-    for (const e of ct.encounters.values()) if (JSON.stringify(e).includes(key)) { const bc = [...(ct.realmTemplates ? ct.realmTemplates.values() : [])].filter((t) => JSON.stringify(t).includes('"' + e.id + '"')).map((t) => t.ten);
+  const biCanh = [...(ct.realmTemplates ? ct.realmTemplates.values() : [])].map((t) => ({ ten: t.ten, s: JSON.stringify(t) }));
+  for (const arr of roiChac.values()) for (const x of arr) { x.evs = [];
+    for (const { e, tran } of suKien) if (tran.has(x.enemy)) { const bc = biCanh.filter((t) => t.s.includes('"' + e.id + '"')).map((t) => t.ten);
       x.evs.push({ id: e.id, ten: e.ten, bc }); } }
   DBL.ct = ct; DBL.nguon = nguon; DBL.roiChac = roiChac; DBL.boss = boss;
 }

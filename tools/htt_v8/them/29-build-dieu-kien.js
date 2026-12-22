@@ -14,6 +14,7 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
   const key = id === 'ma_huyet' ? 'huyet' : id;
   const rule = key==='ngu_trung' ? HUY_KHE.trung : Object.hasOwn(HUY_KHE,key) && HUY_KHE[key];
   const unknown = text => ({known:false,ok:null,ids:[],owned:[],active:[],requirements:[],missing:[],text,external:[]});
+  if (key === 'huyet') { try { return huyKiemHuyet(ctx, nv, km); } catch { return unknown('Chưa kiểm được vòng Huyết tu bằng hàm game.'); } }
   if (Object.hasOwn(HUY_VONG,key)) { try { return huyKiemVong(ctx,key,nv,km,unknown); } catch { return unknown('Chưa kiểm được vòng chiêu bằng hàm game.'); } }
   if (key === 'linh_thu') {
     const report = { ...unknown('Linh thú có ô riêng, không cần tâm pháp mở Kết khế.'), known:true, ok:true };
@@ -92,8 +93,7 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
 const HUY_VONG = {
   phu: 'Đặt ấn kích bằng phù công',
   tran: 'Chiêu hưởng lợi từ trận đang dựng',
-  nho: 'Chiêu đặt giới ngôn',
-  huyet: 'Chiêu huyết nguyên, huyết tế hoặc tiêu hao chảy máu'
+  nho: 'Chiêu đặt giới ngôn'
 };
 const HUY_VONG_CACHE = new WeakMap();
 function huyKiemVong(ctx, key, nv, km, unknown) {
@@ -102,14 +102,13 @@ function huyKiemVong(ctx, key, nv, km, unknown) {
   const perks = C('combat/perks');
   let set = HUY_VONG_CACHE.get(bank);
   if (!set || set.size !== bank.size) {
-    const groups = {phu:[],tran:[],nho:[],huyet:[]};
+    const groups = {phu:[],tran:[],nho:[]};
     for (const i of bank.values()) {
       if (!['cong_phap','phap_khi'].includes(i.loai) || !i.chieu) continue;
       const c = i.chieu, b = c.bonusIf;
       if (c.effects?.some(e=>e.kind==='mark' && e.mark)) groups.phu.push(i);
       if (b?.when?.ownFormation || b?.when?.ownFormations || b?.per==='formations') groups.tran.push(i);
       if (c.van_ngon?.luat) groups.nho.push(i);
-      if (c.huyet_nguyen || c.huyet_te || c.consume?.hpPct) groups.huyet.push(i);
     }
     set = {groups,size:bank.size};
     HUY_VONG_CACHE.set(bank,set);
@@ -147,23 +146,13 @@ function huyKiemVong(ctx, key, nv, km, unknown) {
       }
     } else if (ok && !km) {
       const unit = C('combat/setup').taoBenTa(nv,ct);
-      if (key==='nho') {
-        const edict = C('combat/edict');
-        const casts = unit.chieu.filter(c=>c.edict);
-        if (casts.length) {
-          const blocked = casts.map(c=>edict.righteousBlock({ta:unit},c));
-          if (blocked.every(Boolean)) { report.ready=false; external.push(String(blocked[0])); }
-          else external.push('Qua kiểm tra chính khí. Cần thi triển và đối phương phạm luật mới xác nhận hiệu lực.');
-        } else external.push('Chưa thấy giới ngôn trong bộ chiêu chiến đấu.');
-      } else {
-        const blood = C('combat/blood');
-        external.push(blood.bloodBranch(unit)?'Đã nhận diện nhánh Huyết.':'Chưa kích hoạt nhánh Huyết.');
-        for (const c of unit.chieu) {
-          if (c.essenceCost) external.push(c.ten+' · cần '+blood.essenceCostOf(unit,c)+' huyết nguyên · '+(blood.essenceBlock(unit,c) || ('bù bằng '+blood.essenceShortfall(unit,c)+' khí huyết lúc vào trận')));
-          if (c.consume?.hpPct) external.push(c.ten+' · cần trạng thái '+c.consume.status+' ×'+c.consume.min);
-          if (c.bloodRite) external.push(c.ten+' · cần kiểm tra điều kiện huyết tế trong trận.');
-        }
-      }
+      const edict = C('combat/edict');
+      const casts = unit.chieu.filter(c=>c.edict);
+      if (casts.length) {
+        const blocked = casts.map(c=>edict.righteousBlock({ta:unit},c));
+        if (blocked.every(Boolean)) { report.ready=false; external.push(String(blocked[0])); }
+        else external.push('Qua kiểm tra chính khí. Cần thi triển và đối phương phạm luật mới xác nhận hiệu lực.');
+      } else external.push('Chưa thấy giới ngôn trong bộ chiêu chiến đấu.');
     }
   } catch { external.push('Chưa kiểm được điều kiện chiến đấu ngoài kinh mạch.'); }
   return report;

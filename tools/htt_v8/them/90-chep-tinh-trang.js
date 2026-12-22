@@ -106,7 +106,7 @@ function cpKinhMach(ctx, full) {
   for (let i = 0; i < mau.length; i++) { const s = tt[i] || '?'; cnt[s] = (cnt[s] || 0) + 1; if (s === 'thong') cm[mau[i]] = (cm[mau[i]] || 0) + 1; }
   if (mau.length) L.push('Ô kinh mạch: ' + mau.length + ' ô · ' + Object.entries(cnt).map(([s, n]) => (CP_TTHAI[s] || s) + ' ' + n).join(', ') + (Object.keys(cm).length ? ' · ô thông theo màu: ' + Object.entries(cm).sort((a, b) => b[1] - a[1]).map(([c, n]) => cpHe(c) + ' ' + n).join(', ') : ''));
   const pc = (KM.manh || []).filter(Boolean); const nBo = Math.max(1, bo.length);
-  L.push('Đang dùng Bộ ' + (act0 + 1) + '/' + nBo + (CFG.kmBoRieng !== false ? ' · mục tiêu bộ này: ' + (MT_TEN[yen(() => mauHuong(nv, act0).muc, '')] || '?') : '') + ' · ' + pc.length + ' mảnh gắn:');
+  L.push('Đang dùng Bộ ' + (act0 + 1) + '/' + nBo + (CFG.kmBoRieng !== false ? ' · mục tiêu bộ này: ' + (MT_TEN[yen(() => mauHuong(nv, act0).muc, '')] || '?') : '') + ' · hướng tu: ' + yen(() => huyHuongTxt(huyHuongBo(ctx, act0)), '?') + ' · ' + pc.length + ' mảnh gắn:');
   const loaiTen = (it) => (yen(() => loaiName(it.loai), '') || it.loai || '');
   if (!full) L.push('  ' + (pc.map((p) => cpDo(ctx, p.item)).join(', ') || '(chưa gắn mảnh nào)'));
   else for (const p of pc) { const it = yen(() => ct.items.get(p.item), null); L.push('  · ' + cpDo(ctx, p.item) + (it ? ' [' + loaiTen(it) + (it.he && it.he.length ? ', hệ ' + it.he.map(cpHe).join('/') : '') + (it.chieu ? ', có chiêu' : '') + ']' : '') + (p.xoay ? ' xoay' + p.xoay : '')); }

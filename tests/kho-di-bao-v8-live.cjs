@@ -16,7 +16,7 @@ const pillName = 'Túc Kiếp Quy Nguyên Đan';
 const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
 const fields = Object.keys(initial);
 
-test('Kho Dị Bảo 0.2.1 + V8 8.12.8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
+test('Kho Dị Bảo 0.2.1 + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const proxy = process.env.PLAYWRIGHT_PROXY;
   const browser = await chromium.launch({
@@ -65,7 +65,7 @@ test('Kho Dị Bảo 0.2.1 + V8 8.12.8: đan qua tự luân hồi, đúng một 
     await page.getByText(label+ver,{exact:true}).first().waitFor();
   }
   await install(mod,'kho_di_bao.zip',version);
-  await install(manifestField('name'),'ho_tro_tan_thu_tm_v8.zip','8.12.8');
+  await install(manifestField('name'),'ho_tro_tan_thu_tm_v8.zip',manifestField('version'));
   await button('Tải lại').last().click();
   await page.waitForFunction(() => window.tuTien?.phase === 'ready',null,{timeout:120000});
   await page.waitForFunction((id) => tuTien.content.items.has(id), item);
@@ -149,9 +149,9 @@ test('Kho Dị Bảo 0.2.1 + V8 8.12.8: đan qua tự luân hồi, đúng một 
     const setting=auto.locator('xpath=ancestor::div[contains(@class,"hud-cau-hinh-hang")][1]').getByRole('button',{name:/Bật|Tắt/});
     console.log('CONTROL',await setting.innerText({timeout:6000}));
     const before=await read();
-    const fast=page.getByText(/^⚡ Dò nhanh/).first().locator('xpath=ancestor::div[contains(@class,"hud-cau-hinh-hang")][1]').getByRole('button',{name:/Bật|Tắt/});
+    const fast=page.getByText(/^⚡?\s*Dò nhanh/).first().locator('xpath=ancestor::div[contains(@class,"hud-cau-hinh-hang")][1]').getByRole('button',{name:/Bật|Tắt/});
     if ((await fast.innerText()).includes('Bật')) await fast.dispatchEvent('click');
-    const go=page.getByRole('button',{name:/CHẠY ROLL/}).first();
+    const go=page.getByRole('button',{name:/Chạy roll/}).first();
     await go.dispatchEvent('click',{}, {timeout:10000});
     await page.waitForFunction((s)=>window.game?.state?.run && !game.state.run.ketThuc && game.state.run.seed!==s,before.seed,{timeout:65000});
     await page.getByText('✓ Đã vào kiếp mới',{exact:true}).first().waitFor({timeout:15000});

@@ -40,6 +40,8 @@ def main():
         disposable = Path(directory)
         shutil.copytree(ROOT / "tools/htt_v8", disposable / "tools/htt_v8")
         shutil.copytree(ROOT / MOD_DIR, disposable / MOD_DIR)
+        (disposable / "data").mkdir()
+        shutil.copy(ROOT / "data/build-mauV2.json", disposable / "data")
         generated = disposable / MOD_DIR / "main.js"
         subprocess.run([sys.executable, "tools/htt_v8/dung.py"], cwd=disposable, check=True)
         if generated.read_bytes() != source.read_bytes():
