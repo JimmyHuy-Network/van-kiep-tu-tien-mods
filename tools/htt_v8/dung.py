@@ -432,8 +432,11 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
     ('tự săn mới: mặc định', "dungDotPha: true, dungLT: 0 };\nfor (const k in SAN0)", "dungDotPha: true, dungLT: 0, neTrum: true, veNha: true, mauCach: 'danh' };\nfor (const k in SAN0)", 1),
     ('săn món: bỏ lượt tiếp tục nếu đã đổi kiếp', "function autoStart(tiep, mode) {",
      "function autoStart(tiep, mode) {\nif (tiep && CFG.sanDang === 1 && huySanMonDungNeuDoiKiep()) return;", 1),
+    # Về Checkpoint lúc Tự săn đang chạy: vòng 1,5 giây của them/80-nap-save.js tới trễ, mod đã chơi thêm vài tháng trên save vừa nạp → so save trước mỗi nhịp.
+    ('nạp save: kiểm trước mỗi nhịp tự động', "function autoTick() {\nif (!AUTO.on) return;", "function autoTick() {\nif (!AUTO.on) return;\nif (safe(huyNapKiem, false) || !AUTO.on) return;", 1),
     ('săn món: chặn trước nhịp tự động đầu tiên của kiếp khác', "function autoTick() {\nif (!AUTO.on) return;",
      "function autoTick() {\nif (!AUTO.on) return;\nif (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);", 1),
+    ('nạp save: bấm Chạy thì lấy save đang mở làm mốc', "AUTO.on = true; AUTO.n = 0; AUTO.why = '';", "if (!tiep) NAP.moc = null; AUTO.on = true; AUTO.n = 0; AUTO.why = '';", 1),
     ('tự săn mới: bắt đầu lượt mới xóa đếm bỏ chạy / bị đuổi', "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; }", "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; AUTO.chayN = 0; AUTO.duoi = null; AUTO.duoiN = 0; AUTO.veLai = null; }", 1),
     ('tự săn mới: thắng thì đếm lại số lần bỏ chạy', "AUTO.daDem = true; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", "AUTO.daDem = true; AUTO.mauLog = 0; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", 1),
     ('tự săn mới: né trùm trong trận', """const d = g.duKienTran();

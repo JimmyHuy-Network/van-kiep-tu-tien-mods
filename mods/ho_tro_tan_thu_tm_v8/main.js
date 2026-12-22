@@ -1658,13 +1658,14 @@ if (AUTO.mode === 'cd' && !tiep) cdReset();
 if (r.realmTrip) { AUTO.choTrip = true; toast('Đang ở trong bí cảnh: ra khỏi bí cảnh rồi mod tự săn tiếp.'); return; }
 if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; AUTO.chayN = 0; AUTO.duoi = null; AUTO.duoiN = 0; AUTO.veLai = null; } AUTO.bypass = AUTO.bypass || {}; AUTO.skipEnemy = AUTO.skipEnemy || {}; AUTO.htDone = AUTO.htDone || {}; AUTO.warnFull = false; AUTO.ht = null; AUTO.choTrip = false;
 if (!Object.values(CFG.san.mau).some(Boolean)) { toast('Hãy chọn ít nhất một màu được đánh.'); return; }
-AUTO.on = true; AUTO.n = 0; AUTO.why = ''; if (!tiep || !AUTO.origin) { AUTO.tired = {}; AUTO.origin = r.viTri; } AUTO.startYear = r.nam; AUTO.base = null;
+if (!tiep) NAP.moc = null; AUTO.on = true; AUTO.n = 0; AUTO.why = ''; if (!tiep || !AUTO.origin) { AUTO.tired = {}; AUTO.origin = r.viTri; } AUTO.startYear = r.nam; AUTO.base = null;
 AUTO.stM = AUTO.stM || {}; if (!tiep || !AUTO.stM[AUTO.mode]) AUTO.stM[AUTO.mode] = newStat(); AUTO.st = AUTO.stM[AUTO.mode]; AUTO.st.last = null; AUTO.st.lan++; safe(trackStat); AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : AUTO.mode === 'cd' ? '▶ Bắt đầu đi cơ duyên. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.'); autoBadge(); autoTick();
 }
 const allowed = (lv) => !!(lv && CFG.san.mau[lv]);
 function autoTick() {
 if (!AUTO.on) return;
 if (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);
+if (safe(huyNapKiem, false) || !AUTO.on) return;
 let wait = 450;
 try { safe(trackStat); wait = autoStep() ?? 450; } catch (e) { note(e); autoStop('Lỗi: ' + (e.message || e)); return; }
 if (AUTO.on) { const r0 = runNow(); const sig = r0 ? [r0.nam, r0.viTri, r0.oNoi, r0.active && r0.active.id, r0.active && r0.active.done, r0.active && JSON.stringify(r0.active.waiting || '').slice(0, 40), r0.tran && r0.tran.hiep, r0.tran && r0.tran.ketThuc, Object.keys(r0.nhanVat.tuiDo || {}).length, AUTO.n, BAN.on].join('|') : '';
@@ -8358,6 +8359,8 @@ function huyGiuThem(ctx) { const nv = ctx.run.nhanVat; const o = new Map();
   if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of safe(() => [...M.map.keys()], []) || []) if (!o.has(id)) o.set(id, 'thuộc build mẫu');
   for (const id of nv.favoriteItems || nv.yeuThich || []) if (!o.has(id)) o.set(id, 'món yêu thích');
   const dh = safe(() => (ctx.run.tongMon && ctx.run.tongMon.slot ? fn('progress/tong_mon', 'sectOrder')(ctx) : null), null); if (dh && dh.id && !o.has(dh.id)) o.set(dh.id, 'đơn của tông đang cần');
+  // Mảnh mà nhiệm vụ của mod Hệ Thống Hộ Đạo đã chốt: mất mảnh là nhiệm vụ đứng lại.
+  const hd = ctx.run.modData?.he_thong_ho_dao?.task?.target?.id; if (hd && !o.has(hd)) o.set(hd, 'nhiệm vụ Hộ Đạo đang cần');
   return o; }
 function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch';
   const th = safe(() => huyGiuThem(ctx).get(id), '') || ''; if (th) return th;
@@ -8834,12 +8837,16 @@ const napLech = (r, m) => !!(m && r && (m.k !== napKhoa(r) || (Number(r.nam) || 
 function huyNapSave(r) { if (!napLech(r, CFG.sanMoc)) return false;
   alog('📂 Thấy save khác lúc trước (' + (CFG.sanMoc.k !== napKhoa(r) ? 'kiếp khác' : 'năm ' + (Math.round((Number(CFG.sanMoc.nam) || 0) * 100) / 100) + ' → ' + (Math.round((Number(r.nam) || 0) * 100) / 100)) + '): mod không tự chạy tiếp. Bấm Chạy nếu muốn.');
   CFG.sanDang = 0; CFG.sanMoc = null; AUTO.choTay = false; saveCfg(); safe(autoBadge); return true; }
-HUY_KHOI.push(() => { setInterval(() => safe(() => { const r = runNow(); if (!r || r.ketThuc) return;
+/* So save đang chạy với mốc vừa thấy; nạp save khác thì dừng ngay. true = vừa dừng.
+   Gọi ở đầu MỖI nhịp tự động (vá 'nạp save: kiểm trước mỗi nhịp tự động'): nếu chỉ kiểm theo đồng hồ 1,5 giây thì mod còn chơi thêm vài tháng trên save vừa nạp. */
+function huyNapKiem() { const r = runNow(); if (!r || r.ketThuc) return false; let dung = false;
   if (napLech(r, NAP.moc) && (AUTO.on || AUTO.choTay || CFG.sanDang)) { const m = NAP.moc; const kiepKhac = m.k !== napKhoa(r);
     const why = '📂 Nạp save (' + (kiepKhac ? 'kiếp khác' : 'năm ' + (Math.round(m.nam * 100) / 100) + ' → ' + (Math.round((Number(r.nam) || 0) * 100) / 100)) + '): mod dừng, không tự chạy tiếp. Bấm Chạy nếu muốn.';
-    AUTO.choTay = false; if (AUTO.on) autoStop(why); else alog(why); CFG.sanDang = 0; CFG.sanMoc = null; saveCfg(); safe(autoBadge); }
+    AUTO.choTay = false; if (AUTO.on) autoStop(why); else alog(why); CFG.sanDang = 0; CFG.sanMoc = null; AUTO.choTay = false; saveCfg(); safe(autoBadge); dung = true; }
   NAP.moc = { k: napKhoa(r), nam: Number(r.nam) || 0 };
-  if ((AUTO.on || CFG.sanDang) && Date.now() - NAP.luu > 20000) { NAP.luu = Date.now(); CFG.sanMoc = NAP.moc; saveCfg(); } }), 1500); });
+  if ((AUTO.on || CFG.sanDang) && Date.now() - NAP.luu > 20000) { NAP.luu = Date.now(); CFG.sanMoc = NAP.moc; saveCfg(); }
+  return dung; }
+HUY_KHOI.push(() => { setInterval(() => safe(huyNapKiem), 1500); });
 /* ── them/85-hai-ban.js ── */
 // 8.3.5 (đo trong game 2026-12-16): bật cả bản Huy 7.x (id ho_tro_tan_thu_tm) lẫn V8 thì KHÔNG giành nhau: cả hai cùng gốc Mèo, mod nạp sau thấy cờ window.__HTT_DANG_CHAY của mod nạp trước và nằm im.
 // Bản nào đứng trên trong Cấu hình → Mods thì chạy (7.x đứng trên → V8 không chạy gì; V8 đứng trên → 7.x không chạy gì). Mã này chỉ chạy khi V8 là bản đang chạy, nên chỉ cần báo rõ cho người chơi biết (không dừng tính năng nào của V8).
