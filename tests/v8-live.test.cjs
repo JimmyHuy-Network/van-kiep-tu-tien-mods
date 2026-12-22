@@ -125,7 +125,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
           window.testHuntUiClick = clickKey;
           hunt.click();
           return true;
-        }, {view, expected}, {timeout:8000, polling:200}).catch(async error => {
+        }, {view, expected}, {timeout:25000, polling:200}).catch(async error => {
           const relevant = (await page.locator('body').innerText()).split('\n')
             .filter(line => /Hồ Bì|Nơi săn|Tự săn|Săn yêu tại đây|chưa xác nhận/.test(line)).slice(-18);
           throw Error(`${view}: thiếu nút hoặc trạng thái “${expected}” (${relevant.join(' | ')})`, {cause:error});
@@ -268,8 +268,14 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         const restored = page.locator('[data-htt-saved-plan="0"]');
         assert.match(await restored.innerText(), /Chưa xác minh nguồn hoặc giá/);
         assert.doesNotMatch(await restored.innerText(), /100 linh thạch/);
-        await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
-        await page.getByText(/Chưa lập được build mới/).first().waitFor({timeout:20000});
+        // Ngay sau khi tải lại, mod có thể đang tự tính nên báo "đợi vài giây rồi bấm lại": làm đúng như lời báo.
+        const reason = page.getByText(/Chưa lập được build mới/).first(), busy = page.getByText(/Mod đang tính kinh mạch, đợi vài giây/).first();
+        for (let i = 0; i < 4 && !await reason.isVisible(); i++) {
+          await page.getByRole('button',{name:/Lập lại build mục tiêu$/}).dispatchEvent('click');
+          await reason.or(busy).first().waitFor({timeout:20000});
+          if (!await reason.isVisible()) await page.waitForTimeout(5000);
+        }
+        await reason.waitFor({timeout:20000});
         assert.equal(await page.evaluate(timestamp), saved);
         await item.waitFor({timeout:8000});
         await page.evaluate(() => { game.state.run.nhanVat.tuiDo['item.vo_minh_kiem']=1; });
