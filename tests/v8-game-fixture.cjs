@@ -23,13 +23,12 @@ async function openProfile(dir, {viewport = {width:1280, height:900}, ...options
 const ready = page => page.waitForFunction(id => !!window.game?.state?.run?.nhanVat && window.tuTienMods?.some(m => m.id === id), modId, {timeout:60000});
 
 // Trả về {boot, dispose, sha}. boot() mở một bản chép riêng của hồ sơ đã cài mod.
-async function installedGame(file = process.env.V8_TEST_ZIP || zipPath) {
+// Game lấy hạt giống thế giới từ Math.random lúc tạo nhân vật. Giữ một giá trị cố định (0 tới dưới 1) để lần cài nào cũng ra cùng một thế giới, đổi giá trị thì sang thế giới khác.
+async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, world = Number(process.env.V8_TEST_WORLD || 0.42)) {
   const buffer = readFileSync(file), root = mkdtempSync(path.join(tmpdir(), 'v8-game-')), base = path.join(root, 'goc');
   const {context, page} = await openProfile(base);
   try {
-    // Game lấy hạt giống thế giới từ Math.random. Giữ một giá trị cố định lúc tạo nhân vật để lần cài nào cũng ra cùng một thế giới.
-    // V8_TEST_WORLD (0 tới dưới 1) đổi sang thế giới khác.
-    await page.addInitScript(value => { Math.random = () => value; }, Number(process.env.V8_TEST_WORLD || 0.42));
+    await page.addInitScript(value => { Math.random = () => value; }, world);
     await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:30000});
     await page.getByRole('button', {name:'Vào game', exact:true}).click();
     await page.getByText('Bỏ qua', {exact:true}).first().click();
