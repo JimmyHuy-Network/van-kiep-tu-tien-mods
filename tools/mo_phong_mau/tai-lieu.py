@@ -161,6 +161,7 @@ out += ['## Giới hạn', '',
         '- Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ, không có bản mệnh, đan, bùa buff hay đồng đội. Riêng Ngự thú, Khôi lỗi, Thi tu và Quỷ tu có một linh sủng, Phù tu có phù trong túi, Trận tu có trận bàn.',
         '- Không gồm boss, Dị Bảo và món riêng của tông.', '- Hướng chính đạo không có đồ ma đạo, vì gắn vào là tỏa ma khí.',
         '- Mỗi ô đo 132 tới 388 trận một nhân vật, nên chênh nhau dưới khoảng 5 điểm thì coi như ngang.', '- Lượt đánh do máy đánh của game chọn. Người bấm giỏi có thể thắng nhiều hơn.',
+        '- Cách xếp lưới cũng làm đổi kết quả. Thử ngày 2026-12-22 từ Kết Đan tới Hóa Thần, 78 ô, 3 nhân vật mỗi ô: nút Xếp theo mẫu trong mod thắng ngang cách xếp dùng để đo khi tính trung bình (chênh dưới 3 điểm ở mỗi cảnh giới), nhưng 40 trên 234 trường hợp riêng lẻ chênh hơn 10 điểm, có ô kém 29, có ô hơn 23.',
         '- Bảng nguồn món nói món có thể bán hoặc rơi ở đâu, không hứa tiệm gần bạn đang có.', '',
         'Số đo gốc: `docs/v2-matrix/' + args.ket_qua.name + '`. Kiểm trên game web thật: `npm run test:mau-phai:live`.']
 args.ra.write_text('\n'.join(out) + '\n', encoding='utf-8')

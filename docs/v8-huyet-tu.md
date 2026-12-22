@@ -23,14 +23,14 @@ Trước là mẫu Ma tu cũ, vì trước đây Huyết tu dùng chung. Sau là
 
 | Cảnh giới | Số trận mỗi mẫu | Hợp hệ, Huyền Vũ thể | Phàm thể | Phàm thể, lệch hệ | Ma niệm sau cùng (trước, sau) | Thua chủ yếu vì |
 |---|---|---|---|---|---|---|
-| Phàm Nhân | 408 | 72% → **94%** | 49% → **88%** | 45% → **84%** | 148/124/123, 124/122/124 | thua sát nút (31), thiếu sát thương (13), cạn linh lực (2) |
-| Luyện Khí | 1164 | 92% → **99%** | 51% → **99%** | 91% → **99%** | 244/589/511, 50/40/47 | thua sát nút (8), thiếu sát thương (2), gục trong 3 hiệp (1) |
-| Trúc Cơ | 1032 | 49% → **100%** | 6% → **74%** | 62% → **99%** | 260/175/196, 4/7/2 | cạn linh lực (50), thua sát nút (33), gục trong 3 hiệp (5) |
-| Kết Đan | 1164 | 44% → **82%** | 8% → **58%** | 60% → **82%** | 217/262/141, 64/26/52 | gục trong 3 hiệp (113), thiếu sát thương (92), thua sát nút (80) |
-| Nguyên Anh | 816 | 40% → **92%** | 7% → **34%** | 40% → **85%** | 346/208/439, 75/42/70 | gục trong 3 hiệp (84), cạn linh lực (78), thua sát nút (51) |
-| Hóa Thần | 396 | 19% → **51%** | 12% → **20%** | 41% → **59%** | 62/9/8, 75/85/82 | gục trong 3 hiệp (85), thua sát nút (78), thiếu sát thương (54) |
+| Phàm Nhân | 408 | 76% → **94%** | 49% → **88%** | 45% → **84%** | 142/124/123, 124/122/124 | thua sát nút (31), thiếu sát thương (13), cạn linh lực (2) |
+| Luyện Khí | 1164 | 96% → **99%** | 51% → **98%** | 86% → **99%** | 324/589/376, 50/45/43 | thua sát nút (10), thiếu sát thương (2), gục trong 3 hiệp (1) |
+| Trúc Cơ | 1032 | 49% → **100%** | 1% → **95%** | 24% → **100%** | 260/173/236, 4/13/5 | thua sát nút (11), thiếu sát thương (3), gục trong 3 hiệp (3) |
+| Kết Đan | 1164 | 55% → **85%** | 15% → **58%** | 61% → **79%** | 182/254/240, 64/26/50 | gục trong 3 hiệp (118), thua sát nút (92), thiếu sát thương (75) |
+| Nguyên Anh | 816 | 39% → **91%** | 3% → **40%** | 44% → **81%** | 356/209/408, 158/63/75 | gục trong 3 hiệp (115), thua sát nút (58), cạn linh lực (39) |
+| Hóa Thần | 396 | 20% → **50%** | 12% → **17%** | 38% → **61%** | 10/9/32, 89/90/78 | gục trong 3 hiệp (78), thua sát nút (72), thiếu sát thương (68) |
 
-Mẫu cũ có ít món hơn (5 tới 9 món, so với 4 tới 14), nên một phần chênh lệch đến từ việc dùng hết ô. Từ Kết Đan trở lên phần lớn món chỉ có ở đấu giá hoặc rơi hiếm, gom đủ sẽ lâu; thiếu món thì tỉ lệ thấp hơn bảng này.
+Mẫu cũ có ít món hơn (5 tới 9 món, so với 4 tới 14), nên một phần chênh lệch đến từ việc dùng hết ô. Nguyên Anh có bốn món chính, Hóa Thần có sáu món chính chỉ có ở đấu giá, rơi hiếm hoặc sự kiện ngẫu nhiên. Chỉ dùng đồ dễ kiếm thì thắng 72/43/66% ở Nguyên Anh và 32/12/33% ở Hóa Thần (hợp hệ / phàm thể / lệch hệ).
 
 Chưa thắng ổn định (dưới 60% ở ít nhất một nhân vật thử): Kết Đan, Nguyên Anh và Hóa Thần khi phàm thể; Hóa Thần cả khi hợp hệ. Mod ghi rõ câu này ngay trong Build mẫu. Phàm thể ở phép đo là người mới lên cảnh giới (sơ kỳ), còn đối thủ có cả tinh anh. Không có căn cứ để gọi mẫu nào là mạnh nhất: bộ dò chỉ xét một phần rất nhỏ các tổ hợp.
 
