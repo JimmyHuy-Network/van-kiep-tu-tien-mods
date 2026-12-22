@@ -9113,7 +9113,7 @@ if (khac.length) notify('mod', 'trung|' + khac.map((m) => m.id).join(','), 'Có 
 if (!ms.length && notiList().some((x) => x.k === 'bancu')) { NOTI = notiList().filter((x) => x.k !== 'bancu'); notiSave(); notiPaint(); }
 if (ms.length) notify('mod', 'bancu', 'Còn bản Hỗ Trợ Tân Thủ cũ đang bật', ms.map((m) => m.name).join(', ') + ': vào Cấu hình → Mods gỡ bản cũ rồi tải lại trang, để khỏi chạy trùng.', { open: ['them', 'hd'] }); }), 4000);
 if (!CFG.ban3) { CFG.ban3 = 1; CFG.heLo = false; CFG.dinhVi = false; CFG.sangMap = false; CFG.map = { hen: false, canh: false, dibao: false, thu: false }; if (CFG.daChao) CFG.tour = 3; saveCfg(); }
-if (!CFG.daChao) setTimeout(() => safe(() => { CFG.daChao = VER; CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); if (!WIN.el) WIN.open(null); }), 2500);
+if (!CFG.daChao) setTimeout(() => safe(() => { CFG.daChao = VER; if (WIN.el) { saveCfg(); return; } CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); WIN.open(null); }), 2500);
 else if (CFG.daChao !== VER) { CFG.daChao = VER; saveCfg(); feed('Đã lên ' + NAME_FULL + '. Xem Thêm → Hướng dẫn → Có gì mới.'); }
 safe(() => tt.on('breakthrough', () => safe(() => { const ctx = ctxNow(); if (!ctx) return; const cg = ctx.run.nhanVat.canhGioi | 0;
 if (cg <= (CFG.traCg | 0)) return; const truoc = CFG.traCg; CFG.traCg = cg; saveCfg(); if (truoc === undefined || cg < 2) return;

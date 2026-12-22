@@ -37,6 +37,8 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('lần đầu dùng: không đổi mục khi người chơi đã tự mở bảng', "CFG.daChao = VER; CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); if (!WIN.el) WIN.open(null); }), 2500);",
+     "CFG.daChao = VER; if (WIN.el) { saveCfg(); return; } CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); WIN.open(null); }), 2500);", 1),
     ('đan: vùng đả thông theo hàm của game', "'với tới vùng bậc ' + reach(it, 'unlock_cell')", "huyVungDan(reach(it, 'unlock_cell'))", 1),
     ('đan: vùng chữa ô tổn theo hàm của game', "'với tới vùng bậc ' + reach(it, 'heal_cell')", "huyVungDan(reach(it, 'heal_cell'))", 1),
     # Không đưa DOM của hướng cũ lên màn hình trong lúc đợi khung hình sau.

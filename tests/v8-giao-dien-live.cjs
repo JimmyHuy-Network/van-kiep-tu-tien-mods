@@ -186,4 +186,25 @@ describe('V8 giao diện trên game thật (Chromium)', {concurrency:Number(proc
     assert.equal(await item(page, 'Tìm và canh').getAttribute('aria-current'), 'page');
     assert.equal(await expanded(page, 'Đang canh (1)'), 'true');
   });
+
+  run('Lần đầu dùng mod: tự mở bảng sớm thì mục đang xem không bị đổi sang Hướng dẫn', {}, async page => {
+    await setCharacter(page, {bag});
+    await page.evaluate(key => { const cfg = JSON.parse(localStorage.getItem(key)); cfg.daChao = ''; sessionStorage.setItem('v8-test-cfg', JSON.stringify(cfg)); }, cfgKey);
+    // Bấm ngay khi nút mod vừa hiện, sớm hơn lời chào (2,5 giây sau khi mod nạp).
+    await page.addInitScript(() => {
+      const timer = setInterval(() => {
+        const tab = document.querySelector('.htt-nav button[aria-label="Tài vật"]');
+        if (tab) { tab.click(); clearInterval(timer); window.__daMo = performance.now(); return; }
+        [...document.querySelectorAll('button')].find(b => b.getAttribute('aria-label') === 'Hỗ Trợ Tân Thủ')?.click();
+      }, 60);
+    });
+    await reload(page);
+    await page.waitForFunction(() => window.__daMo && performance.now() - window.__daMo > 4000);
+    // Game đổi dữ liệu thì mod tự vẽ lại; phải vẽ đúng mục đang chọn.
+    await page.evaluate(() => { document.querySelector('.htt-dau-muc').dataset.cu = '1'; game.state.run.nam += 1; });
+    await page.waitForFunction(() => !document.querySelector('.htt-dau-muc[data-cu]'), null, {timeout:20000});
+    await settle(page);
+    assert.equal(await item(page, 'Tìm và canh').getAttribute('aria-current'), 'page');
+    assert.match(await page.locator('.htt-root').innerText(), /Tìm món, quái, nơi/);
+  });
 });
