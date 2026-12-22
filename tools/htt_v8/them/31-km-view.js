@@ -213,12 +213,12 @@ function huyKmView(a, ctx, again) {
       const apDung = (plan, { theoMau = false, hoanTac = false, tin = '' } = {}) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return false; }
         const cuList = runNow().nhanVat.kinhMach.manh.map((p) => ({ ...p }));
         const e0 = kmApDung(plan, { phucHoi: hoanTac }); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return false; }   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */
-        if (hoanTac) { CFG.kmCu = null; CFG.kmCuMau = null; saveCfg(); } else kmGhiHoanTac(cuList);
+        if (hoanTac) { delete CFG.kmHoanTac[boAct(runNow().nhanVat)]; saveCfg(); } else kmGhiHoanTac(cuList);
         act(hoanTac ? 'hoàn tác kinh mạch' : 'áp kinh mạch'); CTX_RUN = null; DATA_VER++; kmGhiMocTuDong(ctxNow());
         const t = tin || (hoanTac ? 'Đã hoàn tác về cách xếp trước.' : theoMau ? 'Đã xếp theo mẫu.' : 'Xếp xong.');
         toast('✓ ' + t); safe(() => feed('🧘 ' + t)); again(); return true; };
       /* tm4-1145 (Huy): Tự xếp lặp: tính → áp → tính lại từ cách mới, tới khi không còn cải thiện theo điểm (tối đa CFG.kmLapMax vòng, mặc định 8).
-         Hoàn tác (CFG.kmCu) trả về cách xếp TRƯỚC vòng đầu. Áp hỏng ở vòng nào thì trả về cách trước vòng đó và dừng. */
+         Hoàn tác (CFG.kmHoanTac của bộ này) trả về cách xếp TRƯỚC vòng đầu. Áp hỏng ở vòng nào thì trả về cách trước vòng đó và dừng. */
       const lapXep = async () => { const cu0 = runNow().nhanVat.kinhMach.manh.map((p) => ({ ...p })); const boDau = boAct(runNow().nhanVat), kiepDau = mauKiep(); const maxV = Math.max(1, Math.min(30, Math.round(Number(CFG.kmLapMax) || 8))); let v = 0, d0 = null, dN = null, ly = '';
         const tien = (t) => (x) => { say.textContent = 'Vòng ' + (v + 1) + '/' + maxV + t + '… ' + x; };
         try { while (v < maxV) { const c = ctxNow(); if (!c) { ly = 'mất dữ liệu game'; break; } const b2 = safe(() => K.banViec(c), null); if (b2 || inTrip()) { ly = (b2 || 'đang ở bí cảnh') + ', dừng'; break; }
@@ -285,10 +285,11 @@ function huyKmView(a, ctx, again) {
       if (HUY_KM_SAU_VE) { const v = HUY_KM_SAU_VE; HUY_KM_SAU_VE = null; if (v.bao) say.textContent = v.bao; if (v.chay && cachXep === 'tot') { tiepTuc = true; setTimeout(() => runBtn.click(), 0); } }
       xepBox.append(el('strong', '', 'Tự xếp'), modes, modeWrap);
       a.append(xepBox);
-      if (kmCoHoanTac()) a.append(row(btn('↶ Hoàn tác lần xếp trước', () => {
-        if (!kmCoHoanTac()) { toast('Bộ hoặc cách xếp đã đổi, không còn hoàn tác được từ đây.'); again(); return; }
+      if (kmBanHoanTac()) a.append(row(btn('↶ Hoàn tác lần xếp trước', () => {
+        const luoi = kmBanHoanTac();
+        if (!luoi) { toast('Bộ hoặc cách xếp đã đổi, không còn hoàn tác được từ đây.'); again(); return; }
         KM_GIU.k = '';
-        apDung(CFG.kmCu, { hoanTac: true });
+        apDung(luoi, { hoanTac: true });
       }, 'nut-phu')));
       if (CFG.kmTuDong && kmDangGiuTay(ctx)) a.append(el('div', S.sub, 'Tự xếp đang giữ cách bạn vừa chọn. Mod chỉ xếp lại khi có món mới, lên cảnh giới hoặc đổi tùy chọn.'),
         row(btn('Cho tự xếp chạy lại', () => { KM_TD.k = ''; KM_TD.t = 0; toast('Tự xếp sẽ tính lại khi rảnh.'); scheduleCheck(); again(); }, 'nut-phu')));

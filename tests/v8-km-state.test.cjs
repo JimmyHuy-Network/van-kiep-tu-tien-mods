@@ -65,7 +65,7 @@ function state() {
   const env = {nv, life:'k1', CFG:{khoaMod:{seed:'s', ids:[]}, kmMuc:'chien'}, saves:0};
   const api = runInNewContext(block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
     block('const kmMoc = ()', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
-    '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmCoHoanTac})', {
+    '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
     runNow:()=>({nhanVat:nv}), saveCfg:()=>{env.saves++;}, huyChoMa:()=>false, C:()=>({laManh:it=>it?.km}),
   });
@@ -105,21 +105,23 @@ test('Áp tay xong thì tự xếp đứng yên qua F5 và đổi bộ, chạy l
   assert.equal(s.kmDangGiuTay(s.ctx), false, 'Bấm cho chạy lại thì bỏ giữ');
 });
 
-test('Hoàn tác chỉ dùng được đúng kiếp, đúng bộ và lưới vừa áp; bản ghi cũ không rõ nguồn bị bỏ', () => {
-  const s = state(), old = [pos('b', 0)];
+test('Mỗi bộ có hoàn tác riêng, chỉ dùng được đúng kiếp và lưới vừa áp; bản ghi cũ không rõ nguồn bị bỏ', () => {
+  const s = state(), old = [pos('b', 0)], other = [pos('c', 1)];
+  s.env.CFG.kmCu = [pos('d', 0)]; // Dạng 8.12.10 lưu cho nút Tự xếp tốt nhất.
+  assert.equal(s.kmBanHoanTac(), null);
   s.kmGhiHoanTac(old);
-  assert.equal(s.kmCoHoanTac(), true);
+  assert.equal(s.kmBanHoanTac(), old);
   s.nv.kinhMach.activeLoadout = 1;
-  assert.equal(s.kmCoHoanTac(), false);
+  assert.equal(s.kmBanHoanTac(), null);
+  s.kmGhiHoanTac(other);
+  assert.equal(s.kmBanHoanTac(), other);
   s.nv.kinhMach.activeLoadout = 0;
+  assert.equal(s.kmBanHoanTac(), old, 'Áp ở Bộ 2 không làm mất hoàn tác của Bộ 1');
   s.env.life = 'k2';
-  assert.equal(s.kmCoHoanTac(), false);
+  assert.equal(s.kmBanHoanTac(), null);
   s.env.life = 'k1';
   s.nv.kinhMach.manh = [pos('a', 2)];
-  assert.equal(s.kmCoHoanTac(), false);
-  s.nv.kinhMach.manh = [pos('a', 0)];
-  s.env.CFG.kmCuMau = null; // Dạng 8.12.10 lưu cho nút Tự xếp tốt nhất.
-  assert.equal(s.kmCoHoanTac(), false);
+  assert.equal(s.kmBanHoanTac(), null);
 });
 
 test('Dấu xem trước đổi theo bộ, lưới, túi, khóa tay; không đổi vì khóa mod tự đặt hay thuần thục', () => {

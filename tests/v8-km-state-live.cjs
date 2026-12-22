@@ -89,11 +89,11 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     assert(row[2] > row[1]);
   });
 
-  run('Hoàn tác giữ được khi game bận, không hiện ở bộ khác, và không bị tự xếp đè', async page => {
-    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:{...manual, kmTuDong:true}});
-    await page.waitForFunction(() => game.state.run.nhanVat.kinhMach.manh.length > 1, null, {timeout:40000});
-    await sleep(400);
+  run('Hoàn tác giữ được khi game bận và không hiện ở bộ khác', async page => {
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:manual});
     await meridians(page);
+    await best(page);
+    await press(page, applyName);
     const arranged = (await state(page)).items;
     await page.evaluate(() => { window.__active = game.state.run.active; game.state.run.active = {id:'ev.x'}; });
     await press(page, undoName);
@@ -109,6 +109,27 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await press(page, undoName);
     assert.deepEqual((await state(page)).items, [first]);
     assert.equal(await button(page, undoName).count(), 0);
+  });
+
+  run('Tự xếp ở Bộ 2 không làm mất hoàn tác của Bộ 1; hoàn tác xong tự xếp không đè', async page => {
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:{...manual, kmTuDong:true}});
+    // Sang năm mới thì mod kiểm lại, nên cứ vài giây cho qua một năm tới khi tự xếp xong.
+    const arranged = async () => {
+      for (let i = 0; i < 12; i++) {
+        if ((await state(page)).items.length > 1) return;
+        await passYear(page);
+        await sleep(3000);
+      }
+      assert.fail('Tự xếp không chạy');
+    };
+    await arranged();
+    await page.evaluate(() => game.switchLoadout(1));
+    await arranged();
+    await page.evaluate(() => game.switchLoadout(0));
+    await sleep(3300);
+    await meridians(page);
+    await press(page, undoName);
+    assert.deepEqual((await state(page)).items, [first]);
     await sleep(15300);
     await passYear(page);
     await sleep(8000);

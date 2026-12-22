@@ -1408,10 +1408,16 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   }
   /* Hoàn tác chỉ có nghĩa trên đúng kiếp, đúng bộ và khi lưới vẫn như lúc vừa áp. Bản ghi cũ không có dấu này thì không biết của bộ nào nên không dùng. */
   const kmDauHoanTac = (nv) => [mauKiep(), boAct(nv), nv.kinhMach.manh.map(kmKhoaManh).sort()];
-  function kmGhiHoanTac(cuList) { CFG.kmCu = cuList; CFG.kmCuMau = kmDauHoanTac(runNow().nhanVat); saveCfg(); }
-  function kmCoHoanTac() {
-    const nv = runNow()?.nhanVat;
-    return !!nv && Array.isArray(CFG.kmCu) && Array.isArray(CFG.kmCuMau) && JSON.stringify(CFG.kmCuMau) === JSON.stringify(kmDauHoanTac(nv));
+  /* Mỗi bộ giữ bản hoàn tác riêng: tự xếp ở bộ này không làm mất lượt hoàn tác của bộ kia. */
+  function kmGhiHoanTac(cuList) {
+    const nv = runNow().nhanVat;
+    CFG.kmHoanTac = { ...CFG.kmHoanTac, [boAct(nv)]: { luoi: cuList, dau: kmDauHoanTac(nv) } };
+    delete CFG.kmCu;   /* bản ghi của 8.12.10, không dùng nữa */
+    saveCfg();
+  }
+  function kmBanHoanTac() {
+    const nv = runNow()?.nhanVat, ban = nv && CFG.kmHoanTac?.[boAct(nv)];
+    return ban && JSON.stringify(ban.dau) === JSON.stringify(kmDauHoanTac(nv)) ? ban.luoi : null;
   }
   function kmTuDong(ctx) {
     if (KM_TD.dang || !ranhViec(ctx) || inTrip() || Date.now() - KM_TD.t < 15000) return;

@@ -52,7 +52,7 @@ stateDiagram-v2
 
 ## Hoàn tác
 
-Một bản ghi duy nhất cho lần áp gần nhất, kèm kiếp, bộ và lưới ngay sau khi áp. Nút Hoàn tác chỉ hiện khi cả ba còn khớp. Nếu game đang bận, lần bấm không có tác dụng và bản ghi vẫn còn. Bản ghi của phiên bản cũ không có dấu bộ nên không dùng.
+Mỗi bộ giữ một bản ghi cho lần áp gần nhất ở bộ đó, kèm kiếp và lưới ngay sau khi áp. Nút Hoàn tác chỉ hiện khi cả ba còn khớp; tự xếp ở Bộ 2 không làm mất hoàn tác của Bộ 1. Nếu game đang bận, lần bấm không có tác dụng và bản ghi vẫn còn. Bản ghi của phiên bản cũ không có dấu bộ nên không dùng.
 
 ## So sánh hai cách xếp
 
@@ -73,7 +73,7 @@ Tất cả nằm trong cấu hình của mod ở localStorage, không ghi vào s
 | `kmBuild`, `kmBuildBo[i]` | Build mục tiêu của bộ đang dùng và bản cất theo từng bộ |
 | `kmBuildXoa` | Bộ và kiếp mà người chơi đã xóa build, để tự lập không tạo lại ngay |
 | `kmMoc` | Theo kiếp và bộ: món đã xếp (`k`), món đã lập build (`bk`), mốc giữ tay (`tay`) |
-| `kmCu`, `kmCuMau` | Lưới trước lần áp gần nhất và dấu kiếp, bộ, lưới sau khi áp |
+| `kmHoanTac` | Theo từng bộ: lưới trước lần áp gần nhất và dấu kiếp, bộ, lưới sau khi áp |
 
 ## Test
 
