@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.1';
+  const VER = '0.2.2';
   const GAME_VERSION = '0.3.4';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
@@ -494,5 +494,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.1", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.2", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

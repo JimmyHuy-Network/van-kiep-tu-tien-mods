@@ -8,7 +8,7 @@ const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
 const mod = 'Kho Dị Bảo';
 const zip = resolve(process.env.KDB_TEST_ZIP || 'dist/kho_di_bao.zip');
-const version = '0.2.1';
+const version = '0.2.2';
 const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi', 'item.do_hon_linh'];
 const { openV8Panel, manifestField } = require('./v8-support.cjs');
 const item = 'item.kho_di_bao_bat_diet';
@@ -16,7 +16,7 @@ const pillName = 'Túc Kiếp Quy Nguyên Đan';
 const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
 const fields = Object.keys(initial);
 
-test('Kho Dị Bảo 0.2.1 + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
+test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const proxy = process.env.PLAYWRIGHT_PROXY;
   const browser = await chromium.launch({

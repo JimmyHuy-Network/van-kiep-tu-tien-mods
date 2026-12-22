@@ -4,7 +4,7 @@
 (window.tuTienMods ??= []).push({
   id: 'tu_luu_save',
   ready(tt, mod) {
-    const BAN = '0.2.4';
+    const BAN = '0.2.5';
     const ID = 'tu_luu_save';
     const KCFG = 'mod:' + ID + ':cfg';
     const KMOC = 'mod:' + ID + ':moc';
@@ -924,5 +924,5 @@
     Object.assign(R, api);
     return api;
   }
-})("tu_luu_save", "0.2.4", "Tự Lưu Save");
+})("tu_luu_save", "0.2.5", "Tự Lưu Save");
 /*@HET CAP_NHAT*/

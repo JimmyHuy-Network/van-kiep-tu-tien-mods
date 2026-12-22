@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.10",
+      "version": "8.12.11",
       "ngay": "2026-12-22",
-      "ghiChu": "Chọn Theo build mẫu trong Tự xếp; đưa chỉ số Trước → Sau lên đầu.",
+      "ghiChu": "Thêm 156 mẫu cho 26 hướng tu, cải thiện Xếp theo mẫu và hoàn tác từng bộ Kinh mạch. Dừng tự chạy khi nạp save.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.10.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.10",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.11.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.11",
       "files": {
-        "main.js": "4ea171c717d85fac839e5985e0fa9d3c48f9da637c4d9c3e7861bed7225606fe",
-        "mod.yaml": "95e20d4ef8e55a50a01f657bf1a2b1fdc489c288009f159b842719048aae8b1e"
+        "main.js": "c2cce2f81f64a0cad370ed65c56a8d9d087ef1ed837a4d377820ed8193c12c67",
+        "mod.yaml": "a45c353928d5ab130fff23d2b88482690d0f0d227bcd444c3909bb07bd0d1916"
       }
     },
     "ma_tu_chi_nam": {
@@ -57,15 +57,15 @@
     },
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "ngay": "2026-12-22",
-      "ghiChu": "Nút Checkpoint gọn hơn, kéo thả được và nhớ vị trí; chạm lại hoặc chạm ngoài để đóng.",
+      "ghiChu": "Giữ bảng Checkpoint đang mở khi vào trận.",
       "zip": "dist/tu_luu_save.zip",
-      "release": "Tu-Luu-Save-0.2.4.zip",
-      "tag": "tu_luu_save-v0.2.4",
+      "release": "Tu-Luu-Save-0.2.5.zip",
+      "tag": "tu_luu_save-v0.2.5",
       "files": {
-        "main.js": "9511989d62ae522b64241687316f6383e42eda90778914c21503044519e296c5",
-        "mod.yaml": "0c9a639bec27508681ce8dddbf1fe30a8bb31613f1899631ad277479de7fecb4"
+        "main.js": "2b457d72feb421572860954b3b01ed1fbd176d9a7e0575094f02937c0449dbf7",
+        "mod.yaml": "3bd81791dd19db48f7c70f7c68aa0ba5e8c551c4d9ec6d2f5c4215274644a8c1"
       }
     },
     "chinh_boss_di_bao": {
@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "ngay": "2026-12-22",
-      "ghiChu": "Túc Kiếp Quy Nguyên Đan có linh ảnh riêng và chọn bằng ô bảo vật gốc tại Bến Vong Xuyên.",
+      "ghiChu": "Giữ Túc Kiếp Quy Nguyên Đan khi về Checkpoint hoặc tắt rồi bật lại mod.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.1.zip",
-      "tag": "kho_di_bao-v0.2.1",
+      "release": "Kho-Di-Bao-0.2.2.zip",
+      "tag": "kho_di_bao-v0.2.2",
       "files": {
-        "main.js": "bda5e20712d133df28c4cf8fa7699eb859b5836a6d3b929507a343d6635c1b3d",
-        "mod.yaml": "36a76bfd2eb24958fcca8850e0287eb5669e4fcfa730f44b1ac021136895c7f1",
+        "main.js": "95d335e016ccb3358ae3965ee1c54397d13f8e800ad17dc465e65803c4592aed",
+        "mod.yaml": "bf3c2c0c789acea2861d4fca4ee39af7a123b4b7e6fc9c74084b68387e8d35c2",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     }

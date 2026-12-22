@@ -9,7 +9,7 @@ const origin = new URL(url).origin;
 const mod = 'Tự Lưu Save';
 const zip = resolve(process.env.TLS_TEST_ZIP || 'dist/tu_luu_save.zip');
 const id = 'tu_luu_save-checkpoint';
-const version = '0.2.4';
+const version = '0.2.5';
 
 test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', { timeout: 240_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;

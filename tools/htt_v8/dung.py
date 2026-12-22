@@ -19,7 +19,7 @@ from pathlib import Path
 from giao_dien import CHU, VA as VA_GIAO_DIEN
 
 GOC_VER = '4.13.0'
-VER = '8.12.10'
+VER = '8.12.11'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
