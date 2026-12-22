@@ -64,7 +64,7 @@ function huyMauLoaiChon(M, veLai) {
   return box;
 }
 
-/* Số đo chuỗi trận dài của ô đang xem: mỗi hàng một nhân vật thử, mỗi cột một mẫu, Ngự thú tách theo số thú mang theo. */
+/* Số đo chuỗi trận dài của ô đang xem: mỗi hàng một nhân vật thử, mỗi cột một mẫu, Ngự thú tách theo số thú đang nuôi. */
 function huyMauDaiBox(ctx, M) {
   const { dai } = M.tran, o = huyMauO(M, M.muc, M.gd), loai = huyMauLoai(o), box = el('div', 'display:grid;gap:4px');
   const cot = Object.keys(HUY_MAU_LOAI).filter(k => dai[k]).flatMap(k => dai[k].map((so, i) => ({ k, so, ten: HUY_MAU_LOAI[k] + (dai.thu ? ', ' + dai.thu[i] + ' thú' : '') })));
@@ -77,7 +77,7 @@ function huyMauDaiBox(ctx, M) {
   box.append(...(o.de ? [el('div', S.sub, o.de.ly)] : []), grid,
     ...(yeu ? [el('div', S.sub, '⚠ Mẫu này chưa thắng ổn định' + HUY_YEU_KHUYEN)] : []),
     el('div', S.sub, kho.length ? 'Món khó kiếm trong mẫu này (đấu giá, rơi hiếm hoặc sự kiện): ' + kho.join(', ') + '.' : 'Mẫu này không cần món khó kiếm: món nào cũng thường có ở tiệm cố định.'),
-    el('div', S.sub, 'Đo ' + num(dai.tran) + ' trận mỗi mẫu bằng hàm trận của game ' + dai.game + ', mỗi chuỗi 30 trận liền với đối thủ cùng cảnh giới, món đã lĩnh ngộ và mọi ô đã thông. Đây là số mô phỏng, không phải lời hứa cho trận của bạn.'));
+    el('div', S.sub, 'Đo ' + num(dai.tran) + ' trận mỗi mẫu bằng hàm trận của game ' + dai.game + ', mỗi chuỗi 30 trận liền với đối thủ cùng cảnh giới, món đã lĩnh ngộ và mọi ô đã thông. ' + (dai.thu ? 'Số thú là số đang nuôi, theo bên được mấy con còn tùy ngự lực. ' : '') + 'Đây là số mô phỏng, không phải lời hứa cho trận của bạn.'));
   return box;
 }
 
