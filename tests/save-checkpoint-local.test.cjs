@@ -102,6 +102,16 @@ test('Tự Lưu Save: nút nổi dùng kho cũ và không phục hồi checkpoin
   delete state.run.tran;
   sync();
   assert.equal(box.hidden, false);
+  launcher.onclick();
+  state.run.tran = {};
+  sync();
+  assert.equal(box.hidden || panel.hidden, false, 'tự săn vào trận liên tục không đóng bảng đang mở');
+  assert.deepEqual([restore.disabled, set.disabled], [false, true]);
+  launcher.onclick();
+  sync();
+  assert.equal(box.hidden, true);
+  delete state.run.tran;
+  sync();
   ready();
   assert.equal(launchers().length, 1);
   effects.storage.set('mod:tu_luu_save:cfg', '{"nutCp":false}');

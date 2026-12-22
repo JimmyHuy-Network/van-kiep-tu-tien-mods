@@ -58,13 +58,13 @@
     "tu_luu_save": {
       "ten": "Tự Lưu Save",
       "version": "0.2.4",
-      "ngay": "2026-12-21",
+      "ngay": "2026-12-22",
       "ghiChu": "Nút Checkpoint gọn hơn, kéo thả được và nhớ vị trí; chạm lại hoặc chạm ngoài để đóng.",
       "zip": "dist/tu_luu_save.zip",
       "release": "Tu-Luu-Save-0.2.4.zip",
       "tag": "tu_luu_save-v0.2.4",
       "files": {
-        "main.js": "9fe7f9d6bebce8770c215dc3cf03982d44ad0ceec3bdbf4ef55deac329e42f39",
+        "main.js": "9511989d62ae522b64241687316f6383e42eda90778914c21503044519e296c5",
         "mod.yaml": "0c9a639bec27508681ce8dddbf1fe30a8bb31613f1899631ad277479de7fecb4"
       }
     },
