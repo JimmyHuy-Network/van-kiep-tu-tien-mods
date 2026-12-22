@@ -21,7 +21,7 @@ Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) h
 ## Tính năng nhánh 8.x
 
 - **Tự động:** Tự Săn (săn món, né trùm, bị đuổi thì về tông môn / động phủ), Tự Tông Vụ, Tự Cơ Duyên. Mod tự dừng khi gặp điều kiện bạn đặt; tự bấm F5 thì Tự Săn dừng.
-- **Kinh mạch:** tự xếp, hướng tu riêng cho từng bộ, khóa món, build mẫu theo phái / combo (mỗi phái mỗi cảnh giới một mẫu đã thử trận, [tỉ lệ thắng 26 hướng tu](docs/v8-mau-26-phai.md), [riêng Huyết tu](docs/v8-huyet-tu.md)), bộ đi đường che ma khí, build mục tiêu kèm nơi mua và thứ tự mua.
+- **Kinh mạch:** tự xếp, hướng tu riêng cho từng bộ, khóa món, build mẫu theo phái / combo (mỗi phái mỗi cảnh giới một mẫu đã thử trận, [tỉ lệ thắng 26 hướng tu](docs/v8-mau-26-phai.md), [riêng Huyết tu](docs/v8-huyet-tu.md); Huyết tu và Ngự thú từ Kết Đan tới Hóa Thần chọn thêm được [mẫu đồ dễ kiếm](docs/v8-build-de-kiem.md)), bộ đi đường che ma khí, build mục tiêu kèm nơi mua và thứ tự mua.
 - **Nguồn món cho build mục tiêu:** tiệm đã khám phá, kệ dự đoán, bảo khố tông của nhân vật, đấu giá (dự phòng, không chắc thắng).
 - **Luân hồi:** chọn nhanh theo hướng tu, ⚡ dò nhanh tư chất rồi kiểm lại bằng kiếp thật.
 - **Gợi ý:** 🧭 Hướng tu (phái, tông, nơi đến hợp tư chất), cách lấy từng Dị bảo, 🛒 Món nên kiếm.
