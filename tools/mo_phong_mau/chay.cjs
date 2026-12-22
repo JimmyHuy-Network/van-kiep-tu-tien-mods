@@ -6,7 +6,7 @@ const path = require('node:path');
 const { installedGame, reload, cfgKey } = require('../../tests/v8-game-fixture.cjs');
 
 const [, , jobFile, zip, out] = process.argv;
-const scripts = ['mo-phong.js', 'nguoi-mon.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
+const scripts = ['mo-phong.js', 'nguoi-mon.js', 'tran-dai.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const readLines = (file) =>
   fs.existsSync(file)
     ? fs
