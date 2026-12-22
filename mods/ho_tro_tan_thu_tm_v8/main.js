@@ -988,6 +988,8 @@ if (false) safe(() => { const bc = buildCard(ctx); if (!bc) return; const mk = [
 if (!box.children.length) box.append(el('div', S.sub + ';padding:8px 2px', it.empty || 'Chưa có gì ở đây.'));
 };
 const DUNG = { n: 0 };
+const BAN_RUN = { run: null, so: 0 }; const soBanRun = () => { const r = runNow(); if (r !== BAN_RUN.run) { BAN_RUN.run = r; BAN_RUN.so++; } return BAN_RUN.so; };
+const cuMuc = (e) => !e || e.ver !== DATA_VER || e.so !== soBanRun();
 const showItem = (g, it, keep) => {
 const sb = sbox(); const top = sb ? sb.scrollTop : 0; const key = g.k + '/' + it.k;
 if (!keep) hideTip();
@@ -997,20 +999,20 @@ const pathEntry = key === 'td/mt' && !keep;
 if (key !== 'td/mt') HUY_HUONG_TAM = null;
 if (pathEntry) { ++DUNG.n; CTX_RUN = null; safe(boDongBo); }
 let entry = pathEntry ? null : cache.get(key);
-if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {
+if (!keep && !pathEntry && cuMuc(entry)) {
 area.replaceChildren(entry ? entry.box : el('div', 'padding:18px 4px;color:var(--muc);opacity:.6;' + F(13), '…'));
 if (sb) sb.scrollTop = CFG.cuon[key] || 0;
 const hen = ++DUNG.n; requestAnimationFrame(() => setTimeout(() => { if (hen !== DUNG.n || CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) return; showItem(g, it, true); }, 0));
 if (it.k !== 'hop') notiSeenAt(g.k, it.k); return; }
-if (!entry || entry.ver !== DATA_VER || keep) {
+if (keep || cuMuc(entry)) {
 const box = el('div', 'display:grid;grid-template-columns:minmax(0,1fr);gap:6px;min-width:0');
 const again = () => { if (CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) { cache.delete(key); return; } showItem(g, it, true); };
 if (!WIN.el || !WIN.el.contains(area)) box.append(hdr(it.ten, it.help || it.v || '', () => { CTX_RUN = null; DATA_VER++; act('làm mới ' + key); cdChay('kiem', runChecks); showItem(g, it, true); toast('Đã đồng bộ với game.'); }));
 else box.append(huyDauMuc(it, HELP[it.help || it.v]));
-if (DISABLED[it.k]) { box.append(card('🔒 Tạm tắt: ' + it.ten, DISABLED[it.k] + '\nCác phần khác của mod vẫn dùng bình thường. Báo lỗi: Thêm → Cài đặt → Báo lỗi & góp ý.', 'vang')); entry = { box, ver: DATA_VER }; cache.set(key, entry); area.replaceChildren(box); return; }
+if (DISABLED[it.k]) { box.append(card('🔒 Tạm tắt: ' + it.ten, DISABLED[it.k] + '\nCác phần khác của mod vẫn dùng bình thường. Báo lỗi: Thêm → Cài đặt → Báo lỗi & góp ý.', 'vang')); entry = { box, ver: DATA_VER, so: soBanRun() }; cache.set(key, entry); area.replaceChildren(box); return; }
 if (g.k === 'tim' && it.k === 'tk') safe(() => box.append(timChung(ctxNow(), root)));
 const t0 = performance.now(); buildItem(it, box, again); const ms = performance.now() - t0; if (ms > 250) act('mục ' + key + ' dựng ' + Math.round(ms) + 'ms');
-entry = { box, ver: DATA_VER }; cache.set(key, entry);
+entry = { box, ver: DATA_VER, so: soBanRun() }; cache.set(key, entry);
 }
 const giuF = huyNhoFocus(area);
 area.replaceChildren(entry.box);

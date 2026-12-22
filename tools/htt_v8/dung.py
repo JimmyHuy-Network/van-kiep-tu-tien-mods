@@ -52,7 +52,11 @@ if (!keep && (!entry || entry.ver !== DATA_VER)) {""",
 if (key !== 'td/mt') HUY_HUONG_TAM = null;
 if (pathEntry) { ++DUNG.n; CTX_RUN = null; safe(boDongBo); }
 let entry = pathEntry ? null : cache.get(key);
-if (!keep && !pathEntry && (!entry || entry.ver !== DATA_VER)) {""", 1),
+if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
+    # DATA_VER chỉ tăng ở lần kiểm sau, trễ vài giây khi máy bận. Mở mục trong khoảng đó thì thấy bản vẽ từ trước khi game đổi (vừa nhập tông mà vẫn hiện hướng cũ).
+    ('mục đã vẽ chỉ dùng lại khi game chưa đổi', "const DUNG = { n: 0 };\n", "const DUNG = { n: 0 };\nconst BAN_RUN = { run: null, so: 0 }; const soBanRun = () => { const r = runNow(); if (r !== BAN_RUN.run) { BAN_RUN.run = r; BAN_RUN.so++; } return BAN_RUN.so; };\nconst cuMuc = (e) => !e || e.ver !== DATA_VER || e.so !== soBanRun();\n", 1),
+    ('mục đã vẽ: dựng lại khi game đã đổi', "if (!entry || entry.ver !== DATA_VER || keep) {", "if (keep || cuMuc(entry)) {", 1),
+    ('mục đã vẽ: nhớ bản game lúc vẽ', "entry = { box, ver: DATA_VER }; cache.set(key, entry);", "entry = { box, ver: DATA_VER, so: soBanRun() }; cache.set(key, entry);", 2),
     ('lộ trình: cách chơi theo hướng tu', "goalBlock(a, ctx, dp, next, max);",
      "goalBlock(a, ctx, dp, next, max);\na.append(huyLoTrinhHuong(ctx));\nsafe(() => a.append(huyLoTrinhDiHoa(ctx)));", 1),
     # — danh tính: id riêng để chạy độc lập với bản của Mèo; số bản riêng của Huy —
