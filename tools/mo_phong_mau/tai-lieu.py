@@ -160,6 +160,7 @@ for school in order:
 out += ['## Giới hạn', '',
         '- Mọi ô của cảnh giới đã thông, món đã lĩnh ngộ, không có bản mệnh, đan, bùa buff hay đồng đội. Riêng Phù tu có phù trong túi, Trận tu có trận bàn.',
         '- Đây là trận ép (`batBuoc`), và game không cho linh thú ra trận ép. Vì vậy số của Ngự thú, Khôi lỗi, Thi tu và Quỷ tu là số của nhân vật đánh một mình, chưa tính sức đồng hành. Ngự thú và Huyết tu từ Kết Đan tới Hóa Thần đã đo lại bằng trận thường ở `docs/v8-build-de-kiem.md`.',
+        '- Ba nhân vật không chỉ khác thể chất: lúc đo, hợp hệ ở Hậu kỳ, phàm thể ở Sơ kỳ, phàm thể lệch hệ ở Đại viên mãn. Vì vậy đừng so ba số với nhau để kết luận về thể chất, chỉ so cùng một nhân vật giữa các mẫu.',
         '- Không gồm boss, Dị Bảo và món riêng của tông.', '- Hướng chính đạo không có đồ ma đạo, vì gắn vào là tỏa ma khí.',
         '- Mỗi ô đo 132 tới 388 trận một nhân vật, nên chênh nhau dưới khoảng 5 điểm thì coi như ngang.', '- Lượt đánh do máy đánh của game chọn. Người bấm giỏi có thể thắng nhiều hơn.',
         '- Cách xếp lưới cũng làm đổi kết quả. Thử ngày 2026-12-22 từ Kết Đan tới Hóa Thần, 78 ô, 3 nhân vật mỗi ô: nút Xếp theo mẫu trong mod thắng ngang cách xếp dùng để đo khi tính trung bình (chênh dưới 3 điểm ở mỗi cảnh giới), nhưng 40 trên 234 trường hợp riêng lẻ chênh hơn 10 điểm, có ô kém 29, có ô hơn 23.',
