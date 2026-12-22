@@ -92,7 +92,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       await button('Bản thân').dispatchEvent('click');
       await button('Kinh mạch').dispatchEvent('click');
       await settle();
-      if (!await picker.isVisible()) await page.getByText(/^📘 Build mẫu/).first().dispatchEvent('click');
+      if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
       if (key) await choose(key);
     }
     async function choose(key) {

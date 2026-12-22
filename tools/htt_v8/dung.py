@@ -15,6 +15,8 @@ Cách làm (để lên bản Mèo mới chỉ cần thay tệp gốc rồi chạ
 import sys
 from pathlib import Path
 
+from giao_dien import CHU, VA as VA_GIAO_DIEN
+
 GOC_VER = '4.13.0'
 VER = '8.12.10'
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -490,7 +492,7 @@ def dung():
         sys.exit('tệp gốc có CRLF, dự kiến LF')
     s = goc
     loi = []
-    for ten, cu, moi, n in VA:
+    for ten, cu, moi, n in VA + VA_GIAO_DIEN:
         c = s.count(cu)
         if c != n:
             loi.append(f'vá "{ten}": gặp {c} lần, cần {n}')
@@ -510,6 +512,10 @@ def dung():
         loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
     else:
         s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+    for cu, moi in CHU:
+        if cu not in s:
+            loi.append(f'chữ "{cu}": không còn trong mã, bỏ khỏi CHU')
+        s = s.replace(cu, moi)
     if loi:
         print('\n'.join('✗ ' + x for x in loi))
         sys.exit(1)
@@ -519,7 +525,7 @@ def dung():
     duoi = ('\n' + cu[i:].replace('\r\n', '\n')) if i >= 0 else ''
     with DICH.open('w', encoding='utf-8', newline='\n') as f:
         f.write(DAU + s.rstrip('\n') + '\n' + duoi.lstrip('\n'))
-    print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA)} vá + {len(them)} tệp thêm → bản {VER}')
+    print(f'Đã dựng {DICH.relative_to(ROOT)}: gốc Mèo {GOC_VER} + {len(VA) + len(VA_GIAO_DIEN)} vá + {len(them)} tệp thêm → bản {VER}')
 
 
 if __name__ == '__main__':

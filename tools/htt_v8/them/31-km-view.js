@@ -12,7 +12,6 @@ function huyKmView(a, ctx, again) {
       const slots = safe(() => L.loadoutsOf(nv), []) || []; const act0 = safe(() => L.activeLoadout(nv), 0) || 0;
       const TEN_BO = CFG.kmBoRieng !== false ? [0, 1, 2].map((i) => 'Bộ ' + (i + 1) + ' · ' + MT_TEN[boHuong(i).muc]) : ['Bộ 1 · Chiến đấu', 'Bộ 2 · Bế quan, đột phá', 'Bộ 3 · tự do'];
       const tinh = (n0) => safe(() => K.tinhKinhMach(n0, ct), null);
-      safe(() => { const tt = huyThuanThuc(ctx); if (tt) a.append(tt); });   /* 7.2.2 (Huy): 1 dòng trạng thái thuần thục */
       // ── 🧘 Bế quan: thẻ đầu mục ──
       const bq = el('div', S.card + ';border-left:5px solid ' + MUC.xanh + ';display:grid;gap:4px');
       bq.append(el('div', 'font-weight:700;' + F(14), '🧘 Bế quan'));
@@ -38,8 +37,8 @@ function huyKmView(a, ctx, again) {
         b.append(batTat('Dùng build mẫu theo phái', () => CFG.kmMau !== false, (v) => { CFG.kmMau = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): lấy build mẫu của phái (từ wiki cộng đồng 0.3.2) cho cảnh giới hiện tại và kế tiếp làm định hướng. Món mẫu mua được ở tiệm tới được sẽ được xét trước khi lập build mục tiêu và có dấu 📘 ở cửa hàng; mục "📘 Build mẫu" liệt kê món mục tiêu kể cả ở bảo khố tông. Tùy chọn này không tự cộng điểm; muốn ưu tiên món mẫu khi tính build / xếp đồ thì bật riêng “Bám sát build mẫu”. Tắt: bỏ build mẫu khỏi gợi ý và tính điểm.', () => again()), batTat('Tự cập nhật build mẫu từ repo', () => CFG.mauRepo !== false, (v) => { CFG.mauRepo = v; if (v) safe(() => mauTaiRepo(true)); }, 'Bật (mặc định): mod tải build mẫu mới nhất từ repo GitHub của mod (mỗi 6 giờ, hoặc bấm Tải lại ở mục Build mẫu), nên sửa build mẫu không cần cài bản mod mới. Tải không được hoặc tệp hỏng thì dùng bản đã lưu lần trước, không có nữa thì dùng bản nhúng trong mod. Tắt: chỉ dùng bản đang có.'), batTat('Bám sát build mẫu', () => !!CFG.kmBamMau, (v) => { CFG.kmBamMau = v; if (v && CFG.kmMau === false) CFG.kmMau = true; MAU_C.k = ''; huyXoaBuild(); }, 'Tắt (mặc định): build mục tiêu và Tự xếp chỉ chấm theo sức thật; build mẫu chỉ dùng làm định hướng / gợi ý. Bật: mỗi món mẫu đang có trong cách xếp được cộng thêm điểm theo “Mức bám build mẫu” khi chọn build mục tiêu và khi Tự xếp. Vì vậy có thể chọn cách xếp yếu hơn về sức thật để khớp mẫu; số % hiển thị vẫn là sức thật, có thể thấp hơn hoặc âm. Cần bật “Dùng build mẫu theo phái”. Bật / tắt sẽ xoá build mục tiêu để lập lại.', () => again()));
         if (CFG.kmBamMau) b.append(hang('Mức bám build mẫu', 'Mỗi món build mẫu đang gắn được cộng bấy nhiêu % điểm khi chọn. Cao = bám chặt hơn, chấp nhận yếu hơn nhiều hơn.', (() => { const sl = el('select', 'padding:4px 8px'); for (const [v, t] of [[0.05, 'Nhẹ · 5%/món'], [0.15, 'Vừa · 15%/món'], [0.4, 'Chặt · 40%/món']]) { const o = el('option', null, t); o.value = String(v); if (Math.abs((CFG.kmBamMauHs || 0.15) - v) < 1e-9) o.selected = true; sl.append(o); } sl.onchange = () => { CFG.kmBamMauHs = Number(sl.value) || 0.15; huyXoaBuild(); again(); }; return sl; })()));
         if (CFG.kmMau !== false) { const x = safe(() => mauPanel(ctx, again), null); b.append(x || el('div', S.sub, 'Không dựng được bảng build mẫu.')); } });
-      if (KM_LOI) a.append(el('div', S.txt + ';color:#b03030;font-weight:600', '⚠ Xếp kinh mạch chưa xong: ' + KM_LOI));
-      a.append(el('div', S.sub, 'Đang dùng: ' + (TEN_BO[act0] || 'Bộ ' + (act0 + 1)) + (CFG.kmBoRieng !== false ? '. Tự xếp, build mục tiêu, gợi ý mua đều theo hướng của bộ này (bộ khác đổi ở 🗂 Bộ kinh mạch).' : '. Bộ 1 để đánh, bộ 2 để bế quan, bộ 3 tự do.')));
+      if (KM_LOI) a.append(huyBao('loi', 'Xếp kinh mạch chưa xong: ' + KM_LOI));
+      a.append(el('div', S.sub, 'Đang dùng: ' + (TEN_BO[act0] || 'Bộ ' + (act0 + 1)) + (CFG.kmBoRieng !== false ? '. Mọi gợi ý bên dưới theo hướng của bộ này.' : '. Bộ 1 để đánh, bộ 2 để bế quan, bộ 3 tự do.')));
       /* tm4-1115 (Huy): hướng tu riêng từng bộ + đổi bộ + đếm món trong bộ */
       let fBo = null;
       { const PH = safe(() => [...ct.schools.values()], []) || []; const BM = boMon(nv); const soMon = (i) => [...BM.values()].filter((l) => l.includes(i + 1)).length;
@@ -103,7 +102,7 @@ function huyKmView(a, ctx, again) {
             'Giả định đã có đủ món của build. ' + huyKmGhiChuSo(cmp), cmp?.full)];
         })(),
         huyDkBox(ctx, huyDuongCuaBo(ctx), null, true),
-        el('div', S.sub, 'Đổi hướng của bộ trong mục Build mẫu bên dưới.'),
+        el('div', S.sub, 'Đổi hướng của bộ trong khung 📘 Build mẫu.'),
         kmMoiBox(),
         manualReport?.reason ? el('div', S.sub, manualReport.reason) : el('div', 'display:none'),
         huyBangDaLuu(ctx, shownCombo),
@@ -118,7 +117,7 @@ function huyKmView(a, ctx, again) {
         batTat('Tính cả hàng tiệm chưa mở (dự đoán)', () => CFG.kmDuDoan !== false, (v) => { CFG.kmDuDoan = v; KE.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): game bày hàng mỗi tiệm theo công thức cố định (kiếp, nơi, tiệm, năm), nên mod tính trước được kệ của các tiệm ở những nơi bạn đã đi qua và đưa món kinh mạch ở đó vào build mục tiêu, ghi "dự đoán năm X". Chỉ đúng trong năm đó; giá là ước; món cần Chân truyền / cấp bậc chỉ biết khi vào tiệm. Không gồm Tàng Kinh Các tông môn.' + (KE.loi ? ' (Lỗi: ' + KE.loi + ')' : '')),
 
         hang('Dự đoán: chỉ tiệm đi tới trong (năm)', '0 (mặc định) = chỉ tính tiệm đến kịp trước khi sang năm mới (kệ đổi mỗi năm, đến muộn hàng đã khác). Nhập số năm (vd 0.3) để chỉ tính tiệm gần hơn nữa. Tiệm bị chặn đường thì luôn bỏ.', soO(() => Number(CFG.kmDuDoanXa) || 0, (v) => { CFG.kmDuDoanXa = v; MUA.combo = null; KM_TD.bk = ''; }, 0, 1, 0.05))),
-        el('div', S.sub, MUA.tt ? 'Cửa hàng lần gần nhất: đọc được ' + MUA.tt.o + ' ô, nhận ra ' + MUA.tt.nhan + ', ' + MUA.tt.mon + ' món kinh mạch chưa có, đã tính ' + MUA.tt.xong + ' · ' + MUA.tt.tot + ' món đáng lấy' + (MUA.tt.mo ? ' · ' + MUA.tt.mo + ' ô trùng hình nhiều món, bỏ qua' : '') + '. Gửi kết quả __HTT_MUA() nếu thấy sai.' : 'Chưa mở cửa hàng nào kể từ lúc tải game.'),
+        el('div', S.sub, MUA.tt ? 'Cửa hàng lần gần nhất: đọc được ' + MUA.tt.o + ' ô, nhận ra ' + MUA.tt.nhan + ', ' + MUA.tt.mon + ' món kinh mạch chưa có, đã tính ' + MUA.tt.xong + ' · ' + MUA.tt.tot + ' món đáng lấy' + (MUA.tt.mo ? ' · ' + MUA.tt.mo + ' ô trùng hình nhiều món, bỏ qua' : '') + '.' : 'Chưa mở cửa hàng nào kể từ lúc tải game.'),
         (MUA.bo && MUA.bo.length) ? fold('km_muabo', '🛒 Món ở cửa hàng không được gợi ý (' + MUA.bo.length + ')', 'Phẩm cao trước · kèm lý do', (b2) => { for (const x of [...MUA.bo].sort((p2, q2) => q2.pc - p2.pc).slice(0, 25)) b2.append(el('div', S.sub, '• ' + x.ten + ': ' + x.ly)); }) : el('div', 'display:none')));
       /* tm4-1230 (Huy): bảng chỉ số cả 3 bộ, 3 cột cạnh nhau (gọn cho điện thoại). Bộ đang dùng = kinhMach.manh, bộ khác = mảnh đã lưu của bộ đó; tính bằng hàm game trên bản sao, lĩnh ngộ thật. */
       const bang3 = () => { const w = el('div', 'display:grid;gap:4px;margin-top:6px'); w.append(el('div', 'font-weight:700;' + F(13), '🗂 Chỉ số 3 bộ kinh mạch'));
@@ -265,7 +264,7 @@ function huyKmView(a, ctx, again) {
         const template = CFG.kmMau !== false && live && active && boAct(active) === act0
           ? safe(() => mauCua(live, act0), null) : null;
         templatePanel = template ? mauXepPanel(template, active.canhGioi, apDung) : null;
-        modeWrap.replaceChildren(templatePanel || el('div', S.sub, 'Bộ đang dùng chưa có build mẫu. Chọn hoặc bật mẫu trong mục Build mẫu.'));
+        modeWrap.replaceChildren(templatePanel || el('div', S.sub, 'Bộ đang dùng chưa có build mẫu. Chọn hoặc bật mẫu trong khung 📘 Build mẫu bên dưới.'));
       }
       modes.onchange = () => {
         if (runBtn.disabled || templatePanel?.getAttribute('aria-busy') === 'true') {
@@ -293,8 +292,9 @@ function huyKmView(a, ctx, again) {
       }, 'nut-phu')));
       if (CFG.kmTuDong && kmDangGiuTay(ctx)) a.append(el('div', S.sub, 'Tự xếp đang giữ cách bạn vừa chọn. Mod chỉ xếp lại khi có món mới, lên cảnh giới hoặc đổi tùy chọn.'),
         row(btn('Cho tự xếp chạy lại', () => { KM_TD.k = ''; KM_TD.t = 0; toast('Tự xếp sẽ tính lại khi rảnh.'); scheduleCheck(); again(); }, 'nut-phu')));
-      a.append(fCach, fBuild, fMau, fBo, fBq, fBang);
+      a.append(nhomT('Build'), fMau, fBuild, nhomT('Cách xếp và bộ'), fCach, fBo, fBq, nhomT('Xem thêm'), fBang);
       safe(() => { const fk = huyKhoaFold(ctx, again); if (fk) a.append(fk); });   /* 7.2.5: món mod đang khóa và vì sao */   /* tm4: Huy muốn gọn: nút Tự xếp trên cùng, tùy chọn gom theo việc */
+      safe(() => { const tt = huyThuanThuc(ctx); if (tt) a.append(tt); });   /* 7.2.2 (Huy): 1 dòng trạng thái thuần thục */
       a.append(giaiThich('Mod chỉ dùng mảnh đang có (túi + đang gắn), trừ món bản mệnh. “Tốt nhất” là cách có điểm cao nhất bộ giải tìm được trong giới hạn thời gian, theo mục tiêu và các tùy chọn bám / nghịch / ma đạo; không phải cam kết tối ưu toán học toàn cục. Một món phẩm cấp cao có thể bị bỏ nếu không lắp thông, không hợp hình ô, hoặc cách phối hợp khác cho tổng điểm cao hơn. Tính trên bản sao, bấm Áp mới đổi, đổi bằng đúng nút tháo / gắn mảnh của game.'));
     }
 

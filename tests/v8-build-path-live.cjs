@@ -165,7 +165,7 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
       await page.getByRole('button', {name:'Bản thân',exact:true}).click();
       await page.getByRole('button', {name:'Kinh mạch',exact:true}).dispatchEvent('click');
       const picker = page.locator('select:has(option[value="phai:ngu_thu"])').first();
-      if (!await picker.isVisible()) await page.getByText(/^📘 Build mẫu/).first().dispatchEvent('click');
+      if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
       if (await picker.inputValue() === "phai:ngu_thu") await picker.selectOption("phai:kiem");
       await picker.selectOption('phai:ngu_thu');
       const boxes = page.locator('[data-htt-build-path]:visible');

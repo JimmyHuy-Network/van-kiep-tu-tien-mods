@@ -9,7 +9,7 @@ function huyTuiMuc(a, ctx) {
         b.append(el('div', S.sub, 'Bỏ chọn món nào thì mod nhớ, không đề xuất nữa.'));
         /* tm3: nối đúng hàm game: G().shopView().sells (giá, khóa, số tối đa) + G().shopSell(id, số). Ở Tàng Kinh Các sơn môn, "bán" của game chính là Nộp vào bảo khố lấy cống hiến (có hạn mức mỗi năm). */
         const sv = safe(() => G().shopView(), null);
-        if (!sv || typeof G().shopSell !== 'function') { b.append(el('div', S.sub, 'Muốn nộp: mở Tàng Kinh Các (sơn môn). Muốn bán: tới tiệm, mở màn Bán của tiệm rồi mở lại mục này để có nút bán đúng các món đã chọn (hoặc dùng bảng 💰 Bán bên dưới). Công pháp để dành nộp nên không bán ở tiệm.'));
+        if (!sv || typeof G().shopSell !== 'function') { b.append(el('div', S.sub, 'Muốn nộp: mở Tàng Kinh Các (sơn môn). Muốn bán: tới tiệm, mở màn Bán của tiệm rồi mở lại mục này để có nút bán đúng các món đã chọn (hoặc dùng nút Bán nhanh ở đầu mục). Công pháp để dành nộp nên không bán ở tiệm.'));
           return; }
         const nop = !!sv.offering; const dv = sv.currency === 'cong_hien' ? 'CH' : 'linh thạch'; const sells = new Map((sv.sells || []).map((x) => [x.itemId, x]));
         const L = DS.filter((x) => !CFG.donBo[x.id]).map((x) => ({ x, s: sells.get(x.id) })); const duoc = L.filter((o) => o.s && !o.s.lockedReason && o.s.count > 0); const khong = L.filter((o) => !o.s || o.s.lockedReason);

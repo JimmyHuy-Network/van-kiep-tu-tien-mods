@@ -80,9 +80,7 @@ function gyViewImpl(a, ctx, again) {
   top.append(el('div', S.txt, (xt ? 'Xuất thân: ' + xt + ' · ' : '') + 'Đạo hiện tại: ' + (nv.path === 'ta' ? 'tà' : 'chính') + ' · ' + realmName(nv.canhGioi | 0, nv.tieuCanhGioi | 0)));
   top.append(el('div', S.sub, (T.gia ? 'Chưa thông ô kinh mạch nào, tạm tính theo hệ linh căn.' : 'Màu ô kinh mạch đã thông: ' + (T.chinh.join(', ') || 'chủ yếu Vô sắc') + '.')));
   a.append(top);
-  const chips = el('div', 'display:flex;gap:6px;flex-wrap:wrap;align-items:center'); chips.append(el('span', S.sub, 'Lọc đạo:'));
-  for (const [v, t] of [['all', 'Tất cả'], ['chinh', '🌿 Chính / trung lập'], ['ta', '🌑 Tà / ma']]) chips.append(btn(t, () => { lsSet('gyDao', v); act('gợi ý: lọc ' + v); again(); }, dao === v ? 'nut-phu' : 'nut-nho'));
-  a.append(chips);
+  a.append(hang('Lọc đạo', null, chonNut([['all', 'Tất cả'], ['chinh', '🌿 Chính / trung lập'], ['ta', '🌑 Tà / ma']], (v) => dao === v, (v) => { lsSet('gyDao', v); act('gợi ý: lọc ' + v); again(); })));
   const huong = safe(() => gyHuong(ctx, T), []); const hDuyet = huong.filter((h) => loc(h.duong === 'ta'));
   const dangDi = safe(() => { const p = mauPhai(ctx); return p && p.k; }, null);
   a.append(section('gy_huong', '🧭 Hướng tu hợp bạn', (b) => {
@@ -109,6 +107,7 @@ function gyViewImpl(a, ctx, again) {
     b.append(el('div', S.sub, 'Xếp theo độ hợp tư chất, có trừ điểm tông khó đậu. Đậu tuyển tính bằng chính hàm của game ở nơi đó (tông lớn, cấp nền cao thì khó hơn); Phàm nhân / Luyện Khí phải tới đúng kỳ tuyển. * = phái không có trong build mẫu nên tính theo màu hệ.'
       + (safe(() => (window.tuTienMods || []).some((m) => m && m.id === 'ma_tu_chi_nam'), false) ? ' Mod Ma Tu Chỉ Nam có danh sách tông ma riêng xếp theo phái tà, thứ tự có thể khác bảng này.' : '')));
   }, true, 'Phái, hệ, chính / ma, xác suất đậu, kỳ tuyển, nơi đến'));
+  if (CFG.build !== false) a.append(buildCard(ctx));
 }
 const own0 = (ctx) => !!ctx && !!safe(() => G().tongMonView && G().tongMonView(), null);
 VIEWS.gyv = (a, ctx, again) => gyViewImpl(a, ctx, again);
