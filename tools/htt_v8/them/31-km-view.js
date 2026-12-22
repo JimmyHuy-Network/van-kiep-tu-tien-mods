@@ -263,7 +263,7 @@ function huyKmView(a, ctx, again) {
         const live = ctxNow(), active = live?.run?.nhanVat;
         const template = CFG.kmMau !== false && live && active && boAct(active) === act0
           ? safe(() => mauCua(live, act0), null) : null;
-        templatePanel = template ? mauXepPanel(template, active.canhGioi, apDung) : null;
+        templatePanel = template ? mauBangXep(template, active.canhGioi, apDung) : null;
         modeWrap.replaceChildren(templatePanel || el('div', S.sub, 'Bộ đang dùng chưa có build mẫu. Chọn hoặc bật mẫu trong khung 📘 Build mẫu bên dưới.'));
       }
       modes.onchange = () => {
@@ -275,6 +275,7 @@ function huyKmView(a, ctx, again) {
         HUY_KM_CACH_XEP = {key:keyCachXep, mode:cachXep};
         // Bỏ bản xem trước cũ khi đổi chế độ, không dùng nút Áp dụng từ phương án trước.
         KM_GIU.k = '';
+        mauBoGiu();
         tom.replaceChildren();
         say.textContent = '';
         out.replaceChildren(veBang(null));
@@ -288,6 +289,7 @@ function huyKmView(a, ctx, again) {
         const luoi = kmBanHoanTac();
         if (!luoi) { toast('Bộ hoặc cách xếp đã đổi, không còn hoàn tác được từ đây.'); again(); return; }
         KM_GIU.k = '';
+        mauBoGiu();
         apDung(luoi, { hoanTac: true });
       }, 'nut-phu')));
       if (CFG.kmTuDong && kmDangGiuTay(ctx)) a.append(el('div', S.sub, 'Tự xếp đang giữ cách bạn vừa chọn. Mod chỉ xếp lại khi có món mới, lên cảnh giới hoặc đổi tùy chọn.'),

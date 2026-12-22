@@ -53,7 +53,8 @@ async function byTemplate(page) {
 
 describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_TEST_JOBS) || 3}, () => {
   run('Xem trước của Bộ 1 không áp được sang Bộ 2 hoặc lưới đã đổi', async page => {
-    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:manual});
+    // Tắt tự khóa món: việc đó ghi vào save theo nhịp riêng, còn ở đây chỉ xét xem trước.
+    await setCharacter(page, {bag:[...basic, ...template], grid:[first], cfg:{...manual, khoaBo:false, khoaBuild:false}});
     await meridians(page);
     const save = await wholeRun(page);
     await best(page);
@@ -229,5 +230,25 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     assert.deepEqual((await state(page)).items, [first]);
     await meridians(page);
     assert.match(await byTemplate(page), /Giữ nguyên: Thiết Kiếm/);
+  });
+
+  run('Mod tự đồng bộ không làm mất bản xem trước theo mẫu; túi đổi thì báo tính lại', async page => {
+    await setCharacter(page, {bag:template, grid:[first], cfg:{...manual, khoaBo:false, khoaBuild:false, ...sword}});
+    await meridians(page);
+    const text = () => button(page, 'Xếp theo mẫu').locator('..').innerText();
+    const preview = await byTemplate(page);
+    assert.match(preview, /Xem trước · Xếp theo mẫu · Bộ 1/);
+    const synced = async change => {
+      await page.evaluate(() => { document.querySelector('[data-khung="km_mau"]').dataset.cu = '1'; });
+      await page.evaluate(change);
+      await page.waitForFunction(() => !document.querySelector('[data-khung="km_mau"][data-cu]'), null, {timeout:20000});
+      await settle(page);
+    };
+    await synced(() => { game.state.run.nam += 1; });
+    assert.equal(await text(), preview, 'Qua năm mà túi và lưới như cũ thì bản xem trước còn nguyên');
+    await synced(() => { delete game.state.run.nhanVat.tuiDo['item.thuong_lan_kiem']; game.state.run.nam += 1; });
+    assert.match(await text(), /đã đổi\. Bấm Xếp theo mẫu để tính lại/);
+    assert.equal(await button(page, applyName).count(), 0, 'Không còn nút áp phương án cũ');
+    assert.match(await byTemplate(page), /Chưa có: Thương Lan Kiếm/);
   });
 });

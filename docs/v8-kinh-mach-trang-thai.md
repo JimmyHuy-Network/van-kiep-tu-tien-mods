@@ -36,6 +36,8 @@ stateDiagram-v2
 
 **Dấu xem trước** (`kmDauXem`) gồm: kiếp, bộ, món đang có, cảnh giới, tùy chọn xếp, vị trí từng mảnh, trạng thái ô, đường tu, bản mệnh và khóa do người chơi đặt. Đổi một trong số đó thì phương án đã tính không áp được nữa. Khóa do mod tự đặt và độ thuần thục tăng theo thời gian không nằm trong dấu.
 
+**Mod tự đồng bộ** vẽ lại mục khi game đổi dữ liệu. Bản xem trước của cả hai chế độ được giữ qua lần vẽ lại (`KM_GIU` cho Tốt nhất, `MAU_GIU` cho Theo build mẫu) nếu dấu còn khớp. Dấu đã khác thì nút Áp dụng biến mất và mod báo cần tính lại.
+
 ## Quyền ưu tiên
 
 1. Người chơi áp tay hoặc hoàn tác luôn thắng tự xếp. Mod ghi mốc "giữ tay" cho đúng bộ đó và mốc này còn sau F5.

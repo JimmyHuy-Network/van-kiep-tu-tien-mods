@@ -6209,6 +6209,18 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       if (!body.childNodes.length) body.append(el('div', S.sub, 'Game không ghi nguồn cụ thể cho món này (cơ duyên / phần thưởng).')); });
     return det; }
   const mauIdsXep = (M) => [...new Set(M.ds.filter(x => x.gd === M.gd).map(x => x.id))];
+  /* Bản xem trước theo mẫu sống qua các lần mod tự đồng bộ vẽ lại mục, giống KM_GIU của chế độ Tốt nhất.
+     Khác kiếp, bộ, cảnh giới hoặc mẫu thì lập bảng mới. apDung lấy từ lần vẽ gần nhất vì nó trỏ vào màn đang hiện. */
+  const MAU_GIU = { k: '', bang: null, apDung: null };
+  function mauBoGiu() { MAU_GIU.k = ''; MAU_GIU.bang = null; }
+  function mauBangXep(displayed, realm, apDung) {
+    const k = JSON.stringify([mauKiep(), realm, displayed.bo, displayed.k, displayed.muc, displayed.combo?.id, mauIdsXep(displayed)]);
+    MAU_GIU.apDung = apDung;
+    if (MAU_GIU.bang && MAU_GIU.k === k) { MAU_GIU.bang.kiemLai(); return MAU_GIU.bang; }
+    MAU_GIU.k = k;
+    MAU_GIU.bang = mauXepPanel(displayed, realm, (...a) => MAU_GIU.apDung(...a));
+    return MAU_GIU.bang;
+  }
   function mauXepPanel(displayed, realm, apDung) {
     const out = el('div', 'display:grid;gap:4px');
     const result = el('div', 'display:grid;gap:4px');
@@ -6232,8 +6244,10 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         Object.entries(nv.tuiDo || {}).sort(), [...lock].sort(), CFG.kmCam, CFG.kmNghich, CFG.kmNghichCD, huyChoMa()]);
       return {ctx, current, fixed, owned, stamp};
     }
-    const message = text => result.replaceChildren(el('div', S.sub, text));
-    const expired = 'Kiếp, bộ, mẫu, túi hoặc khóa đã đổi. Mở lại Kinh mạch và tính lại.';
+    let shown = null;   // dấu của phương án đang hiện
+    const message = text => { shown = null; result.replaceChildren(el('div', S.sub, text)); };
+    const expired = 'Kiếp, bộ, mẫu, túi hoặc khóa đã đổi. Bấm Xếp theo mẫu để tính lại.';
+    out.kiemLai = () => { if (shown && state()?.stamp !== shown) message(expired); };
     const button = btn('Xếp theo mẫu', async () => {
       const start = state();
       if (!start) { message(expired); return; }
@@ -6250,7 +6264,6 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       try {
         const model = kmMay(start.ctx, {templateIds:start.owned, that:true, pathBoard:board});
         const found = await model?.giai(model.cheNghich === 'tranh', () => {}, 2000, start.fixed);
-        if (!result.isConnected) return;
         const now = state();
         if (!now || now.stamp !== start.stamp) { message(expired); return; }
         const plan = found?.plan;
@@ -6277,12 +6290,14 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         result.replaceChildren(el('strong', '', 'Xem trước · Xếp theo mẫu · Bộ ' + (board + 1)),
           huyKmTruocSau(so?.before, so?.now, model.DV, huyKmGhiChuSo(so), so?.full),
           ...lines.map(text => el('div', S.sub, text)));
-        const cancel = btn('Hủy', () => result.replaceChildren(), 'nut-phu');
+        shown = start.stamp;
+        const cancel = btn('Hủy', () => { shown = null; result.replaceChildren(); }, 'nut-phu');
         if (!changed) { result.append(el('div', S.sub, 'Bộ đang dùng đã xếp như cách này.'), cancel); return; }
         result.append(row(btn('✓ Áp dụng', () => {
           const latest = state();
           if (!latest || latest.stamp !== start.stamp) { message(expired); return; }
           if (KM_TD.dang || inTrip()) { message('Đang bận. Hãy thử lại khi rảnh.'); return; }
+          mauBoGiu();
           apDung(plan, { theoMau: true });
         }, 'nut-chinh'), cancel));
       } catch (err) { note(err); message('Không kiểm được cách xếp bằng game.'); }
@@ -7722,7 +7737,7 @@ function huyKmView(a, ctx, again) {
         const live = ctxNow(), active = live?.run?.nhanVat;
         const template = CFG.kmMau !== false && live && active && boAct(active) === act0
           ? safe(() => mauCua(live, act0), null) : null;
-        templatePanel = template ? mauXepPanel(template, active.canhGioi, apDung) : null;
+        templatePanel = template ? mauBangXep(template, active.canhGioi, apDung) : null;
         modeWrap.replaceChildren(templatePanel || el('div', S.sub, 'Bộ đang dùng chưa có build mẫu. Chọn hoặc bật mẫu trong khung 📘 Build mẫu bên dưới.'));
       }
       modes.onchange = () => {
@@ -7734,6 +7749,7 @@ function huyKmView(a, ctx, again) {
         HUY_KM_CACH_XEP = {key:keyCachXep, mode:cachXep};
         // Bỏ bản xem trước cũ khi đổi chế độ, không dùng nút Áp dụng từ phương án trước.
         KM_GIU.k = '';
+        mauBoGiu();
         tom.replaceChildren();
         say.textContent = '';
         out.replaceChildren(veBang(null));
@@ -7747,6 +7763,7 @@ function huyKmView(a, ctx, again) {
         const luoi = kmBanHoanTac();
         if (!luoi) { toast('Bộ hoặc cách xếp đã đổi, không còn hoàn tác được từ đây.'); again(); return; }
         KM_GIU.k = '';
+        mauBoGiu();
         apDung(luoi, { hoanTac: true });
       }, 'nut-phu')));
       if (CFG.kmTuDong && kmDangGiuTay(ctx)) a.append(el('div', S.sub, 'Tự xếp đang giữ cách bạn vừa chọn. Mod chỉ xếp lại khi có món mới, lên cảnh giới hoặc đổi tùy chọn.'),
