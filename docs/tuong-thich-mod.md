@@ -1,4 +1,4 @@
-# Các mod chạy chung (game 0.3.4)
+# Các mod chạy chung (game 0.3.4b)
 
 `npm run test:tuong-thich:live` cài các ZIP trong `dist/` vào một hồ sơ trình duyệt mới, chơi trên game web thật rồi so toàn bộ kiếp, dữ liệu xuyên kiếp, chỉ số hiệu lực và lựa chọn của từng mod trước và sau mỗi việc. Đặt `TT_ZIP_<id>=đường/dẫn.zip` để thử một ZIP khác.
 
@@ -30,3 +30,5 @@ Mức chỉnh của Chỉnh Chỉ Số, cài đặt của V8, số ô mang của
 Bản game 0.3.4 (mã `index-BzsjiWPh.js`) hiện "Thiên đạo rối loạn" khi đang trong kiếp mà bề ngang màn hình đi qua mốc 700 px, kể cả không cài mod nào. Điện thoại cỡ 390×844 xoay ngang là gặp. Màn 375×667 xoay ngang vẫn dưới 700 px nên không sao. Bấm **Tải lại** thì vào lại đúng kiếp đó. Vì vậy các test đổi cỡ màn hình trước khi vào kiếp.
 
 Nguyên nhân nằm ở thanh gợi ý nhanh của game: số lần gọi hook của React đổi theo điều kiện màn hình (`!la("(max-width: 700px)") && !la("(orientation: landscape) …")`). Mod không sửa chỗ này.
+
+Thử lại ngày 2026-12-23 trên 0.3.4b (mã `index-Co9x-opf.js`), không cài mod, Chromium giả điện thoại 390×844: xoay cả hai chiều đều không còn sập. Chưa thử trên iPhone thật.

@@ -97,27 +97,27 @@
     "chinh_chi_so_nhan_vat": {
       "ten": "Chỉnh Chỉ Số Nhân Vật",
       "version": "0.1.0",
-      "ngay": "2026-12-19",
+      "ngay": "2026-12-23",
       "ghiChu": "Cộng hoặc trừ năm chỉ số cho kiếp đang chơi.",
       "zip": "dist/chinh_chi_so_nhan_vat.zip",
       "release": "Chinh-Chi-So-Nhan-Vat-0.1.0.zip",
       "tag": "chinh_chi_so_nhan_vat-v0.1.0",
       "files": {
-        "main.js": "db7bc8b6fd3589213bd6386d4e509c62bad1d2448acb5311ddb0e3b714467600",
-        "mod.yaml": "e5891c38f55a2bbeb648f3ca87e76abebf5cf9de2c76156b1adb75329e232f52"
+        "main.js": "13f0062ea5ffe2c079245e3613540ce0be572b154eba452928bdc58d976e7f09",
+        "mod.yaml": "fa6c202d96a427cdec9774b280ae7b6111e477dd2077cea07644c529652eb94a"
       }
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
       "version": "0.2.2",
-      "ngay": "2026-12-22",
+      "ngay": "2026-12-23",
       "ghiChu": "Giữ Túc Kiếp Quy Nguyên Đan khi về Checkpoint hoặc tắt rồi bật lại mod.",
       "zip": "dist/kho_di_bao.zip",
       "release": "Kho-Di-Bao-0.2.2.zip",
       "tag": "kho_di_bao-v0.2.2",
       "files": {
-        "main.js": "95d335e016ccb3358ae3965ee1c54397d13f8e800ad17dc465e65803c4592aed",
-        "mod.yaml": "bf3c2c0c789acea2861d4fca4ee39af7a123b4b7e6fc9c74084b68387e8d35c2",
+        "main.js": "077edca3836f919be1b06192dee0ef477e82ad7ebf14956157247b082dbdb7bc",
+        "mod.yaml": "ee2def5e7a9b1324511e1d5538ec37db6f0bcb5ddfc8c73cf81a6789fd7b303c",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     }

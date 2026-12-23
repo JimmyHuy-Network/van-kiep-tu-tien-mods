@@ -8,7 +8,7 @@ const filename = path.resolve(__dirname, '../mods/chinh_chi_so_nhan_vat/main.js'
 const script = fs.readFileSync(filename, 'utf8').split('/*@CAP_NHAT')[0];
 const key = 'mod:chinh_chi_so_nhan_vat:v1:["map",17,1,0]';
 
-function fixture({ skipContext = false, version = '0.3.4' } = {}) {
+function fixture({ skipContext = false, skipStat = false, version = '0.3.4b' } = {}) {
   const window = { addEventListener() {} };
   const storage = new Map([[key, JSON.stringify({
     enabled: true,
@@ -38,7 +38,7 @@ function fixture({ skipContext = false, version = '0.3.4' } = {}) {
         assert.equal(module, 'core/character/stats');
         assert.equal(name, 'effectiveStat');
         assert.equal(options.expect, '81d976d7');
-        stat = wrap(stat);
+        if (!skipStat) stat = wrap(stat);
       }
     },
     ui: { addPanel() {} },
@@ -91,9 +91,11 @@ test('modifier follows only the active player and official context clone', () =>
   assert.equal(effective(clone.run.nhanVat, 'ngo_tinh'), 13);
 });
 
-test('a skipped context patch or unsupported game leaves all stats native', () => {
-  for (const options of [{ skipContext: true }, { version: '0.3.5' }]) {
+test('a patch the game skipped leaves all stats native; a new version number alone does not', () => {
+  for (const options of [{ skipContext: true }, { skipStat: true }]) {
     const { run, effective } = fixture(options);
     assert.equal(effective(run.nhanVat, 'ngo_tinh'), 13);
   }
+  const { run, effective } = fixture({ version: '0.4.0' });
+  assert.equal(effective(run.nhanVat, 'ngo_tinh'), 20);
 });

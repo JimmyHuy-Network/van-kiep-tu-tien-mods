@@ -1,4 +1,4 @@
-# Kho Dị Bảo 0.2.1
+# Kho Dị Bảo
 
 ## Mang và dùng Túc Kiếp Quy Nguyên Đan
 
@@ -11,15 +11,26 @@ Phàm Nhân không dùng được và không mất viên. Lượt roll V8 thay m
 
 Dấu đã uống nằm trong save của kiếp, cùng chỗ với chỉ số vừa nâng. Vì vậy về Checkpoint hoặc nhập save trước lúc uống thì chỉ số lùi về mức cũ, viên đan có lại trong túi và uống lại được; đưa save sang máy khác cũng giữ đúng dấu này. Bản đầu của 0.2.1 lưu dấu trong trình duyệt, nên sau khi về Checkpoint thì mất chỉ số mà viên đan không uống lại được nữa. Nâng cấp từ 0.1.0 không sửa số đã được cấp; kiếp còn dấu của bản đó không được phát thêm viên.
 
-Tắt mod rồi chọn **Bỏ phần của mod, vào tiếp** thì game bỏ viên đan khỏi túi. Bật lại mod thì viên đó được trả vào túi nếu kiếp này chưa uống. Đưa save qua một máy không cài mod rồi nhập về cũng vậy.
+Tắt mod rồi chọn **Bỏ nội dung mod và vào tiếp** thì game bỏ viên đan khỏi túi. Bật lại mod thì viên đó được trả vào túi nếu kiếp này chưa uống. Đưa save qua một máy không cài mod rồi nhập về cũng vậy.
 
 **Số ô mang bất diệt** mặc định **Theo game** (1 ô thường, tăng theo nâng cấp), hoặc tùy chỉnh 0–20. Đây là số ô dành cho vật đủ điều kiện, không phải số bản sao. Độ Hồn Linh và các món tự theo hồn vẫn không chiếm ô. Túc Kiếp Quy Nguyên Đan không dùng được cùng **Bỏ chân linh đã khắc** hoặc **Kiếp Tuyệt Mệnh**, và không tự cấp ở chiến dịch mới hay khi nhập mã kiếp.
 
 Đan giữ nguyên mã vật phẩm và biên nhận khi cập nhật từ 0.2.0. Lựa chọn bật cũ vẫn giữ chỗ trong giới hạn ô, cho đến khi chọn lại bằng lưới.
 
+## Khi game đổi bản
+
+Mod không khóa theo số bản game. Lúc khởi động, mod so dấu mã nguồn của 14 hàm game mà nó thay với bảng `/mod/patchable.json` của chính bản game đang chạy.
+
+- Khớp hết thì mod chạy, kể cả khi game đã đổi số bản.
+- Có hàm khác dấu, hoặc không đọc được bảng, thì cả mod nghỉ và báo trên màn hình. Chọn ở bến, cấp viên và uống đi liền nhau, chạy thiếu một khâu là mất đan. Tên hàm khác dấu nằm trong nhật ký của mod ở màn **Mods**.
+
+Trong lúc mod nghỉ, viên đan đang có vẫn nằm trong túi và chưa uống được. Số ô mang về theo luật gốc. Kiếp kết thúc lúc này không được ghi chỉ số, luân hồi lúc này không được cấp viên, nên muốn mang đan sang kiếp sau thì chờ mod chạy lại rồi hãy luân hồi.
+
+Gói 0.2.2 phát hành ngày 2026-12-22 chỉ chạy khi số bản game đúng bằng 0.3.4. Trên 0.3.4b gói đó tự tắt mà không khai viên đan, nên game hỏi "Thiếu mod" rồi bỏ viên đan khỏi túi. Cài bản này đè lên thì viên đó được trả lại nếu kiếp đó chưa uống và chưa kết thúc.
+
 ## Thêm vật phẩm
 
 Thêm định nghĩa vào danh mục `KHO` trong `mods/kho_di_bao/main.js` bằng ID `item.kho_di_bao_` và bổ sung cơ chế riêng nếu cần. Món tách khỏi Bảo lục gốc dùng `vongXuyenOnly: true`. Với Nghịch Thiên, đặt `pham_cap: 8` và `goi_y`; tránh tag `di_bao` nếu không muốn đưa vào nhóm rơi gốc. Không có bản sao các vật phẩm gốc được tạo bởi mod.
 
-Mod viết cho game 0.3.4. Chỉ ghi snapshot riêng khi kết thúc kiếp; việc tạo kiếp trên bản sao không thay save đang chơi. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
+Dấu hàm hiện khớp với game 0.3.4b. Máy còn chạy game 0.3.4 thì giữ gói cũ, vì hai hàm `createRun` và `RelicCarrySelection` ở đó khác dấu và bản này sẽ nghỉ. Chỉ ghi snapshot riêng khi kết thúc kiếp; việc tạo kiếp trên bản sao không thay save đang chơi. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
 

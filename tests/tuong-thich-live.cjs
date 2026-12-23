@@ -180,7 +180,7 @@ ca('Tắt Kho Dị Bảo, bỏ phần của mod rồi bật lại: trả đúng 
   const dau = await chup(page), tatKho = async () => {
     await luuLai(page);
     await page.evaluate(id => { const k = 'tu-tien:mods', o = JSON.parse(localStorage.getItem(k)); o.enabled[id] = false; localStorage.setItem(k, JSON.stringify(o)); }, KHO);
-    await page.reload({waitUntil:'domcontentloaded'}); await nut(page, 'Bỏ phần của mod, vào tiếp').click();
+    await page.reload({waitUntil:'domcontentloaded'}); await page.getByRole('button', {name:/^Bỏ .*mod.* vào tiếp$/}).click();
     await ready(page, nam5.filter(x => x !== KHO)); await inLife(page); await page.waitForTimeout(1500);
     assert.equal(await page.evaluate(id => game.state.run.nhanVat.tuiDo[id], dan), undefined, 'game bỏ món của mod vắng mặt');
     await luuLai(page); await batTat(page, {[KHO]:true}, nam5); await page.waitForTimeout(2000);
