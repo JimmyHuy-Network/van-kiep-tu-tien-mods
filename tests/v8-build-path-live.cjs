@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, openV8Fold, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { readFileSync } = require('node:fs');
 
 async function checkMobile(guide, label) {
@@ -169,10 +169,10 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
       if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
       if (await picker.inputValue() === "phai:ngu_thu") await picker.selectOption("phai:kiem");
       await picker.selectOption('phai:ngu_thu');
+      await openV8Fold(page, 'km_mau_dk');
+      await openV8Fold(page, 'km_build');
+      await openV8Fold(page, 'km_build_dk');
       const boxes = page.locator('[data-htt-build-path]:visible');
-      const fold = page.getByText(/Build mục tiêu$/).first();
-      if (!await page.getByRole('button',{name:'So đồ có sẵn · chỉ xem',exact:true}).isVisible())
-        await fold.dispatchEvent('click',{}, {timeout:4000});
       await boxes.nth(1).waitFor({timeout:8000});
       assert.equal(await boxes.count(), 2);
       const shortcut = 'Xem cách chơi trong Lộ trình';

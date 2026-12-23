@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, openV8Fold, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { readFileSync } = require('node:fs');
 
 async function checkMobile(guide, label) {
@@ -95,6 +95,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
       await settle();
       if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
       if (key) await choose(key);
+      await openV8Fold(page, 'km_mau_mon');
     }
     async function choose(key) {
       await picker.selectOption('phai:'+key);
@@ -175,7 +176,7 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
     await modeSelect.selectOption('mau');
     assert.equal(await page.locator('[data-htt-km-run-best]').count(),0);
     const find=button('Xếp theo mẫu');
-    const result=find.locator('..').locator(':scope > div').last();
+    const result=page.locator('[data-htt-km-template-result]');
     const apply=result.getByRole('button',{name:/Áp dụng/});
     const snapshot=()=>page.evaluate(key=>{
       const nv=game.state.run.nhanVat, km=nv.kinhMach;
@@ -193,6 +194,10 @@ test('V8: Xếp theo mẫu qua ZIP trên game thật', { timeout: 1800000 }, asy
         return b && !b.disabled && !b.parentElement.innerText.includes('Đang tìm cách xếp món đang có');
       },null,{timeout:90000});
       await settle();
+      if (await result.locator('[data-khung="km_xem_bang"]').count()) {
+        await openV8Fold(page, 'km_xem_bang');
+        await openV8Fold(page, 'km_xem_mon');
+      }
       const text=await result.innerText();
       console.log(text.slice(0,340));
       assert.match(text,expected);

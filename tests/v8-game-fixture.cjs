@@ -10,9 +10,9 @@ const {gameUrl, manifestField, modId, zipPath} = require('./v8-support.cjs');
 const cfgKey = 'mod:' + modId + ':cfg';
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
-async function openProfile(dir, {viewport = {width:1280, height:900}, ...options} = {}) {
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
-  const context = await chromium.launchPersistentContext(dir, {locale:'vi-VN', viewport, ...options, ...(executablePath ? {executablePath} : {})});
+async function openProfile(dir, {viewport = {width:1280, height:900}, ...options} = {}, browser = chromium) {
+  const executablePath = browser === chromium && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+  const context = await browser.launchPersistentContext(dir, {locale:'vi-VN', viewport, ...options, ...(executablePath ? {executablePath} : {})});
   await context.route('**/*', r => new URL(r.request().url()).origin === new URL(gameUrl).origin ? r.continue() : r.abort());
   const page = context.pages()[0] || await context.newPage();
   page.setDefaultTimeout(20000);
@@ -20,53 +20,100 @@ async function openProfile(dir, {viewport = {width:1280, height:900}, ...options
   page.on('pageerror', error => page.errors.push(error.message));
   return {context, page};
 }
-const ready = page => page.waitForFunction(id => !!window.game?.state?.run?.nhanVat && window.tuTienMods?.some(m => m.id === id), modId, {timeout:60000});
-
-// Trả về {boot, dispose, sha}. boot() mở một bản chép riêng của hồ sơ đã cài mod.
-async function installedGame(file = process.env.V8_TEST_ZIP || zipPath) {
-  const buffer = readFileSync(file), root = mkdtempSync(path.join(tmpdir(), 'v8-game-')), base = path.join(root, 'goc');
-  const {context, page} = await openProfile(base);
+async function ready(page) {
   try {
-    // Game lấy hạt giống thế giới từ Math.random. Giữ một giá trị cố định lúc tạo nhân vật để lần cài nào cũng ra cùng một thế giới.
-    // V8_TEST_WORLD (0 tới dưới 1) đổi sang thế giới khác.
-    await page.addInitScript(value => { Math.random = () => value; }, Number(process.env.V8_TEST_WORLD || 0.42));
-    await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:30000});
-    await page.getByRole('button', {name:'Vào game', exact:true}).click();
-    await page.getByText('Bỏ qua', {exact:true}).first().click();
-    await page.getByText('Cấu hình', {exact:true}).last().dispatchEvent('click');
-    const wanted = process.env.V8_TEST_GAME_VERSION || manifestField('game_version');
-    if (!(await page.locator('body').innerText()).includes(wanted)) throw new Error('CHƯA KIỂM CHỨNG: game không phải bản ' + wanted);
-    await page.getByRole('button', {name:/(?:^|\s)Mods(?:\s|$)/i}).first().click();
-    await page.getByRole('button', {name:/Cài mod$/}).click();
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', {name:'Chọn tệp .zip / .js', exact:true}).click();
-    await (await chooser).setFiles({name:modId + '.zip', mimeType:'application/zip', buffer});
-    const ask = page.getByText('Cài ' + manifestField('name') + '?', {exact:true});
-    await ask.waitFor();
-    await page.getByRole('button', {name:'Cài', exact:true}).last().click();
-    await ask.waitFor({state:'hidden'});
-    await page.getByRole('button', {name:'Tải lại', exact:true}).last().click();
-    await page.waitForFunction(id => window.tuTienMods?.some(m => m.id === id), modId);
-    const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = page.getByRole('button', {name:'Khởi đầu', exact:true});
-    await skip.or(start).first().waitFor();
-    if (await skip.isVisible()) await skip.click();
-    await start.click();
-    await ready(page);
-    await sleep(1500);
-    await page.evaluate(() => game.saveNow(game.state.run));
-    await sleep(500);
-  } finally { await context.close(); }
+    await page.waitForFunction(id => !!window.game?.state?.run?.nhanVat && window.tuTienMods?.some(m => m.id === id), modId, {timeout:60000});
+  } catch (error) {
+    const state = await page.evaluate(id => ({
+      game:!!window.game, run:!!window.game?.state?.run?.nhanVat,
+      installed:window.tuTienMods?.some(m => m.id === id) ?? false,
+      buttons:[...document.querySelectorAll('button')].slice(0, 8).map(b => b.textContent.trim().slice(0, 45)),
+      text:document.body?.innerText.slice(0, 180),
+    }), modId).catch(() => null);
+    throw new Error('Game thử chưa sẵn sàng: ' + JSON.stringify({state, errors:page.errors}), {cause:error});
+  }
+}
+
+async function startCampaign(page, setup = node => node.click()) {
+  const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = page.getByRole('button', {name:'Khởi đầu', exact:true});
+  await skip.or(start).first().waitFor({timeout:60000});
+  if (await skip.isVisible()) await setup(skip);
+  await setup(start);
+  await ready(page);
+}
+
+async function installZip(page, buffer, cfg) {
+  // Game lấy hạt giống thế giới từ Math.random. V8_TEST_WORLD (0 tới dưới 1) đổi sang thế giới khác.
+  await page.addInitScript(({key, cfg, world, origin}) => {
+    if (location.origin !== origin) return;
+    if (cfg) {
+      // Cấu hình thử ở định dạng V8 hiện tại, sau bước xóa cài đặt đời cũ.
+      localStorage.setItem(key.replace(/cfg$/, 'xoa6'), '1');
+      localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), ...cfg}));
+    }
+    Math.random = () => world;
+  }, {key:cfgKey, cfg, world:Number(process.env.V8_TEST_WORLD || 0.42), origin:new URL(gameUrl).origin});
+  await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:30000});
+  const setup = cfg ? node => node.dispatchEvent('click') : node => node.click();
+  await setup(page.getByRole('button', {name:'Vào game', exact:true}));
+  await setup(page.getByText('Bỏ qua', {exact:true}).first());
+  await page.getByText('Cấu hình', {exact:true}).last().dispatchEvent('click');
+  const wanted = process.env.V8_TEST_GAME_VERSION || manifestField('game_version');
+  const gameText = await page.locator('body').innerText(), index = gameText.indexOf(wanted);
+  if (index === -1) throw new Error('CHƯA KIỂM CHỨNG: game không phải bản ' + wanted);
+  const gameVersion = gameText.slice(index).match(/^\d+\.\d+\.\d+[a-z]?/i)?.[0] || wanted;
+  await setup(page.getByRole('button', {name:/(?:^|\s)Mods(?:\s|$)/i}).first());
+  await setup(page.getByRole('button', {name:/Cài mod$/}));
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', {name:'Chọn tệp .zip / .js', exact:true}).click({force:!!cfg});
+  await (await chooser).setFiles({name:modId + '.zip', mimeType:'application/zip', buffer});
+  const ask = page.getByText('Cài ' + manifestField('name') + '?', {exact:true});
+  await ask.waitFor();
+  await setup(page.getByRole('button', {name:'Cài', exact:true}).last());
+  await ask.waitFor({state:'hidden'});
+  await setup(page.getByRole('button', {name:'Tải lại', exact:true}).last());
+  await page.waitForFunction(id => window.tuTienMods?.some(m => m.id === id), modId, {timeout:60000});
+  return gameVersion;
+}
+
+// Trả về {boot, dispose, sha}. Mặc định sao chép hồ sơ đã cài ZIP.
+// Với character, cài ZIP trong từng hồ sơ rồi tạo kiếp ngay ở viewport của ca.
+async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, {browser = chromium, profile, character} = {}) {
+  const buffer = readFileSync(file), root = mkdtempSync(path.join(tmpdir(), 'v8-game-')), base = path.join(root, 'goc');
+  if (!character) {
+    const {context, page} = await openProfile(base, profile, browser);
+    try {
+      await installZip(page, buffer);
+      await startCampaign(page);
+      await sleep(1500);
+      await page.evaluate(() => game.saveNow(game.state.run));
+      await sleep(500);
+    } finally { await context.close(); }
+  }
   let n = 0;
   return {
     sha:createHash('sha256').update(buffer).digest('hex'),
     dispose:() => rmSync(root, {recursive:true, force:true}),
     async boot(options) {
       const dir = path.join(root, 'ca-' + (++n));
-      cpSync(base, dir, {recursive:true});
-      const opened = await openProfile(dir, options);
-      await opened.page.goto(gameUrl, {waitUntil:'domcontentloaded'});
-      await ready(opened.page);
-      return {...opened, async close() { await opened.context.close(); if (existsSync(dir)) rmSync(dir, {recursive:true, force:true}); }};
+      if (!character) cpSync(base, dir, {recursive:true});
+      const opened = await openProfile(dir, {...profile, ...options}, browser);
+      const close = async () => { await opened.context.close(); if (existsSync(dir)) rmSync(dir, {recursive:true, force:true}); };
+      try {
+        if (character) {
+          const gameVersion = await installZip(opened.page, buffer, character.cfg);
+          await startCampaign(opened.page, node => node.dispatchEvent('click'));
+          await setCharacter(opened.page, character, {refresh:false});
+          return {...opened, close, gameVersion};
+        } else {
+          await opened.page.goto(gameUrl, {waitUntil:'domcontentloaded'});
+          await ready(opened.page);
+        }
+        return {...opened, close};
+      } catch (error) {
+        await close();
+        throw error;
+      }
     },
   };
 }
@@ -76,8 +123,8 @@ async function reload(page) { await page.reload({waitUntil:'domcontentloaded'});
 // Dựng nhân vật rồi nạp lại trang. cfg được ghi trước khi mod đọc cấu hình.
 // bag: id trong túi. grid: id gắn vào Bộ 1. open:false giữ nguyên các ô chưa thông, open:'canh_gioi' chỉ thông các ô của cảnh giới đó như game.
 // color: hệ của mọi ô, trừ voSac ô đầu là vô sắc. path, stats: đạo cơ và chỉ số ghi thẳng. explored: số nơi gần nhất coi như đã đi qua.
-async function setCharacter(page, character) {
-  await page.evaluate(async ({c, key}) => {
+async function setCharacter(page, character, {refresh = true} = {}) {
+  await page.evaluate(async ({c, key, refresh}) => {
     const [names, get] = __tuTienPatch['core/character/kinh_mach'], fns = get();
     const K = Object.fromEntries(names.split(',').map((n, i) => [n, fns[i]]));
     const run = game.state.run, nv = run.nhanVat, content = game.env.content;
@@ -108,16 +155,19 @@ async function setCharacter(page, character) {
       const near = [...(slots.values ? slots.values() : slots)].map(s => { try { return [s.id, game.travelYears(s.id)]; } catch { return [s.id, null]; } });
       run.daKhamPha = [...new Set([...run.daKhamPha, ...near.filter(x => x[1] != null).sort((a, b) => a[1] - b[1]).slice(0, c.explored).map(x => x[0])])];
     }
-    const seed = run.seed + '|' + run.namBatDau;
-    // khoaMod: bỏ danh sách khóa của nhân vật ngẫu nhiên lúc cài, vì món đó có thể trùng món của ca thử.
-    const cfg = JSON.parse(JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), khoaMod:null, ...c.cfg}).replaceAll('__SEED__', seed));
-    sessionStorage.setItem('v8-test-cfg', JSON.stringify(cfg));
+    if (refresh) {
+      const seed = run.seed + '|' + run.namBatDau;
+      // khoaMod: bỏ danh sách khóa lúc cài, vì món đó có thể trùng món của ca thử.
+      const cfg = JSON.parse(JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), khoaMod:null, ...c.cfg}).replaceAll('__SEED__', seed));
+      sessionStorage.setItem('v8-test-cfg', JSON.stringify(cfg));
+    }
     const error = await game.importSave(await game.exportSave());
     if (error) throw Error(String(error));
     // Nạp save có thể mở lại ô theo cảnh giới, nên trạng thái ô bị chặn phải đặt sau cùng.
     if (c.blocked) game.state.run.nhanVat.kinhMach.trangThai.fill('tac');
     await game.saveNow(game.state.run);
-  }, {c:character, key:cfgKey});
+  }, {c:character, key:cfgKey, refresh});
+  if (!refresh) return;
   await page.addInitScript(key => {
     const cfg = sessionStorage.getItem('v8-test-cfg');
     if (cfg) { localStorage.setItem(key, cfg); sessionStorage.removeItem('v8-test-cfg'); }
@@ -128,4 +178,16 @@ async function setCharacter(page, character) {
 
 const settle = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => done()), 0))));
 
-module.exports = {cfgKey, installedGame, reload, setCharacter, settle, sleep};
+const saveWrites = page => page.evaluate(() => window.v8KmSaveWrites);
+const observeSave = page => page.evaluate(() => {
+  const saveNow = game.saveNow;
+  window.v8KmSaveWrites = 0;
+  function observed(...args) {
+    window.v8KmSaveWrites++;
+    return saveNow.apply(this, args);
+  }
+  game.saveNow = observed;
+  if (game.saveNow !== observed) throw Error('Không theo dõi được lời gọi saveNow');
+});
+
+module.exports = {cfgKey, installedGame, observeSave, reload, saveWrites, setCharacter, settle, sleep};
