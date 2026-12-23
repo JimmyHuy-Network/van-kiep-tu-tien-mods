@@ -170,7 +170,16 @@ function huyCss() {
     + '.htt-win button:focus-visible,.htt-win select:focus-visible,.htt-win input:focus-visible,.htt-win textarea:focus-visible,.htt-fab:focus-visible{outline:2px solid var(--chu-do,#7a1f1a)!important;outline-offset:2px}.htt-nav button:focus-visible,.htt-muc-thanh button:focus-visible{outline-offset:-3px}'
     + '.htt-root button.htt-i{position:relative;flex:0 0 auto}.htt-root button.htt-i::before{content:"";position:absolute;inset:-9px}'
     + '@media (pointer:coarse){.htt-root button.htt-them{min-height:40px!important}.htt-root button.nut-phu,.htt-root button.nut-nho,.htt-root button.htt-gat,.htt-root .hud-cau-hinh-chon button,.htt-root select,.htt-root input:not([type=checkbox]):not([type=radio]){min-height:40px!important}.htt-root button.nut-chinh{min-height:44px!important}.htt-root button.htt-khung-dau{min-height:46px}.htt-root button.htt-i{width:22px;height:22px}.htt-root button.htt-i::before{inset:-11px}.htt-win>div:first-child button{min-height:40px!important;min-width:40px}}'
-    + '@media (prefers-reduced-motion:reduce){.htt-khung-mui{transition:none}}';
+    + '@media (prefers-reduced-motion:reduce){.htt-khung-mui{transition:none}}'
+    + '.htt-km,.htt-km-flow,.htt-km [data-htt-km-actions]{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;overflow-wrap:anywhere}'
+    + '.htt-km-overview-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px}'
+    + '.htt-km [data-htt-km-overview] [data-htt-huong]{align-items:center}'
+    + '.htt-km-stats,.htt-km-action-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0}'
+    + '.htt-km-stats>div{border-top:1px solid var(--vien-hud);padding-top:3px}.htt-km-stats dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}'
+    + '.htt-km-action-pair{grid-template-columns:repeat(2,minmax(0,1fr))}.htt-root .htt-km [data-htt-km-actions] :is(.nut-chinh,.nut-phu){min-height:44px}'
+    + '.htt-root .htt-km :is(button,select){max-width:100%}.htt-root .htt-km button{white-space:normal!important}.htt-km .htt-km-empty:empty{display:none!important}'
+    + '.htt-km [data-htt-km-before-after]>div{min-width:0}.htt-km [data-htt-km-before-after]>div>span,.htt-km [data-htt-km-before-after]>div>strong{min-width:0}'
+    + '@media (pointer:coarse){.htt-km summary{min-height:44px;align-content:center}.htt-root .htt-km .htt-khung-dau{min-height:44px}}';
 }
 
 /* Tóm tắt ngay trên khung để khỏi mở ra mới biết đang đặt gì. */

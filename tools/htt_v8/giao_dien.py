@@ -58,6 +58,19 @@ VA = [
     ('giao diện: phím ở thanh nhóm', "nav.setAttribute('aria-label', 'Nhóm chức năng');", "nav.setAttribute('aria-label', 'Nhóm chức năng'); huyPhimThanh(nav);", 1),
     ('giao diện: mục đang mở', "for (const c of itemsBar.children) { const on = c.dataset.k === it.k; c.style.color", "for (const c of itemsBar.children) { const on = c.dataset.k === it.k; c.setAttribute('aria-current', on ? 'page' : 'false'); c.style.color", 1),
     ('giao diện: giữ focus khi vẽ lại', "area.replaceChildren(entry.box);\nif (sb)", "const giuF = huyNhoFocus(area);\narea.replaceChildren(entry.box);\nhuyTraFocus(area, giuF);\nif (sb)", 1),
+    ('Kinh mạch: giữ vị trí đã lưu qua lần dựng đầu',
+     "const showItem = (g, it, keep) => {",
+     "const showItem = (g, it, keep, viTriDaLuu) => {", 1),
+    ('Kinh mạch: chưa cuộn khi mục còn đang dựng',
+     "if (sb) sb.scrollTop = CFG.cuon[key] || 0;\nconst hen = ++DUNG.n; requestAnimationFrame(() => setTimeout(() => { if (hen !== DUNG.n || CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) return; showItem(g, it, true); }, 0));",
+     """// Khung tạm có thể quá ngắn để cuộn tới vị trí đã lưu.
+const viTriKinhMach = key === 'tl/km' && CFG.kmHuy !== false ? (CFG.cuon[key] || 0) : undefined;
+if (sb && viTriKinhMach === undefined) sb.scrollTop = CFG.cuon[key] || 0;
+const hen = ++DUNG.n; requestAnimationFrame(() => setTimeout(() => { if (hen !== DUNG.n || CFG.nhom !== g.k || CFG.sub['g_' + g.k] !== it.k) return; showItem(g, it, true, viTriKinhMach); }, 0));""", 1),
+    ('Kinh mạch: khôi phục vị trí sau khi gắn nội dung',
+     "if (sb) sb.scrollTop = keep ? top : (CFG.cuon[key] || 0);",
+     """const khungCuon = sb || (viTriDaLuu === undefined ? null : sbox());
+if (khungCuon) khungCuon.scrollTop = viTriDaLuu ?? (keep ? top : (CFG.cuon[key] || 0));""", 1),
     ('giao diện: tới khung cần mở', "if (it.k !== 'hop') notiSeenAt(g.k, it.k);\n};\nconst showGroup", "if (it.k !== 'hop') notiSeenAt(g.k, it.k);\nhuyToiKhung(area); HUY_KHUNG_TOI = '';\n};\nconst showGroup", 1),
     ('giao diện: phím khi focus trong cửa sổ', "if (!WIN.el || e.ctrlKey || e.metaKey || e.altKey || !safe(() => WIN.el.matches(':hover'), false)) return;\nconst t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return; const k = e.key.toLowerCase();",
      "if (!WIN.el || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); const chuot = safe(() => WIN.el.matches(':hover'), false); const trong = huyFocusTrong();\nif (!chuot && !(trong && k === 'escape')) return;\nconst t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;", 1),
