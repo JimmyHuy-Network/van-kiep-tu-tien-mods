@@ -25,6 +25,7 @@ Số bản hiện tại của từng mod: xem [`versions.json`](versions.json) h
 - **Nguồn món cho build mục tiêu:** tiệm đã khám phá, kệ dự đoán, bảo khố tông của nhân vật, đấu giá (dự phòng, không chắc thắng).
 - **Luân hồi:** chọn nhanh theo hướng tu, ⚡ dò nhanh tư chất rồi kiểm lại bằng kiếp thật.
 - **Gợi ý:** 🧭 Hướng tu (phái, tông, nơi đến hợp tư chất), cách lấy từng Dị bảo, 🛒 Món nên kiếm.
+- **Chẩn đoán Đột phá** (Tu hành → Lộ trình): đủ điều kiện xung kích chưa, đang thiếu gì, nên chuẩn bị gì trước. Chỉ đọc, không đưa tỉ lệ. [Quy tắc và bảng đối chiếu](docs/v8-chan-doan-dot-pha.md).
 - **Hé lộ** hiệu quả của lựa chọn trong sự kiện; mức 🔮 Biết trước kết quả may rủi (mặc định tắt).
 - **Khác:** 📋 Chép tình trạng nhân vật để dán nhờ AI phân tích, bảng đan, Tự mua đan (mặc định tắt), đề xuất nộp / bán, Hộp tin, sao lưu kiếp.
 

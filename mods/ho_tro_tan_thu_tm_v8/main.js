@@ -141,7 +141,7 @@ return ['🟡', (muc ? 'Lỗi lúc mở ' + muc + ': mục này có thể hiện
 window.__HTT_GIAI = (x) => { try { const g = giaiLoi(x); return g[0] + ' ' + g[1]; } catch (e) { return ''; } };
 const chuongInfo = () => safe(() => { const M = C('world/lookupTopics'); if (!M || typeof M.lookupTopics !== 'function') return null; const L = M.lookupTopics(ctxNow(), []) || []; const ob = L.filter((t) => t.group === 'obstacle');
 const rieng = ob.find((t) => t.id !== 'obstacle'); const chung = ob.find((t) => t.id === 'obstacle'); if (!rieng && !chung) return null;
-const ten = rieng ? ((String(rieng.name).match(/Mang (.+?),/) || [])[1] || 'chướng') : 'chướng'; return { ten, cach: rieng ? String(rieng.advice) : '', chung: chung ? String(chung.advice) : '' }; }, null);
+const ten = rieng ? ((String(rieng.name).match(/Mang (.+?)(?:,| thì )/) || [])[1] || 'chướng') : 'chướng'; return { ten, cach: rieng ? String(rieng.advice) : '', chung: chung ? String(chung.advice) : '' }; }, null);
 const CG_LA = (cg) => (cg | 0) > 5 || (safe(() => C('kernel/realms').CANH_GIOI_MAX, 5) ?? 5) !== 5;
 const changDuong = (cgNay, dinh) => { const w = el('div', 'display:flex;align-items:flex-start;gap:0;margin-top:7px;flex-wrap:nowrap;overflow:hidden');
 const col = (dot, lab, mau) => { const c = el('div', 'display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0;min-width:0'); c.append(dot, el('div', 'font-size:9.5px;line-height:1.1;color:' + mau + ';white-space:nowrap', lab)); return c; };
@@ -372,7 +372,7 @@ const run = ctx.run; const nv = run.nhanVat; const out = [];
 const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null);
 if (typeof max === 'number') {
 const con = max - nv.tuoi;
-out.push({ muc: con < 20 || con < max * 0.1 ? 'do' : con < 50 ? 'vang' : 'xanh', ten: 'Thọ nguyên', text: 'Còn ' + yrs(con) + ' (tối đa ' + Math.round(max) + ' tuổi).' + (con < 50 ? ' Lo đột phá hoặc tìm đan / cơ duyên tăng thọ.' : '') });
+out.push({ muc: con < 20 || con < max * 0.1 ? 'do' : con < 50 ? 'vang' : 'xanh', ten: 'Thọ nguyên', text: 'Còn ' + yrs(con) + ' (tối đa ' + Math.round(max) + ' tuổi).' + (con < 50 ? ' Tìm đan / cơ duyên tăng thọ, hoặc đột phá nếu còn đủ năm xung kích.' : '') });
 }
 if (Number(nv.thuongThe) > 0) out.push({ muc: 'vang', ten: 'Thương thế', text: 'Đang bị thương (' + nv.thuongThe + '). Nghỉ hoặc dùng đan trước khi đánh tiếp.' });
 const bad = []; for (const [id, n] of Object.entries(run.npc || {})) if (n && !n.chuaGap && n.song !== false && BAD.has(n.danhPhan) && n.danhPhan !== 'doi_thu') bad.push({ id, n });
@@ -515,8 +515,8 @@ else if (p.st === 'cho_san') notify('dibao', k, 'Dị bảo ' + r.ten + ' đang 
 else if (p.st === 'chac') notify('dibao', k, r.ten + ': ghé là chắc chắn có', where, Object.assign(o, { st: 'chac' }));
 else if (p.st === 'dem' && p.when - nam <= 3) notify('dibao', k, r.ten + ' sắp chắc chắn có', where + ' · ' + conNua(p.when, nam), Object.assign(o, { lv: p.when - nam <= REMIND ? 'do' : 'vang', st: p.when - nam <= REMIND ? 'gan' : 'xa' })); } }
 const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null);
-if (max && max - nv.tuoi < max * 0.1) notify('tho', 'tho', 'Thọ chỉ còn ' + yrs(max - nv.tuoi), 'Dưới 10% thọ tối đa: ưu tiên đột phá (được cộng thọ) hoặc tìm đan tăng thọ.', { open: ['tl', 'mt'], ct: ['Tuổi ' + Math.floor(nv.tuoi) + ' / thọ tối đa ' + Math.floor(max) + '.', 'Tìm đan tăng thọ: Tài vật › Tìm, gõ "thọ".'] });
-if (Number(nv.thuongThe) >= 3) notify('tho', 'thuong', 'Đang trọng thương', 'Đánh hay đột phá lúc này rất dễ mất mạng: dưỡng thương hoặc dùng đan trị thương trước.', { open: ['tl', 'mt'], ct: ['Thương thế hiện tại: ' + num(nv.thuongThe) + '.', 'Tìm đan trị thương: Tài vật › Tìm, gõ "thương".'] });
+if (max && max - nv.tuoi < max * 0.1) notify('tho', 'tho', 'Thọ chỉ còn ' + yrs(max - nv.tuoi), 'Dưới 10% thọ tối đa: đột phá để được cộng thọ nếu còn đủ năm xung kích, hoặc tìm đan tăng thọ.', { open: ['tl', 'mt'], ct: ['Tuổi ' + Math.floor(nv.tuoi) + ' / thọ tối đa ' + Math.floor(max) + '.', 'Tìm đan tăng thọ: Tài vật › Tìm, gõ "thọ".'] });
+if (Number(nv.thuongThe) >= 3) notify('tho', 'thuong', 'Đang trọng thương', 'Đánh lúc này rất dễ mất mạng: dưỡng thương hoặc dùng đan trị thương trước.', { open: ['tl', 'mt'], ct: ['Thương thế hiện tại: ' + num(nv.thuongThe) + '.', 'Tìm đan trị thương: Tài vật › Tìm, gõ "thương".'] });
 if (nv.natal && safe(() => fn('character/natal', 'isNatalDamaged')(nv), false)) notify('tho', 'natal_ton', 'Bản mệnh bị chấn tổn', 'Chiêu và văn của bản mệnh tạm tắt: Tĩnh dưỡng ở bảng Bản mệnh của game.', { open: ['tl', 'pb'] });
 const tv = run.tongMon?.slot ? safe(() => G().tongMonView && G().tongMonView(), null) : null;
 if (tv) { const lw = tv.law || {};
@@ -525,7 +525,7 @@ notify('tm', 'tm|toi', 'Tội trạng ' + lw.guilt + (qua ? ' · đã quá mức
 const du = lw.duty; if (du && du.yearsLeft !== undefined && du.yearsLeft < 1 && (du.done ?? 0) < (du.need ?? 1)) notify('tm', 'tm|viec|' + (du.kind || du.name), 'Việc tông giao sắp hết hạn', (du.name || du.kind) + ' ' + (du.done ?? 0) + '/' + (du.need ?? '?') + ' · còn ' + yrs(du.yearsLeft), { open: ['th', 'tm'], het: nam + du.yearsLeft });
 if (tv.bacKe && Array.isArray(tv.thieu) && !tv.thieu.length) notify('tu', 'tm|len|' + tv.bacKe, 'Đủ điều kiện lên ' + tv.bacKe, tv.ten + ': về tông môn xin thăng bậc.', { open: ['th', 'tm'], slot: run.tongMon.slot }); }
 const R0 = C('kernel/realms'); const need = safe(() => R0.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
-if (need && nv.tuVi >= need && nv.tieuCanhGioi >= (R0.TIEU_MAX ?? 3) && R0.CANH_GIOI?.[nv.canhGioi + 1]) notify('tu', 'dp|' + nv.canhGioi, 'Đủ tu vi đột phá lên ' + R0.CANH_GIOI[nv.canhGioi + 1].ten, 'Xem Dự đoán đột phá ở Mục tiêu trước khi xung kích. Nên lưu tiến trình trước.', { open: ['tl', 'mt'] });
+if (need && nv.tuVi >= need && nv.tieuCanhGioi >= (R0.TIEU_MAX ?? 3) && R0.CANH_GIOI?.[nv.canhGioi + 1]) notify('tu', 'dp|' + nv.canhGioi, 'Đủ tu vi đột phá lên ' + R0.CANH_GIOI[nv.canhGioi + 1].ten, 'Xem đủ điều kiện chưa và nên chuẩn bị gì ở Tu hành → Lộ trình → Chẩn đoán Đột phá.', { open: ['tl', 'mt'] });
 safe(() => nuoiChecks(ctx));
 safe(() => { const GT = C('progress/grand_tournament'); const bang = nv.canhGioi; if (!(GT.GRAND_REALMS || []).includes(bang)) return;
 const ten = realmName(bang, 0).replace(/ Sơ kỳ$/, ''); const dang = GT.openTerm(ctx, bang); const host = GT.openHost(ctx, bang);
@@ -699,7 +699,7 @@ i.addEventListener('pointerdown', (e) => { if (!i.value || e.offsetX < i.clientW
 return i; };
 const HELP = {
 tq: 'Chỉ số của nhân vật mà thanh trên cùng của game không hiện: thiên phú, 7 chỉ số, chỉ số ẩn (tu luyện, đột phá, kháng tâm ma, hộ thể…). Số lấy thẳng từ hàm tính của game.',
-bk: 'Việc nên làm ngay, tính theo đúng tình trạng nhân vật: tỉ lệ đột phá, tâm ma, linh thạch nên tiêu vào đâu. Có thêm nguyên tắc cho người mới và tra thuật ngữ.',
+bk: 'Việc nên làm ngay, tính theo đúng tình trạng nhân vật: đủ điều kiện đột phá chưa, thiếu gì, tâm ma, linh thạch nên tiêu vào đâu. Có thêm nguyên tắc cho người mới và tra thuật ngữ.',
 lich: 'Mọi hẹn và thế cục trong thiên hạ: bí cảnh, đấu giá, cơ duyên sắp tắt, việc nhận, thế cục gần bạn. Chạm Đi tới để đi ngay.',
 do: 'Gõ tên món ở ô tìm, chạm ☆ để canh. Mod tính trước đấu giá 20 năm tới (đúng cách game tạo danh mục) và báo khi quái hay sự kiện mang món xuất hiện.',
 dh: 'Dò hỏi là dịch vụ của tiệm (phường thị, Vạn Bảo, trà trang…). Ở trong tiệm: gõ tên để hỏi nhanh. Ở ngoài: mod chỉ tiệm gần nhất hỏi được thứ bạn cần, và tra địa danh, sự kiện.',
@@ -1066,16 +1066,16 @@ function nextStep(ctx, dp, next, maxTho) {
 const run = ctx.run; const nv = run.nhanVat; const R = C('kernel/realms'); const tmax = R.TIEU_MAX ?? 3; const out = []; const L = [];
 const con = maxTho ? maxTho - nv.tuoi : null; const sig = seedKey() + '|' + nv.canhGioi + '.' + nv.tieuCanhGioi; const top = dinhNG(nv);
 const bo = CFG.vnBo && CFG.vnBo.sig === sig ? CFG.vnBo.k || {} : {};
-if (CFG.tb.thuong !== false && Number(nv.thuongThe) > 0) L.push({ k: 'thuong', t: 'Chữa thương trước', x: 'Đang bị thương (mức ' + nv.thuongThe + '): bế quan dưỡng thương hoặc dùng đan trị thương. Đánh hay đột phá lúc bị thương rất dễ mất mạng.', muc: 'do' });
-if (CFG.tb.tho !== false && con !== null && con < maxTho * 0.1) L.push({ k: 'tho', t: 'Kéo dài thọ nguyên', x: 'Thọ chỉ còn ' + yrs(con) + (top ? ': tìm đan tăng thọ hoặc cơ duyên (đã ở đỉnh, không còn đột phá để cộng thọ).' : ': đột phá lên cảnh giới mới (được cộng thọ) hoặc tìm đan tăng thọ.'), muc: con < 10 ? 'tim' : 'do', tim: ['tăng thọ', 'mon'] });
+if (CFG.tb.thuong !== false && Number(nv.thuongThe) > 0) L.push({ k: 'thuong', t: 'Chữa thương trước', x: 'Đang bị thương (mức ' + nv.thuongThe + '): bế quan dưỡng thương hoặc dùng đan trị thương. Đánh lúc bị thương rất dễ mất mạng.', muc: 'do' });
+if (CFG.tb.tho !== false && con !== null && con < maxTho * 0.1) L.push({ k: 'tho', t: 'Kéo dài thọ nguyên', x: 'Thọ chỉ còn ' + yrs(con) + (top ? ': tìm đan tăng thọ hoặc cơ duyên (đã ở đỉnh, không còn đột phá để cộng thọ).' : huyDpHetTho(ctx) ? ', không đủ cho số năm xung kích. Tìm đan tăng thọ trước rồi mới đột phá.' : ': đột phá lên cảnh giới mới (được cộng thọ) hoặc tìm đan tăng thọ.'), muc: con < 10 ? 'tim' : 'do', tim: ['tăng thọ', 'mon'] });
 if (CFG.tb.hen !== false) safe(() => { const qt = CFG.quanTam || {}; const e = buildHen(ctx).filter((h) => (h.biet || CFG.heLo) && h.hen - run.nam <= 1 && h.hen >= run.nam && henGap(ctx, h) && qt['sk|' + (h.key || h.ten + '|' + h.slot)]).sort((p, q) => p.hen - q.hen)[0];
 if (e) L.push({ k: 'hen|' + (e.key || e.ten + '|' + e.slot), t: 'Tới hẹn: ' + e.ten, x: (e.slot ? placeName(ctx, e.slot) + ' · ' : '') + 'còn ' + yrs(e.hen - run.nam), muc: 'vang', slot: e.slot, qt: e.slot ? ['sk|' + (e.key || e.ten + '|' + e.slot), e.ten, e.slot, 'sk', e.hen] : null }); });
-if (Number(nv.binhCanh) > 0) { const bn = safe(() => binhNode(ctx), null);
-L.push(bn ? { k: 'binh', t: 'Phá bình cảnh', x: 'Gần đây có cơ duyên phá bình cảnh: ' + bn.ten + ' ở ' + placeName(ctx, bn.slot) + ' · đi ' + (bn.y > 0 ? yrs(bn.y) : 'tại chỗ') + '. Hoặc dùng đan phá bình cảnh khi bế quan.', muc: 'vang', slot: bn.slot, tim: ['phá bình cảnh', 'mon'] }
-: { k: 'binh', t: 'Phá bình cảnh', x: 'Đang kẹt bình cảnh nên tu vi không lên. Dùng đan phá bình cảnh của cảnh giới này khi bế quan, hoặc chờ cơ duyên.', muc: 'vang', tim: ['phá bình cảnh', 'mon'] }); }
+if (huyKetBinh(nv)) { const bn = safe(() => binhNode(ctx), null);
+L.push(bn ? { k: 'binh', t: 'Phá bình cảnh', x: huyCauKetBinh(ctx, 'Gần đây có cơ duyên phá bình cảnh: ' + bn.ten + ' ở ' + placeName(ctx, bn.slot) + ' · đi ' + (bn.y > 0 ? yrs(bn.y) : 'tại chỗ')), muc: 'vang', slot: bn.slot, tim: ['phá bình cảnh', 'mon'] }
+: { k: 'binh', t: 'Phá bình cảnh', x: huyCauKetBinh(ctx), muc: 'vang', tim: ['phá bình cảnh', 'mon'] }); }
 const need = safe(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
 if (top) L.push({ k: 'dinh', t: 'Đã đạt Nhân Gian Chí Tôn', x: 'Bản game hiện tại chưa mở cảnh giới cao hơn (Thiên Môn còn đóng), không cần đột phá nữa.', muc: 'xanh' });
-else if (need && nv.tuVi >= need && nv.tieuCanhGioi >= tmax && dp && typeof dp.tiLe === 'number') L.push({ k: 'dp', t: 'Đột phá lên ' + (next?.ten || 'cảnh giới mới'), x: 'Tỉ lệ hiện tại ' + Math.round(dp.tiLe * 100) + '% (chưa tính đan). Xem Dự đoán đột phá bên dưới trước khi xung kích.', muc: dp.tiLe < 0.3 ? 'do' : dp.tiLe < 0.6 ? 'vang' : 'xanh', tim: ['đột phá ' + (next?.ten || tenCG(nv.canhGioi + 1)), 'mon'], sl: 1 });
+else if (need && nv.tuVi >= need && (nv.tieuCanhGioi >= tmax || nv.canhGioi === 0)) { const T = huyDpTom(huyDpNay(ctx)); L.push({ k: 'dp', t: 'Đột phá lên ' + (next?.ten || 'cảnh giới mới'), x: T.tieuDe + '. ' + T.cau + ' Xem khung Chẩn đoán Đột phá bên dưới trước khi bấm.', muc: T.muc, tim: ['đột phá ' + (next?.ten || tenCG(nv.canhGioi + 1)), 'mon'], sl: 1 }); }
 else if (need && nv.tuVi < need) { const dps = Object.entries(run.noiChon || {}).filter(([, v]) => v && v.chuNhan === 'nguoi_choi' && v.dongPhu).map(([sl]) => sl);
 L.push({ k: 'tv', t: 'Tích tu vi', x: 'Còn thiếu ' + num(Math.max(0, need - nv.tuVi)) + ' tu vi để lên ' + (nv.tieuCanhGioi >= tmax ? 'đột phá' : realmName(nv.canhGioi, nv.tieuCanhGioi + 1)) + ': bế quan' + (dps.length ? ' ở động phủ' : '') + ' hoặc dùng đan tu luyện.', muc: 'xanh', slot: dps[0] || null, tim: ['tu luyện', 'mon'] }); }
 const v = L.find((x) => !bo[x.k]); const nBo = L.filter((x) => bo[x.k]).length; out.vk = v ? v.k : '';
@@ -1084,9 +1084,9 @@ const tx = el('div', 'flex:1 1 12em;min-width:0;display:grid;gap:2px');
 const tt = el('div', 'font-weight:800;line-height:1.25;' + F(14.5));    tt.append(el('span', 'color:' + MUC[m], VN_ICO[String(v.k).split('|')[0]] || VN_IC[m]), ' ' + v.t);
 tx.append(el('div', 'font-weight:700;letter-spacing:.3px;color:' + MUC[m] + ';' + F(11.5), '🎯 Việc nên làm tiếp'), tt, (() => { const x = el('div', S.txt + ';display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden', v.x || ''); x.title = v.x || ''; x.onclick = (e) => { e.stopPropagation(); x.style.webkitLineClamp = x.style.webkitLineClamp === 'unset' ? '2' : 'unset'; }; return x; })());
 safe(() => { const ds = []; const R0 = C('kernel/realms') || {}; const cur = safe(() => R0.canhGioi(nv.canhGioi), null);
-if (v.k === 'dp' && dp) { ds.push('✓ Lợi: lên ' + (next?.ten || 'cảnh giới mới') + (next && cur && next.thoNguyen > cur.thoNguyen ? ', thọ tối đa +' + num(next.thoNguyen - cur.thoNguyen) + ' năm' : '') + '.'); ds.push('⚠ Rủi ro: thành công ' + Math.round(dp.tiLe * 100) + '%, hỏng ' + Math.round((1 - dp.tiLe) * 100) + '% (chưa tính đan).'); }
+if (v.k === 'dp') { ds.push('✓ Lợi: lên ' + (next?.ten || 'cảnh giới mới') + (next && cur && next.thoNguyen > cur.thoNguyen ? ', thọ tối đa +' + num(next.thoNguyen - cur.thoNguyen) + ' năm' : '') + '.'); const hq = huyDpNay(ctx).sau.find((x) => x.ma === 'hau_qua'); if (hq) ds.push('⚠ Nếu hỏng: ' + hq.ly); }
 if (v.k === 'tv' && need) ds.push('Tu vi: ' + num(nv.tuVi) + '/' + num(need) + '.');
-if (v.k === 'thuong') ds.push('⚠ Rủi ro: thương thế mức ' + nv.thuongThe + ', đánh hay đột phá lúc này dễ mất mạng.');
+if (v.k === 'thuong') ds.push('⚠ Rủi ro: thương thế mức ' + nv.thuongThe + ', đánh lúc này dễ mất mạng.');
 if (v.k === 'tho' && typeof con === 'number') ds.push('⏳ Thọ còn ' + yrs(Math.max(0, con)) + '.');
 if (v.slot) { const ty = v.slot === run.viTri ? 0 : travelY(ctx, v.slot); ds.push('📍 ' + placeName(ctx, v.slot) + (ty === 0 ? ' · ở ngay đây' : typeof ty === 'number' ? ' · đi mất ' + yrs(ty) : '') + '.'); }
 if (v.qt && typeof v.qt[4] === 'number') ds.push('⏳ Hạn: năm ' + Math.floor(v.qt[4]) + ' (còn ' + yrs(Math.max(0, v.qt[4] - run.nam)) + ').');
@@ -1102,7 +1102,7 @@ if (v.slot) { const g = goBtn(ctx, v.slot); if (g) nut.append(g); }
 if (v.qt) nut.append(qtBtn(...v.qt));
 nut.append(btn('Bỏ qua', () => { if (!CFG.vnBo || CFG.vnBo.sig !== sig) CFG.vnBo = { sig, k: {} }; CFG.vnBo.k[v.k] = 1; saveCfg(); act('việc nên làm: bỏ qua ' + v.k); DATA_VER++; for (const l of LIVE) safe(() => l.redraw()); }, 'nut-nho'));
 w.append(nut); out.push(w);
-if (v.sl) { const nsl = nhacSaoLuu('dp', 'Tỉ lệ ' + Math.round(dp.tiLe * 100) + '% · sao lưu trước cho chắc nhé', dp.tiLe < 0.6); if (nsl) out.push(nsl); } }
+if (v.sl) { const nsl = nhacSaoLuu('dp', 'Nên sao lưu kiếp trước khi xung kích', true); if (nsl) out.push(nsl); } }
 if (nBo) out.push(line('Đã bỏ qua ' + nBo + ' việc nên làm.', btn('↺ Hiện lại', () => { CFG.vnBo = null; saveCfg(); DATA_VER++; for (const l of LIVE) safe(() => l.redraw()); }, 'nut-nho')));
 return out; }
 function goalBlock(a, ctx, dp, next, maxTho) {
@@ -1123,25 +1123,10 @@ add(ok, 'vang', ok ? 'Tu vi đã đầy' : 'Tích đủ tu vi', x, 'Số tu vi c
 }
 const llY = safe(() => fn('progress/lich_luyen', 'namLichLuyenCon')(nv), null);
 if (!(nv.tuVi >= need) && typeof llY === 'number' && isFinite(llY) && yN && llY < yN) add(false, 'vang', 'Lịch luyện không đủ', 'Lịch luyện chỉ đủ bế quan ~' + yrs(llY) + ', ít hơn ' + yrs(yN) + ' cần. Ra ngoài đánh trận, đi đường (hoặc bật Tự săn) để tích thêm.', 'Tính bằng hàm namLichLuyenCon của game.');
-if (Number(nv.binhCanh) > 0) { const pills = safe(() => C('progress/be_quan').breakItemsDung(ctx), []) || [];
+if (huyKetBinh(nv)) { const pills = safe(() => C('progress/be_quan').breakItemsDung(ctx), []) || [];
 add(false, 'do', 'Đang kẹt bình cảnh', 'Cần đan phá bình cảnh hoặc cơ duyên bên ngoài.' + (pills.length ? ' Trong túi có: ' + pills.map((id) => itemName(ctx, id)).join(', ') + '.' : ' Trong túi chưa có đan hợp.'), 'Đan phá bình cảnh dùng khi bế quan (game tự hỏi).'); }
-if (Number(nv.thuongThe) > 0) add(false, 'do', 'Chữa thương trước', 'Đang bị thương (mức ' + nv.thuongThe + '): tu luyện chậm, đột phá dễ hỏng, thua trận dễ mất mạng. Dùng đan trị thương hoặc nghỉ ngơi.', null);
+if (Number(nv.thuongThe) > 0) add(false, 'do', 'Chữa thương trước', 'Đang bị thương (mức ' + nv.thuongThe + '): tu luyện chậm, thua trận dễ mất mạng. Dùng đan trị thương hoặc nghỉ ngơi.', null);
 if (dinh && dp && dp.chan) add(false, 'xanh', 'Đã tới đỉnh', String(dp.chan), null);
-if (major && dp && !dinh) {
-if (dp.chan) add(false, 'do', 'Chưa đột phá được', String(dp.chan), null);
-if (typeof dp.tiLe === 'number') { const p = dp.tiLe; const src = (dp.nguon || []).map((g) => g.ten + ' ' + (g.gt >= 0 ? '+' : '') + Math.round(g.gt * 100) + '%').join('\n');
-add(p >= 0.6, p >= 0.35 ? 'vang' : 'do', 'Tỉ lệ đột phá ' + Math.round(p * 100) + '%', p >= 0.6 ? 'Đủ cao để thử.' : 'Còn thấp. Nâng bằng: đan đột phá, chỗ linh khí đậm và yên tĩnh, hộ pháp, đạo tâm.', 'Tỉ lệ gồm (số của game):\n' + src); }
-if (typeof dp.tiLe === 'number' && dp.tiLe < 1) { const e = nv.canhGioi + 1; const tt = (nv.thuongThe || 0) > 0; const d = e >= 4 || tt ? ([0.1, 0.1, 0.1, 0.1, 0.1, 0.15][e] ?? 0.1) : 0;
-const tau = e >= 3 ? Math.max(0, 0.3 - d) : 0; const tut = Math.max(0, 0.6 - Math.max(d, e >= 3 ? 0.3 : 0)); const pc = (x) => Math.round(x * 100) + '%'; const nk = Number(next?.namXungKich) || 0;
-const ds = [d ? '☠️ chết ' + pc(d) : null, tau ? '🔥 tẩu hỏa ' + pc(tau) : null, '⬇ tụt cảnh giới / tán tu vi + bị thương ' + pc(tut), '💧 chỉ hao bớt tu vi 40%'].filter(Boolean);
-G.push({ ok: true, muc: 'lam', t: 'Nếu thất bại (' + pc(1 - dp.tiLe) + ')', x: ds.join(' · ') + (nk ? ' · mất thêm ' + num(nk) + '–' + num(nk * 3) + ' năm' : ''),
-tip: 'Theo luật đột phá của game: thất bại thì rơi vào một trong các mức trên.' + (d ? (tt && e < 4 ? ' Đang mang thương thế nên có thể chết: chữa lành trước khi xung kích.' : ' Từ Nguyên Anh trở lên thất bại có thể chết.') : '') + (e >= 3 ? ' Tẩu hỏa: −5 căn cốt, +5 ' + (maNiem(ctx) ? 'ma niệm' : 'tâm ma') + ', mất hết tu vi, trọng thương.' : '') + ' Có ma niệm hoặc đạo nghịch thì dễ rơi vào mức nặng hơn.' + (dp.tamMa ? ' Thua tâm ma thì không bao giờ vào mức nhẹ nhất.' : '') }); }
-const dd = dp.danDung || []; const bad = (dp.pillOptions || []).filter((o) => o.reason);
-add(dd.length > 0, 'vang', dd.length ? 'Có đan dùng được khi đột phá' : 'Chưa có đan đột phá dùng được', dd.length ? dd.map((id) => itemName(ctx, id)).join(', ') : 'Mua hoặc luyện đan đột phá đúng cảnh giới (vd Trúc Cơ Đan cho Trúc Cơ). Canh ở Tài vật → Tìm và canh.', bad.length ? 'Đan có nhưng không hợp:\n' + bad.map((o) => itemName(ctx, o.id) + ': ' + o.reason).join('\n') : null);
-if (typeof dp.tiLeBiQuay === 'number') add(dp.tiLeBiQuay < 0.25, dp.tiLeBiQuay >= 0.5 ? 'do' : 'vang', 'Bị quấy khi đột phá: ' + Math.round(dp.tiLeBiQuay * 100) + '%', (dp.cho?.ten ? 'Chỗ đang đứng: ' + dp.cho.ten + (dp.cho.linhKhi?.ten ? ', linh khí ' + dp.cho.linhKhi.ten : '') + (dp.cho.doYen ? ', ' + dp.cho.doYen : '') + '. ' : '') + 'Chỗ yên tĩnh, động phủ có người canh thì ít bị quấy.', (dp.cho?.lyDoQuay || []).join('\n') || null);
-if (dp.tamMa) add(false, 'vang', 'Tâm ma sẽ gặp: ' + (dp.tamMa.ten || ''), 'Giữ đạo tâm cao, bớt việc ác, dùng đan định tâm nếu có.', null);
-const td = (dp.thieuDot || []).filter((t) => t.duoc && Number.isFinite(t.tiLe)); if (td.length) G.push({ ok: true, muc: 'lam', t: 'Thiêu đốt (tùy chọn)', x: td.map((t) => t.nam + ' năm: +' + Math.round(t.tiLe * 100) + '%').join(' · '), tip: 'Lựa chọn có sẵn ở màn đột phá của game. Đổi lấy tỉ lệ cao hơn, cân nhắc thọ còn lại.' });
-}
 if (nv.obstacle) { const ci = chuongInfo(); if (ci && ci.cach) G.push({ ok: true, muc: 'lam', t: '🪷 Đang mang ' + ci.ten, x: ci.cach, tip: ci.chung || null }); }
 if (con !== null) { const nextTho = major && next ? next.thoNguyen : null;
 const muc = con < 10 || (yN && yN > con) ? 'tim' : con < 50 ? 'do' : 'xanh';
@@ -1156,13 +1141,13 @@ const ng = dinh ? (CG_LA(nv.canhGioi) ? realmName(nv.canhGioi, nv.tieuCanhGioi) 
 if (!CG_LA(nv.canhGioi)) box.append(changDuong(nv.canhGioi, dinh));
 if (!dinh && !major && nv.canhGioi > 0) box.append(el('div', S.sub, nv.canhGioi >= cgMax ? 'Tới ' + realmName(nv.canhGioi, tmax) + ' là Nhân Gian Chí Tôn.' : 'Đại cảnh giới kế: ' + ((next?.ten) || realmName(nv.canhGioi + 1, 0).replace(/ Sơ kỳ$/, '')))); }
 const VK_RE = { thuong: /^Chữa thương/, tho: /thọ/i, binh: /bình cảnh/ }[VK]; const todo = G.filter((g) => !g.ok && !(VK_RE && VK_RE.test(g.t))).sort((x, y) => SEV[x.muc] - SEV[y.muc]); const done = G.filter((g) => g.ok && g.muc !== 'lam'); const info = G.filter((g) => g.ok && g.muc === 'lam');
-if (!todo.length) box.append(el('div', S.txt + ';color:' + MUC.xanh + ';font-weight:700', dinh ? 'Đã ở đỉnh nhân giới, không còn đột phá.' : major ? 'Đủ điều kiện. Vào Bế quan / Đột phá của game khi sẵn sàng.' : 'Đủ điều kiện, game sẽ cho lên bậc khi tu vi đầy.'));
+if (!todo.length) box.append(el('div', S.txt + ';color:' + MUC.xanh + ';font-weight:700', dinh ? 'Đã ở đỉnh nhân giới, không còn đột phá.' : major || nv.canhGioi === 0 ? 'Tu vi đã đầy. Xem khung Chẩn đoán Đột phá bên dưới trước khi xung kích.' : 'Đủ điều kiện, game sẽ cho lên bậc khi tu vi đầy.'));
 for (const g of todo) box.append(card((g.muc === 'tim' ? '🟣 ' : g.muc === 'do' ? '🔴 ' : '🟡 ') + g.t, g.x, g.muc, null, null, g.tip));
 if (done.length) { const d = el('div', S.txt + ';color:' + MUC.xanh, '✓ Đã ổn: ' + done.map((g) => g.t).join(' · ')); d.setAttribute('data-tip', done.map((g) => g.t + ': ' + g.x + (g.tip ? '\n' + g.tip : '')).join('\n\n')); box.append(d); }
 for (const g of info) { const d = el('div', S.sub, 'ⓘ ' + g.t + ': ' + g.x); if (g.tip) d.setAttribute('data-tip', g.tip); box.append(d); }
 box.append(el('div', S.sub, 'Màu theo game: 🟢 ổn · 🟡 nên để ý · 🔴 cần làm · 🟣 nguy cấp. Chạm vào dòng để xem chi tiết.'));
-if (major && !dinh) box.append(el('div', S.sub + ';font-style:italic', 'Nên lưu tiến trình trước khi đột phá (Cấu hình → Lưu tiến trình), lỡ thất bại còn nạp lại được.'));
 a.append(box);
+safe(() => { const k = huyDpKhung(ctx); if (k) a.append(k); });
 safe(() => tuLuyenFolds(a, ctx, nv, major, next));
 }
 const fold = (key, title, sub, build, muc) => huyKhung({ key: 'f_' + key, title, sub, build, muc });
@@ -1269,13 +1254,6 @@ if (!cdTat('hang')) safe(() => { HG = hangChip(ctx, c); });
 const k = dinhN ? 6 : cgN; if (typeof CFG.hhCgNv === 'number' && k > CFG.hhCgNv) hh.classList.add('htt-hh-loe'); if (CFG.hhCgNv !== k) { CFG.hhCgNv = k; saveCfg(); } return d; })(), el('div', S.sub, [tc, lc].filter(Boolean).join(' · ')));
 if (HG) t.insertBefore(HG.chip, t.children[2] || null);
 const o0 = el('div', 'display:grid;gap:4px'); const top = el('div', 'display:flex;gap:10px;align-items:center'); top.append(w, t); c.style.display = 'block'; o0.append(top); if (HG) o0.append(HG.chiTiet); if (!CG_LA(nv.canhGioi)) o0.append(changDuong(cgN, dinhN)); c.append(o0); return c; };
-const DEATH_RISK = { easy: 0.5, normal: 1, hardcore: 1.5, oneLife: 2 };
-const duDoanDotPha = (ctx, nv, dp) => { if (!dp || typeof dp.tiLe !== 'number') return null; const B = C('balance/breakthrough') || {};
-const t = nv.canhGioi + 1; const injured = Number(nv.thuongThe) > 0; const risk = DEATH_RISK[ctx.run.difficulty] ?? 1;
-const DB = B.FAIL_DEATH_BELOW || [0.1, 0.1, 0.1, 0.1, 0.1, 0.15]; const FIRE = B.FAIL_FIRE_BELOW ?? 0.3; const BACK = B.FAIL_SETBACK_BELOW ?? 0.6; const KEEP = B.FAIL_KEEP_TU_VI ?? 0.8;
-const dT = (t >= 4 || injured) ? Math.min(1, (DB[t] ?? DB[DB.length - 1]) * risk) : 0; const fT = t >= 3 ? FIRE : 0;
-const pChet = dT; const pTau = Math.max(0, fT - dT); const pLui = Math.max(0, BACK - Math.max(dT, fT)); const pNhe = Math.max(0, 1 - Math.max(BACK, dT));
-const f = 1 - dp.tiLe; return { thanh: dp.tiLe, chet: f * pChet, tau: f * pTau, lui: f * pLui, nhe: f * pNhe, keep: KEEP, t, injured, risk }; };
 const PHAM_DP = { ha: 'Hạ', trung: 'Trung', thuong: 'Thượng', hoan_my: 'Hoàn mỹ' };
 const itemsBy = (ctx, test) => [...ctx.content.items.values()].filter((it) => safe(() => test(it, JSON.stringify(it.dung || '')), false)).sort((p, q) => (p.pham_cap ?? 0) - (q.pham_cap ?? 0) || (p.gia || 0) - (q.gia || 0));
 const itemLines = (b, ctx, list, extra) => { const tui = ctx.run.nhanVat.tuiDo || {};
@@ -1327,19 +1305,6 @@ const top = dinhNG(nv); const dp = major && !top ? safe(() => g.chuanBiDotPha({ 
 a.append(nhomT('Cẩm nang tu luyện (chạm ▸ để mở)'));
 const cs = nv.chiSo || {}; const tm = Number(cs.tam_ma) || 0; const nghiep = Math.min(Number(nv.karmaDemon) || 0, tm);
 const pct = (x) => (x * 100 < 1 && x > 0 ? '<1' : Math.round(x * 100)) + '%';
-const dd = duDoanDotPha(ctx, nv, dp);
-if (dd && dd.thanh < 0.7 && !(CFG.goiYDaBo || {})['km_dp|' + seedKey() + '|' + nv.canhGioi]) a.append(goiY('km_dp|' + seedKey() + '|' + nv.canhGioi, card(null, '⚠ Tỉ lệ đột phá đang ' + pct(dd.thanh) + '. Xếp kinh mạch kiểu Đột phá (dồn đột phá, kháng tâm ma) có thể tăng thêm.', 'vang'), btn('Mở Kinh mạch', () => { CFG.kmMuc = 'dotpha'; saveCfg(); act('lộ trình → kinh mạch đột phá'); for (const l of [...LIVE]) safe(() => l.open && l.open('tl', 'km')); }, 'nut-nho')));
-a.append(fold('dudoan', '🔮 Dự đoán đột phá (giả định)', dd ? 'Thành ' + pct(dd.thanh) + (dd.chet > 0 ? ' · có thể chết ' + pct(dd.chet) : '') + (dd.tau > 0 ? ' · tẩu hỏa ' + pct(dd.tau) : '') : top ? 'Đỉnh nhân giới, không còn đột phá' : 'Có khi tới lúc đột phá đại cảnh giới', (b) => {
-if (!dd) { b.append(el('div', S.sub, top ? 'Đã đạt Nhân Gian Chí Tôn. Bản game hiện tại chưa mở cảnh giới cao hơn nên không còn đột phá.' : 'Chỉ tính được khi đang ở Đại viên mãn, sắp đột phá đại cảnh giới.')); return; }
-const L2 = (t, x, m) => { const l = line(t + ': ' + pct(x), null, m ? MUC[m] : null); if (m === 'tim' || m === 'do') l.style.fontWeight = '700'; b.append(l); };
-L2('✓ Thành công', dd.thanh, 'xanh'); L2('Thất bại nhẹ (giữ ' + Math.round(dd.keep * 100) + '% tu vi)', dd.nhe); L2('Thất bại: tán tu vi hoặc tụt bậc nhỏ, bị thương, tắc 1 đoạn kinh mạch', dd.lui, 'vang');
-if (dd.t >= 3) L2('Tẩu hỏa nhập ma: −5 căn cốt, tu vi về 0, trọng thương, tổn kinh mạch', dd.tau, 'do');
-L2('Thân tử đạo tiêu (chết)', dd.chet, dd.chet > 0 ? 'tim' : null);
-b.append(el('div', S.sub, 'Theo công thức thất bại của game: thất bại thì tung một số ngẫu nhiên; dưới ' + Math.round((C('balance/breakthrough')?.FAIL_FIRE_BELOW ?? 0.3) * 100) + '% là tẩu hỏa (khi lên ' + ((C('kernel/realms').CANH_GIOI || [])[3]?.ten || '') + ' trở lên), dưới ' + Math.round((C('balance/breakthrough')?.FAIL_SETBACK_BELOW ?? 0.6) * 100) + '% là tụt. Có thể chết khi lên ' + ((C('kernel/realms').CANH_GIOI || [])[4]?.ten || '') + ' trở lên hoặc khi đang bị thương; độ khó ' + ({ easy: 'Thuận Thiên', normal: 'Trung Đạo', hardcore: 'Nghịch Thiên' }[ctx.run.difficulty] || '') + ' nhân rủi ro chết ×' + dd.risk + '.'));
-if (dd.injured) b.append(line('⚠ Đang bị thương: thất bại lúc này có thể chết. Chữa thương trước khi đột phá.', null, MUC.tim));
-if (dp.tamMa) b.append(el('div', S.txt, 'Tâm ma kiếp sẽ gặp: ' + (dp.tamMa.ten || '?') + '. Thắng: tâm ma giảm một nửa rồi mới tung tỉ lệ. Thua: chắc chắn thất bại và mất kết cục nhẹ nhất. Bỏ chạy: thất bại nhẹ (giữ tu vi), tâm ma tăng.'));
-b.append(giaiThich('Giả định: chưa tính đan và thiêu đốt bạn sẽ chọn ở màn Đột phá (chọn thêm thì tỉ lệ thành công tăng, game tính lại). Ma niệm (đường ma tu, tâm ma vượt đạo tâm) hay điểm nghịch kinh mạch làm kết cục xấu dễ ra hơn. Mod không soi trước số ngẫu nhiên của game.'));
-}, dd && dd.chet > 0 ? 'tim' : dd && dd.tau > 0.1 ? 'do' : null));
 const mn = maNiem(ctx); if (mn) { const vt = mn.tran !== null && mn.tm > mn.tran;
 a.append(fold('tamma', '👁 Ma niệm và bản tâm: ' + num(mn.tm) + (mn.tran !== null ? ' / trần ' + num(mn.tran) : ''), vt ? 'Đã vượt trần ' + num(mn.tm - mn.tran) + ': dễ mất kiểm soát, đột phá dễ tẩu hỏa' : 'Trong trần: chiêu tà mạnh hơn, tu nhanh hơn', (b) => {
 b.append(el('div', S.txt, 'Ma niệm: ' + num(mn.tm) + (mn.tran !== null ? ' · trần khống ma: ' + num(mn.tran) : '') + ' · bản tâm: ' + num(cs.dao_tam ?? 0) + ' · khí vận: ' + num(cs.khi_van ?? 0) + ' · đường tu: tà đạo'));
@@ -1363,15 +1328,15 @@ itemLines(b, ctx, itemsBy(ctx, (it) => { const x = dpOf(it); return x && (x.canh
 b.append(giaiThich('Chỉ hiện đan đúng cảnh giới hiện tại và cảnh giới kế. Mỗi đan dưỡng phẩm chỉ dùng cho đúng cảnh giới ghi trên đan, mỗi cảnh giới một lần (game ghi lại); dưỡng phẩm tối đa Thượng, Hoàn mỹ chỉ có khi đột phá hoặc trùng kết.'));
 b.append(batTat('Nhắc nâng phẩm khi cảnh giới đang ở chưa Hoàn mỹ', () => CFG.nhacPham !== false, (v) => { CFG.nhacPham = v; }, 'Bật (mặc định): Lộ trình hiện thẻ gợi ý dưỡng phẩm / trùng kết, có tỉ lệ ra từng phẩm theo đúng hàm của game.'));
 }, dp && Array.isArray(dp.pham) && dp.pham[dp.pham.length - 1] !== 'hoan_my' ? 'vang' : null));
-const bc = Number(nv.binhCanh) || 0;
+const bc = huyKetBinh(nv) ? 1 : 0;
 a.append(fold('binh', '🧱 Bình cảnh' + (bc > 0 ? ': đang kẹt' : ''), bc > 0 ? 'Cần đan phá bình cảnh hoặc cơ duyên' : 'Chưa kẹt. Biết trước để chuẩn bị', (b) => {
-b.append(giaiThich('Kẹt bình cảnh thì tu vi không lên. Theo game: dùng đan phá bình cảnh khi bế quan (game tự hỏi), hoặc gặp cơ duyên làm bình cảnh lỏng đi hay vỡ tung.'));
+b.append(giaiThich('Tu vi đầy mà gặp ải là kẹt bình cảnh. Theo game: dùng đan phá bình cảnh (ngay trong túi hoặc khi bế quan), hoặc gặp cơ duyên làm bình cảnh lỏng đi hay vỡ tung. Bế quan tiếp cũng tích được vào phá ải nhưng chậm.'));
 const pbOf = (it) => (it.dung || []).find((x) => x && x.pha_binh_canh)?.pha_binh_canh;
 itemLines(b, ctx, itemsBy(ctx, (it) => { const x = pbOf(it); return x && (x.canh_gioi === nv.canhGioi || x.canh_gioi === cg1); }), (it) => 'phá ' + Math.round((pbOf(it).phan || 0) * 100) + '% bình cảnh ' + ((R.CANH_GIOI || [])[pbOf(it).canh_gioi]?.ten || ''));
 b.append(el('div', S.sub, 'Chỉ hiện đan đúng cảnh giới hiện tại và cảnh giới kế (đan phá bình cảnh nào dùng cho cảnh giới đó, theo dữ liệu game).'));
 }, bc > 0 ? 'do' : null));
 a.append(fold('seo', '🩹 Sẹo do đột phá thất bại', 'Đan chữa sẹo, đỡ hại lần đột phá sau', (b) => {
-b.append(el('div', S.sub, 'Đột phá thất bại có thể để lại sẹo. Dữ liệu game có các đan chữa sẹo dưới đây.'));
+b.append(el('div', S.sub, 'Lần đột phá nào hỏng cũng để lại sẹo, game gọi là đạo cơ chấn tổn. Dữ liệu game có các đan chữa sẹo dưới đây.'));
 itemLines(b, ctx, itemsBy(ctx, (it, d) => d.includes('heal_breakthrough_scar') && (it.canh_gioi ?? 0) <= cg1), (it) => 'dùng từ ' + ((R.CANH_GIOI || [])[it.canh_gioi ?? 0]?.ten || ''));
 }));
 const km = nv.kinhMach || {}; const tac = (km.trangThai || []).filter((x) => x === 'tac').length;
@@ -1783,8 +1748,8 @@ if (CFG.san.dungThuong && !BY.dungThuong && Number(nv.thuongThe) > 0) return aut
 const max = safe(() => fn('character/character', 'thoNguyenToiDa')(nv), null);
 if (max && !BY.thoMin && max - nv.tuoi < (Number(CFG.san.thoMin) || 0)) return autoStop('Thọ còn dưới ' + CFG.san.thoMin + ' năm.', false, 'thoMin');
 if (canDotPhaLon(nv)) { if (CFG.san.dungDotPha && !BY.dungDotPha) return autoStop('Đủ tu vi đột phá cảnh giới lớn: lo đột phá trước.', false, 'dungDotPha');
-if (!AUTO.warnFull) { AUTO.warnFull = true; alog('⚠ Tu vi đã đầy, đủ đột phá cảnh giới lớn. Săn tiếp chỉ được linh thạch, đồ rơi.');
-notify('tvday', 'tvday|' + nv.canhGioi + '|' + Math.floor(r.nam), 'Tu vi đã đầy', 'Đủ đột phá cảnh giới lớn. Tự săn vẫn chạy (chỉ được linh thạch, đồ rơi, khí vận); lo đột phá khi tiện.', { open: ['tl', 'mt'] }); toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }
+if (!AUTO.warnFull) { AUTO.warnFull = true; alog('⚠ Tu vi Đại viên mãn đã đầy. Săn tiếp chỉ được linh thạch, đồ rơi.');
+notify('tvday', 'tvday|' + nv.canhGioi + '|' + Math.floor(r.nam), 'Tu vi đã đầy', 'Xem đủ điều kiện chưa ở Tu hành → Lộ trình → Chẩn đoán Đột phá. Tự săn vẫn chạy (chỉ được linh thạch, đồ rơi, khí vận).', { open: ['tl', 'mt'] }); toast('⚠ Tu vi đã đầy: săn tiếp chỉ được linh thạch và đồ rơi.'); } }
 if ((AUTO.mode === 'tong' || AUTO.mode === 'cd') && Number(CFG.san.dungLT) > 0 && !BY.dungLT && (Number(nv.linhThach) || 0) >= Number(CFG.san.dungLT)) return autoStop('Đã có đủ ' + num(CFG.san.dungLT) + ' linh thạch.', false, 'dungLT');   /* 8.3.5: dừng khi đủ linh thạch áp cả tông vụ / cơ duyên */
 if (AUTO.mode === 'tong') return tongStep(r, nv, g);
 if (AUTO.mode === 'cd') return cdStep(r, nv, g);
@@ -2306,7 +2271,7 @@ if (run.truyDuoi) sit.push(['do', 'Đang bị truy đuổi', 'Đi xa khỏi kẻ
 if (Number(nv.thuongThe) > 0) sit.push(['vang', 'Đang bị thương', 'Bế quan dưỡng thương hoặc dùng đan trị thương trước khi đánh tiếp; thua khi trọng thương có thể mất mạng.']);
 if (Object.keys(nv.choCat || {}).length) sit.push(['vang', 'Túi đầy', 'Đồ mới đang được game để riêng chờ cất: bán bớt ở tiệm, cất vào kho động phủ, hoặc vứt món rẻ.']);
 if ((Number(nv.linhThach) || 0) < 100) sit.push(['vang', 'Sắp hết linh thạch', 'Bán bớt đồ thừa ở tiệm, làm việc tông giao, săn yêu thú lấy nguyên liệu bán.']);
-if (Number(nv.binhCanh) > 0) sit.push(['vang', 'Kẹt bình cảnh', 'Xem Tu hành → Lộ trình: đan phá bình cảnh đúng cảnh giới và tiệm đang bán.']);
+if (huyKetBinh(nv)) sit.push(['vang', 'Kẹt bình cảnh', 'Xem Tu hành → Lộ trình: đan phá bình cảnh đúng cảnh giới và tiệm đang bán.']);
 if (sit.length) { a.append(nhomT('Gặp chuyện thì làm gì')); for (const [m, t, x] of sit) a.append(card(t, x, m)); }
 const xem = (L) => { L.slice(0, 3).forEach((l) => a.append(l)); if (L.length <= 3) return; const an = L.slice(3); an.forEach((l) => { l.style.display = 'none'; a.append(l); }); const b = btn('Xem thêm ' + an.length + ' ▾', () => { const mo = an[0].style.display === 'none'; an.forEach((l) => { l.style.display = mo ? '' : 'none'; }); b.textContent = mo ? 'Thu gọn ▴' : 'Xem thêm ' + an.length + ' ▾'; }, 'nut-nho'); a.append(row(b)); };
 const LV = { an_toan: '🟢', ngang_suc: '🟡', hiem: '🔴', tu_dia: '🟣' };
@@ -2335,9 +2300,9 @@ a.append(el('div', S.sub, 'Muốn săn tự động: Tu hành → Tự săn.'));
 },
 qdcn(a) {
 a.append(fold('qd_tinhhuong', '📖 Cẩm nang tình huống', 'Bị truy sát, bị thương, túi đầy, hết linh thạch, sắp hết thọ, kẹt bình cảnh', (b) => {
-for (const [t, x] of [['Bị truy đuổi', 'Đi xa, vào thành có người canh, hoặc đánh nếu game dự đoán thắng. Tự săn của mod tự dừng khi bị truy đuổi.'], ['Bị thương', 'Bế quan dưỡng thương hoặc dùng đan trị thương. Đừng đột phá lúc bị thương: thất bại có thể chết.'],
+for (const [t, x] of [['Bị truy đuổi', 'Đi xa, vào thành có người canh, hoặc đánh nếu game dự đoán thắng. Tự săn của mod tự dừng khi bị truy đuổi.'], ['Bị thương', 'Bế quan dưỡng thương hoặc dùng đan trị thương. Muốn đột phá thì xem Tu hành → Lộ trình → Chẩn đoán Đột phá: vết thương không kịp lành mà hỏng thì có thể chết.'],
 ['Túi đầy', 'Bán, cất kho động phủ, vứt đồ rẻ. Đồ mới vẫn được giữ riêng chờ cất.'], ['Hết linh thạch', 'Bán đồ thừa, làm việc tông giao, săn yêu thú lấy nguyên liệu bán.'],
-['Sắp hết thọ', 'Đột phá lên cảnh giới mới để được cộng thọ, hoặc tìm đan tăng thọ.'], ['Kẹt bình cảnh', 'Dùng đan phá bình cảnh đúng cảnh giới khi bế quan, hoặc chờ cơ duyên.']]) b.append(el('div', S.txt, '· ' + t + ': ' + x)); }));
+['Sắp hết thọ', 'Tìm đan tăng thọ, hoặc đột phá để được cộng thọ nếu còn đủ năm xung kích.'], ['Kẹt bình cảnh', 'Dùng đan phá bình cảnh đúng cảnh giới khi bế quan, hoặc chờ cơ duyên.']]) b.append(el('div', S.txt, '· ' + t + ': ' + x)); }));
 },
 pbv(a, ctx) {
 const nv = ctx.run.nhanVat; const nt = nv.natal; const ct = ctx.content; const N = C('character/natal'); const NR = C('character/natalRunes'); const BN = C('balance/natal');
@@ -2479,9 +2444,9 @@ b.append(kv([
 ['Cảnh giới', realmName(nv.canhGioi, nv.tieuCanhGioi), 'Mỗi đại cảnh giới có 4 bậc nhỏ: ' + (R.TIEU_CANH_GIOI || []).join(' → ') + '. Đầy tu vi thì lên bậc nhỏ tiếp; tới Đại viên mãn thì phải đột phá mới lên đại cảnh giới mới.'],
 ['Tu vi', need ? num(nv.tuVi) + ' / ' + num(need) + ' (' + Math.min(100, Math.floor((nv.tuVi / need) * 100)) + '%)' : num(nv.tuVi), 'Tu vi tăng khi bế quan, dùng đan tu luyện, hoặc qua cơ duyên. Đủ mức thì lên bậc tiếp theo.'],
 ['Tuổi / thọ tối đa', Math.floor(nv.tuoi) + ' / ' + (maxTho ? num(maxTho) : '?'), 'Thọ tối đa tính theo cảnh giới, thọ cộng thêm từ đan, cơ duyên. Hết thọ là hết kiếp (luân hồi).'],
-['Thọ còn', con !== null ? yrs(Math.max(0, con)) : null, 'Lên đại cảnh giới mới được cộng nhiều thọ. Thọ còn ít thì ưu tiên đột phá hoặc tìm đan tăng thọ.'],
+['Thọ còn', con !== null ? yrs(Math.max(0, con)) : null, 'Lên đại cảnh giới mới được cộng nhiều thọ. Thọ còn ít thì tìm đan tăng thọ, hoặc đột phá nếu còn đủ năm xung kích.'],
 ['Lịch luyện', (() => { const y = safe(() => fn('progress/lich_luyen', 'namLichLuyenCon')(nv), null); return typeof y === 'number' && isFinite(y) ? 'đủ bế quan ~' + yrs(y) : typeof nv.lichLuyen === 'number' ? num(nv.lichLuyen, 1) : null; })(), 'Số năm bế quan còn được nhờ lịch luyện, tính bằng hàm của game ở tốc độ chuẩn (chỗ linh khí khác thì lệch chút). Lịch luyện tích khi đánh trận, đi đường; có mức trần theo cảnh giới. Hết lịch luyện thì bế quan tăng tu vi rất chậm (game ghi rõ ở màn Bế quan).'],
-['Bình cảnh', Number(nv.binhCanh) > 0 ? num(nv.binhCanh, 2) : null, 'Đang kẹt bình cảnh: cần đan phá bình cảnh hoặc cơ duyên để vượt qua.'],
+['Bình cảnh', huyKetBinh(nv) ? 'đang kẹt, ' + huyTichBinh(nv) : null, 'Đang kẹt bình cảnh: cần đan phá bình cảnh hoặc cơ duyên để vượt qua.'],
 ['Linh thạch', num(nv.linhThach), 'Tiền tệ tu tiên: mua đồ, thuê chỗ bế quan, dò hỏi, đấu giá.'],
 ]));
 }, true, 'Tu vi còn thiếu bao nhiêu, thọ còn bao lâu'));
@@ -2783,7 +2748,7 @@ const GUIDE = [
 'Kiếp đầu mà linh căn dưới ×1,0 thì nên làm lại kiếp.', 'Phàm nhân: tránh đánh nhau, nhịn là chính. Mua tâm pháp rẻ nhất và đôi giày đi nhanh.']],
 ['Tu luyện, bế quan', ['Bế quan ở nơi linh khí đậm (bật lớp Linh khí: Thêm → Bản đồ).', 'Mỗi năm bế quan tốn 1 năm Lịch luyện. Hết Lịch luyện thì tu vi tăng rất chậm, chỉ phí thọ: ra ngoài đi lịch luyện.',
 'Bị quấy nhiều khi bế quan: đổi chỗ hoặc mở động phủ ở nơi yên tĩnh.']],
-['Đột phá, bình cảnh, tâm ma', ['Nút Đột phá sáng khi đầy tu vi và đang ở Đại viên mãn.', 'Thanh Bình cảnh / Tích lũy hiện ra thì cần đan (Xung Quan Đan, Phá Chướng Đan) hoặc cơ duyên bên ngoài.',
+['Đột phá, bình cảnh, tâm ma', ['Nút Đột phá sáng từ Hậu kỳ, nhưng nên chờ Đại viên mãn, đầy tu vi và phá xong bình cảnh: bấm sớm thì khó hơn và ra phẩm thấp hơn.', 'Thanh Bình cảnh / Tích lũy hiện ra thì cần đan (Xung Quan Đan, Phá Chướng Đan) hoặc cơ duyên bên ngoài.',
 'Dùng đúng đan đột phá (Trúc Cơ Đan cho Trúc Cơ…), dọn tâm ma để tăng tỉ lệ. Lên đại cảnh giới được cộng nhiều thọ.']],
 ['Kiếm linh thạch', ['Làm nhiệm vụ, săn thú ở vùng viền xanh rồi bán nguyên liệu, hái dược (không hái linh điền của tông môn).',
 'Đặt hàng ở tiệm rồi quay lại sau 2–3 năm. Từ Trúc Cơ: gom linh thạch mua công pháp, pháp khí, dự đấu giá ở thành lớn (canh trước ở Tài vật → Tìm và canh).']],
@@ -2868,7 +2833,7 @@ tg('Chạm ngoài khung thì thu', () => CFG.an, (v) => { CFG.an = v; }, tip4('C
 })));
 a.append(section('gt_kiep', '💾 Sao lưu kiếp', (b) => {
 b.append(el('div', S.sub, 'Mod tự cất bản save của kiếp vào bộ nhớ riêng của trình duyệt (không đụng chỗ lưu của game) lúc vừa vào bí cảnh và lúc tu vi đầy sắp đột phá lớn. Giữ ' + (CFG.saoLuuSo || 3) + ' bản gần nhất. Có chuyện thì Khôi phục.'));
-b.append(batTat('💾 Tự sao lưu', () => CFG.saoLuu === true, (v) => { CFG.saoLuu = v; }, 'Mặc định Tắt (mượt nhất): mod chỉ nhắc trước đột phá và lúc vào bí cảnh. Bật: tự sao lưu đúng 2 lúc đó, lúc máy rảnh. Mỗi bản khoảng 1 MB, chỉ nằm trên máy này.'), batTat('Nhắc sao lưu đúng lúc', () => CFG.nhacSL !== false, (v) => { CFG.nhacSL = v; }, 'Đột phá tỉ lệ thấp thì hiện 1 dòng nhỏ kèm nút 💾. Đã sao lưu gần đây thì tự ẩn. Mặc định: Bật.'));
+b.append(batTat('💾 Tự sao lưu', () => CFG.saoLuu === true, (v) => { CFG.saoLuu = v; }, 'Mặc định Tắt (mượt nhất): mod chỉ nhắc trước đột phá và lúc vào bí cảnh. Bật: tự sao lưu đúng 2 lúc đó, lúc máy rảnh. Mỗi bản khoảng 1 MB, chỉ nằm trên máy này.'), batTat('Nhắc sao lưu đúng lúc', () => CFG.nhacSL !== false, (v) => { CFG.nhacSL = v; }, 'Tu vi đầy, sắp đột phá thì hiện 1 dòng nhỏ kèm nút 💾. Đã sao lưu gần đây thì tự ẩn. Mặc định: Bật.'));
 const list = el('div', 'display:grid;gap:5px'); b.append(row(btn('💾 Sao lưu ngay', async () => { const ok = await saoLuu('tay'); toast(ok ? 'Đã sao lưu kiếp.' : 'Chưa sao lưu được (chưa vào kiếp?).'); ve(); }, 'nut-chinh')), list);
 const ve = async () => { const all = await bkAll().catch(() => []); list.replaceChildren(); if (!all.length) { list.append(el('div', S.sub, 'Chưa có bản nào.')); return; }
 for (const x of all) { const c = card(x.ten + ' · ' + x.cg, 'Năm game ' + Math.floor(x.nam) + ' · ' + (SL_TEN[x.why] || x.why) + ' · lúc ' + new Date(x.t).toLocaleString('vi-VN'), null);
@@ -5248,6 +5213,515 @@ function huyVungDan(dung) {
   if (!canh[cao]) return 'vùng với tới xem trong mô tả món';
   return cao >= canh.length - 1 ? 'dùng được ở mọi vùng' : 'chỉ tới vùng ' + canh[cao].ten + ' trở xuống';
 }
+/* ── them/28-chan-doan-dot-pha.js ── */
+/* ===== Chẩn đoán Đột phá: đủ điều kiện chưa, đang thiếu gì, nên chuẩn bị gì trước =====
+   Chỉ đọc: mọi phép tính chạy trên bản chép của lượt chơi (ctxNow), không đổi save và không mở màn Đột phá thay người chơi.
+   Trọng tài là game: chuanBiDotPha().chan và canDo('ev.dot_pha'). Bảng dưới tách từng điều kiện để thấy hết một lượt, vì game chỉ báo lý do đầu tiên.
+   Không đưa tỉ lệ và không đoán thành hay bại: game tính lại mọi thứ sau khi năm xung kích trôi qua, rồi mới tung kết quả. */
+
+/* Kẹt bình cảnh theo đúng game: tu vi đã đầy ở bậc có ải mà chưa phá. nv.binhCanh là phần ĐÃ tích được, không phải dấu hiệu đang kẹt. */
+function huyBinhCanh(nv) {
+  const ket = fn('character/character', 'atBottleneck'), can = fn('character/character', 'binhCanhThreshold');
+  return { ket: ket ? yen(() => !!ket(nv), null) : null, co: Number(nv.binhCanh) || 0, can: can ? Number(yen(() => can(nv), 0)) || 0 : 0 };
+}
+const huyKetBinh = (nv) => huyBinhCanh(nv).ket === true;
+const huyTichBinh = (nv) => { const b = huyBinhCanh(nv); return b.can > 0 ? 'đã tích ' + num(Math.floor(b.co)) + '/' + num(Math.ceil(b.can)) : ''; };
+/* Chướng đang mang: mã của game, '' (không mang) hoặc null (không đọc được). */
+const huyChuong = (ctx) => { const hoi = fn('character/character', 'activeObstacle'); return hoi ? yen(() => hoi(ctx.run.nhanVat) || '', null) : null; };
+/* Ở ải lớn game đặt cho nhân vật một chướng. Phá được chướng thì qua ải ngay và được chọn một ngộ.
+   Qua ải bằng đan, bế quan hay cơ duyên thì chướng tan mà không có ngộ, lên cảnh giới mới khi còn chướng cũng vậy.
+   Điều phải chọn nằm ở đầu câu, vì thẻ Việc nên làm chỉ hiện hai dòng. cho: phần Mục tiêu nằm phía nào. */
+function huyCauChuong(ctx, cho) {
+  const id = huyChuong(ctx); if (!id) return '';
+  const ten = yen(() => ctx.content.obstacles.get('chuong.' + id).ten, '') || 'chướng';
+  return 'Đang mang ' + ten + ': tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt ngộ đó. Phá được là qua ải ngay, ngộ giữ tới hết kiếp, cách phá ở phần Mục tiêu ' + cho + '. Qua ải bằng bế quan hay cơ duyên, hoặc lên cảnh giới mới trước, cũng mất lượt';
+}
+/* Câu của thẻ Việc nên làm khi đang kẹt bình cảnh. gan: cơ duyên phá bình cảnh ở gần, nếu có. */
+function huyCauKetBinh(ctx, gan) {
+  const chuong = huyCauChuong(ctx, 'bên dưới'), tich = huyTichBinh(ctx.run.nhanVat);
+  const cach = chuong ? '' : gan ? 'Hoặc dùng đan phá bình cảnh' : 'Tu vi đã đầy nhưng chưa phá bình cảnh. Dùng đan phá bình cảnh của cảnh giới này, hoặc gặp cơ duyên. Bế quan tiếp cũng tích được nhưng chậm';
+  return [chuong, gan, cach, tich && 'Bình cảnh ' + tich].filter(Boolean).join('. ') + '.';
+}
+
+/* Xúc xắc giả: chỉ hỏi "có biến cố nào hợp chỗ này không". Dãy ngẫu nhiên thật của kiếp không bị đọc. */
+const HUY_DP_XUC_XAC = { state: 0, next: () => 0.5, int: (a) => a, range: (a) => a, chance: () => false, pick: (ds) => ds[0],
+  weighted: (ds, nang) => ds.find((x) => !nang || nang(x) > 0), shuffle: (ds) => [...ds] };
+
+/* Yếu tố game đưa vào bảng tính, đặt lại tên cho dễ hiểu. Mã lạ (game mới, mod khác) thì dùng nguyên tên của game. */
+const HUY_DP_TEN = {
+  linh_can: 'Linh căn', dao_tam: 'Đạo tâm', tam_ma: 'Tâm ma', dao_tam_chan_linh: 'Đạo tâm chân linh', cong_phap: 'Món trên kinh mạch',
+  vuot_tran: 'Ma niệm vượt trần khống ma', thuong_the: 'Thương thế', phan_phe: 'Điểm nghịch trên kinh mạch', hoa_doc: 'Hỏa độc', do_kho: 'Độ khó của kiếp',
+  that_bai: 'Đạo cơ chấn tổn từ lần hỏng trước', can_co: 'Di chứng tẩu hỏa (không chữa được)',
+};
+/* Dòng cộng trừ của game không phải yếu tố để chuẩn bị: gốc, chạm trần, chạm đáy, và hộ pháp (xét lại sau khi bấm). */
+const HUY_DP_BO = new Set(['goc', 'cap', 'floor', 'blocked', 'ho_phap']);
+const huyDpNang = (gt) => (Math.abs(gt) >= 0.1 ? 3 : Math.abs(gt) >= 0.04 ? 2 : 1);
+const huyDpChuNang = (n) => ['', 'ít', 'vừa', 'nhiều'][n] || '';
+const huyDpCau = (s) => { s = String(s || '').trim(); return s && !/[.!?…]$/.test(s) ? s + '.' : s; };
+
+/* Bậc thương thế còn lại sau `nam` năm. Lúc xung kích thời gian vẫn trôi nên vết thương vẫn lành dần. */
+function huyDpThuongSau(nv, nam) {
+  const lanh = fn('kernel/time', 'namLanhHet'); if (!lanh) return null;
+  return yen(() => {
+    const con = lanh(nv) - nam; if (con <= 1e-9) return 0;
+    for (let b = 1; b < nv.thuongThe; b++) if (con <= lanh({ thuongThe: b }) + 1e-9) return b;
+    return nv.thuongThe;
+  }, null);
+}
+
+/* Người hộ pháp theo hàm của game: người, false (không có ai) hoặc null (không đọc được). */
+const huyDpHoPhap = (ctx) => { const tim = fn('character/npc', 'hoPhap'); return tim ? yen(() => tim(ctx) || false, null) : null; };
+/* Người đó có hết thọ trước năm `sau` không. Game chỉ xét tuổi thọ của mọi người ở các năm chia hết cho nhịp. */
+function huyDpHetTuoi(n, sau) {
+  const tho = fn('character/npc_items', 'npcLifespan'), nhip = Number(C('balance/encounter').BEAT_YEARS) || 0, moc = nhip > 0 ? Math.floor(sau / nhip + 1e-9) * nhip : sau;
+  return !!tho && yen(() => moc > (n.namCapNhat ?? -Infinity) + 1e-9 && moc - n.namSinh >= tho(n), false);
+}
+/* Lượt chơi ở lúc game xét kết quả, nếu từ giờ tới đó không ai đổi kế hoạch: thêm `nam` năm, vết thương đã lành bớt,
+   người đi cùng quá hạn thì từ biệt, người hộ pháp hết thọ thì không tính.
+   Game chỉ cho từ biệt ở mỗi nhịp năm, nên cửa ngắn chưa qua nhịp nào thì người quá hạn vẫn còn.
+   Lời mời trưởng lão hộ pháp bị game xóa ngay khi người đó tới, trước lúc tung kết quả, nên cũng không tính (đo trên 0.3.4b). */
+function huyDpLucXet(ctx, nam, thuong) {
+  const run = ctx.run, nv = run.nhanVat, sau = run.nam + nam, nhip = Number(C('balance/encounter').BEAT_YEARS) || 0;
+  const quaNhip = !(nhip > 0 && Number.isFinite(run.nhipCuoi)) || sau - run.nhipCuoi >= nhip - 1e-6;
+  const admin = run.admin && Object.fromEntries(Object.entries(run.admin).map(([k, a]) => [k, a && a.guardInvite ? { ...a, guardInvite: undefined } : a]));
+  const ra = { ...ctx, run: { ...run, admin, nam: sau, nhanVat: { ...nv, tuoi: nv.tuoi + nam, thuongThe: thuong ?? nv.thuongThe }, companions: (run.companions || []).filter((c) => !quaNhip || c.den >= sau) } };
+  for (let i = 0; i < 5; i++) { const ai = huyDpHoPhap(ra); if (!ai || !huyDpHetTuoi(ai, sau)) break; ra.run.npc = Object.fromEntries(Object.entries(ra.run.npc).filter(([, n]) => n !== ai)); }
+  return ra;
+}
+/* Hook thời gian của game (index-Co9x-opf.js) chạy một lần trước các nhịp năm.
+   Xung kích không phải tu luyện nên không cộng phần giảm nhờ hàn khí. */
+function huyDpHoaDoc(nv, nam) {
+  if (!Number.isFinite(nv.fireToxin) || nv.fireToxin < 0 || !nam) return null;
+  const { FIRE_TOXIN_DECAY: giam, FIRE_TOXIN_DECAY_REALM: ds } = C('balance/fire');
+  const he = Array.isArray(ds) && ds[Math.min(nv.canhGioi, ds.length - 1)];
+  if (!Number.isFinite(giam) || giam < 0 || !Number.isFinite(he) || he <= 0) return null;
+  return Math.max(0, Math.round((nv.fireToxin - giam / he * nam) * 100) / 100);
+}
+/* Phần cản lấn hết phần giúp: con số của game chạm đáy, đã tính thắng trận tâm ma. Chỉ hỏi "có chạm đáy không", không đưa con số ra ngoài. */
+function huyDpChamDay(sau, roi) {
+  const P = C('progress/dot_pha'), nv = sau.run.nhanVat, thang = !!roi.tamMa; if (!P.tiLeDotPha || !P.tuDotPha) return null;
+  const c = thang ? { ...sau, run: { ...sau.run, nhanVat: { ...nv, chiSo: { ...nv.chiSo, tam_ma: Math.floor(nv.chiSo.tam_ma / 2) } } } } : sau;
+  const day = (dan) => P.tiLeDotPha(c, { dan, thieuDot: 0 }, thang) <= 0;
+  return yen(() => ({ khongDan: day([]), dungDan: day(P.tuDotPha(c, roi).dan) }), null);
+}
+
+/* Điều kiện bắt buộc, theo đúng thứ tự game xét. ok: true | false | null (không đọc được). */
+function huyDpBatBuoc(ctx, dp, cho) {
+  const run = ctx.run, nv = run.nhanVat, R = C('kernel/realms'), ds = [];
+  const them = (ma, ten, ok, ly) => ds.push({ ma, ten, ok, ly: huyDpCau(ly) });
+  const mu = 'Không đọc được điều này từ bản game đang chạy';
+  const xem = !!run.active && run.active.id === 'ev.dot_pha' && !run.tran;
+  const ban = run.tran ? 'Đang trong trận đánh' : run.active && !xem ? 'Đang dở một sự kiện' : run.realmTrip ? 'Đang ở trong bí cảnh' : '';
+  them('ranh', 'Rảnh tay', !ban, ban || (xem ? 'Đang mở màn Xung kích của game' : 'Không dở sự kiện, trận đánh hay bí cảnh'));
+
+  const can = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null), bac = realmName(nv.canhGioi, nv.tieuCanhGioi);
+  const tv = num(Math.floor(nv.tuVi)) + (can ? '/' + num(can) : ''), som = dp ? dp.som : yen(() => fn('progress/dot_pha', 'trangThaiSom')(nv), null);
+  if (typeof som !== 'number') them('tu_vi', 'Tu vi và bậc', null, mu);
+  else if (nv.canhGioi === 0) them('tu_vi', 'Tu vi', som === 0, som === 0 ? 'Tu vi đã đầy (' + tv + ')' : 'Tu vi mới ' + tv + ', Phàm Nhân phải đầy mới xung kích được');
+  else them('tu_vi', 'Tu vi và bậc', som < 3, ['Đang ở ' + bac + ', tu vi đã đầy (' + tv + ')', 'Đang ở ' + bac + ', tu vi chưa đầy (' + tv + ') nhưng game vẫn cho',
+    'Đang ở ' + bac + ', bậc thấp nhất game cho xung kích', 'Đang ở ' + bac + ', phải từ Hậu kỳ trở lên'][som]);
+
+  if (nv.canhGioi === 0) {
+    const vo = yen(() => fn('character/linh_can', 'isNoRoot')(nv.linhCan.pham), null);
+    const cp = !!run.flags.co_cong_phap || yen(() => !!fn('character/kinh_mach', 'tinhKinhMach')(nv, ctx.content).coCongPhapThong, null);
+    them('dan_khi', 'Đường dẫn linh khí', vo === null || (vo && cp === null) ? null : !vo || cp, vo === null || (vo && cp === null) ? mu : !vo ? 'Có linh căn' : cp ? 'Không có linh căn nhưng đã vận hành được công pháp' : 'Không có linh căn, cũng chưa có công pháp nào nằm trên ô kinh mạch đã thông');
+  }
+  if (nv.canhGioi === 4) them('ngo_dao', 'Ngộ đạo', !!run.flags.ngo_dao, run.flags.ngo_dao ? 'Đã ngộ đạo, thấy được cửa Hóa Thần' : 'Chưa ngộ đạo nên chưa thấy được cửa Hóa Thần');
+  them('cho', 'Chỗ đứng', cho ? !cho.chan : null, cho ? cho.chan || placeName(ctx, run.viTri) + ': ngồi tĩnh tâm được' : mu);
+  return { ds, xem, som };
+}
+
+/* Yếu tố hỗ trợ: đang giúp hay đang cản, nặng tới đâu. Số lấy từ bảng của game, chỉ đổi ra chữ.
+   dp ở đây là bảng game tính với vết thương lúc có kết quả, vì vết thương lành dần trong lúc xung kích. */
+function huyDpHoTro(ctx, dp, thuongSau) {
+  const nv = ctx.run.nhanVat, ds = [], phamThap = ' Phẩm chất nếu thành cũng thấp hơn một bậc';
+  /* Từ Nguyên Anh trở lên game nhân cả bảng cho một hệ số khi còn sớm, nên mức cản theo bậc chứ không theo con số. */
+  const nhan = nv.canhGioi >= 3, som = (gt) => (dp.som === 1 ? { ten: 'Tu vi chưa đầy', nang: nhan ? 2 : huyDpNang(gt), ly: 'Đầy tu vi ở Đại viên mãn thì hết bị trừ.' + phamThap } : { ten: 'Xung kích sớm từ Hậu kỳ', nang: 3, ly: 'Lên Đại viên mãn và đầy tu vi thì hết bị trừ.' + phamThap });
+  for (const x of dp.nguon || []) {
+    if (HUY_DP_BO.has(x.ma) || !Number.isFinite(x.gt) || !x.gt) continue;
+    if ((x.ma === 'som' || x.ma === 'early') && dp.som >= 3) continue;
+    const y = { ma: x.ma, ten: HUY_DP_TEN[x.ma] || x.ten || x.ma, giup: x.gt > 0, nang: huyDpNang(x.gt), ly: '' };
+    if (x.ma === 'som' || x.ma === 'early') {
+      y.ma = 'som';
+      if (dp.chuaPhaAi) Object.assign(y, { ten: 'Chưa phá bình cảnh', ly: (huyTichBinh(nv) || 'chưa tích phần nào') + '.' + phamThap });
+      else Object.assign(y, som(x.gt));
+    } else if (x.ma === 'thuong_the') y.ly = thuongSau === null ? 'Không tính được có kịp lành hay không' : 'Chưa kịp lành trước lúc có kết quả';
+    else if (x.ma === 'vuot_tran') y.ly = 'Hỏng thì hậu quả cũng nặng hơn một bậc';
+    else if (x.ma === 'phan_phe') y.ly = 'Hỏng thì dễ rơi vào hậu quả nặng hơn';
+    else if (x.ma === 'hoa_doc') y.ly = 'Mức cản tính theo hỏa độc còn lại sau thời gian xung kích';
+    else if (x.ma === 'tam_ma' && dp.tamMa) y.ly = 'Thắng trận tâm ma thì phần cản này còn một nửa';
+    ds.push(y);
+  }
+  /* Bảng đang chạm đáy thì hệ số đó thành 0 và game giấu dòng này đi, dù chưa đầy tu vi vẫn đang cản. */
+  if (nhan && (dp.som === 1 || dp.som === 2) && !ds.some((x) => x.ma === 'som')) ds.push({ ma: 'som', giup: false, ...som() });
+  if (Number(nv.thuongThe) > 0 && thuongSau === 0) ds.push({ ma: 'thuong_the', ten: HUY_DP_TEN.thuong_the, giup: false, nang: 0, ly: 'Kịp lành trong lúc xung kích nên không còn cản khi có kết quả. Màn của game vẫn trừ vì tính theo lúc bấm' });
+  return ds.sort((a, b) => Number(a.giup) - Number(b.giup) || b.nang - a.nang);
+}
+function huyDpDan(ctx, dp) {
+  const ten = (id) => itemName(ctx, id), it = (id) => (ctx.content.items.get(id) || {}).dot_pha || {};
+  return {
+    dung: (dp.pillOptions || []).filter((o) => !o.reason).map((o) => ({ id: o.id, ten: ten(o.id), epTM: it(o.id).tam_ma > 0,
+      viec: [it(o.id).ti_le && !o.rateLost ? 'giúp ' + huyDpChuNang(huyDpNang(it(o.id).ti_le)) : '', it(o.id).tam_ma ? 'ép tâm ma' : '', it(o.id).pham ? 'nâng phẩm' : ''].filter(Boolean).join(', ') })),
+    khong: (dp.pillOptions || []).filter((o) => o.reason).map((o) => ({ id: o.id, ten: ten(o.id), ly: o.reason })),
+    toiDa: C('balance/breakthrough').SO_DAN_TOI_DA ?? 2,
+  };
+}
+
+const huyDpMucTM = (m) => ({ lau_la: 'lâu la', thuong: 'thường', tinh_anh: 'tinh anh', boss: 'đầu lĩnh' }[m] || String(m));
+/* Tâm ma lúc xét. le: sức và mức khi không có ai hộ pháp, chỉ có khi khác. */
+function huyDpTamMa(sau, roi) {
+  if (!roi.tamMa) return null; const P = C('progress/dot_pha'), { ten, diem, muc } = roi.tamMa;
+  const le = yen(() => P.tamMaHieuDung({ ...sau, run: { ...sau.run, npc: {}, companions: [] } }, { dan: [] }), null);
+  return { ten, diem, muc, le: le > diem ? { diem: le, muc: yen(() => P.mucTamMa(le), muc) } : null };
+}
+/* Số năm thọ mà Huyết độn khỏi trận tâm ma có thể đốt: hỏi hàm của game lúc máu gần cạn và hai bên nhanh ngang nhau, là lúc đắt nhất. */
+function huyDpHuyetDon(ctx, max) {
+  const nv = ctx.run.nhanVat, ta = { khiHuyet: 1, khiHuyetToiDa: 1000, toc: 1, thoNguyenToiDa: max, escapeCostFactor: fn('character/tui_do', 'equippedVehicle')(nv, ctx.content)?.bo_chay };
+  return fn('combat/actions', 'giaBoChay')({ ta, dich: [{ khiHuyet: 1, toc: 1, canhGioi: nv.canhGioi }] }).nam || null;
+}
+/* Thứ chỉ có sau khi bấm. co: 'chac' (luôn xảy ra) | 'co_the' | 'khong' (lúc này không) | 'khong_ro'. `sau` là lượt chơi ở lúc xét. */
+function huyDpSau(ctx, dp, d, sau) {
+  const run = ctx.run, nv = run.nhanVat, ds = []; const them = (ma, ten, co, ly) => ds.push({ ma, ten, co, ly: huyDpCau(ly) });
+  const nam = d.nam, namChu = nam > 0 ? yrs(nam) : 'một khoảng thời gian';
+  them('nam', 'Thời gian', nam > 0 ? 'chac' : 'khong_ro', nam > 0 ? 'Mất ' + namChu + ' rồi mới có kết quả. Hỏng thì mất thêm từ ' + yrs(nam) + ' tới ' + yrs(3 * nam) + ' hồi phục. Đan và linh thạch đã dùng không được trả lại'
+    + (d.tho !== 'het' && d.thieuDot.some((x) => !x.kip) ? '. Đừng thiêu đốt ' + d.thieuDot.filter((x) => !x.kip).map((x) => num(x.nam)).join(' hay ') + ' năm thọ: game vẫn cho chọn, nhưng đốt xong sẽ hết thọ trước khi có kết quả' : '') : 'Không đọc được số năm xung kích');
+
+  const cho = dp.cho || {}; let co = 'khong_ro', ly = 'Không đọc được danh sách biến cố của chỗ này';
+  if (!(cho.quay > 0)) [co, ly] = ['khong', 'Chỗ này game không xét bị quấy'];
+  else if (run.bienCo) [co, ly] = ['khong', 'Đang có một biến cố chờ xử lý nên game không thêm biến cố mới'];
+  else if (d.thuongSau >= 3) [co, ly] = ['khong', 'Lúc xét vẫn còn trọng thương nên game không thêm biến cố'];
+  else {
+    const rut = fn('encounter/bien_co', 'rutBienCo'), hop = rut ? yen(() => !!rut({ ...sau, rngFor: () => HUY_DP_XUC_XAC }, 'be_quan', run.viTri), null) : null;
+    if (hop === false) [co, ly] = ['khong', 'Tới lúc xét, chỗ này không có biến cố nào hợp cảnh giới của bạn'];
+    else if (hop) [co, ly] = ['co_the', 'Có thể bị quấy giữa chừng (' + String(cho.doYen || 'không rõ độ yên').toLowerCase() + (cho.lyDoQuay && cho.lyDoQuay.length ? '; ' + cho.lyDoQuay.join(', ') : '') + '). Bị quấy thì khó hơn, và biến cố nổ ra ngay sau khi xung kích xong'];
+  }
+  them('bien_co', 'Biến cố', co, ly);
+
+  const nay = huyDpHoPhap(ctx), den = d.nam ? huyDpHoPhap(sau) : null, namSau = num(Math.floor(run.nam + nam));
+  if (nay === null || den === null) them('ho_phap', 'Hộ pháp', 'khong_ro', 'Không đọc được ai đang ở cùng chỗ');
+  else if (den) them('ho_phap', 'Hộ pháp', 'co_the', (den === nay ? den.ten + ' đang ở cùng chỗ và hợp điều kiện' : 'Theo lịch đi lại của game thì ' + den.ten + ' có mặt lúc đó và hợp điều kiện') + '. Game xét lại sau ' + namChu + ': còn ở đây mới được tính');
+  else if (nay) {
+    const luc = run.nam + nam, cung = (run.companions || []).find((c) => run.npc[c.npc] === nay && c.den < luc), moi = Object.values(run.admin || {}).map((a) => a && a.guardInvite).some((m) => m && run.npc[m.npc] === nay);
+    them('ho_phap', 'Hộ pháp', 'khong', huyDpHetTuoi(nay, luc) ? nay.ten + ' đang ở cùng chỗ, nhưng thọ nguyên của người đó không còn tới lúc có kết quả' : cung ? nay.ten + ' chỉ đi cùng tới năm ' + num(Math.floor(cung.den)) + ', mà tới năm ' + namSau + ' mới có kết quả, nên lúc đó đã từ biệt'
+      : moi ? 'Lời mời hộ pháp của ' + nay.ten + ' không giúp được: ở bản 0.3.4b, game xóa lời mời trước khi tung kết quả, dù nhật ký vẫn ghi người đó tới'
+      : nay.ten + ' đang ở cùng chỗ, nhưng theo lịch đi lại của game thì tới lúc có kết quả đã ở nơi khác');
+  } else them('ho_phap', 'Hộ pháp', 'khong', 'Lúc này không ai ở cùng chỗ hợp điều kiện (bạn bè, đạo lữ, sư phụ, đồ đệ hoặc con cháu có cảnh giới gần bạn). Game xét lại sau ' + namChu);
+
+  const ta = yen(() => fn('character/path', 'pathOf')(nv) === 'ta', false), tm = d.tamMa;
+  if (tm) them('tam_ma', 'Tâm ma', 'chac', 'Phải tự tay đánh ' + (tm.ten || 'tâm ma') + ', mức ' + huyDpMucTM(tm.muc) + ' (sức ' + num(tm.diem) + '), bằng bộ kinh mạch đang mang'
+    + (tm.le ? '. Con số này đã tính có người hộ pháp, không có thì sức ' + num(tm.le.diem) + ', mức ' + huyDpMucTM(tm.le.muc) : '') + (d.dan.dung.some((x) => x.epTM) ? '. Đan ép tâm ma chọn lúc bấm sẽ hạ thêm' : '')
+    + '. Thắng mới tới lượt tung kết quả. Thua là hỏng và không có mức nhẹ. Bỏ chạy là hỏng nhẹ, nhưng tâm ma tăng và phải đốt thọ nguyên hoặc bỏ lại đồ, linh thạch'
+    + (d.huyetDon ? '. Lúc đó thọ chỉ còn ' + yrs(d.thoCon - nam) + ', mà Huyết độn có thể đốt tới ' + yrs(d.huyetDon) + ' và game không nhắc là sẽ hết thọ. Muốn chạy thì ném linh thạch hoặc đồ' : ''));
+  else them('tam_ma', 'Tâm ma', 'khong', d.len >= 4 && ta ? 'Tà tu không phải đánh tâm ma ở cửa này' : 'Cửa này chưa phải đánh tâm ma, từ Nguyên Anh trở lên mới có');
+
+  const chet = d.len >= 4 || d.thuongSau > 0, binh = huyBinhCanh(nv);
+  const nang = nv.canhGioi === 0 ? 'mất một nửa tu vi' : nv.tieuCanhGioi >= (C('kernel/realms').TIEU_MAX ?? 3) ? 'tụt về ' + realmName(nv.canhGioi, nv.tieuCanhGioi - 1) : 'tán hết tu vi bậc này';
+  them('hau_qua', 'Nếu hỏng', 'co_the', 'Nhẹ thì hao tu vi. Nặng thì ' + nang + ', bị thương và tắc một đoạn kinh mạch' + (d.len >= 3 ? '. Tẩu hỏa thì mất hết tu vi, giảm căn cốt và để lại di chứng không chữa được' : '')
+    + (chet ? '. Xấu nhất là có thể chết' + (d.len >= 4 ? '' : ' vì lúc đó vẫn còn thương thế') : '') + '. Đạo cơ chấn tổn làm lần sau khó hơn' + (binh.ket && binh.co > 0 ? ', phần bình cảnh đã tích cũng mất' : ''));
+  return ds;
+}
+
+/* Bộ kinh mạch khác giúp nhiều hơn bộ đang dùng (tính bằng hàm game trên bản chép). */
+function huyDpBoKhac(ctx, dp) {
+  const L = C('character/meridianLoadout'), CB = fn('progress/dot_pha', 'chuanBiDotPha'); if (!L.loadoutsOf || !L.previewLoadout || !L.activeLoadout) return null;
+  const nv = ctx.run.nhanVat, tong = (x) => (x.nguon || []).reduce((s, y) => s + (HUY_DP_BO.has(y.ma) ? 0 : y.gt), 0) - ((x.tamMa && x.tamMa.diem) || 0) / 1000;
+  let tot = null; const nay = tong(dp), dang = L.activeLoadout(nv);
+  L.loadoutsOf(nv).forEach((b, i) => {
+    if (i === dang || !b || !(b.pieces || []).length) return;
+    const xem = yen(() => L.previewLoadout(nv, ctx.content, i), null); if (!xem || !xem.ok || (xem.skipped || []).length) return;
+    const thu = yen(() => CB({ ...ctx, run: { ...ctx.run, nhanVat: { ...nv, kinhMach: { ...nv.kinhMach, manh: xem.pieces } } } }, { dan: [], thieuDot: 0 }), null);
+    if (thu && tong(thu) > nay + 0.005 && (!tot || tong(thu) > tot.diem)) tot = { bo: i, diem: tong(thu) };
+  });
+  return tot;
+}
+/* Đi xa hơn chừng này năm chỉ để có chỗ hay người tốt hơn thì không đáng, nên không gợi ý. */
+const HUY_DP_XA = 3;
+/* Người có thể hộ pháp nhưng đang ở nơi khác, mà nơi đó ngồi xung kích được và người đó còn ở lại tới lúc có kết quả. */
+function huyDpNguoiXa(ctx, nam) {
+  const N = C('character/npc'), noi = fn('character/npc_place', 'npcLocation'), BQ = fn('progress/be_quan', 'chuanBiBeQuan'); if (!N.canGuard || !noi || !BQ) return [];
+  const ra = new Map();
+  for (const n of Object.values(ctx.run.npc || {})) {
+    if (!n || !n.song || n.chuaGap || !yen(() => N.canGuard(n), false)) continue;
+    const slot = yen(() => noi(ctx, n), null); if (!slot || slot === ctx.run.viTri || ra.has(slot)) continue;
+    const y = travelY(ctx, slot); if (typeof y !== 'number' || y > HUY_DP_XA) continue;
+    const toi = { ...ctx, run: { ...ctx.run, viTri: slot, nam: ctx.run.nam + y } }, ai = huyDpHoPhap(huyDpLucXet(toi, nam));
+    if (ai && yen(() => !BQ(toi, {}).chan, false)) ra.set(slot, { slot, ten: ai.ten, y });
+  }
+  return [...ra.values()].sort((a, b) => a.y - b.y).slice(0, 2);
+}
+/* Chỗ xung kích tốt hơn chỗ đang đứng, chỉ tìm khi người chơi bấm. Chỉ xét nơi đã khám phá. */
+function huyDpTimCho(ctx) {
+  const CB = fn('progress/dot_pha', 'chuanBiDotPha'); if (!CB) return [];
+  const xet = (slot) => yen(() => { const x = CB({ ...ctx, run: { ...ctx.run, viTri: slot } }, { dan: [], thieuDot: 0 });
+    return { slot, chan: x.chan, linhKhi: x.cho.linhKhi.ten, doYen: x.cho.doYen, quay: x.cho.quay, diem: x.nguon.filter((y) => ['noi', 'noi_su_mon', 'linh_khi'].includes(y.ma)).reduce((s, y) => s + y.gt, 0) }; }, null);
+  const nay = xet(ctx.run.viTri), ds = [];
+  for (const slot of ctx.run.daKhamPha) {
+    if (slot === ctx.run.viTri) continue; const y = travelY(ctx, slot); if (typeof y !== 'number' || y > HUY_DP_XA) continue;
+    const x = xet(slot); if (!x || x.chan) continue;
+    if (nay && !nay.chan && !(x.diem > nay.diem + 1e-9 || (x.diem > nay.diem - 1e-9 && x.quay < nay.quay - 1e-9))) continue;
+    ds.push({ ...x, y });
+  }
+  return ds.sort((a, b) => b.diem - a.diem || a.quay - b.quay || a.y - b.y).slice(0, 3);
+}
+
+/* Chùa gần nhất trong các nơi đã khám phá: thành, trấn, thôn có Cổ tự, hoặc tông môn Phật có Thiền đường. */
+function huyDpChua(ctx) {
+  const la = fn('progress/heartDemon', 'atTemple'), run = { ...ctx.run }, thu = { ...ctx, run }; let gan = null; if (!la) return null;
+  for (const slot of new Set([ctx.run.viTri, ...ctx.run.daKhamPha])) {
+    run.viTri = slot; if (!yen(() => la(thu), false)) continue;
+    const y = slot === ctx.run.viTri ? 0 : travelY(ctx, slot); if (typeof y === 'number' && y <= HUY_DP_XA && (!gan || y < gan.y)) gan = { slot, y };
+  }
+  if (gan) gan.ten = yen(() => ctx.content.encounters.get(ctx.world.info(gan.slot).diaDanh.loai === 'tong_mon' ? 'ev.tinh_tam_chua' : 'ev.co_tu_thien_duong').ten, 'chùa ở') + ' ' + placeName(ctx, gan.slot);
+  return gan;
+}
+/* Các cách hạ tâm ma dùng được lúc này. Nút bấm theo cách đầu tiên cần đi đâu hoặc cần mở màn nào.
+   Game giữ riêng phần tâm ma do nghiệp: đan và tĩnh tâm ở chùa không gỡ được phần đó, sư phụ thấy có nghiệp thì từ chối và trừ hảo cảm.
+   Chỉ khổ tu sám hối ở chùa hoặc thắng Trảm tâm ma mới gỡ được. dan: tên các viên giảm tâm ma đang có trong túi. */
+function huyDpHaTamMa(ctx, d, dan) {
+  const P = C('balance/path'), nv = ctx.run.nhanVat, tm = nv.chiSo.tam_ma, nghiep = Math.min(Number(nv.karmaDemon) || 0, tm), le = tm - nghiep, chua = huyDpChua(ctx);
+  const hoi = (f, ...x) => (f ? yen(() => f(...x), null) : null), bot = (n, toiDa) => (n > 0 ? ' thì bớt ' + num(Math.min(n, toiDa)) : ''), kip = (nam, y) => !(d.thoCon - nam - y <= d.nam);
+  const noiChua = chua ? ' tại ' + chua.ten + ' (' + diMat(chua.y) + ')' : ' ở chùa (quanh đây chưa khám phá được chùa nào)', namSam = P.PENANCE_YEARS ?? 3, samHoi = nghiep > 0 && kip(namSam, chua ? chua.y : 0);
+  const cau = []; let nut = null; const di = (slot) => { if (!nut && slot !== ctx.run.viTri) nut = { kieu: 'di', slot }; };
+
+  if (nghiep > 0) {
+    cau.push((le > 0 ? 'Có ' + num(nghiep) + ' điểm' : 'Tâm ma này') + ' là do nghiệp, đan hay sư phụ không gỡ được');
+    cau.push(samHoi ? 'Khổ tu sám hối ' + yrs(namSam) + bot(hoi(fn('progress/heartDemon', 'penanceAmount'), nghiep), tm) + ',' + noiChua : 'Thọ còn lại không đủ để khổ tu sám hối ' + yrs(namSam) + ' rồi mới xung kích');
+    if (samHoi && chua) di(chua.slot);
+  }
+  if (le > 0) {
+    const mo = (x) => (nghiep > 0 ? 'Phần còn lại thì ' + x[0].toLowerCase() + x.slice(1) : x), chan = fn('progress/heartDemon', 'masterSuppressBlock');
+    const tong = ctx.run.flags.mon_phai, xa = tong === ctx.run.viTri ? 0 : tong ? travelY(ctx, tong) : null;
+    const suPhu = !nghiep && chan && typeof xa === 'number' && xa <= HUY_DP_XA && kip(0, xa) && (hoi(fn('character/su_mon', 'nguoiSuMon'), ctx, tong, { vai: 'su_phu_cua_ta' }) || []).some((id) => yen(() => !chan(ctx, id), false));
+    if (suPhu) { cau.push('Thỉnh giáo sư phụ ở tông môn (' + diMat(xa) + '), xin áp chế tâm ma' + bot(Math.ceil(le * (P.MASTER_SUPPRESS ?? 0.5)), le) + ', mỗi cảnh giới một lần'); di(tong); }
+    if (dan.length) cau.push(mo('Trong túi có ' + dan.slice(0, 3).join(', ') + ', dùng ngay trong túi'));
+    else if (!suPhu) {
+      const o = chua && { ...ctx, run: { ...ctx.run, viTri: chua.slot } }, cam = fn('progress/heartDemon', 'templeCalmBlock');
+      const gia = o && hoi(fn('progress/heartDemon', 'templeCost'), o), tinhTam = o && cam && kip(1, chua.y) && yen(() => !cam(o), false);
+      cau.push(mo('Dùng đan giảm tâm ma') + (tinhTam ? ', hoặc ' + (gia > 0 ? 'cúng dường ' + num(gia) + ' linh thạch rồi ' : '') + 'tĩnh tâm một năm' + bot(hoi(fn('progress/heartDemon', 'templeCalmAmount'), le), le) + ',' + (samHoi ? ' cũng ở đó' : noiChua) : ''));
+      nut = nut || { kieu: 'tim', q: 'giảm tâm ma' };
+    }
+  }
+  const tram = fn('progress/heartDemon', 'slayDemonBlock');
+  if (tram && yen(() => !tram(ctx), false)) { cau.push('Bế quan → Trảm tâm ma đang mở: thắng thì về 0, thua thì tăng thêm và bị thương nặng'); nut = nut || { kieu: 'be_quan' }; }
+  return { cau, nut };
+}
+
+/* Việc nên làm, theo thứ tự: bắt buộc hoặc bấm là mất mạng ('phai'), đang cản mà sửa được ('nen'), giúp thêm ('them').
+   viec là câu ngắn để ghép vào dòng kết luận, nên dòng kết luận và danh sách luôn nói cùng một thứ. */
+function huyDpChuanBi(ctx, dp, d) {
+  const nv = ctx.run.nhanVat, tui = nv.tuiDo || {}, ds = [], hang = (ma) => d.batBuoc.find((x) => x.ma === ma && x.ok === false), can = (ma) => d.hoTro.find((x) => x.ma === ma && !x.giup && x.nang > 0);
+  const them = (nhom, ma, viec, ly, nut) => ds.push({ nhom, ma, viec, ly: huyDpCau(ly), nut: nut || null });
+  const mon = (loc) => itemsBy(ctx, loc).map((it) => it.id), dung = (it, k) => (it.dung || []).find((x) => x && x[k] !== undefined)?.[k];
+  const co = (ids) => ids.filter((id) => tui[id] > 0).map((id) => itemName(ctx, id)), tuiCo = (ds2) => 'Trong túi có ' + ds2.slice(0, 3).join(', ');
+  const day = yen(() => nv.tuVi >= C('kernel/realms').tuViCan(nv.canhGioi, nv.tieuCanhGioi), false), dinhBac = nv.tieuCanhGioi >= (C('kernel/realms').TIEU_MAX ?? 3);
+
+  if (hang('ranh')) them('phai', 'ranh', 'Làm xong việc đang dở', hang('ranh').ly);
+  /* Ngộ đạo chỉ tới khi bế quan ở Đại viên mãn. Chưa ngộ đạo thì lên tới đó là bắt buộc, dù Hậu kỳ đã đủ bậc. */
+  const bacThap = hang('tu_vi'), lenDinh = hang('ngo_dao') && !dinhBac;
+  if (huyKetBinh(nv)) {
+    const ids = mon((it) => dung(it, 'pha_binh_canh')?.canh_gioi === nv.canhGioi), sanCo = co(ids), chuong = huyCauChuong(ctx, 'phía trên');
+    them(bacThap || lenDinh ? 'phai' : 'nen', 'binh_canh', 'Phá bình cảnh', chuong ? chuong + (sanCo.length ? '. ' + tuiCo(sanCo) : '')
+      : (sanCo.length ? tuiCo(sanCo) + ', dùng ngay trong túi hoặc chọn lúc bế quan' : 'Dùng đan phá bình cảnh hoặc gặp cơ duyên') + '. Bế quan tiếp cũng tích được nhưng chậm', sanCo.length ? { kieu: 'be_quan' } : { kieu: 'mon', ids, q: 'phá bình cảnh' });
+  }
+  if (lenDinh) them('phai', 'tu_vi', 'Bế quan lên Đại viên mãn', 'Hậu kỳ là đủ bậc, nhưng ngộ đạo chỉ tới khi bế quan ở Đại viên mãn', { kieu: 'be_quan' });
+  else if (bacThap) them('phai', 'tu_vi', nv.canhGioi === 0 ? 'Bế quan cho đầy tu vi' : 'Bế quan lên Hậu kỳ', nv.canhGioi === 0 ? '' : 'Hậu kỳ là đủ để bấm, nhưng nên chờ Đại viên mãn và đầy tu vi để không bị trừ', { kieu: 'be_quan' });
+  if (hang('dan_khi')) them('phai', 'dan_khi', 'Gắn một công pháp lên ô kinh mạch đã thông', 'Không có linh căn thì phải nhờ công pháp dẫn khí', { kieu: 'tim', q: 'công pháp' });
+  if (hang('ngo_dao')) them('phai', 'ngo_dao', 'Ngộ đạo khi bế quan ở Nguyên Anh Đại viên mãn', 'Chỉ những năm bế quan ở bậc này mới có cơ hội, ngộ tính cao thì dễ hơn. Không có đan hay món nào thay được, kể cả Ngộ Đạo Trà', { kieu: 'be_quan' });
+  if (hang('cho')) them('phai', 'cho', 'Đổi chỗ xung kích', 'Chỗ đang đứng không ngồi tĩnh tâm được', { kieu: 'cho' });
+  if (d.tho === 'het') them('phai', 'tho', 'Kéo dài thọ nguyên', 'Thọ còn ' + yrs(d.thoCon) + ', xung kích mất ' + yrs(d.nam) + ': hết thọ trước khi có kết quả', { kieu: 'tim', q: 'tăng thọ' });
+
+  if (d.thuongSau > 0) them('nen', 'thuong', 'Dưỡng thương', 'Vết thương chưa kịp lành trong lúc xung kích. Hỏng khi còn thương thế thì có thể chết', { kieu: 'be_quan' });
+  if (d.tho === 'sat') them('nen', 'tho', 'Kéo dài thọ nguyên', 'Thọ còn ' + yrs(d.thoCon) + '. Nếu hỏng, thời gian hồi phục có thể dài hơn thọ còn lại', { kieu: 'tim', q: 'tăng thọ' });
+  if (!bacThap && !lenDinh && dp.som > 0) them('nen', 'tu_vi', dinhBac ? 'Bế quan cho đầy tu vi' : 'Lên Đại viên mãn và đầy tu vi', day && !dinhBac ? 'Tu vi bậc này đã đầy' : '', { kieu: 'be_quan' });
+  if (can('vuot_tran')) them('nen', 'ma_niem', 'Ép ma niệm xuống dưới trần khống ma', 'Vào Bế quan và bật Trấn ma niệm', { kieu: 'be_quan' });
+  if (can('phan_phe')) them('nen', 'nghich', 'Xếp lại kinh mạch cho hết điểm nghịch', '', { kieu: 'km' });
+  if (can('that_bai')) { const ids = mon((it) => dung(it, 'heal_breakthrough_scar') === d.len), sanCo = co(ids), vet = Number(ctx.run.flags['dot_pha_that_bai.' + d.len]) || 0; them('nen', 'dao_co', 'Ôn dưỡng đạo cơ', (sanCo.length ? tuiCo(sanCo) + ', dùng ở túi đồ của game' : 'Dùng đan ôn dưỡng đạo cơ đúng cửa ' + d.ten) + (vet > 1 ? '. Đang có ' + num(vet) + ' vết, mỗi viên chữa một vết' : ''), sanCo.length ? null : { kieu: 'mon', ids, q: 'chữa vết thương đột phá' }); }
+  if (can('hoa_doc')) { const ids = mon((it) => dung(it, 'giai_hoa_doc') !== undefined), sanCo = co(ids); them(can('hoa_doc').nang >= 2 ? 'nen' : 'them', 'hoa_doc', 'Giải hỏa độc', (sanCo.length ? tuiCo(sanCo) + '. ' : '') + 'Không giải thì hỏa độc cũng tự tan dần theo năm', sanCo.length ? null : { kieu: 'mon', ids, q: 'giải hỏa độc' }); }
+  const elite = C('balance/breakthrough').TAM_MA_ELITE_AT ?? 15, manh = d.tamMa && d.tamMa.diem >= elite;
+  if (manh || (can('tam_ma') && can('tam_ma').nang >= 2)) {
+    const ha = huyDpHaTamMa(ctx, d, co(mon((it) => dung(it, 'tam_ma') < 0 && (it.canh_gioi ?? 0) <= d.len)));
+    them('nen', 'tam_ma', 'Hạ tâm ma', [manh ? 'Sức tâm ma dưới ' + num(elite) + ' thì chỉ gặp bậc thường' : '', ...ha.cau].filter(Boolean).join('. '), ha.nut);
+  }
+  const choXau = ['noi', 'linh_khi'].map(can).filter(Boolean), choCan = choXau.some((x) => x.nang >= 2);
+  if (!hang('cho') && (choXau.length || d.sau.some((x) => x.ma === 'bien_co' && x.co === 'co_the'))) them(choCan ? 'nen' : 'them', 'cho', 'Đổi chỗ xung kích', choXau.length ? 'Đang bị cản bởi ' + choXau.map((x) => x.ten[0].toLowerCase() + x.ten.slice(1)).join(', ') : 'Tìm nơi yên hơn để đỡ bị quấy', { kieu: 'cho' });
+
+  if (d.dan.dung.length) them(d.canDan ? 'nen' : 'them', 'dan', 'Chọn đan ở màn Xung kích', (d.canDan ? 'Không dùng đan thì phần cản lấn hết phần giúp. Dùng được: ' : '') + d.dan.dung.map((x) => x.ten + (x.viec ? ' (' + x.viec + ')' : '')).join(', ') + '. Mỗi lần tối đa ' + d.dan.toiDa + ' loại, mod không tự dùng');
+  else if (d.docDan) {
+    const hop = fn('progress/dot_pha', 'breakthroughPillBlockReason'), ids = hop ? mon((it) => it.dot_pha && (it.dot_pha.ti_le || it.dot_pha.tam_ma) && !yen(() => hop(it, d.len), 'x')).sort((a, b) => (ctx.content.items.get(b).dot_pha.ti_le || 0) - (ctx.content.items.get(a).dot_pha.ti_le || 0)) : [];
+    if (ids.length) them('them', 'dan', 'Kiếm đan đột phá hợp cửa ' + d.ten, ids.slice(0, 3).map((id) => itemName(ctx, id)).join(', ') + '. Trong túi chưa có viên nào dùng được', { kieu: 'mon', ids: ids.slice(0, 3), q: 'đột phá ' + d.ten });
+  }
+  const bo = yen(() => huyDpBoKhac(ctx, dp), null), giuChieu = dp.tamMa ? '. Cửa này đánh tâm ma bằng chính bộ đang mang, nên bộ đó phải đủ chiêu đánh' : '';
+  if (bo) them('them', 'bo', 'Đổi sang Bộ ' + (bo.bo + 1) + ' trước khi bấm', 'Bộ này giúp đột phá nhiều hơn bộ đang dùng' + giuChieu, { kieu: 'km' });
+  else if (Array.isArray(dp.nguon) && !d.hoTro.some((x) => x.ma === 'cong_phap' && x.nang === 3)) them('them', 'bo', 'Xếp một bộ kinh mạch cho đột phá', 'Kinh mạch đang góp ít cho đột phá. Nên chọn mục tiêu Đột phá ở bộ khác, vì đổi ở bộ đang dùng thì Tự xếp sẽ xếp lại cả bộ đó' + giuChieu, { kieu: 'km' });
+  /* Ôn dưỡng mất từ 3 tới 20 năm tùy cảnh giới. Ôn dưỡng xong mà không còn đủ thọ để xung kích thì không gợi ý. */
+  if (can('pham') && !(nv.nurturedRealms || []).includes(nv.canhGioi)) {
+    const mat = (it) => Number(dung(it, 'duong_pham').nam) || 0, ids = mon((it) => dung(it, 'duong_pham')?.canh_gioi === nv.canhGioi && !(d.thoCon - mat(it) <= d.nam)), sanCo = co(ids);
+    const ke = (ds2) => ds2.map((id) => itemName(ctx, id) + ' (mất ' + yrs(mat(ctx.content.items.get(id))) + ')').join(' hoặc ');
+    if (ids.length) them(can('pham').nang >= 2 ? 'nen' : 'them', 'pham', 'Ôn dưỡng phẩm chất ' + tenCG(nv.canhGioi), (sanCo.length ? 'Trong túi có ' + ke(ids.filter((id) => tui[id] > 0)) : 'Dùng ' + ke(ids)) + ', mỗi cảnh giới chỉ được một lần. Lên ' + d.ten + ' rồi thì không nâng được phẩm này nữa',
+      sanCo.length ? null : { kieu: 'mon', ids, q: 'nâng phẩm chất' });
+  }
+  if (dp.siteRent) them('them', 'thue', 'Mượn linh mạch ở đây', num(dp.siteRent.cost) + ' linh thạch, chọn ở màn Xung kích' + (dp.siteRent.affordable ? '' : '. Bạn chưa đủ linh thạch'));
+  const tran = (dp.cho && dp.cho.formationOptions) || []; if (tran.length) them('them', 'tran', 'Bày trận bàn ở màn Xung kích', tran.slice(0, 3).map((id) => itemName(ctx, id)).join(', ') + '. Dùng một lần rồi vỡ');
+  if (d.sau.some((x) => x.ma === 'ho_phap' && x.co === 'khong')) for (const x of yen(() => huyDpNguoiXa(ctx, d.nam), [])) them('them', 'ho_phap', 'Xung kích ở chỗ ' + x.ten, x.ten + ' đang ở ' + placeName(ctx, x.slot) + ' (' + diMat(x.y) + ') và hợp điều kiện hộ pháp', { kieu: 'di', slot: x.slot });
+  if ((dp.capOptions || []).length) them('them', 'cau_pham', 'Cầu phẩm ở màn Xung kích', 'Tùy chọn: chịu chặn phẩm chất ở bậc bạn chọn thì dễ lên hơn một chút');
+  const dot = d.thieuDot.filter((x) => x.kip); if (dot.length) them('them', 'thieu_dot', 'Thiêu đốt thọ nguyên ở màn Xung kích', 'Tùy chọn, mất hẳn ' + dot.map((x) => num(x.nam)).join(' hoặc ') + ' năm thọ' + (dot.length > 1 ? '. Nấc sau giúp nhiều hơn nhưng phẩm chất thấp hơn một bậc' : ''));
+  them('them', 'sao_luu', 'Sao lưu kiếp', 'Nạp lại rồi bấm y như cũ thì vẫn ra đúng kết quả cũ. Chỉ khi chuẩn bị tốt hơn thì kết quả mới có thể khác', { kieu: 'sao_luu' });
+  return ds;
+}
+
+/* Kết quả là dữ liệu thuần, cùng một nguồn cho khung chẩn đoán, dòng Mục tiêu, Việc nên làm và Chép tình trạng. */
+function huyDpDoc(ctx) {
+  const run = ctx.run, nv = run.nhanVat, R = C('kernel/realms');
+  const d = { len: nv.canhGioi + 1, ten: '', ketLuan: 'khong_ro', lanHet: false, canDan: false, batBuoc: [], hoTro: [], dan: { dung: [], khong: [], toiDa: 2 }, thieuDot: [], sau: [], chuanBi: [], khongDoc: [] };
+  if (nv.canhGioi >= (R.CANH_GIOI_MAX ?? 5)) { d.ketLuan = 'dinh'; return d; }
+  d.ten = tenCG(d.len);
+  const doc = (ten, f) => { const v = yen(f, null); if (v === null || v === undefined) d.khongDoc.push(ten); return v ?? null; };
+  const dp = doc('bảng xung kích của game', () => fn('progress/dot_pha', 'chuanBiDotPha')(ctx, { dan: [], thieuDot: 0 }));
+  const cho = doc('chỗ đang đứng', () => fn('progress/be_quan', 'chuanBiBeQuan')(ctx, {}));
+  const bb = huyDpBatBuoc(ctx, dp, cho); d.batBuoc = bb.ds; d.som = bb.som;
+  for (const x of d.batBuoc) if (x.ok === null && x.ma !== 'cho') d.khongDoc.push(x.ten.toLowerCase());
+  if (huyBinhCanh(nv).ket === null) d.khongDoc.push('bình cảnh');
+  else if (huyKetBinh(nv) && huyChuong(ctx) === null) d.khongDoc.push('chướng đang mang');
+  const mo = bb.xem ? true : doc('nút Đột phá của game', () => !!G().canDo('ev.dot_pha'));
+
+  /* Đối chiếu với game. Lệch thì theo game và nói rõ. */
+  const sai = d.batBuoc.filter((x) => x.ok === false), khac = (ly) => d.batBuoc.push({ ma: 'khac', ten: 'Điều kiện khác', ok: false, ly: huyDpCau(ly) });
+  if (dp && dp.chan && !sai.some((x) => x.ma !== 'ranh')) khac(dp.chan);
+  else if (dp && !dp.chan && mo) for (const x of sai) { x.ok = null; x.ly += ' Nhưng game báo không chặn vì điều này.'; }
+  else if (dp && !dp.chan && mo === false && !sai.length) khac(yen(() => G().cantDoReason('ev.dot_pha'), '') || 'Game chưa cho mở màn Đột phá ở đây');
+  if (dp && mo !== null) d.ketLuan = dp.chan || !mo ? 'thieu' : dp.som > 0 ? 'som' : 'du';
+  if (!dp) return d;
+
+  const nam = yen(() => R.canhGioi(d.len).namXungKich, null);
+  d.nam = Number.isFinite(nam) && nam > 0 ? nam : 0;
+  if (!d.nam) d.khongDoc.push('số năm xung kích');
+  d.thuongSau = Number(nv.thuongThe) > 0 ? huyDpThuongSau(nv, d.nam) : 0; if (d.thuongSau === null) d.khongDoc.push('thời gian lành vết thương');
+  const max = doc('thọ tối đa', () => {
+    const tho = fn('character/character', 'thoNguyenToiDa')(nv);
+    return Number.isFinite(tho) && tho > 0 ? tho : null;
+  });
+  if (!Number.isFinite(nv.tuoi)) d.khongDoc.push('tuổi hiện tại');
+  if (max !== null && d.nam && Number.isFinite(nv.tuoi)) { d.thoCon = max - nv.tuoi; d.tho = d.thoCon <= d.nam ? 'het' : d.thoCon <= 4 * d.nam ? 'sat' : 'du'; }
+  /* Game cho chọn thiêu đốt miễn là đốt xong còn hơn 1 năm thọ, không nhìn tới số năm xung kích. kip: đốt xong vẫn sống tới lúc có kết quả. */
+  if (d.tho && Array.isArray(dp.thieuDot)) d.thieuDot = dp.thieuDot
+    .filter((x) => x?.duoc && Number.isFinite(x.nam) && x.nam > 0)
+    .map((x) => ({ nam: x.nam, kip: d.thoCon - x.nam > d.nam }));
+  /* Bảng của game tính ở lúc xét kết quả. Không tính được thì dùng bảng lúc này và nói rõ là không đọc được. */
+  const sau = huyDpLucXet(ctx, d.nam, d.thuongSau);
+  const coDoc = nv.fireToxin != null && nv.fireToxin !== 0;
+  const docSau = coDoc ? yen(() => huyDpHoaDoc(nv, d.nam), null) : 0;
+  if (docSau) sau.run.nhanVat.fireToxin = docSau;
+  else if (coDoc && docSau === 0) delete sau.run.nhanVat.fireToxin;
+  const roi = doc('bảng xung kích ở lúc có kết quả', () => fn('progress/dot_pha', 'chuanBiDotPha')(sau, { dan: [], thieuDot: 0 })) || dp;
+  if (roi === dp && d.thuongSau !== nv.thuongThe) d.thuongSau = null;
+  const muDoc = docSau === null || (coDoc && roi === dp) ||
+    (!coDoc && Array.isArray(roi.nguon) && roi.nguon.some(x => x?.ma === 'hoa_doc' && x.gt));
+  if (muDoc) d.khongDoc.push('hỏa độc sau xung kích');
+  if (!Array.isArray(roi.nguon) || roi.nguon.some(x => !x)) d.khongDoc.push('yếu tố hỗ trợ');
+  d.docDan = Array.isArray(dp.pillOptions) && dp.pillOptions.every((o) => typeof o?.id === 'string' && o.id);
+  if (d.docDan) d.dan = huyDpDan(ctx, dp);
+  else d.khongDoc.push('đan dùng được');
+  const nguon = Array.isArray(roi.nguon) ? roi.nguon.filter(x => x && !(muDoc && x.ma === 'hoa_doc')) : [];
+  d.hoTro = huyDpHoTro(ctx, { ...roi, nguon }, d.thuongSau); d.tamMa = huyDpTamMa(sau, roi);
+  /* Chỉ nhắc khi đốt xong có thể không còn đủ thọ để hồi phục (tới ba lần số năm xung kích). */
+  if (d.tamMa && d.tho && d.tho !== 'het') { const dot = doc('số năm thọ Huyết độn đốt', () => huyDpHuyetDon(ctx, max)); if (dot !== null && d.thoCon - dot <= 4 * d.nam) d.huyetDon = dot; }
+  const day = muDoc || !d.docDan ? null : huyDpChamDay(sau, roi); if (!day) d.khongDoc.push('phần cản có lấn hết phần giúp không');
+  d.lanHet = !!(day && day.dungDan); d.canDan = !!(day && day.khongDan && !day.dungDan);
+  d.sau = huyDpSau(ctx, dp, d, sau);
+  for (const x of d.sau) if (x.co === 'khong_ro' && x.ma !== 'nam') d.khongDoc.push(x.ten.toLowerCase());
+  d.chuanBi = huyDpChuanBi(ctx, dp, d);
+  return d;
+}
+/* Lộ trình vẽ ba chỗ từ cùng một lần đọc. ctx đổi khi lượt chơi đổi nên không giữ kết quả cũ. */
+const HUY_DP_NHO = { ctx: null, d: null };
+/* Thọ sắp cạn thì đột phá để được cộng thọ, nhưng chỉ khi thọ còn đủ cho số năm xung kích. */
+const huyDpHetTho = (ctx) => yen(() => huyDpNay(ctx).tho === 'het', false);
+const huyDpNay = (ctx) => { if (HUY_DP_NHO.ctx !== ctx) { HUY_DP_NHO.d = huyDpDoc(ctx); HUY_DP_NHO.ctx = ctx; } return HUY_DP_NHO.d; };
+
+/* Một câu trả lời cho ba câu hỏi. Dùng chung để mọi màn nói giống nhau. Phần nào không đọc được thì câu này nói luôn, không lặng lẽ bỏ qua. */
+function huyDpTom(d) {
+  const t = huyDpKetLuan(d);
+  return d.khongDoc.length && d.ketLuan !== 'khong_ro' ? { ...t, cau: t.cau + ' Không đọc được ' + d.khongDoc.join(', ') + ' từ bản game đang chạy, nên chưa tính phần đó.', muc: t.muc === 'xanh' ? 'lam' : t.muc } : t;
+}
+function huyDpKetLuan(d) {
+  const ghep = (nhom) => { const ds = d.chuanBi.filter((x) => x.nhom === nhom).map((x) => x.viec[0].toLowerCase() + x.viec.slice(1)); return ds.slice(0, 3).join(', ') + (ds.length > 3 ? ' và ' + (ds.length - 3) + ' việc nữa' : ''); };
+  if (d.ketLuan === 'dinh') return { tieuDe: 'Đã ở đỉnh nhân giới', cau: 'Bản game hiện tại chưa mở cảnh giới cao hơn.', muc: 'xanh' };
+  if (d.ketLuan === 'khong_ro') return { tieuDe: 'Chưa kết luận được', cau: 'Không đọc được ' + (d.khongDoc.join(', ') || 'điều kiện') + ' từ bản game đang chạy.', muc: 'lam' };
+  const phai = ghep('phai'), nen = ghep('nen');
+  if (d.ketLuan === 'thieu') return { tieuDe: 'Chưa xung kích được', cau: phai ? 'Cần: ' + phai + '.' : d.batBuoc.filter((x) => x.ok === false).map((x) => x.ly).join(' '), muc: 'do' };
+  const dau = d.ketLuan === 'som' ? 'Xung kích được nhưng còn sớm' : 'Đủ điều kiện xung kích';
+  if (d.tho === 'het') return { tieuDe: dau, cau: 'Đừng bấm lúc này: thọ còn ' + yrs(d.thoCon) + ', xung kích mất ' + yrs(d.nam) + '.', muc: 'tim' };
+  if (d.lanHet) return { tieuDe: dau, cau: 'Chưa nên bấm: theo bảng của game, phần cản đang lấn hết phần giúp' + (d.dan.dung.length ? ', kể cả khi dùng đan trong túi.' : '.') + (nen ? ' Nên làm trước: ' + nen + '.' : ''), muc: 'do' };
+  const conCan = d.hoTro.filter((x) => !x.giup && x.nang >= 2).map((x) => x.ten[0].toLowerCase() + x.ten.slice(1));
+  return { tieuDe: dau, cau: nen ? 'Nên làm trước: ' + nen + '.' : conCan.length ? 'Phần sửa được đã ổn, còn bị cản bởi ' + conCan.join(', ') + '.' : d.khongDoc.length ? 'Chưa đánh giá được đầy đủ các yếu tố cản.' : 'Không thấy yếu tố nào cản đáng kể.', muc: nen || d.ketLuan === 'som' ? 'vang' : 'xanh' };
+}
+
+/* ── vẽ ── */
+function huyDpNut(ctx, n) {
+  if (!n) return null;
+  if (n.kieu === 'be_quan') return huyNutBeQuan();
+  if (n.kieu === 'tim') return btn('🔍 Tìm', () => { act('đột phá: tìm ' + n.q); timToi(n.q, 'mon'); }, 'nut-nho');
+  if (n.kieu === 'di') return goBtn(ctx, n.slot);
+  /* Chỉ mở trang. Không đặt sẵn mục tiêu Đột phá: đó là mục tiêu của bộ đang dùng, đặt vào là Tự xếp tháo cả bộ đánh ra xếp lại. */
+  if (n.kieu === 'km') return btn('Mở Kinh mạch', () => { act('đột phá: mở kinh mạch'); for (const l of [...LIVE]) safe(() => l.open && l.open('tl', 'km')); }, 'nut-nho');
+  if (n.kieu === 'sao_luu') return btn('💾 Sao lưu', async () => { const ok = await saoLuu('tay'); toast(ok ? 'Đã sao lưu kiếp · khôi phục ở Thêm → Cài đặt → Sao lưu kiếp' : 'Chưa sao lưu được.'); }, 'nut-nho');
+  return null;
+}
+function huyDpViec(b, ctx, x) {
+  const r = el('div', 'display:grid;gap:3px;min-width:0'); r.dataset.viec = x.ma;
+  const chu = el('div', S.txt + ';flex:1 1 12em;min-width:0'); chu.append(el('b', null, x.viec)); if (x.ly) chu.append('. ' + x.ly);
+  const nut = x.nut && x.nut.kieu === 'mon' ? btn('🔍 Tìm', () => { act('đột phá: tìm ' + x.nut.q); timToi(x.nut.q, 'mon'); }, 'nut-nho') : huyDpNut(ctx, x.nut);
+  const hang = row(chu, nut); r.append(hang); b.append(r);
+  if (x.nut && x.nut.kieu === 'mon') for (const id of x.nut.ids.slice(0, 3)) { const w = whereBuyNode(ctx, id, 1); if (w) { w.style.paddingLeft = '14px'; r.append(el('div', S.sub + ';padding-left:14px', itemName(ctx, id) + ' đang bán ở:'), w); } }
+  if (x.nut && x.nut.kieu === 'cho') {
+    const kq = el('div', 'display:grid;gap:3px'); r.append(kq);
+    hang.append(btn('Tìm chỗ quanh đây', () => {
+      act('đột phá: tìm chỗ'); const ds = huyDpTimCho(ctx);
+      kq.replaceChildren(...(ds.length ? ds.map((c) => line(placeName(ctx, c.slot) + ' · linh khí ' + String(c.linhKhi).toLowerCase() + ' · ' + String(c.doYen).toLowerCase() + ' · ' + diMat(c.y), goBtn(ctx, c.slot)))
+        : [huyBao('trong', 'Trong các nơi đã khám phá cách dưới ' + HUY_DP_XA + ' năm đường, không có chỗ nào tốt hơn.')]));
+    }, 'nut-nho'));
+  }
+}
+/* Thứ tự theo câu hỏi của người chơi: đủ điều kiện chưa, cần làm gì trước, rồi mới tới vì sao. */
+function huyDpVe(b, ctx, d) {
+  const tt = (ok) => (ok === true ? ['✓', MUC.xanh] : ok === false ? ['✗', MUC.do] : ['?', MUC.lam]), hoa = (s) => s && s[0].toUpperCase() + s.slice(1);
+  const dong = (dau, mau, ten, chu, ma) => { const r = el('div', S.txt + ';display:grid;grid-template-columns:1.3em minmax(0,1fr)'); if (ma) r.dataset.ma = ma; const x = el('span'); x.append(el('b', null, ten), chu ? (ten ? ' · ' : '') + chu : ''); r.append(el('span', 'font-weight:700;color:' + mau, dau), x); b.append(r); };
+  b.append(nhomT('① Điều kiện bắt buộc'));
+  for (const x of d.batBuoc) { const [dau, mau] = tt(x.ok); dong(dau, mau, x.ten, x.ly, x.ma); }
+
+  const viec = (nhom) => d.chuanBi.filter((x) => x.nhom === nhom), them = viec('them');
+  for (const [nhom, ten] of [['phai', 'Cần làm trước'], ['nen', 'Nên làm trước']]) if (viec(nhom).length) { b.append(nhomT(ten)); for (const x of viec(nhom)) huyDpViec(b, ctx, x); }
+  if (them.length) b.append(huyKhung({ key: 'f_dotpha_them', title: 'Chuẩn bị thêm', sub: them.map((x) => x.viec).slice(0, 2).join(' · '), defOpen: them.length === d.chuanBi.length, build: (c) => { for (const x of them) huyDpViec(c, ctx, x); } }));
+  if (!d.sau.length) return;
+
+  b.append(nhomT('② Yếu tố hỗ trợ, nếu bấm lúc này'));
+  for (const x of d.hoTro.filter((y) => !y.giup)) dong(x.nang ? '−' : '·', x.nang ? MUC.do : MUC.lam, x.ten, x.nang ? 'cản ' + huyDpChuNang(x.nang) + (x.ly ? '. ' + huyDpCau(hoa(x.ly)) : '') : huyDpCau(x.ly), x.ma);
+  const giup = d.hoTro.filter((y) => y.giup); if (giup.length) dong('+', MUC.xanh, '', giup.map((x) => x.ten + ' (giúp ' + huyDpChuNang(x.nang) + ')').join(' · '), 'giup');
+  const mu = (x) => d.khongDoc.includes(x), chuaDoc = 'không đọc được từ bản game đang chạy';
+  if (!d.hoTro.length) b.append(el('div', S.sub, mu('yếu tố hỗ trợ') || mu('hỏa độc sau xung kích') ? 'Yếu tố hỗ trợ: ' + chuaDoc + '.' : 'Lúc này game không tính thêm yếu tố nào.'));
+  dong(d.dan.dung.length ? '+' : mu('đan dùng được') ? '?' : '·', d.dan.dung.length ? MUC.xanh : MUC.lam, 'Đan trong túi', d.dan.dung.length ? d.dan.dung.map((x) => x.ten).join(', ') : mu('đan dùng được') ? chuaDoc : 'chưa có viên nào dùng được cho cửa này', 'dan');
+  if (d.dan.khong.length) b.append(el('div', S.sub, 'Không dùng được: ' + d.dan.khong.map((x) => x.ten + ' (' + String(x.ly).toLowerCase() + ')').join(', ') + '.'));
+
+  b.append(nhomT('③ Chỉ phát sinh sau khi bấm'));
+  for (const x of d.sau) dong({ chac: '●', co_the: '△', khong: '○', khong_ro: '?' }[x.co], x.ma === 'ho_phap' ? (x.co === 'co_the' ? MUC.xanh : MUC.lam) : { chac: MUC.do, co_the: MUC.vang, khong: MUC.xanh, khong_ro: MUC.lam }[x.co], x.ten, x.ly, x.ma);
+  b.append(el('div', S.sub, 'Mod chỉ đọc, không tự bấm, không đoán thành hay bại và không đưa tỉ lệ, vì game còn xét lại nhiều thứ sau khi bấm.'));
+}
+function huyDpKhung(ctx) {
+  const d = huyDpNay(ctx); if (d.ketLuan === 'dinh') return null;
+  const t = huyDpTom(d), box = huyKhung({ key: 'f_dotpha', title: '📈 Chẩn đoán Đột phá: lên ' + d.ten, sub: t.tieuDe + '. ' + t.cau, muc: t.muc, defOpen: typeof d.som === 'number' && d.som <= (ctx.run.nhanVat.canhGioi === 0 ? 0 : 1), build: (b) => huyDpVe(b, ctx, d) });
+  box.dataset.ketLuan = d.ketLuan; return box;
+}
+/* Cho Chép tình trạng: vài dòng chữ, cùng nội dung với khung. */
+function huyDpChu(ctx) {
+  const d = huyDpNay(ctx), t = huyDpTom(d); if (d.ketLuan === 'dinh') return ['Đột phá: ' + t.tieuDe.toLowerCase() + '. ' + t.cau];
+  const noi = (ds, f) => ds.map(f).join(' · '), L = ['Đột phá lên ' + d.ten + ' (mod đọc điều kiện từ game, không dự đoán kết quả): ' + t.tieuDe + '. ' + t.cau];
+  L.push('  Điều kiện bắt buộc: ' + noi(d.batBuoc, (x) => (x.ok ? '✓ ' : x.ok === false ? '✗ ' : '? ') + x.ten + ' (' + x.ly.replace(/\.$/, '') + ')'));
+  if (d.hoTro.length) L.push('  Yếu tố hỗ trợ: ' + noi(d.hoTro, (x) => x.ten + ' ' + (x.nang ? (x.giup ? 'giúp ' : 'cản ') + huyDpChuNang(x.nang) : 'kịp lành trước khi có kết quả')) + (d.dan.dung.length ? ' · đan dùng được: ' + d.dan.dung.map((x) => x.ten).join(', ') : d.khongDoc.includes('đan dùng được') ? '' : ' · chưa có đan dùng được'));
+  if (d.sau.length) L.push('  Chỉ phát sinh sau khi bấm: ' + noi(d.sau.filter((x) => x.co !== 'khong'), (x) => x.ten + ': ' + x.ly.replace(/\.$/, '')));
+  return L;
+}
+/* Dò trong console và test: đọc lại từ đầu, không vẽ và không đổi gì. */
+window.__HTT_DOTPHA = (cho) => { CTX_RUN = null; const ctx = ctxNow(); if (!ctx) return null; const d = huyDpDoc(ctx); return JSON.parse(JSON.stringify(cho ? { ...d, choTot: huyDpTimCho(ctx) } : d)); };
 /* ── them/29-build-dieu-kien.js ── */
 /* 0.3.4: familiar/slots.familiarTechniques + openKinds. Chỉ kiểm điều kiện
    mở Kết khế ở bộ đang xét. Đội hình và dự toán ngự lực là thông tin riêng. */
@@ -9334,7 +9808,7 @@ HUY_KHOI.push(() => { safe(() => { window.__HTT_DIBAO = (day) => { const ctx = c
 /* ===== 8.8.0 (Huy): 📋 Chép tình trạng nhân vật =====
    Huy muốn nhờ Claude (chat riêng, ngoài game) phân tích nhân vật để mạnh hơn. Mod không gọi mạng, không cần API key: bấm nút → mod gom tình trạng nhân vật thành một đoạn chữ gọn
    và chép vào clipboard, Huy dán vào chat. Chỉ ĐỌC, không đổi save, không đổi cấu hình.
-   Mục "SỐ LIỆU TÍNH BẰNG HÀM GAME" dùng chính hàm của game (tốc độ tu luyện, dự đoán đột phá, playerSheet, kinh mạch) và các bảng của mod (🧭 Hướng tu, 📘 Build mẫu)
+   Mục "SỐ LIỆU TÍNH BẰNG HÀM GAME" dùng chính hàm của game (tốc độ tu luyện, điều kiện đột phá, playerSheet, kinh mạch) và các bảng của mod (🧭 Hướng tu, 📘 Build mẫu)
    để người phân tích không phải đoán luật. Mỗi mục lỗi tự ghi "(không đọc được)" chứ không làm hỏng cả đoạn.
    Hai mức: Gọn (khoảng 3–5 nghìn ký tự, dán được mọi nơi) và Đầy đủ (thêm đồ trong túi, bộ kinh mạch khác, nhiều hướng/tông hơn).
    Chép: navigator.clipboard.writeText gọi NGAY trong lần bấm (Safari iOS chỉ cho khi còn trong thao tác bấm); không được thì thử execCommand('copy'); vẫn không được thì
@@ -9367,7 +9841,7 @@ function cpNhanVat(ctx, full) {
   if (nv.bloodline) L.push('Huyết mạch: ' + nv.bloodline);
   const need = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
   L.push('Cảnh giới: ' + realmName(nv.canhGioi, nv.tieuCanhGioi) + ' · tu vi ' + cpN(nv.tuVi, 0) + (need ? ' / ' + cpN(need, 0) + ' (' + Math.min(100, Math.floor((nv.tuVi / need) * 100)) + '%)' : '')
-    + (nv.tieuCanhGioi >= tmax ? ' · đang ở Đại viên mãn' : '') + (Number(nv.binhCanh) > 0 ? ' · KẸT BÌNH CẢNH ' + cpN(nv.binhCanh, 2) : ''));
+    + (nv.tieuCanhGioi >= tmax ? ' · đang ở Đại viên mãn' : '') + (huyKetBinh(nv) ? ' · KẸT BÌNH CẢNH, ' + huyTichBinh(nv) : ''));
   const cs = nv.chiSo || {}; const path = yen(() => fn('character/path', 'pathOf')(nv), null) || nv.path || 'chinh';
   const cap = yen(() => fn('character/path', 'controlCap')(nv), null);
   L.push('Đường: ' + (path === 'ta' ? 'TÀ tu' : 'chính đạo') + ' · tâm ma/ma niệm ' + cpN(cs.tam_ma, 1) + (typeof cap === 'number' ? ' (trần khống ma ' + cpN(cap, 0) + ')' : '') + ' · đạo tâm ' + cpN(cs.dao_tam, 1) + (Number(nv.karmaDemon) > 0 ? ' · nghiệp ma ' + cpN(nv.karmaDemon, 1) : '')
@@ -9400,19 +9874,12 @@ function cpTongViTri(ctx, full) {
 }
 
 function cpHamGame(ctx, full) {
-  const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const L = []; const g = G(); const R = C('kernel/realms'); const tmax = R.TIEU_MAX ?? 3;
+  const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const L = []; const R = C('kernel/realms');
   const td = yen(() => Number(fn('character/character', 'tocDoTuLuyen')(nv, ct)), null);
   const need = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
   if (td) { L.push('Tốc độ tu luyện (hàm game): ×' + cpN(td, 2) + ' → khoảng ' + cpN(5 * td, 1) + ' tu vi/năm ở nơi hệ số 1 (nơi linh khí tốt, song tu… còn nhân thêm)'
     + (need && nv.tuVi < need ? ' · còn thiếu ' + cpN(need - nv.tuVi, 0) + ' tu vi ≈ ' + cpN((need - nv.tuVi) / (5 * td), 1) + ' năm tới bậc kế' : '')); }
-  const top = yen(() => dinhNG(nv), false);
-  if (top) L.push('Đột phá: đã ở đỉnh nhân giới, bản game hiện tại chưa có cảnh giới cao hơn.');
-  else { const nx = yen(() => R.CANH_GIOI[nv.canhGioi + 1], null);
-    if (nv.tieuCanhGioi >= tmax) { const dp = yen(() => g.chuanBiDotPha({ dan: [], thieuDot: 0 }), null); const dd = yen(() => duDoanDotPha(ctx, nv, dp), null);
-      L.push('Đột phá lên ' + (nx ? nx.ten : 'cảnh giới kế') + ' nếu xung kích ngay, CHƯA dùng đan (hàm game): ' + (dd ? 'thành ' + cpP(dd.thanh) + (dd.chet > 0 ? ' · chết ' + cpP(dd.chet) : '') + (dd.tau > 0 ? ' · tẩu hỏa ' + cpP(dd.tau) : '') : 'không tính được')
-        + (need && nv.tuVi < need ? ' · NHƯNG tu vi chưa đủ' : '')); }
-    else if (!nx) L.push('Đột phá: đã ở đại cảnh giới cao nhất của game (' + realmName(nv.canhGioi, 0).replace(/ Sơ kỳ$/, '') + '), không còn đột phá lên đại cảnh giới; chỉ tích tu vi để lên bậc nhỏ.');
-    else if (nx) L.push('Đột phá lên ' + nx.ten + ': tỉ lệ gốc ' + cpP(nx.tiLeDotPha) + ' (đan, đạo tâm, kinh mạch, chỗ bế quan cộng thêm); chỉ xung kích được khi tới Đại viên mãn.'); }
+  L.push(...(yen(() => huyDpChu(ctx), null) || ['Đột phá: (không đọc được)']));
   const sh = yen(() => fn('combat/sheet', 'playerSheet')(nv, ct), null);
   if (sh) L.push('Chiến đấu (hàm game, theo bộ kinh mạch đang dùng): pháp lực ' + cpN(sh.spellPower, 1) + ' · nhục thân ' + cpN(sh.bodyPower, 1) + ' · tốc độ ' + cpN(sh.speed, 1) + ' · linh lực tối đa ' + cpN(sh.spiritMax, 1) + ' (hồi ' + cpN(sh.spiritPerTurn, 1) + '/lượt) · hộ thể ' + (typeof sh.guard === 'number' ? cpP(sh.guard, 1) : '?') + ' · ' + ((sh.skills || []).length) + ' chiêu');
   // ma khí
@@ -9544,7 +10011,7 @@ window.__HTT_TINHTRANG = (day) => cpDung(!!day);
    Lần đầu: chỉ ghi lại làm mốc. Khi game đổi bản: so với mốc cũ → hàm "đổi" / "mất" / "mới", báo trong Hộp tin, ghi trong thẻ 🩹 (Thêm → Cài đặt) và trong báo lỗi, kèm danh sách tính năng dùng hàm đó.
    KHÔNG tự tắt tính năng chỉ vì băm đổi: sửa nhỏ trong game cũng làm băm đổi, tắt theo đó sẽ tắt oan. Chỉ phần thiếu hàm mới bị khóa (như cũ). Dò: __HTT_VANTAY() (bảng băm hiện tại) và __HTT_VANTAY(true) (quét lại và so với mốc). */
 var HUY_VT_DUNG = {"character/character.drugCapped":["Mod gốc (Mèo)"],"character/character.drugTargetsOf":["Mod gốc (Mèo)"],"character/character.drugUseFactor":["Mod gốc (Mèo)"],"character/character.thoNguyenToiDa":["Chép tình trạng","Mod gốc (Mèo)","Tự tông vụ"],"character/character.tocDoTuLuyen":["Chép tình trạng","Luân hồi","Mod gốc (Mèo)"],"character/heal_item.pickHealItem":["Mod gốc (Mèo)"],"character/kinh_mach.doHop":["Mod gốc (Mèo)"],"character/kinh_mach.tinhKinhMach":["Mod gốc (Mèo)"],"character/natal.isNatalDamaged":["Chép tình trạng","Mod gốc (Mèo)"],"character/npc.timDich":["Mod gốc (Mèo)"],"character/npc_place.npcLocation":["Mod gốc (Mèo)"],"character/path.controlCap":["Chép tình trạng","Kinh mạch","Mod gốc (Mèo)"],"character/path.pathOf":["Chép tình trạng","Kinh mạch","Mod gốc (Mèo)"],"character/path.styleOf":["Kinh mạch","Mod gốc (Mèo)"],"character/stats.effectiveStat":["Chép tình trạng","Mod gốc (Mèo)"],"combat/combat.taoRequest":["Tự tông vụ"],"combat/loot.tableDropChances":["Mod gốc (Mèo)"],"combat/setup.taoBenDich":["Mod gốc (Mèo)"],"combat/setup.taoBenTa":["Mod gốc (Mèo)"],"combat/sheet.playerSheet":["Chép tình trạng","Mod gốc (Mèo)"],"encounter/choice_risk.combatRisk":["Tự tông vụ"],"encounter/director.fadingNodes":["Mod gốc (Mèo)"],"encounter/director.isRelicSource":["Mod gốc (Mèo)"],"encounter/director.viewPlace":["Cơ duyên","Mod gốc (Mèo)"],"encounter/do_hiem.doChenh":["Tự tông vụ"],"encounter/do_hiem.mucHiem":["Tự tông vụ"],"encounter/encounter.resolveVars":["Tự tông vụ"],"familiar/familiar.familiarPower":["Mod gốc (Mèo)"],"index.bacNguoiChoi":["Mod gốc (Mèo)"],"kernel/conditions.checkCondition":["Dị bảo","Mod gốc (Mèo)"],"kernel/context.capViec":["Mod gốc (Mèo)"],"kernel/effects.healTooWeak":["Mod gốc (Mèo)"],"kernel/realms.canhGioi":["Mod gốc (Mèo)"],"kernel/realms.chienLuc":["Dị bảo","Mod gốc (Mèo)"],"kernel/realms.linhThachSpec":["Mod gốc (Mèo)"],"kernel/realms.tenCanhGioi":["Mod gốc (Mèo)"],"kernel/time.namLanhHet":["Mod gốc (Mèo)"],"progress/dong_phu.upgradeCost":["Mod gốc (Mèo)"],"progress/dot_pha.chuanBiDotPha":["Kinh mạch","Mod gốc (Mèo)"],"progress/grade.nurtureBlockReason":["Mod gốc (Mèo)"],"progress/lich_luyen.lichLuyenToiDa":["Mod gốc (Mèo)"],"progress/lich_luyen.namLichLuyenCon":["Mod gốc (Mèo)"],"progress/luan_hoi.xuatThanDaMo":["Mod gốc (Mèo)"],"progress/relics.relicTakenFlag":["Mod gốc (Mèo)"],"progress/relics.relicsOwned":["Chép tình trạng","Dị bảo"],"progress/sect_errand.errandsAt":["Tự tông vụ"],"progress/sect_law.dutyGap":["Tự tông vụ"],"progress/tong_mon.orderHave":["Tự tông vụ"],"progress/tong_mon.sectOrder":["Túi đồ","Tự tông vụ"],"world/bounty.bountyRealm":["Tự tông vụ"],"world/bounty.viecDangLam":["Tự tông vụ"],"world/exposure.detectChance":["Tự tông vụ"],"world/faction.sectInfo":["Tự tông vụ"],"world/phong_tho.giaBan":["Mod gốc (Mèo)"],"world/spirit_qi.qiSenseRadius":["Mod gốc (Mèo)"],"world/spirit_qi.qiTierOf":["Mod gốc (Mèo)"],"world/spirit_qi.spiritQi":["Mod gốc (Mèo)"],"world/spirit_qi.spiritQiSource":["Mod gốc (Mèo)"],"world/suong.slotDaMo":["Mod gốc (Mèo)"],"world/the_gioi.henKeTiep":["Mod gốc (Mèo)"],"world/the_gioi.knownWaits":["Mod gốc (Mèo)"],"world/travel.travelYears":["Mod gốc (Mèo)"]};
-var HUY_VT_THEM = {"kernel/run.createRun":["Luân hồi"],"kernel/run.drawCountry":["Luân hồi (dò nhanh)"],"kernel/run.randomLinhCan":["Luân hồi (dò nhanh)"],"kernel/run.xuatThanCoThe":["Luân hồi (dò nhanh)"],"kernel/run.startCandidates":["Luân hồi (dò nhanh)"],"kernel/run.newRunSeed":["Luân hồi"],"character/kinh_mach.chonTheChat":["Luân hồi (dò nhanh)"],"character/linh_can.rollElements":["Luân hồi (dò nhanh)"],"character/linh_can.linhCanDef":["Luân hồi (dò nhanh)"],"progress/luan_hoi.birthChoice":["Luân hồi (dò nhanh)"],"encounter/auction.buildAuction":["Canh đồ","Đấu giá"],"encounter/auction.periodKey":["Canh đồ","Đấu giá"],"content/itemSources.itemSources":["Tìm nguồn món"],"encounter/director.matchesPlace":["Canh đồ"],"progress/tong_mon.hangTong":["Nguồn món (bảo khố tông)"],"progress/tong_mon.heSoCongHien":["Hé lộ"],"kernel/checks.checkChance":["Hé lộ"],"kernel/checks.rollCheck":["Hé lộ (Biết trước)"]};
+var HUY_VT_THEM = {"kernel/run.createRun":["Luân hồi"],"kernel/run.drawCountry":["Luân hồi (dò nhanh)"],"kernel/run.randomLinhCan":["Luân hồi (dò nhanh)"],"kernel/run.xuatThanCoThe":["Luân hồi (dò nhanh)"],"kernel/run.startCandidates":["Luân hồi (dò nhanh)"],"kernel/run.newRunSeed":["Luân hồi"],"character/kinh_mach.chonTheChat":["Luân hồi (dò nhanh)"],"character/linh_can.rollElements":["Luân hồi (dò nhanh)"],"character/linh_can.linhCanDef":["Luân hồi (dò nhanh)"],"progress/luan_hoi.birthChoice":["Luân hồi (dò nhanh)"],"encounter/auction.buildAuction":["Canh đồ","Đấu giá"],"encounter/auction.periodKey":["Canh đồ","Đấu giá"],"content/itemSources.itemSources":["Tìm nguồn món"],"encounter/director.matchesPlace":["Canh đồ"],"progress/tong_mon.hangTong":["Nguồn món (bảo khố tông)"],"progress/tong_mon.heSoCongHien":["Hé lộ"],"kernel/checks.checkChance":["Hé lộ"],"kernel/checks.rollCheck":["Hé lộ (Biết trước)"],"progress/dot_pha.chuanBiDotPha":["Chẩn đoán Đột phá"],"progress/dot_pha.trangThaiSom":["Chẩn đoán Đột phá"],"progress/dot_pha.breakthroughPillBlockReason":["Chẩn đoán Đột phá"],"progress/be_quan.chuanBiBeQuan":["Chẩn đoán Đột phá"],"encounter/bien_co.rutBienCo":["Chẩn đoán Đột phá"],"character/npc.hoPhap":["Chẩn đoán Đột phá"],"character/npc.canGuard":["Chẩn đoán Đột phá"],"character/npc_place.npcLocation":["Chẩn đoán Đột phá"],"character/character.atBottleneck":["Chẩn đoán Đột phá"],"character/character.activeObstacle":["Chẩn đoán Đột phá"],"character/path.pathOf":["Chẩn đoán Đột phá"],"kernel/realms.tuViCan":["Chẩn đoán Đột phá"],"character/character.binhCanhThreshold":["Chẩn đoán Đột phá"],"character/character.thoNguyenToiDa":["Chẩn đoán Đột phá"],"character/linh_can.isNoRoot":["Chẩn đoán Đột phá"],"character/kinh_mach.tinhKinhMach":["Chẩn đoán Đột phá"],"character/meridianLoadout.previewLoadout":["Chẩn đoán Đột phá"],"progress/heartDemon.slayDemonBlock":["Chẩn đoán Đột phá"],"progress/heartDemon.atTemple":["Chẩn đoán Đột phá"],"progress/heartDemon.masterSuppressBlock":["Chẩn đoán Đột phá"],"progress/heartDemon.templeCalmBlock":["Chẩn đoán Đột phá"],"progress/heartDemon.templeCalmAmount":["Chẩn đoán Đột phá"],"progress/heartDemon.templeCost":["Chẩn đoán Đột phá"],"progress/heartDemon.penanceAmount":["Chẩn đoán Đột phá"],"character/su_mon.nguoiSuMon":["Chẩn đoán Đột phá"],"kernel/time.namLanhHet":["Chẩn đoán Đột phá"],"progress/dot_pha.tiLeDotPha":["Chẩn đoán Đột phá"],"progress/dot_pha.tuDotPha":["Chẩn đoán Đột phá"],"progress/dot_pha.tamMaHieuDung":["Chẩn đoán Đột phá"],"progress/dot_pha.mucTamMa":["Chẩn đoán Đột phá"],"character/npc_items.npcLifespan":["Chẩn đoán Đột phá"],"combat/actions.giaBoChay":["Chẩn đoán Đột phá"],"character/tui_do.equippedVehicle":["Chẩn đoán Đột phá"]};
 const huyVtDs = () => { const o = {}; for (const [k, v] of Object.entries(HUY_VT_DUNG)) o[k] = v.slice(); for (const [k, v] of Object.entries(HUY_VT_THEM)) o[k] = (o[k] || []).concat(v);
   for (const [phan, ds] of Object.entries(NEEDS)) for (const [m, k] of ds) { const n = m + '.' + k; o[n] = (o[n] || []).concat(['Mod gốc: ' + phan]); } return o; };
 const huyVtBam = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h.toString(36) + '.' + (s.length % 1296).toString(36); };

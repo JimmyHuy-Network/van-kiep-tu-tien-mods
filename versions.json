@@ -32,13 +32,13 @@
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
       "version": "8.12.11",
-      "ngay": "2026-12-22",
+      "ngay": "2026-12-23",
       "ghiChu": "Thêm 156 mẫu cho 26 hướng tu, cải thiện Xếp theo mẫu và hoàn tác từng bộ Kinh mạch. Dừng tự chạy khi nạp save.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
       "release": "Ho-Tro-Tan-Thu-V8-8.12.11.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.11",
       "files": {
-        "main.js": "c2cce2f81f64a0cad370ed65c56a8d9d087ef1ed837a4d377820ed8193c12c67",
+        "main.js": "5791a18e179d91015d860ac67805fc7e64d7ee0ddc4a1040ae03689f907961e9",
         "mod.yaml": "a45c353928d5ab130fff23d2b88482690d0f0d227bcd444c3909bb07bd0d1916"
       }
     },
