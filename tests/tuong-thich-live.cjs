@@ -76,6 +76,15 @@ async function roll(page) {
   await page.waitForTimeout(2500);
 }
 const uong = page => page.evaluate(id => game.useItem(id), dan);
+// Vào kiếp mới thì Tự xếp của V8 còn đổi đồ ngầm, máy bận thì quá 15 giây chưa xong. Ca nào so kiếp mới trước và sau khi tải lại
+// thì tắt nó trước. Cờ __HTT_RESET để V8 không ghi đè cấu hình cũ lúc trang đóng.
+async function tatTuXep(page) {
+  await page.evaluate(k => {
+    globalThis.__HTT_RESET = true;
+    localStorage.setItem(k, JSON.stringify({...JSON.parse(localStorage.getItem(k)), kmTuDong:false, kmBuildTuDong:false}));
+  }, 'mod:' + V8 + ':cfg');
+  await taiLai(page);
+}
 const checkpoint = page => ({nut:nut(page, 'Checkpoint'), bang:page.getByRole('dialog', {name:'Checkpoint', exact:true})});
 async function datCheckpoint(page) {
   const cp = checkpoint(page);
@@ -234,6 +243,7 @@ ca('Về Checkpoint lúc Tự săn đang chạy: V8 dừng, không chơi tiếp 
 });
 
 ca('Luân hồi gốc: kiếp mới có một viên đan, chỉ số gốc kiếp trước không tính phần của Chỉnh Chỉ Số, lựa chọn cũ không lây', () => chinh, async page => {
+  await tatTuXep(page);
   const cu = await chup(page);
   await chet(page); await moBen(page); await luanHoi(page, 3); await page.waitForTimeout(3000);
   const moi = await chup(page);
