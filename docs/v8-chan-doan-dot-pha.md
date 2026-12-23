@@ -21,6 +21,9 @@ Giữa ① và ② là việc cần làm: **Cần làm trước** (thiếu thì 
 - Phần ② tính ở lúc có kết quả, không phải lúc bấm. Xung kích mất từ nửa năm tới 10 năm, trong thời gian đó vết thương lành dần và người đi cùng có thể đã từ biệt. Mod chép lượt chơi ra một bản tạm, cộng số năm đó rồi mới hỏi hàm của game.
 - "Nhiều", "vừa", "ít" đổi từ con số của game: từ 10 điểm phần trăm, từ 4 điểm, và dưới mức đó.
 - Kẹt bình cảnh vẫn là đủ điều kiện, vì game cho bấm. Khung ghi "Nên làm trước: phá bình cảnh".
+- Đang mang chướng thì câu khuyên nói ngay ở đầu: tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt đó. Mod không chọn thay người chơi.
+- Nguyên Anh chưa ngộ đạo thì việc cần làm là lên Đại viên mãn, dù Hậu kỳ đã đủ bậc, vì ngộ đạo chỉ tới khi bế quan ở đó.
+- Ôn dưỡng phẩm chất chỉ được gợi ý khi làm xong vẫn còn đủ thọ để xung kích.
 - Phần nào không đọc được thì khung ghi rõ là không đọc được và không tính phần đó. Không đọc được cả bảng của game thì kết luận là "Chưa kết luận được".
 - Chỗ khác và người hộ pháp ở nơi khác chỉ được gợi ý khi đi mất không quá 3 năm.
 - Kết quả của một save đã định sẵn: nạp lại rồi bấm y như cũ thì ra đúng kết quả cũ. Mod không đọc và không tiết lộ kết quả đó.
@@ -71,6 +74,10 @@ Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng r
 - **Thiêu đốt thọ nguyên có thể làm hết thọ.** Game chỉ đòi đốt xong còn hơn 1 năm thọ, không tính số năm xung kích. Khung cảnh báo nấc nào đốt xong không sống tới lúc có kết quả.
 - **Vết thương bị trừ theo lúc bấm.** Màn Xung kích vẫn trừ dù vết thương sẽ lành trước lúc có kết quả.
 - **Mở màn Xung kích rồi bấm Thôi có ghi vào save.** Nhân vật, túi, linh thạch, năm và chỗ đứng giữ nguyên, nhưng game đếm thêm một lần mở sự kiện và đổi trạng thái ngẫu nhiên của sự kiện sau. Mở chẩn đoán của V8 thì save không đổi gì.
+- **Chướng ở ải lớn.** Có bốn ải như vậy: Luyện Khí Đại viên mãn, và Hậu kỳ của Trúc Cơ, Kết Đan, Nguyên Anh. Tự phá chướng thì qua ải ngay và được chọn một ngộ. Qua ải bằng đan, cơ duyên hay bế quan, hoặc lên cảnh giới mới khi còn chướng, thì chướng tan mà không có ngộ.
+- **Ngộ đạo chỉ tới trong lúc bế quan ở Nguyên Anh Đại viên mãn.** Không món nào hay sự kiện nào cho thẳng, Ngộ Đạo Trà chỉ giúp lúc xung kích. Thử mỗi nhóm 12 nhân vật, mỗi người bế quan ba lần: ở Hậu kỳ không ai ngộ đạo, ở Đại viên mãn 7 người, ở Đại viên mãn với ngộ tính cao 11 người.
+- **Đan phá bình cảnh và đan chữa đạo cơ dùng được ngay trong túi**, không mất năm nào. Mỗi viên chữa đúng một vết.
+- **Ôn dưỡng phẩm chất** mất 3 năm ở Trúc Cơ, 8 năm ở Kết Đan, 20 năm ở Nguyên Anh. Mỗi cảnh giới một lần, lên cảnh giới sau thì muộn.
 - **Ở Hóa Thần, nút Đột phá là trùng kết.** Nút đó đổi phẩm chất chứ không lên cảnh giới mới, nên khung không hiện.
 
 ## Chỗ cũ của V8 đã thay
@@ -81,6 +88,7 @@ Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng r
 | "Kẹt bình cảnh" khi `nv.binhCanh` lớn hơn 0. Số đó là phần đã tích được, nên kẹt mà chưa tích thì không báo, còn phá xong vẫn báo | Hỏi `atBottleneck` của game và ghi đã tích bao nhiêu |
 | Nút mở Kinh mạch đặt luôn mục tiêu Đột phá cho bộ đang dùng, nên Tự xếp xếp lại cả bộ đánh | Nút chỉ mở trang |
 | Các câu nhắc chung như "bị thương thì đừng đột phá", "thọ cạn thì ưu tiên đột phá" | Nói theo đúng điều kiện mà khung dùng |
+| Khuyên dùng đan phá bình cảnh mà không nhắc tới chướng đang mang, và nói đan chỉ dùng khi bế quan | Nói rõ dùng đan thì mất lượt ngộ, và đan dùng được ngay trong túi |
 
 Để nguyên: dòng so hai cách xếp "Tỉ lệ đột phá a% → b%" ở trang Kinh mạch (con số của game, chỉ để so hai bộ), tỉ lệ gốc của từng cảnh giới trong phần Cho người mới, và phần trăm ghi trên từng viên đan.
 
@@ -94,7 +102,7 @@ Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng r
 ## Kiểm thử
 
 - `npm test` có `tests/v8-dot-pha.test.cjs`: chạy module với một game giả, gồm các ca không đọc được hàm.
-- `npm run test:dot-pha:live` chạy trên game thật: từng điều kiện, hộ pháp, thọ nguyên, lời khuyên, bấm bằng nút thật, giao diện ở ba cỡ màn, mở rồi đóng không đổi save, và phần ngẫu nhiên.
+- `npm run test:dot-pha:live` chạy trên game thật: từng điều kiện, hộ pháp, thọ nguyên, bình cảnh và chướng, từng lời khuyên, bấm bằng nút thật, giao diện ở ba cỡ màn, mở rồi đóng không đổi save, và phần ngẫu nhiên.
 - `V8_DOT_PHA_N=250 npm run test:dot-pha:live` in lại hai bảng ở trên. Dãy ngẫu nhiên cố định nên chạy lại ra đúng những nhân vật đó, miễn là game chưa đổi bản.
 - Trong console của game, `__HTT_DOTPHA()` trả về bản chẩn đoán của nhân vật đang chơi, không đổi gì.
 
