@@ -96,28 +96,28 @@
     },
     "chinh_chi_so_nhan_vat": {
       "ten": "Chỉnh Chỉ Số Nhân Vật",
-      "version": "0.1.0",
-      "ngay": "2026-12-19",
-      "ghiChu": "Cộng hoặc trừ năm chỉ số cho kiếp đang chơi.",
+      "version": "0.1.1",
+      "ngay": "2026-12-23",
+      "ghiChu": "Hỗ trợ game 0.3.4b và kiểm tra mã hàm game trước khi áp dụng chỉnh sửa.",
       "zip": "dist/chinh_chi_so_nhan_vat.zip",
-      "release": "Chinh-Chi-So-Nhan-Vat-0.1.0.zip",
-      "tag": "chinh_chi_so_nhan_vat-v0.1.0",
+      "release": "Chinh-Chi-So-Nhan-Vat-0.1.1.zip",
+      "tag": "chinh_chi_so_nhan_vat-v0.1.1",
       "files": {
-        "main.js": "db7bc8b6fd3589213bd6386d4e509c62bad1d2448acb5311ddb0e3b714467600",
-        "mod.yaml": "e5891c38f55a2bbeb648f3ca87e76abebf5cf9de2c76156b1adb75329e232f52"
+        "main.js": "d65476dced0641600a9474ccc3a29263f5b1bfd5bf5ce69f20e164a6201734c0",
+        "mod.yaml": "81dc645f92c0192678340599ab450c5dbdd30fc0bfff1a92e35cf9bd0da978b2"
       }
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.2",
-      "ngay": "2026-12-22",
-      "ghiChu": "Giữ Túc Kiếp Quy Nguyên Đan khi về Checkpoint hoặc tắt rồi bật lại mod.",
+      "version": "0.2.3",
+      "ngay": "2026-12-23",
+      "ghiChu": "Hỗ trợ game 0.3.4b và giữ Túc Kiếp Quy Nguyên Đan khi mod tạm ngừng do game đổi hàm.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.2.zip",
-      "tag": "kho_di_bao-v0.2.2",
+      "release": "Kho-Di-Bao-0.2.3.zip",
+      "tag": "kho_di_bao-v0.2.3",
       "files": {
-        "main.js": "95d335e016ccb3358ae3965ee1c54397d13f8e800ad17dc465e65803c4592aed",
-        "mod.yaml": "bf3c2c0c789acea2861d4fca4ee39af7a123b4b7e6fc9c74084b68387e8d35c2",
+        "main.js": "75ec8ce2867a4094533ca2aa6729412f2229b12b1f86ea2690aaf089581b9b7d",
+        "mod.yaml": "1007b19de665420d7ee2a99d69e99329bef3dbf3c7bcda2e1281669ec2792e36",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     }

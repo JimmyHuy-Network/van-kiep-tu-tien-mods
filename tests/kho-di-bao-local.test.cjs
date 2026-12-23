@@ -10,15 +10,21 @@ const base = Object.fromEntries(fields.map((key, i) => [key, 30 + i]));
 const old = { ...base, khi_van: 1, ngo_tinh: 70, dao_tam: 900 };
 const oldRun = { kiep: 2, banDo: 'fixture', seed: 'old', namBatDau: 1000, ketThuc: { lyDo: 'het_tho' }, nhanVat: { chiSo: old } };
 const item = 'item.kho_di_bao_bat_diet';
-function fixture(gameVersion = '0.3.4', legacy = false) {
+// doi: hàm game đã sửa (khác dấu, game bỏ phần thay của mod); mat: hàm game không còn; loi: hàm còn trong bảng dấu nhưng thay bị lỗi;
+// moc: false là game không có điểm móc itemUseBlock; bang: false là không đọc được bảng dấu; tre: bảng dấu về sau pha ready; oMang: số ô người chơi đã đặt từ trước;
+// save: {meta, run} có sẵn lúc mở game.
+async function fixture({ gameVersion = '0.3.4b', legacy = false, doi = [], mat = [], loi = [], moc = true, bang = true, tre = false, oMang, save } = {}) {
   const items = new Map();
   const actions = {};
   const listeners = {};
   const map = new Map();
-  const storage = new Map();
+  const storage = new Map(oMang === undefined ? [] : [['mod:kho_di_bao:so-o', String(oMang)]]);
+  const files = {};
+  const hooks = {};
+  const toasts = [];
   const after = [];
-  const meta = { kiep: 2, chuyenKiepTruoc: { kiep: 2 } };
-  let run = structuredClone(oldRun);
+  const meta = structuredClone(save?.meta ?? { kiep: 2, chuyenKiepTruoc: { kiep: 2 } });
+  let run = structuredClone(save ? save.run : oldRun);
   if (legacy) run.modData = {kho_di_bao:{applied:JSON.stringify([2, "old", "fixture", 1000])}};
   const add = (k, v) => map.set(k, v);
   const carry = 'core/progress/relicCarry';
@@ -35,8 +41,11 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   add('core/kernel/run:endLife', () => 'native');
   add('core/progress/relics:heldRelics', () => [item, 'native']);
   add(carry + ':relicPool', () => [item, 'native']);
-  add('core/kernel/effects:itemUseBlockReason', () => undefined);
-  add('core/kernel/effects:useItem', (ctx, id) => { ctx.run.nhanVat.tuiDo[id]--; });
+  const chan = id => hooks.itemUseBlock?.({ id, value: undefined }) || undefined;
+  add('core/kernel/effects:useItem', (ctx, id) => {
+    if (chan(id)) throw new Error(chan(id));
+    ctx.run.nhanVat.tuiDo[id]--;
+  });
   add('core/kernel/run:createRun', (_, __, opts) => ({
     kiep: 3, seed: opts.seed ?? 'next', namBatDau: 1000,
     banDo: 'fixture', difficulty: 'normal', ...opts.overrides,
@@ -50,7 +59,7 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
       useState(v) { return [v, () => {}]; }, useEffect() {}, Fragment: 'fragment' },
     core: { 'progress/challenge': { challengeOf: (m) => m.challenge },
       'progress/relicCarry': Object.fromEntries(['relicCarryGuides','relicCarryCandidates','relicCarryChosen'].map(name=>[name,(...args)=>map.get(carry+':'+name)(...args)])) },
-    content: { items }, ui: { toast() {} },
+    content: { items }, ui: { toast(text) { toasts.push(text); } },
     on(name, f) { listeners[name] = f; }, subscribe(f) { after.push(f); return () => {}; },
     game: {
       env: {}, ben(f) { return f(meta); },
@@ -66,9 +75,18 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   game.game.env.content=game.content;
   const modApi = {
     patch(path, name, factory, options) {
-      assert.match(options.expect, /^[a-f0-9]{8}$/);
       const key = path + ':' + name;
-      map.set(key, factory(map.get(key)));
+      if (mat.includes(name)) throw new Error('không có ' + key);
+      if (options) assert.match(options.expect, /^[a-f0-9]{8}$/);
+      else assert.equal(name, 'ItemDrugInfo', 'chỉ dòng mô tả được thay mà không kèm dấu');
+      (files[path] ??= {})[name] = { hash: doi.includes(name) ? '00000000' : options?.expect };
+      if (loi.includes(name)) throw new Error('không thay được ' + key);
+      const wrapped = factory(map.get(key));
+      if (!options || !doi.includes(name)) map.set(key, wrapped);
+    },
+    modify(name, f) {
+      if (!moc) throw new Error('không có điểm móc ' + name);
+      hooks[name] = f;
     },
     log() {},
     addContent(doc) { for (const group of Object.values(doc)) for (const i of group) items.set(i.id, i); },
@@ -76,11 +94,18 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   };
   const w = { window: {}, localStorage: {
     getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, v),
-  }, structuredClone, queueMicrotask };
+  }, structuredClone, queueMicrotask, async fetch(url) {
+    assert.equal(url, '/mod/patchable.json');
+    if (!bang) throw new TypeError('Failed to fetch');
+    return { ok: true, json: async () => ({ v: gameVersion, files }) };
+  } };
   runInNewContext(source, w);
   const mod = w.window.tuTienMods[0];
   mod.boot(game, modApi);
+  // Game đọc xong bảng dấu rồi mới tới pha ready.
+  if (!tre) await new Promise(setImmediate);
   mod.ready(game, modApi);
+  if (tre) await new Promise(setImmediate);
   const view = () => {
     const v = map.get('hud/screens/RelicCarrySelection:RelicCarrySelection')({});
     const flat = (x) => x && typeof x === 'object' ? [x, ...x.children.flatMap(flat)] : [];
@@ -88,7 +113,8 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   };
   const find = text => view().find(e => e.props?.['aria-label'] === text);
   const die = () => map.get('core/kernel/run:endLife')(meta, run);
-  return { game, meta, map, items, buffs, die, find, listeners, actions, after,
+  return { game, meta, map, items, buffs, die, find, listeners, actions, after, toasts,
+    chan,
     pick: (...ids) => map.get(carry+':selectRelicCarry')(meta,game.content,ids),
     choices: () => map.get(carry+':relicCarryCandidates')(meta,game.content),
     chosen: () => map.get(carry+':relicCarryChosen')(meta,game.content),
@@ -105,10 +131,13 @@ function fixture(gameVersion = '0.3.4', legacy = false) {
   };
 }
 
-test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhiều ô', () => {
-  const f = fixture();
+test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhiều ô', async () => {
+  const f = await fixture();
   assert.equal(f.items.get(item).pham_cap, 8);
   assert.deepEqual(f.map.get('core/progress/relics:allRelics')().map(i => i.id), ['vanilla']);
+  const moTa = id => f.map.get('hud/ui/ItemCard:ItemDrugInfo')({it:{id}});
+  assert.match(moTa(item).children[0], /Dùng từ Luyện Khí/);
+  assert.equal(moTa('vanilla').props.it.id, 'vanilla', 'món khác để game tự vẽ');
   assert.equal(f.slots(), 2);
   assert.equal(f.die(), 'native');
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'0'}});
@@ -130,8 +159,8 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
   assert.equal(f.slots(), 2);
 });
 
-test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luyện Khí', () => {
-  const f = fixture();
+test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luyện Khí', async () => {
+  const f = await fixture();
   f.die();
   f.pick(item);
   const r = f.next();
@@ -160,8 +189,8 @@ test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luy�
   assert.equal(replay.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
 });
 
-test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không trả khi đã uống hoặc đang cất', () => {
-  const f = fixture();
+test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không trả khi đã uống hoặc đang cất', async () => {
+  const f = await fixture();
   f.die();
   f.pick(item);
   const strip = () => { const r = f.next(); r.nhanVat.canhGioi = 1; return r; };
@@ -185,28 +214,75 @@ test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không tr�
   assert.equal(stored.nhanVat.tuiDo[item], undefined, 'đang nằm trong chỗ cất');
 });
 
-test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mệnh hoặc Bỏ chân linh', () => {
+test('Game đổi số bản mà các hàm mod cần còn nguyên thì mod vẫn chạy, kể cả khi bảng dấu về trễ', async () => {
+  for (const options of [{gameVersion: '0.4.0'}, {doi: ['ItemDrugInfo']}, {mat: ['ItemDrugInfo']}, {tre: true}]) {
+    const f = await fixture(options);
+    f.die();
+    f.pick(item);
+    const run = f.next();
+    assert.equal(run.nhanVat.tuiDo[item], 1, JSON.stringify(options));
+    assert.match(f.chan(item), /Luyện Khí/);
+    run.nhanVat.canhGioi = 1;
+    assert.equal(f.chan(item), undefined);
+    f.use();
+    assert.equal(run.nhanVat.chiSo.ngo_tinh, 70);
+    assert.deepEqual(f.toasts, []);
+  }
+});
+
+test('Game sửa hoặc bỏ một hàm mod cần, hoặc không đọc được bảng dấu: cả mod nghỉ, viên đan không mất', async () => {
+  const on = await fixture();
+  on.die();
+  on.pick(item);
+  const ben = structuredClone(on.meta), carried = structuredClone(on.next());
+  carried.nhanVat.canhGioi = 1;
+  for (const options of [{doi: ['createRun']}, {doi: ['RelicCarrySelection', 'useItem']}, {mat: ['relicPool']}, {loi: ['endLife']}, {moc: false}, {bang: false}, {bang: false, tre: true}]) {
+    const name = JSON.stringify(options), f = await fixture({...options, oMang: 4, save: {meta: ben, run: carried}});
+    assert(f.items.has(item), name + ': vẫn khai viên đan để game không xóa khỏi túi');
+    assert.equal(f.toasts.length, 1, name);
+    assert.match(f.toasts[0], options.bang === false ? /tải lại trang.*Viên đan trong túi vẫn được giữ/ : /chờ bản mod mới.*Viên đan trong túi vẫn được giữ/, name);
+    const run = f.game.state().run;
+    if (options.moc !== false) assert.match(f.chan(item), /tạm nghỉ/, name);
+    assert.equal(f.chan('item.khac'), undefined, name);
+    if (options.doi?.includes('useItem')) assert.throws(() => f.use(), /tạm nghỉ/, name);
+    else assert.equal(f.use(), 'khong_tick', name);
+    assert.deepEqual(run, carried, name);
+    assert.equal(f.slots(), 2, name + ': số ô về theo game');
+    assert(!f.choices().includes(item), name);
+    assert.equal(f.next().nhanVat.tuiDo[item], undefined, name);
+    run.ketThuc = {lyDo: 'het_tho'};
+    f.replay(run);
+    assert.equal(f.die(), 'native');
+    assert.deepEqual(f.meta.modData, ben.modData, name + ': không ghi đè chỉ số gốc đã lưu');
+  }
+  const oBen = await fixture({doi: ['createRun'], save: {meta: ben, run: null}});
+  assert.match(oBen.toasts[0], /khoan luân hồi/, 'còn ở bến thì nhắc, vì luân hồi lúc này không được phát viên đan');
+  const het = structuredClone(carried);
+  delete het.nhanVat.tuiDo[item];
+  for (const save of [undefined, {meta: ben, run: het}]) {
+    assert.doesNotMatch((await fixture({doi: ['createRun'], save})).toasts[0], /đan/i, 'không có viên nào thì không nhắc');
+  }
+});
+
+test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mệnh hoặc Bỏ chân linh', async () => {
   for (const opts of [{ fromCode:true }, { banDo:'khac' }, { kiep:4 }, { difficulty:'oneLife' }, { challenge:{noCarvings:true} }]) {
-    const f=fixture();
+    const f=await fixture();
     f.die();
     f.pick(item);
     const r=f.next({overrides:opts});
     assert.equal(r.nhanVat.tuiDo[item],undefined);
   }
-  const off=fixture('0.3.5');
-  assert.equal(off.items.size,0);
-  assert.equal(off.slots(),2);
 });
 
-test('Không cấp viên cho hiệu lực 0.1.0 đã nhận', ()=>{
-  const f=fixture('0.3.4',true);
+test('Không cấp viên cho hiệu lực 0.1.0 đã nhận', async ()=>{
+  const f=await fixture({legacy:true});
   f.die();
   assert(!f.choices().includes(item));
   assert.equal(f.next().nhanVat.tuiDo[item],undefined);
 });
 
- test('Giữ lựa chọn cũ 0.2.0 cho tới khi chọn lại bằng ô native', () => {
-  const f=fixture();
+ test('Giữ lựa chọn cũ 0.2.0 cho tới khi chọn lại bằng ô native', async () => {
+  const f=await fixture();
   f.die();
   f.meta.vatTheoKiep=['a','b'];
   const prior=f.meta.modData.kho_di_bao.prior;
@@ -216,8 +292,8 @@ test('Không cấp viên cho hiệu lực 0.1.0 đã nhận', ()=>{
   assert.equal(prior.selected,undefined);
   assert.equal(f.next().nhanVat.tuiDo[item],undefined);
  });
- test('Đủ ô thì đan đi theo cả nhóm, không chiếm ô của món dẫn hồn', () => {
-  const f=fixture();
+ test('Đủ ô thì đan đi theo cả nhóm, không chiếm ô của món dẫn hồn', async () => {
+  const f=await fixture();
   f.die();
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'3'}});
   assert.equal(f.next().nhanVat.tuiDo[item],1);
