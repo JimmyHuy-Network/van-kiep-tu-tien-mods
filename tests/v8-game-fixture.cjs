@@ -59,10 +59,13 @@ async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, world = 
   return {
     sha:createHash('sha256').update(buffer).digest('hex'),
     dispose:() => rmSync(root, {recursive:true, force:true}),
-    async boot(options) {
+    async boot(options, cfg) {
       const dir = path.join(root, 'ca-' + (++n));
       cpSync(base, dir, {recursive:true});
       const opened = await openProfile(dir, options);
+      if (cfg) await opened.page.addInitScript(({key, cfg}) => {
+        localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), ...cfg}));
+      }, {key:cfgKey, cfg});
       await opened.page.goto(gameUrl, {waitUntil:'domcontentloaded'});
       await ready(opened.page);
       return {...opened, async close() { await opened.context.close(); if (existsSync(dir)) rmSync(dir, {recursive:true, force:true}); }};

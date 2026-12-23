@@ -3,7 +3,7 @@
 // Mọi lần xung kích chạy trên nhân vật dùng một lần, trong hồ sơ trình duyệt dùng một lần. Không có save hay tài khoản nào của người chơi.
 const assert = require('node:assert/strict');
 const {after, before, describe, test} = require('node:test');
-const {cfgKey, installedGame, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
+const {cfgKey, installedGame, settle, sleep} = require('./v8-game-fixture.cjs');
 const {faint, go, open, openAll, overflow, phone, tiny} = require('./v8-giao-dien-fixture.cjs');
 const {changes, claims, compare, diagnoseThenAttempt, lab, lifeClaims, outcome, random, randomCase, shortLife} = require('./v8-dot-pha-fixture.cjs');
 
@@ -14,8 +14,8 @@ const games = new Map(), gameIn = world => { if (!games.has(world)) games.set(wo
 before(async () => { console.log('ZIP', (await Promise.all(worlds.map(gameIn)))[0].sha); }, {timeout:120000});
 after(async () => { for (const game of games.values()) (await game).dispose(); });
 
-const run = (name, body, {world = 0.42, options, timeout = 120000} = {}) => test(name, {timeout}, async () => {
-  const {page, close} = await (await gameIn(world)).boot(options);
+const run = (name, body, {world = 0.42, options, cfg, timeout = 120000} = {}) => test(name, {timeout}, async () => {
+  const {page, close} = await (await gameIn(world)).boot(options, cfg);
   try { await page.evaluate(`(${lab})()`); await body(page); assert.deepEqual(page.errors, []); }
   finally { await close(); }
 });
@@ -470,9 +470,6 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
     }, {options});
 
   run('Mở chẩn đoán, xem hết rồi đóng: nhân vật, túi, tài nguyên và save không đổi', async page => {
-    // Các tùy chọn này cho mod tự khóa món và tự xếp kinh mạch, là tính năng khác có ghi vào save. Tắt đi để chỉ còn phần chẩn đoán.
-    await setCharacter(page, {stones:5000, explored:40, cfg:{khoaBo:false, khoaBuild:false, kmTuDong:false, kmBuildTuDong:false}});
-    await page.evaluate(`(${lab})()`);
     const snapshot = () => page.evaluate(() => JSON.parse(JSON.stringify({run:globalThis.game.state.run, meta:globalThis.game.state.meta,
       save:Object.fromEntries(Object.keys(localStorage).filter(k => /^tu-tien:(run|meta)/.test(k)).map(k => [k, localStorage.getItem(k)]))})));
     const {calm, blocked} = await page.evaluate(() => __LAB.places()), [slot] = calm;
@@ -528,7 +525,8 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       assert.deepEqual([changes(start.run.nhanVat, end.run.nhanVat), end.run.nam, end.run.viTri], [[], start.run.nam, start.run.viTri], name + ': mở màn của game rồi Thôi');
       assert.deepEqual(await read(page), said, name + ': lời chẩn đoán vẫn như cũ');
     }
-  });
+  // Tắt các tính năng tự ghi vào save trước khi V8 khởi động.
+  }, {timeout:240000, cfg:{khoaBo:false, khoaBuild:false, kmTuDong:false, kmBuildTuDong:false}});
 });
 
 const rows = [], tight = [], few = Math.ceil(each / 4);
