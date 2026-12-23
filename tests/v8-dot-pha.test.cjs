@@ -15,6 +15,7 @@ const names = ['Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyê
   ['dan.manh', {id:'dan.manh', ten:'Đan mạnh', dot_pha:{ti_le:.15}}],
   ['dan.pha_ai', {id:'dan.pha_ai', ten:'Phá Ải Đan', dung:[{pha_binh_canh:{canh_gioi:2}}]}],
   ['dan.duong', {id:'dan.duong', ten:'Dưỡng Phẩm Đan', dung:[{duong_pham:{canh_gioi:2, nam:20}}]}],
+  ['dan.tinh', {id:'dan.tinh', ten:'Tĩnh Tâm Đan', dung:[{tam_ma:-12}]}],
 ]);
 const RATE = .4327;   // con số riêng của game giả, để thấy ngay nếu nó lọt ra lời chẩn đoán
 
@@ -49,11 +50,11 @@ function life({nv = {}, run = {}, rows = [], blocked = '', demon = null, floor =
   const ctx = {run:state, content:{items}, rngFor:() => assert.fail('không được đọc dãy ngẫu nhiên thật của kiếp')};
   return {ctx, core, game:{canDo:() => !state.tran && !state.active && !state.realmTrip && early(hero) < 3 && !blocked, cantDoReason:() => 'Game chưa cho'}};
 }
-function diagnose({ctx, core, game}) {
+function diagnose({ctx, core, game, travel = () => null}) {
   const C = name => core[name] || {}, fn = (name, key) => typeof C(name)[key] === 'function' ? C(name)[key] : null, yen = (f, d = null) => { try { return f(); } catch { return d; } };
   const api = vm.runInNewContext(code + '\n;({huyDpDoc, huyDpTom, huyDpChu, huyKetBinh, huyTichBinh, huyCauKetBinh});', {window:{}, C, fn, yen, G:() => game, num:n => String(n), yrs:n => n + ' năm', diMat:n => n + ' năm đường',
     realmName:(c, t) => names[c] + ' ' + ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn'][t], tenCG:c => names[c], placeName:(_, slot) => slot, itemName:(_, id) => items.get(id)?.ten || id,
-    itemsBy:(_, ok) => [...items.values()].filter(it => yen(() => ok(it), false)), travelY:() => null});
+    itemsBy:(_, ok) => [...items.values()].filter(it => yen(() => ok(it), false)), travelY:(_, slot) => travel(slot)});
   const d = JSON.parse(JSON.stringify(api.huyDpDoc(ctx))), t = api.huyDpTom(d);
   return {d, title:t.tieuDe, line:t.cau, all:[t.tieuDe, t.cau, ...api.huyDpChu(ctx), JSON.stringify(d)].join('\n'), stuck:api.huyKetBinh(ctx.run.nhanVat), progress:api.huyTichBinh(ctx.run.nhanVat), card:near => api.huyCauKetBinh(ctx, near)};
 }
@@ -144,6 +145,36 @@ test('Chưa ngộ đạo thì phải lên tới Đại viên mãn, đã ngộ đ
   assert.deepEqual(tasks(at(3, false).d, 'phai'), ['ngo_dao']);
   assert.match(task(at(1, true).d, 'tu_vi').ly, /^Hậu kỳ là đủ để bấm/);
   assert.deepEqual([tasks(at(2, true).d, 'phai'), tasks(at(2, true).d, 'nen').includes('tu_vi')], [[], true]);
+});
+
+test('Hạ tâm ma: phần do nghiệp thì không khuyên đan, tĩnh tâm hay sư phụ, chỉ nêu cách game cho gỡ', () => {
+  // Kết Đan, tâm ma đang cản. karma: phần do nghiệp. master: có sư phụ, 'used' là đã nhờ một lần. at: đang đứng ở đâu. far: số năm đi tới chùa. left: thọ còn lại.
+  const tip = ({demon = 30, karma = 0, pill, master, at = 'nha', far = 1, left = 60, calm = true, slay}) => {
+    const w = life({nv:{canhGioi:3, binhCanh:60, tuoi:90 - left, chiSo:{tam_ma:demon}, karmaDemon:karma, tuiDo:pill ? {'dan.tinh':1} : {}}, run:{viTri:at, daKhamPha:['nha', 'chua'], flags:master ? {mon_phai:'tong'} : {}}, rows:[['tam_ma', -demon / 100]]});
+    w.core['progress/heartDemon'] = {atTemple:c => c.run.viTri === 'chua', penanceAmount:() => 10, templeCalmAmount:() => 15, templeCost:() => 100, templeCalmBlock:() => calm ? undefined : 'chưa đủ mười năm',
+      masterSuppressBlock:() => master === 'used' ? 'đã nhờ một lần' : undefined, slayDemonBlock:() => slay ? undefined : 'chưa mở'};
+    w.core['character/su_mon'] = {nguoiSuMon:() => master ? ['npc.su_phu'] : []};
+    w.travel = slot => ({chua:far, tong:.5})[slot];
+    return task(diagnose(w).d, 'tam_ma');
+  };
+  const says = (state, yes, no, nut) => { const x = tip(state); for (const y of yes) assert.match(x.ly, y); for (const n of no) assert.doesNotMatch(x.ly, n); assert.deepEqual(x.nut, nut, x.ly); };
+  const pill = /túi có Tĩnh Tâm Đan, dùng ngay trong túi/, buy = /ùng đan giảm tâm ma/, calm = /tĩnh tâm một năm/, penance = /Khổ tu sám hối/, master = /Thỉnh giáo sư phụ/, slay = /Trảm tâm ma đang mở/;
+  const temple = {kieu:'di', slot:'chua'}, find = {kieu:'tim', q:'giảm tâm ma'};
+  // Toàn là nghiệp
+  says({demon:12, karma:12, pill:true, master:true}, [/^Tâm ma này là do nghiệp/, /Khổ tu sám hối 3 năm thì bớt 10/], [pill, buy, calm, master], temple);
+  says({demon:12, karma:12, far:3.5}, [penance, /chưa khám phá được chùa nào/], [buy, calm], null);
+  says({demon:12, karma:12, left:7}, [/Thọ còn lại không đủ để khổ tu sám hối/], [penance], null);
+  says({demon:8, karma:3, at:'chua'}, [/Có 3 điểm là do nghiệp/, /sám hối 3 năm thì bớt 8/, /tĩnh tâm một năm thì bớt 5, cũng ở đó/], [], find);
+  // Vừa nghiệp vừa không
+  says({karma:12, pill:true, master:true}, [/Có 12 điểm là do nghiệp/, penance, /Phần còn lại thì trong túi có/], [master, buy], temple);
+  says({karma:12}, [penance, /Phần còn lại thì dùng đan giảm tâm ma/, calm], [pill], temple);
+  // Không dính nghiệp
+  says({pill:true, master:true}, [/^Thỉnh giáo sư phụ.*bớt 15, mỗi cảnh giới một lần/, pill], [/nghiệp/, penance, calm, buy], {kieu:'di', slot:'tong'});
+  says({pill:true, master:true, at:'tong'}, [master, pill], [], null);
+  says({pill:true, master:'used'}, [pill], [master, penance, buy], null);
+  says({}, [buy, /cúng dường 100 linh thạch rồi tĩnh tâm một năm thì bớt 15/], [/nghiệp/, penance, master], find);
+  says({calm:false}, [/^Dùng đan giảm tâm ma\.?$/], [], find);
+  says({pill:true, slay:true}, [pill, slay], [], {kieu:'be_quan'});
 });
 
 test('Đang mang chướng thì nói ngay ở đầu câu rằng qua ải bằng đan là mất lượt ngộ', () => {

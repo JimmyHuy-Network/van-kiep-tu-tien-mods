@@ -331,6 +331,58 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
     }
   });
 
+  run('Hạ tâm ma: cách nào được khuyên thì làm theo bớt đúng số đã báo, cách nào không có tác dụng thì không khuyên', async page => {
+    // Chùa gần nhất và một tông môn gần đó, tính bằng hàm của game. Nơi nào game coi là chùa thì trong đó cũng phải có Cổ tự hoặc Thiền đường để vào.
+    const {slot, temple, sect, door, empty} = await page.evaluate(() => {
+      const [slot] = __LAB.places().calm; globalThis.game.state.run.viTri = slot;
+      const ctx = globalThis.game.readCtx(), {atTemple} = __LAB.mod('progress/heartDemon'), {travelYears} = __LAB.mod('world/travel'), near = ids => ids.sort((a, b) => travelYears(ctx, a) - travelYears(ctx, b))[0];
+      const all = [...ctx.world.slots.values()].map(s => s.id).filter(id => id !== slot), temples = all.filter(id => atTemple({...ctx, run:{...ctx.run, viTri:id}})), door = id => globalThis.game.facilitiesAt(id).find(name => ['Cổ tự', 'Thiền đường'].includes(name));
+      const temple = near(temples), sect = near(all.filter(id => ctx.world.info(id).diaDanh?.loai === 'tong_mon'));
+      return {slot, temple, sect, door:door(temple) + ' ' + ctx.world.info(temple).ten, empty:temples.filter(id => !door(id))};
+    });
+    assert.deepEqual(empty, []);
+
+    // Một nhân vật có tâm ma, trong đó karma điểm là do nghiệp. Đã khám phá chùa và tông môn; sư phụ hơn một cảnh giới, còn sống.
+    const hero = (realm, demon, karma, at = slot, bag = []) => ({...ready, realm, slot:at, bag, stones:20000, stats:{...ready.stats, tam_ma:demon}, after:`nv.karmaDemon = ${karma}; run.daKhamPha = ${JSON.stringify([slot, temple, sect])}; run.flags.mon_phai = '${sect}';
+      const id = Object.keys(run.npc).find(id => run.npc[id].song); Object.assign(run.npc[id], {danhPhan:'su_phu', theLuc:game.readCtx().world.info('${sect}').diaDanh.id, haoCam:60, canhGioi:nv.canhGioi + 1, tieuCanhGioi:2});`});
+    const pill = 'item.tinh_phach_dan', effect = list => page.evaluate(list => { globalThis.game.act(e => __LAB.mod('kernel/effects').applyEffects(list, e)); return __LAB.brief(); }, list);
+    const choice = text => page.evaluate(text => [...globalThis.game.env.content.encounters.get('ev.co_tu_thien_duong').choices].find(c => c.text.startsWith(text)).effects, text);
+    const calm = await choice('Cúng dường, tĩnh tâm'), penance = await choice('Khổ tu sám hối');
+    const master = () => page.evaluate(() => { const npc = () => globalThis.game.state.run.npc, id = Object.keys(npc()).find(id => npc()[id].danhPhan === 'su_phu'); globalThis.game.act(e => __LAB.mod('kernel/effects').applyEffects([{ap_che_tam_ma:id}], e)); return {...__LAB.brief(), liking:npc()[id].haoCam}; });
+    const ways = {
+      'đan':[/túi có Tĩnh Phách Đan, dùng ngay trong túi()/, slot, async () => page.evaluate(id => { try { return __LAB.use(id); } catch { return __LAB.brief(); } }, pill)],
+      'tĩnh tâm':[/tĩnh tâm một năm thì bớt (\d+)/, temple, () => effect(calm)],
+      'sám hối':[/Khổ tu sám hối 3 năm thì bớt (\d+)/, temple, () => effect(penance)],
+      'sư phụ':[/xin áp chế tâm ma thì bớt (\d+)/, sect, master],
+    }, told = {}, useless = {};
+    for (const realm of [3, 4]) for (const [demon, karma] of [[31, 0], [30, 12], [12, 12], [60, 40], [18, 15]]) for (const bag of [[], [pill]]) {
+      await make(page, hero(realm, demon, karma, slot, bag));
+      const {ly, nut} = task(await read(page), 'tam_ma'), at = `cảnh giới ${realm}, tâm ma ${demon}, nghiệp ${karma}, ${bag.length ? 'có' : 'không có'} đan: ${ly}`;
+      assert.equal(/là do nghiệp/.test(ly), karma > 0, at);
+      assert.deepEqual([nut, karma === 0 || ly.includes(door)], [{kieu:'di', slot:karma ? temple : sect}, true], at);
+      for (const [way, [says, place, act]] of Object.entries(ways)) {
+        if (way === 'đan' && !bag.length) continue;
+        const start = await make(page, hero(realm, demon, karma, place, bag)), end = await act(), drop = start.demon - end.demon, promise = ly.match(says);
+        if (promise) { told[way] = (told[way] || 0) + 1; assert.ok(promise[1] ? drop === +promise[1] : drop > 0, `${way} bớt ${drop}, ${at}`); }
+        if (drop <= 0) { useless[way] = (useless[way] || 0) + 1; assert.equal(promise, null, `${way} không có tác dụng mà vẫn khuyên, ${at}`); }
+        if (way === 'sư phụ' && karma) assert.deepEqual([drop, end.liking], [0, 55], 'Có nghiệp thì sư phụ từ chối và trừ hảo cảm');
+      }
+    }
+    assert.deepEqual([Object.keys(told).length, Object.keys(useless).sort()], [4, ['sám hối', 'sư phụ', 'tĩnh tâm', 'đan'].sort()], JSON.stringify({told, useless}));
+
+    // Sư phụ chỉ giúp một lần ở mỗi cảnh giới, chùa mười năm một lần: dùng rồi thì thôi khuyên.
+    await make(page, hero(3, 40, 0, sect)); await master();
+    assert.doesNotMatch(task(await read(page), 'tam_ma').ly, /áp chế/);
+    await make(page, hero(3, 60, 40, temple)); await effect(calm);
+    const after = task(await read(page), 'tam_ma').ly;
+    assert.match(after, /Khổ tu sám hối .*đang ở đây/); assert.doesNotMatch(after, /tĩnh tâm/);
+
+    // Màn Bế quan của game không cho chọn đan giảm tâm ma và không có khổ tu sám hối, nên lời khuyên không chỉ tới đó.
+    await make(page, hero(3, 30, 12, slot, [pill]));
+    const screen = await page.evaluate(() => { globalThis.game.beQuan(); return new Promise(done => setTimeout(() => done(document.body.innerText), 600)); });
+    assert.match(screen, /Nhập định/); assert.doesNotMatch(screen, /Tĩnh Phách Đan|sám hối/i);
+  });
+
   run('Bấm bằng nút thật của game: kết quả khớp chẩn đoán và giống hệt khi thử bằng lệnh', async page => {
     const {calm:[slot]} = await page.evaluate(() => __LAB.places()), bag = ['item.truc_co_dan'];
     const press = name => page.getByRole('button', {name}).first().click();
