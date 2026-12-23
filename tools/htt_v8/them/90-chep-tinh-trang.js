@@ -129,7 +129,7 @@ function cpBuildMau(ctx, full) {
   const nv = ctx.run.nhanVat; const L = []; const M = yen(() => (CFG.kmMau === false ? null : mauCua(ctx)), null); if (!M) return L;
   const gan = new Set((nv.kinhMach && nv.kinhMach.manh || []).map((p) => p && p.item)); const tui = nv.tuiDo || {}; const kho = (ctx.run.tongMon && ctx.run.tongMon.storage) || {};
   const ds = M.ds.filter((x) => x.gd === M.gd);
-  L.push('Build mẫu mod gợi ý: ' + M.ten + ' · ' + (MT_TEN[M.muc] || M.muc) + ' · ' + (MAU_GD[M.gd] || M.gd) + (M.tu ? ' (' + M.tu + ')' : '') + ' — đã có ' + ds.filter((x) => gan.has(x.id) || tui[x.id] > 0).length + '/' + ds.length + ' món:');
+  L.push('Build mẫu mod gợi ý: ' + M.ten + ' · ' + (MT_TEN[M.muc] || M.muc) + ' · ' + (MAU_GD[M.gd] || M.gd) + (M.tu ? ' (' + M.tu + ')' : '') + (M.loai === 'de' ? ' · đồ dễ kiếm' : '') + ' — đã có ' + ds.filter((x) => gan.has(x.id) || tui[x.id] > 0).length + '/' + ds.length + ' món:');
   for (const x of ds.slice(0, full ? 14 : 9)) { const st = gan.has(x.id) ? '✓ đang gắn' : tui[x.id] > 0 ? '✓ trong túi' : kho[x.id] > 0 ? '✓ kho tông' : '✗ chưa có';
     L.push('  · ' + cpDo(ctx, x.id) + ' (' + yen(() => MAU_VAI(x.vai), x.vai) + ') ' + st + (st[0] === '✗' && BUILD_MAU.src && BUILD_MAU.src[x.id] ? ' — nguồn (wiki): ' + cpCat(BUILD_MAU.src[x.id], 70) : '')); }
   return L;

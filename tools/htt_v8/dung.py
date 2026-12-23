@@ -56,6 +56,9 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
     # DATA_VER chỉ tăng ở lần kiểm sau, trễ vài giây khi máy bận. Mở mục trong khoảng đó thì thấy bản vẽ từ trước khi game đổi (vừa nhập tông mà vẫn hiện hướng cũ).
     ('mục đã vẽ chỉ dùng lại khi game chưa đổi', "const DUNG = { n: 0 };\n", "const DUNG = { n: 0 };\nconst BAN_RUN = { run: null, so: 0 }; const soBanRun = () => { const r = runNow(); if (r !== BAN_RUN.run) { BAN_RUN.run = r; BAN_RUN.so++; } return BAN_RUN.so; };\nconst cuMuc = (e) => !e || e.ver !== DATA_VER || e.so !== soBanRun();\n", 1),
     ('mục đã vẽ: dựng lại khi game đã đổi', "if (!entry || entry.ver !== DATA_VER || keep) {", "if (keep || cuMuc(entry)) {", 1),
+    # Cửa sổ mod có thể bị dựng lại giữa lúc một việc dài đang tính: đóng rồi mở lại, xoay máy, tự chuyển Thành thạo khi lên Kết Đan.
+    # Trước đây kết quả vẽ vào khung đã gỡ, nên báo "Đã lập build mục tiêu" mà bảng đang mở vẫn ghi "Chưa lập".
+    ('việc tính xong vẽ vào cửa sổ đang mở', "const again = () => { if (CFG.nhom !== g.k", "const again = () => { const mo = area.isConnected ? [] : [...LIVE].filter((v) => v.root.isConnected); if (mo.length) { for (const v of mo) safe(() => v.redraw()); return; }\nif (CFG.nhom !== g.k", 1),
     ('mục đã vẽ: nhớ bản game lúc vẽ', "entry = { box, ver: DATA_VER }; cache.set(key, entry);", "entry = { box, ver: DATA_VER, so: soBanRun() }; cache.set(key, entry);", 2),
     ('lộ trình: cách chơi theo hướng tu', "goalBlock(a, ctx, dp, next, max);",
      "goalBlock(a, ctx, dp, next, max);\na.append(huyLoTrinhHuong(ctx));\nsafe(() => a.append(huyLoTrinhDiHoa(ctx)));", 1),

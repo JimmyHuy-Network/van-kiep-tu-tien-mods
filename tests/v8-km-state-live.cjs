@@ -162,6 +162,24 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await page.waitForFunction(old => game.state.run.nhanVat.kinhMach.manh.map(p => p.item).sort().join() !== old, has(template).join(), {timeout:15000});
   }, 120000);
 
+  run('Cửa sổ mod bị dựng lại lúc đang lập Build mục tiêu, kết quả hiện ở cửa sổ đang mở', async page => {
+    await setCharacter(page, {bag:basic, grid:[first], explored:120, stones:1e6, cfg:{...manual, ...sword, khoaBo:false, khoaBuild:false}});
+    await meridians(page);
+    const make = page.getByRole('button', {name:/Lập(?: lại)? build mục tiêu$/}).first();
+    if (!await make.isVisible()) { await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click'); await settle(page); }
+    const old = await make.elementHandle();
+    await make.dispatchEvent('click');
+    // Bề ngang đổi từ cỡ máy tính sang cỡ máy tính bảng thì mod dựng lại cả cửa sổ. Lên Kết Đan lần đầu, mở lại cửa sổ cũng vậy.
+    await page.setViewportSize({width:900, height:720});
+    await page.waitForFunction(node => !node.isConnected, old);
+    const built = () => page.evaluate(key => !!JSON.parse(localStorage.getItem(key)).kmBuild, cfgKey);
+    assert(!await built(), 'Ca này chỉ có nghĩa khi cửa sổ dựng lại xong trước lúc mod tính xong');
+    for (let i = 0; i < 300 && !await built(); i++) await sleep(100);
+    const fold = page.locator('[data-khung="km_build"]').first();
+    assert.match(await fold.locator('> .htt-khung-dau').innerText(), /Đã lập/, 'Mod báo đã lập xong thì cửa sổ đang mở không được ghi Chưa lập');
+    assert(await fold.locator('[data-htt-saved-plan="0"]').first().isVisible(), 'Danh sách phải hiện ở cửa sổ đang mở');
+  });
+
   run('Build mục tiêu đã xóa không hiện lại khi đổi bộ và F5', async page => {
     const kmBuild = {seed:'__SEED__', bo:0, cg:2, mt:'chien', plan:[{item:swords[1], x:0, y:0, xoay:0}], mua:[swords[1]]};
     await setCharacter(page, {bag:basic, grid:[first], cfg:{...manual, kmMuc:'chien', kmBuild}});
@@ -186,9 +204,15 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
   run('Tự lập build cho Bộ 1 chạy xong sau khi đã đổi sang Bộ 2 thì không ghi đè build Bộ 2', async page => {
     const other = {seed:'__SEED__', bo:1, cg:2, mt:'chien', plan:[{item:'item.hoa_van_kiem_phap', x:0, y:0, xoay:0}], mua:['item.hoa_van_kiem_phap']};
     const direction = {muc:'chien', duong:null};
-    await setCharacter(page, {bag:basic, grid:[first], stones:99999, explored:40, cfg:{...manual, kmBuildTuDong:true, kmMuc:'chien',
+    // Mod bắt đầu lập build là chép nhân vật trong muaCombo. Dùng chỗ đó để biết chắc Bộ 1 đang tính dở rồi mới đổi bộ.
+    await page.addInitScript(() => {
+      const goc = window.structuredClone;
+      window.structuredClone = (...a) => { if (/muaCombo/.test(new Error().stack)) window.dangLapBuild = true; return goc(...a); };
+    });
+    // Đổi sang rồi thì Bộ 2 cũng tự lập build của chính nó. Chốt build để chỉ còn kết quả tính dở của Bộ 1 có thể ghi đè.
+    await setCharacter(page, {bag:basic, grid:[first], stones:99999, explored:40, cfg:{...manual, kmBuildTuDong:true, kmChot:true, kmMuc:'chien',
       kmBoAct:0, kmBoHuong:[direction, direction, direction], kmBuild:null, kmBuildBo:[null, other]}});
-    await sleep(2000);
+    await page.waitForFunction(() => window.dangLapBuild, null, {timeout:20000});
     await page.evaluate(() => game.switchLoadout(1));
     await sleep(12000);
     const {cfg} = await state(page);

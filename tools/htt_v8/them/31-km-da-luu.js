@@ -159,10 +159,10 @@ function huyBangDaLuu(ctx, combo) {
     let source = 'Chưa xác minh nguồn hoặc giá. Mở tra nguồn để kiểm tra.';
     if (offer) {
       const unit = (offer.currency || sv.currency)==='cong_hien'?'CH':'linh thạch';
-      source = 'Kệ đang mở · '+(sv.title || 'tiệm hiện tại')+' · '+
+      source = '✓ Nguồn đã xác minh · Kệ đang mở · '+(sv.title || 'tiệm hiện tại')+' · '+
         (Number.isFinite(offer.unitPrice)?num(offer.unitPrice)+' '+unit:'chưa rõ giá');
     } else if (n) {
-      const label = n.loai==='tong'?'Kệ tông · ':n.loai==='dg'?'Đấu giá · ':'Dự đoán · ';
+      const label = n.loai==='tong'?'✓ Nguồn đã xác minh · Kệ tông · ':n.loai==='dg'?'Đấu giá · ':'Dự đoán · ';
       source = safe(()=>label+nguonTxt(n),source);
     }
     const info = !offer && n && n.loai !== 'tong' ? el('details', 'padding-left:8px') : d;

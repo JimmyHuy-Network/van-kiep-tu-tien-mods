@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { cfgKey } = require('./v8-game-fixture.cjs');
 const { readFileSync } = require('node:fs');
 
 async function checkMobile(guide, label) {
@@ -159,6 +160,13 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
       assert.equal(state.pet, 'fixture-linh_thu');
       assert.deepEqual(state.deployed, kind === 'thu' ? ['linh_thu','thu'] : ['linh_thu']);
     }
+    // Lên Kết Đan thì mod tự chuyển sang Thành thạo đúng một lần và dựng lại cả cửa sổ. Chờ xong việc đó rồi mới đọc giao diện.
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key) || '{}').cheDo === 'tt', cfgKey, {timeout:30000});
+    // Mod vẽ mục sau vài khung hình. getAttribute chờ đầu khung có mặt, nên không bấm đóng nhầm khung đang mở.
+    const openFold = async name => {
+      const head = page.locator(`[data-khung="${name}"] > .htt-khung-dau`).first();
+      if (await head.getAttribute('aria-expanded') === 'false') await head.dispatchEvent('click');
+    };
     for (const kind of cases) {
       const state = await setup(kind);
       assert.equal(await page.evaluate(async () => (await game.importSave(await game.exportSave())) || null),null);
@@ -166,13 +174,11 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
       await page.getByRole('button', {name:'Bản thân',exact:true}).click();
       await page.getByRole('button', {name:'Kinh mạch',exact:true}).dispatchEvent('click');
       const picker = page.locator('select:has(option[value="phai:ngu_thu"])').first();
-      if (!await picker.isVisible()) await page.locator('[data-khung="km_mau"] > .htt-khung-dau').dispatchEvent('click');
+      await openFold('km_mau');
       if (await picker.inputValue() === "phai:ngu_thu") await picker.selectOption("phai:kiem");
       await picker.selectOption('phai:ngu_thu');
       const boxes = page.locator('[data-htt-build-path]:visible');
-      const fold = page.getByText(/Build mục tiêu$/).first();
-      if (!await page.getByRole('button',{name:'So đồ có sẵn · chỉ xem',exact:true}).isVisible())
-        await fold.dispatchEvent('click',{}, {timeout:4000});
+      await openFold('km_build');
       await boxes.nth(1).waitFor({timeout:8000});
       assert.equal(await boxes.count(), 2);
       const shortcut = 'Xem cách chơi trong Lộ trình';
@@ -181,8 +187,8 @@ test('V8: điều kiện tâm pháp và ngự linh qua ZIP trên game thật', {
         assert.match(text, kind === 'thu' ? /đã Thông/i : /Thiếu mảnh bắt buộc đang Thông|chưa Thông/i);
         assert.doesNotMatch(text,/Bước tiếp theo|Linh thú ở ô riêng/);
         const detail = box.locator('details').filter({hasText:'Tâm pháp mở Kết khế'}).first();
-        if (!await detail.evaluate(el => el.open)) await detail.locator('summary').first().dispatchEvent('click');
-        const lines = await detail.innerText();
+        // Mở và đọc trong một bước: mod vẽ lại xen giữa thì phần này đóng về như cũ.
+        const lines = await detail.evaluate(el => { if (!el.open) el.querySelector('summary').click(); return el.innerText; });
         if (kind === 'hon') assert.match(lines,/chưa xác minh có hàng/);
         else assert(lines.includes(state.name + (kind === 'thu' ? ' · đang Thông' : ' · đang có')),lines);
         assert.equal(await box.getByRole('button',{name:shortcut}).count(),1);

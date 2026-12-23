@@ -260,7 +260,8 @@ function huyKmView(a, ctx, again) {
         const template = CFG.kmMau !== false && live && active && boAct(active) === act0
           ? safe(() => mauCua(live, act0), null) : null;
         templatePanel = template ? mauBangXep(template, active.canhGioi, apDung) : null;
-        modeWrap.replaceChildren(templatePanel || el('div', S.sub, CFG.kmMau === false ? 'Build mẫu đang tắt. Bật lại trong 📘 Build mẫu → Tùy chọn build mẫu.' : 'Bộ này chưa có hướng tu nên chưa có build mẫu. Bấm Đổi hướng ở trên để chọn.'));
+        const loaiMau = template && huyMauO(template, template.muc, template.gd)?.de && huyMauLoaiChon(template, () => { doiLoaiMau(); again(); });
+        modeWrap.replaceChildren(...(loaiMau ? [loaiMau] : []), templatePanel || el('div', S.sub, CFG.kmMau === false ? 'Build mẫu đang tắt. Bật lại trong 📘 Build mẫu → Tùy chọn build mẫu.' : 'Bộ này chưa có hướng tu nên chưa có build mẫu. Bấm Đổi hướng ở trên để chọn.'));
       }
       modes.onchange = () => {
         if (runBtn.disabled || templatePanel?.getAttribute('aria-busy') === 'true') {
@@ -371,7 +372,7 @@ var HUY_TT_MO = false;
    Liệt kê món đang khóa kèm lý do mod giữ khóa, theo đúng các nguồn của khoaBuild: bộ đang dùng / bộ khác, build mục tiêu, build bộ khác, build mẫu. Chỉ đọc. */
 function huyKhoaLy(ctx) { const nv = ctx.run.nhanVat; const sk = seedKey(); const act = safe(() => boAct(nv), 0) || 0; const KMk = CFG.khoaMod && CFG.khoaMod.seed === sk ? CFG.khoaMod : { ids: [] }; const mod = new Set(KMk.ids || []);
   const bo = safe(() => boMon(nv), new Map()) || new Map(); const B = CFG.kmBuild; const bd = new Set(B && B.seed === sk ? [...(B.plan || []).map((q) => q.item), ...(B.mua || [])] : []); const bdG = new Set(safe(() => buildIdsGiu(), []) || []);
-  const mau = new Set(); if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const x of M.ds) if (x.gd === M.gd) mau.add(x.id);
+  const mau = new Set(); if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of mauIdsGiu(M, true)) mau.add(id);
   return (nv.lockedItems || []).map((id) => { const ly = []; const l = bo.get(id) || [];
     if (l.includes(act + 1)) ly.push('đang gắn bộ ' + (act + 1)); const khac = l.filter((i) => i !== act + 1); if (khac.length) ly.push('nằm trong bộ ' + khac.join(', ') + ' đã lưu' + (CFG.khoaBo === false ? ' (Tự khóa món trong các bộ đang tắt, không tính)' : ''));
     if (bd.has(id)) ly.push('thuộc build mục tiêu'); else if (bdG.has(id)) ly.push('thuộc build của bộ khác'); if (mau.has(id)) ly.push('build mẫu cảnh giới này');

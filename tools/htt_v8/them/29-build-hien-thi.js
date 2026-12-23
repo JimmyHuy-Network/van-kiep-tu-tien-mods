@@ -19,6 +19,32 @@ function huyDkNguonChac(ctx, id, shop) {
     return 'Bảo khố đủ bậc · ' + treasury.ten;
   return '';
 }
+/* Đã thuộc bí phương ra món này chưa, thiếu nguyên liệu chính nào. Đọc thẳng từ nhân vật, không đoán. */
+function huyNguonLuyen(ctx, id) {
+  const nv = ctx.run.nhanVat;
+  for (const x of nv.donPhuong || []) {
+    const p = ctx.content.donPhuong?.get(x);
+    if (p?.ra !== id) continue;
+    const thieu = (p.chu || []).map(m => [m.id, m.so - (nv.tuiDo?.[m.id] || 0)]).filter(([, n]) => n > 0);
+    return { du: !thieu.length, txt: 'Tự luyện, đã thuộc ' + p.ten + (thieu.length ? ', còn thiếu ' + thieu.map(([m, n]) => itemName(ctx, m) + ' ×' + n).join(', ') : ', đủ nguyên liệu chính, luyện vẫn có thể hỏng') };
+  }
+  return null;
+}
+/* Nguồn của một món đang thiếu. hang càng nhỏ càng chắc:
+   0 đã xác minh (kệ đang mở, bảo khố đủ bậc, tự luyện đủ nguyên liệu), 1 có trên kệ đang mở mà chưa mua được hoặc kệ đã thấy năm nay,
+   2 chỉ dự đoán, 3 đấu giá, 4 biết bí phương mà thiếu nguyên liệu. null: chưa dò thấy, nơi gọi tự ghi nguồn thường gặp. */
+function huyNguonXep(ctx, id, sv) {
+  const chac = huyDkNguonChac(ctx, id, sv), luyen = safe(() => huyNguonLuyen(ctx, id), null);
+  if (chac) return { hang: 0, txt: '✓ Nguồn đã xác minh · ' + chac, n: sv?.offers?.some(o => o.itemId === id) ? null : safe(() => tongNguon(ctx, id), null) };
+  if (luyen?.du) return { hang: 0, txt: '✓ Nguồn đã xác minh · ' + luyen.txt };
+  /* lockCode chỉ có khi hàng còn trên kệ: thiếu tiền hoặc túi đầy. Hết hàng thì không có. */
+  const ket = sv?.offers?.find(o => o.itemId === id && !o.fake && o.lockCode);
+  if (ket) return { hang: 1, txt: '🛒 Có trên kệ đang mở, chưa mua được · ' + (sv.title || 'tiệm hiện tại') + ' · ' + ket.lockedReason };
+  const n = safe(() => nguonMon(ctx, id), null);
+  const [hang, nhan] = !n ? [] : n.loai === 'thay' ? [1, '🛒 Đã thấy, chưa rõ còn hàng'] : n.loai === 'dg' ? [3, '🔨 Đấu giá, không chắc thắng'] : [2, '🔮 Nguồn chỉ dự đoán'];
+  if (n) return { hang, txt: nhan + ' · ' + nguonTxt(n), n };
+  return luyen ? { hang: 4, txt: luyen.txt } : null;
+}
 function huyDkBox(ctx, path, plan, target) {
   const nv = ctx.run.nhanVat;
   const box = el('div', 'display:grid;gap:4px');
