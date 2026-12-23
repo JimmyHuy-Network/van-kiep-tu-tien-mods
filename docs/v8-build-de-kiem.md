@@ -4,6 +4,8 @@ Phạm vi: Huyết tu và Ngự thú ở Kết Đan, Nguyên Anh, Hóa Thần. M
 
 Mốc so sánh: V8 8.12.11, ZIP sha256 `c43e2a464f4fefdf136e13d5a07de0d914d79dccf194186621b0d87a56ada81e`, main `dd170a0f426b7bfb98fba9146e12eb45eda0703c`. Game 0.3.4b, `index-CC67sGJg.js`, sha256 `d6f5ea4a6df2de886bc7cafd77b00e9c61f9a981fba6a48db6ccbc80ebf549f0`.
 
+Đối chiếu lại ngày 2026-12-23: sau lần đo, game được đăng lại hai lần mà vẫn ghi 0.3.4b, `index-DH7JpwDu.js` (sha256 `4922a6b8d1ba…`) rồi `index-Co9x-opf.js` (sha256 `11624b1f5c3a…`). Hai bản này chỉ khác dấu thời gian và tên tệp con. So với bản đã đo, 20 trong 10.731 hàm của game đổi, không hàm nào thuộc phần trận đánh. Đánh lại 204 lượt trên bản mới, đủ sáu ô và ba nhân vật, cả hai mẫu ở năm ô có mẫu dễ kiếm: 22.718 trận trùng từng trận với số gốc. Kệ tiệm đếm lại trùng cả 8 kiếp. Vì vậy các bảng dưới đây vẫn đúng cho bản mới.
+
 ## Phần 1. Cách đo, chốt trước khi dò món
 
 Phần này được commit trước khi đo bất kỳ phương án dễ kiếm nào. Nếu sau đó có đổi, chỗ đổi và lý do ghi ở cuối phần.
