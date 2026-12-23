@@ -3268,9 +3268,8 @@ if (!st) return; const dx = e.clientX - st.x; const dy = e.clientY - st.y;
 if (!st.drag && Math.hypot(dx, dy) > 8) { st.drag = true; b.style.cursor = 'grabbing'; }
 if (st.drag) { pos = clamp({ x: st.px + dx, y: st.py + dy }); paint(); }
 });
-let nutVuaTha = -Infinity;
-const up = (e) => {
-if (!st) return; nutVuaTha = e.timeStamp; const drag = st.drag; st = null; b.style.cursor = 'grab';
+const up = () => {
+if (!st) return; const drag = st.drag; st = null; b.style.cursor = 'grab';
 if (drag) { CFG.fabPos = pos; saveCfg(); paint(); return; }
 const tins = !WIN.el && CFG.bao !== 'tat' ? notiList().filter((x) => notiShow(x) && !x.seen && (x.lv === 'do' || CFG.bao === 'tat_ca')) : []; const coTin = tins.length > 0;
 if (coTin) { const o = tins.length === 1 && tins[0].open; if (o) { CFG.nhom = o[0]; CFG.sub['g_' + o[0]] = o[1]; } else { CFG.nhom = 'td'; CFG.sub['g_td'] = 'hop'; } saveCfg(); }
@@ -3278,13 +3277,18 @@ safe(() => WIN.toggle(coTin ? null : shopOpts() ? 'dh' : null));
 };
 // Pointerup xử lý chạm/chuột và kéo. Một click tương thích có thể thiếu pointerType
 // và có detail = 0, nên không dùng riêng detail để nhận bàn phím.
+let nutVuaTha = -Infinity;
 b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') nutVuaTha = -Infinity; });
 b.addEventListener('click', (e) => {
-  if (e.detail || e.pointerType || e.sourceCapabilities?.firesTouchEvents || e.timeStamp - nutVuaTha < 500) return;
+  if (e.detail || e.pointerType || e.sourceCapabilities?.firesTouchEvents || performance.now() - nutVuaTha < 500) return;
   WIN.toggle(); if (WIN.el) WIN.el.focus({ preventScroll: true });
 });
 b.className = 'htt-fab';
-b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { st = null; });
+b.addEventListener('pointerup', () => {
+  if (!st) return;
+  // Đo sau khi vẽ khung: máy chậm vẫn phải bỏ được click theo sau thao tác chạm.
+  try { up(); } finally { nutVuaTha = performance.now(); }
+}); b.addEventListener('pointercancel', () => { st = null; });
 FAB_RS = () => { pos = clamp(pos); paint(); }; window.addEventListener('resize', FAB_RS);
 paint(); document.body.append(b); FAB = b; autoBadge(); notiPaint();
 }

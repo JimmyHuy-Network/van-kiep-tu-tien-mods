@@ -17,7 +17,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-async function fixture(t, auto, duplicate = false) {
+async function fixture(t, auto, duplicate = false, slow = false) {
   const page = await browser.newPage(phone);
   t.after(() => page.close());
   await page.setContent('<meta name="viewport" content="width=device-width, initial-scale=1"><main></main>');
@@ -32,6 +32,7 @@ async function fixture(t, auto, duplicate = false) {
     window.transitions = [];
     window.gestures = [];
     const WIN = { el:null, toggle() {
+      if (${slow} && !this.el) { const drawn = performance.now() + 750; while (performance.now() < drawn) {} }
       if (this.el) { this.el.remove(); this.el = null; transitions.push('đóng'); }
       else {
         this.el = el('section', 'position:fixed;top:12px;left:12px;bottom:120px;right:12px;z-index:2147482000', 'Cửa sổ V8');
@@ -82,6 +83,15 @@ for (const auto of [false, true]) {
     assert.equal(keyboard.focused, 'htt-win');
   });
 }
+
+test('Cú chạm vẫn chỉ mở một lần khi vẽ cửa sổ tốn hơn 500 ms', async t => {
+  const {fab, changes} = await fixture(t, false, true, true);
+  await fab.tap();
+  const result = await changes();
+  assert.ok(result.gestures.some(e => e.type === 'pointerup' && e.trusted && e.pointerType === 'touch'));
+  assert.ok(result.gestures.some(e => e.type === 'click' && !e.trusted && e.detail === 0));
+  assert.deepEqual(result.transitions, ['mở'], JSON.stringify(result.gestures));
+});
 
 test('Kéo nút bằng chuột không mở khung; lần chạm sau vẫn mở', async t => {
   const {page, fab, changes} = await fixture(t, false);

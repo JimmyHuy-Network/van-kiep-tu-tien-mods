@@ -63,20 +63,22 @@ VA = [
      "if (!WIN.el || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(); const chuot = safe(() => WIN.el.matches(':hover'), false); const trong = huyFocusTrong();\nif (!chuot && !(trong && k === 'escape')) return;\nconst t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;", 1),
     ('giao diện: Esc trả focus về nút nổi', "if (k === 'escape') { e.preventDefault(); e.stopPropagation(); WIN.close(); return; }", "if (k === 'escape') { e.preventDefault(); e.stopPropagation(); if (TIP) { hideTip(); return; } if (trong) huyDongBangPhim(); else WIN.close(); return; }", 1),
     ('giao diện: mở bằng phím thì focus vào cửa sổ', "act('phím tắt'); safe(() => WIN.toggle());", "act('phím tắt'); safe(() => WIN.toggle()); if (WIN.el) WIN.el.focus({ preventScroll: true });", 1),
-    ('giao diện: phân luồng thả nút nổi và bấm bằng phím',
-     "const up = () => {\nif (!st) return; const drag = st.drag; st = null; b.style.cursor = 'grab';",
-     "let nutVuaTha = -Infinity;\nconst up = (e) => {\nif (!st) return; nutVuaTha = e.timeStamp; const drag = st.drag; st = null; b.style.cursor = 'grab';", 1),
     ('giao diện: nút nổi bấm được bằng phím, không nhận click nối đuôi pointerup',
      "b.addEventListener('pointerup', up);",
      """// Pointerup xử lý chạm/chuột và kéo. Một click tương thích có thể thiếu pointerType
 // và có detail = 0, nên không dùng riêng detail để nhận bàn phím.
+let nutVuaTha = -Infinity;
 b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') nutVuaTha = -Infinity; });
 b.addEventListener('click', (e) => {
-  if (e.detail || e.pointerType || e.sourceCapabilities?.firesTouchEvents || e.timeStamp - nutVuaTha < 500) return;
+  if (e.detail || e.pointerType || e.sourceCapabilities?.firesTouchEvents || performance.now() - nutVuaTha < 500) return;
   WIN.toggle(); if (WIN.el) WIN.el.focus({ preventScroll: true });
 });
 b.className = 'htt-fab';
-b.addEventListener('pointerup', up);""", 1),
+b.addEventListener('pointerup', () => {
+  if (!st) return;
+  // Đo sau khi vẽ khung: máy chậm vẫn phải bỏ được click theo sau thao tác chạm.
+  try { up(); } finally { nutVuaTha = performance.now(); }
+});""", 1),
     ('giao diện: tên cửa sổ', "box.className = 'htt-win';\nconst place", "box.className = 'htt-win'; box.tabIndex = -1; box.style.outline = 'none'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', NAME);\nconst place", 1),
 
     # ── Nhân vật, Tìm và canh ──
