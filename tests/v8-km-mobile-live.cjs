@@ -278,17 +278,24 @@ async function smoke(installed, variant, width, height) {
       const save = await gameState(page);
       const writes = await saveWrites(page);
       await tap(best(page), mobile);
-      await waitApply(page);
+      const unchanged = root(page).getByText(/Cách đang xếp (?:đã|vẫn) tốt nhất/).first();
+      await apply(page).or(unchanged).first().waitFor({timeout:45000});
       assert.equal(await gameState(page), save, 'Xem trước cách tốt nhất giữ nguyên save');
       assert.equal(await saveWrites(page), writes, 'Xem trước cách tốt nhất không gọi saveNow');
-      const bestPreview = await dimensions(page);
-      result.best = {preview:bestPreview, apply:await position(apply(page))};
-      console.log(`${variant} ${width}px · Tốt nhất`, JSON.stringify(result.best));
-      await tap(apply(page), mobile);
-      await undo(page).waitFor();
-      assert((await meridians(page)).manh.length > 1, 'Áp dụng cách tốt nhất');
-      await tap(undo(page), mobile);
-      assert.deepEqual(await meridians(page), board, 'Hoàn tác cách tốt nhất');
+      if (await apply(page).isVisible()) {
+        const bestPreview = await dimensions(page);
+        result.best = {preview:bestPreview, apply:await position(apply(page))};
+        console.log(`${variant} ${width}px · Tốt nhất`, JSON.stringify(result.best));
+        await tap(apply(page), mobile);
+        await undo(page).waitFor();
+        assert((await meridians(page)).manh.length > 1, 'Áp dụng cách tốt nhất');
+        await tap(undo(page), mobile);
+        assert.deepEqual(await meridians(page), board, 'Hoàn tác cách tốt nhất');
+      } else {
+        // Bộ giải có giới hạn thời gian; ca đo 5 món vẫn buộc đi hết nhánh Áp/Hoàn tác.
+        assert(await unchanged.isVisible(), 'Hiện thông báo khi không tìm được cách tốt hơn');
+        assert.equal(await undo(page).count(), 0);
+      }
     }
     if (variant !== 'before' && !useWebKit) await details(page, mobile, width, height);
     if (variant !== 'before' && !useWebKit && width === 390) await nativeHost(page, mobile);
