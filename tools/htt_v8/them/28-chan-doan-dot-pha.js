@@ -10,6 +10,22 @@ function huyBinhCanh(nv) {
 }
 const huyKetBinh = (nv) => huyBinhCanh(nv).ket === true;
 const huyTichBinh = (nv) => { const b = huyBinhCanh(nv); return b.can > 0 ? 'đã tích ' + num(Math.floor(b.co)) + '/' + num(Math.ceil(b.can)) : ''; };
+/* Chướng đang mang: mã của game, '' (không mang) hoặc null (không đọc được). */
+const huyChuong = (ctx) => { const hoi = fn('character/character', 'activeObstacle'); return hoi ? yen(() => hoi(ctx.run.nhanVat) || '', null) : null; };
+/* Ở ải lớn game đặt cho nhân vật một chướng. Phá được chướng thì qua ải ngay và được chọn một ngộ.
+   Qua ải bằng đan, bế quan hay cơ duyên thì chướng tan mà không có ngộ, lên cảnh giới mới khi còn chướng cũng vậy.
+   Điều phải chọn nằm ở đầu câu, vì thẻ Việc nên làm chỉ hiện hai dòng. cho: phần Mục tiêu nằm phía nào. */
+function huyCauChuong(ctx, cho) {
+  const id = huyChuong(ctx); if (!id) return '';
+  const ten = yen(() => ctx.content.obstacles.get('chuong.' + id).ten, '') || 'chướng';
+  return 'Đang mang ' + ten + ': tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt ngộ đó. Phá được là qua ải ngay, ngộ giữ tới hết kiếp, cách phá ở phần Mục tiêu ' + cho + '. Qua ải bằng bế quan hay cơ duyên, hoặc lên cảnh giới mới trước, cũng mất lượt';
+}
+/* Câu của thẻ Việc nên làm khi đang kẹt bình cảnh. gan: cơ duyên phá bình cảnh ở gần, nếu có. */
+function huyCauKetBinh(ctx, gan) {
+  const chuong = huyCauChuong(ctx, 'bên dưới'), tich = huyTichBinh(ctx.run.nhanVat);
+  const cach = chuong ? '' : gan ? 'Hoặc dùng đan phá bình cảnh' : 'Tu vi đã đầy nhưng chưa phá bình cảnh. Dùng đan phá bình cảnh của cảnh giới này, hoặc gặp cơ duyên. Bế quan tiếp cũng tích được nhưng chậm';
+  return [chuong, gan, cach, tich && 'Bình cảnh ' + tich].filter(Boolean).join('. ') + '.';
+}
 
 /* Xúc xắc giả: chỉ hỏi "có biến cố nào hợp chỗ này không". Dãy ngẫu nhiên thật của kiếp không bị đọc. */
 const HUY_DP_XUC_XAC = { state: 0, next: () => 0.5, int: (a) => a, range: (a) => a, chance: () => false, pick: (ds) => ds[0],
@@ -227,23 +243,26 @@ function huyDpChuanBi(ctx, dp, d) {
   const day = yen(() => nv.tuVi >= C('kernel/realms').tuViCan(nv.canhGioi, nv.tieuCanhGioi), false), dinhBac = nv.tieuCanhGioi >= (C('kernel/realms').TIEU_MAX ?? 3);
 
   if (hang('ranh')) them('phai', 'ranh', 'Làm xong việc đang dở', hang('ranh').ly);
-  const bacThap = hang('tu_vi');
+  /* Ngộ đạo chỉ tới khi bế quan ở Đại viên mãn. Chưa ngộ đạo thì lên tới đó là bắt buộc, dù Hậu kỳ đã đủ bậc. */
+  const bacThap = hang('tu_vi'), lenDinh = hang('ngo_dao') && !dinhBac;
   if (huyKetBinh(nv)) {
-    const ids = mon((it) => dung(it, 'pha_binh_canh')?.canh_gioi === nv.canhGioi), sanCo = co(ids);
-    them(bacThap ? 'phai' : 'nen', 'binh_canh', 'Phá bình cảnh', (sanCo.length ? tuiCo(sanCo) + ', dùng khi bế quan' : 'Dùng đan phá bình cảnh khi bế quan hoặc gặp cơ duyên') + '. Bế quan tiếp cũng tích được nhưng chậm', sanCo.length ? { kieu: 'be_quan' } : { kieu: 'mon', ids, q: 'phá bình cảnh' });
+    const ids = mon((it) => dung(it, 'pha_binh_canh')?.canh_gioi === nv.canhGioi), sanCo = co(ids), chuong = huyCauChuong(ctx, 'phía trên');
+    them(bacThap || lenDinh ? 'phai' : 'nen', 'binh_canh', 'Phá bình cảnh', chuong ? chuong + (sanCo.length ? '. ' + tuiCo(sanCo) : '')
+      : (sanCo.length ? tuiCo(sanCo) + ', dùng ngay trong túi hoặc chọn lúc bế quan' : 'Dùng đan phá bình cảnh hoặc gặp cơ duyên') + '. Bế quan tiếp cũng tích được nhưng chậm', sanCo.length ? { kieu: 'be_quan' } : { kieu: 'mon', ids, q: 'phá bình cảnh' });
   }
-  if (bacThap) them('phai', 'tu_vi', nv.canhGioi === 0 ? 'Bế quan cho đầy tu vi' : 'Bế quan lên Hậu kỳ', nv.canhGioi === 0 ? '' : 'Hậu kỳ là đủ để bấm, nhưng nên chờ Đại viên mãn và đầy tu vi để không bị trừ', { kieu: 'be_quan' });
+  if (lenDinh) them('phai', 'tu_vi', 'Bế quan lên Đại viên mãn', 'Hậu kỳ là đủ bậc, nhưng ngộ đạo chỉ tới khi bế quan ở Đại viên mãn', { kieu: 'be_quan' });
+  else if (bacThap) them('phai', 'tu_vi', nv.canhGioi === 0 ? 'Bế quan cho đầy tu vi' : 'Bế quan lên Hậu kỳ', nv.canhGioi === 0 ? '' : 'Hậu kỳ là đủ để bấm, nhưng nên chờ Đại viên mãn và đầy tu vi để không bị trừ', { kieu: 'be_quan' });
   if (hang('dan_khi')) them('phai', 'dan_khi', 'Gắn một công pháp lên ô kinh mạch đã thông', 'Không có linh căn thì phải nhờ công pháp dẫn khí', { kieu: 'tim', q: 'công pháp' });
-  if (hang('ngo_dao')) them('phai', 'ngo_dao', 'Ngộ đạo khi bế quan ở Nguyên Anh Đại viên mãn', 'Chỉ những năm bế quan ở bậc này mới có cơ hội, ngộ tính cao thì dễ hơn. Không có đan hay món nào thay được', { kieu: 'be_quan' });
+  if (hang('ngo_dao')) them('phai', 'ngo_dao', 'Ngộ đạo khi bế quan ở Nguyên Anh Đại viên mãn', 'Chỉ những năm bế quan ở bậc này mới có cơ hội, ngộ tính cao thì dễ hơn. Không có đan hay món nào thay được, kể cả Ngộ Đạo Trà', { kieu: 'be_quan' });
   if (hang('cho')) them('phai', 'cho', 'Đổi chỗ xung kích', 'Chỗ đang đứng không ngồi tĩnh tâm được', { kieu: 'cho' });
   if (d.tho === 'het') them('phai', 'tho', 'Kéo dài thọ nguyên', 'Thọ còn ' + yrs(d.thoCon) + ', xung kích mất ' + yrs(d.nam) + ': hết thọ trước khi có kết quả', { kieu: 'tim', q: 'tăng thọ' });
 
   if (d.thuongSau > 0) them('nen', 'thuong', 'Dưỡng thương', 'Vết thương chưa kịp lành trong lúc xung kích. Hỏng khi còn thương thế thì có thể chết', { kieu: 'be_quan' });
   if (d.tho === 'sat') them('nen', 'tho', 'Kéo dài thọ nguyên', 'Thọ còn ' + yrs(d.thoCon) + '. Nếu hỏng, thời gian hồi phục có thể dài hơn thọ còn lại', { kieu: 'tim', q: 'tăng thọ' });
-  if (!bacThap && dp.som > 0) them('nen', 'tu_vi', dinhBac ? 'Bế quan cho đầy tu vi' : 'Lên Đại viên mãn và đầy tu vi', day && !dinhBac ? 'Tu vi bậc này đã đầy' : '', { kieu: 'be_quan' });
-  if (can('vuot_tran')) them('nen', 'ma_niem', 'Ép ma niệm xuống dưới trần khống ma', 'Bế quan và chọn trấn áp ma niệm', { kieu: 'be_quan' });
+  if (!bacThap && !lenDinh && dp.som > 0) them('nen', 'tu_vi', dinhBac ? 'Bế quan cho đầy tu vi' : 'Lên Đại viên mãn và đầy tu vi', day && !dinhBac ? 'Tu vi bậc này đã đầy' : '', { kieu: 'be_quan' });
+  if (can('vuot_tran')) them('nen', 'ma_niem', 'Ép ma niệm xuống dưới trần khống ma', 'Vào Bế quan và bật Trấn ma niệm', { kieu: 'be_quan' });
   if (can('phan_phe')) them('nen', 'nghich', 'Xếp lại kinh mạch cho hết điểm nghịch', '', { kieu: 'km' });
-  if (can('that_bai')) { const ids = mon((it) => dung(it, 'heal_breakthrough_scar') === d.len), sanCo = co(ids); them('nen', 'dao_co', 'Ôn dưỡng đạo cơ', sanCo.length ? tuiCo(sanCo) + ', dùng ở túi đồ của game' : 'Dùng đan ôn dưỡng đạo cơ đúng cửa ' + d.ten, sanCo.length ? null : { kieu: 'mon', ids, q: 'chữa vết thương đột phá' }); }
+  if (can('that_bai')) { const ids = mon((it) => dung(it, 'heal_breakthrough_scar') === d.len), sanCo = co(ids), vet = Number(ctx.run.flags['dot_pha_that_bai.' + d.len]) || 0; them('nen', 'dao_co', 'Ôn dưỡng đạo cơ', (sanCo.length ? tuiCo(sanCo) + ', dùng ở túi đồ của game' : 'Dùng đan ôn dưỡng đạo cơ đúng cửa ' + d.ten) + (vet > 1 ? '. Đang có ' + num(vet) + ' vết, mỗi viên chữa một vết' : ''), sanCo.length ? null : { kieu: 'mon', ids, q: 'chữa vết thương đột phá' }); }
   if (can('hoa_doc')) { const ids = mon((it) => dung(it, 'giai_hoa_doc') !== undefined), sanCo = co(ids); them(can('hoa_doc').nang >= 2 ? 'nen' : 'them', 'hoa_doc', 'Giải hỏa độc', (sanCo.length ? tuiCo(sanCo) + '. ' : '') + 'Không giải thì hỏa độc cũng tự tan dần theo năm', sanCo.length ? null : { kieu: 'mon', ids, q: 'giải hỏa độc' }); }
   const elite = C('balance/breakthrough').TAM_MA_ELITE_AT ?? 15, manh = d.tamMa && d.tamMa.diem >= elite;
   if (manh || (can('tam_ma') && can('tam_ma').nang >= 2)) {
@@ -262,7 +281,13 @@ function huyDpChuanBi(ctx, dp, d) {
   const bo = yen(() => huyDpBoKhac(ctx, dp), null), giuChieu = dp.tamMa ? '. Cửa này đánh tâm ma bằng chính bộ đang mang, nên bộ đó phải đủ chiêu đánh' : '';
   if (bo) them('them', 'bo', 'Đổi sang Bộ ' + (bo.bo + 1) + ' trước khi bấm', 'Bộ này giúp đột phá nhiều hơn bộ đang dùng' + giuChieu, { kieu: 'km' });
   else if (Array.isArray(dp.nguon) && !d.hoTro.some((x) => x.ma === 'cong_phap' && x.nang === 3)) them('them', 'bo', 'Xếp một bộ kinh mạch cho đột phá', 'Kinh mạch đang góp ít cho đột phá. Nên chọn mục tiêu Đột phá ở bộ khác, vì đổi ở bộ đang dùng thì Tự xếp sẽ xếp lại cả bộ đó' + giuChieu, { kieu: 'km' });
-  if (can('pham') && !(nv.nurturedRealms || []).includes(nv.canhGioi)) { const ids = mon((it) => dung(it, 'duong_pham')?.canh_gioi === nv.canhGioi), sanCo = co(ids); if (ids.length) them('them', 'pham', 'Ôn dưỡng phẩm chất ' + tenCG(nv.canhGioi), (sanCo.length ? tuiCo(sanCo) + '. ' : '') + 'Mỗi cảnh giới dùng được một lần, mất vài năm', sanCo.length ? null : { kieu: 'mon', ids, q: 'nâng phẩm chất' }); }
+  /* Ôn dưỡng mất từ 3 tới 20 năm tùy cảnh giới. Ôn dưỡng xong mà không còn đủ thọ để xung kích thì không gợi ý. */
+  if (can('pham') && !(nv.nurturedRealms || []).includes(nv.canhGioi)) {
+    const mat = (it) => Number(dung(it, 'duong_pham').nam) || 0, ids = mon((it) => dung(it, 'duong_pham')?.canh_gioi === nv.canhGioi && !(d.thoCon - mat(it) <= d.nam)), sanCo = co(ids);
+    const ke = (ds2) => ds2.map((id) => itemName(ctx, id) + ' (mất ' + yrs(mat(ctx.content.items.get(id))) + ')').join(' hoặc ');
+    if (ids.length) them(can('pham').nang >= 2 ? 'nen' : 'them', 'pham', 'Ôn dưỡng phẩm chất ' + tenCG(nv.canhGioi), (sanCo.length ? 'Trong túi có ' + ke(ids.filter((id) => tui[id] > 0)) : 'Dùng ' + ke(ids)) + ', mỗi cảnh giới chỉ được một lần. Lên ' + d.ten + ' rồi thì không nâng được phẩm này nữa',
+      sanCo.length ? null : { kieu: 'mon', ids, q: 'nâng phẩm chất' });
+  }
   if (dp.siteRent) them('them', 'thue', 'Mượn linh mạch ở đây', num(dp.siteRent.cost) + ' linh thạch, chọn ở màn Xung kích' + (dp.siteRent.affordable ? '' : '. Bạn chưa đủ linh thạch'));
   const tran = (dp.cho && dp.cho.formationOptions) || []; if (tran.length) them('them', 'tran', 'Bày trận bàn ở màn Xung kích', tran.slice(0, 3).map((id) => itemName(ctx, id)).join(', ') + '. Dùng một lần rồi vỡ');
   if (d.sau.some((x) => x.ma === 'ho_phap' && x.co === 'khong')) for (const x of yen(() => huyDpNguoiXa(ctx, d.nam), [])) them('them', 'ho_phap', 'Xung kích ở chỗ ' + x.ten, x.ten + ' đang ở ' + placeName(ctx, x.slot) + ' (' + diMat(x.y) + ') và hợp điều kiện hộ pháp', { kieu: 'di', slot: x.slot });
@@ -284,6 +309,7 @@ function huyDpDoc(ctx) {
   const bb = huyDpBatBuoc(ctx, dp, cho); d.batBuoc = bb.ds; d.som = bb.som;
   for (const x of d.batBuoc) if (x.ok === null && x.ma !== 'cho') d.khongDoc.push(x.ten.toLowerCase());
   if (huyBinhCanh(nv).ket === null) d.khongDoc.push('bình cảnh');
+  else if (huyKetBinh(nv) && huyChuong(ctx) === null) d.khongDoc.push('chướng đang mang');
   const mo = bb.xem ? true : doc('nút Đột phá của game', () => !!G().canDo('ev.dot_pha'));
 
   /* Đối chiếu với game. Lệch thì theo game và nói rõ. */
