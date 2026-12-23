@@ -63,7 +63,7 @@ test('Nhóm bắt buộc đang Thông luôn đứng trên điểm', async () => 
 function state() {
   const nv = {canhGioi:2, tieuCanhGioi:0, tuiDo:{a:1, b:1, da:3}, lockedItems:[], kinhMach:{manh:[pos('a', 0)], activeLoadout:0}};
   const env = {nv, life:'k1', CFG:{khoaMod:{seed:'s', ids:[]}, kmMuc:'chien'}, saves:0};
-  const api = runInNewContext(block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
+  const api = runInNewContext(block('const mauIdsGiu =', '  const mauIdsXep =').split('\n')[0] + '\n' + block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
     block('const kmMoc = (bo)', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
     '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
@@ -198,4 +198,89 @@ test('Bảng Trước → Sau tách số thật và số giả định', () => {
   const text = show({x:10, y:5, z:1}, {x:8, y:5, z:1}, {}, 'ghi chú', {x:16, y:7, z:1}).text.replace(/\s+/g, ' ');
   assert.match(text, /Chỉ số Trước → Sau Đang dùng Vừa gắn Đủ lực x 10 → 8 16 y 5 → 5 7 ghi chú/);
   assert.doesNotMatch(text, / z /);
+});
+
+
+// Điều kiện của toggleItemLock trong game 0.3.4b: món có trong danh mục và tuiDo[id] > 0.
+// Fixture giữ riêng túi, mảnh đang gắn, trang bị và khóa được lưu khi món ở ngoài túi.
+function lockFixture({bag = {}, grid = [], targets = [], locked = [], owned = [], known = [], templates = () => []} = {}) {
+  const nv = {tuiDo:{...bag}, kinhMach:{manh:grid.map(id => pos(id, 0))},
+    trangBi:{tran_phap:'other_gear'}, lockedItems:[...locked]};
+  const r = {nhanVat:nv, nam:10};
+  const items = new Map(known.map(id => [id, {id}]));
+  const calls = [], messages = [];
+  class Game {
+    toggleItemLock(id) {
+      calls.push(id);
+      if (!(nv.tuiDo[id] > 0) || !items.has(id)) { messages.push('Vật phẩm này không có trong túi'); return; }
+      nv.lockedItems = nv.lockedItems.includes(id) ? nv.lockedItems.filter(x => x !== id) : nv.lockedItems.concat(id);
+    }
+  }
+  const game = new Game();
+  const CFG = {kmBuild:{seed:'s', plan:targets.map(item => ({item}))}, khoaMod:{seed:'s', ids:[...owned], v:3, mig:1, nam:10, bo:[]}};
+  const khoaBuild = runInNewContext(block('const mauIdsGiu =', '  const mauIdsXep =').split('\n')[0] + '\n' + block('const nvKhoa = ()', '/* tm4-1400 (Huy): món nằm trong build') + '\nkhoaBuild', {
+    CFG, safe, seedKey:()=>'s', runNow:()=>r, ctxNow:()=>({run:r,content:{items}}), G:()=>game, saveCfg:()=>{},
+    setInterval:()=>{}, buildIdsGiu:()=>[], boMon:()=>new Map(grid.map(id => [id, {}])), mauMoiBo:templates,
+  });
+  return {cfg:CFG, nv, game, calls, messages, khoaBuild};
+}
+
+test('Tự khóa không gọi game cho mảnh chỉ thấy trên lưới hoặc ID không còn trong danh mục', () => {
+  const s = lockFixture({bag:{valid:1, removed:1}, grid:['absent'], targets:['absent', 'removed', 'valid'], known:['absent', 'valid']});
+  s.khoaBuild();
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['valid']);
+  assert.deepEqual(s.messages, []);
+  assert.deepEqual(s.nv.lockedItems, ['valid']);
+  assert.deepEqual(s.cfg.khoaMod.ids, ['valid']);
+  s.game.toggleItemLock('valid'); // mở khóa tay phải được mod tôn trọng
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['valid', 'valid']);
+  assert.deepEqual(s.nv.lockedItems, []);
+  assert(s.cfg.khoaMod.bo.includes('valid'));
+  s.nv.tuiDo.absent = 1; // quay lại túi thật: tiếp tục tự khóa
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['valid', 'valid', 'absent']);
+});
+
+test('Khóa của mod còn trong kho không được gửi thao tác mở khóa trước khi món về túi', () => {
+  const s = lockFixture({locked:['stored', 'manual'], owned:['stored'], known:['stored', 'manual']});
+  s.khoaBuild();
+  s.khoaBuild();
+  assert.deepEqual(s.calls, []);
+  assert.deepEqual(s.messages, []);
+  assert.deepEqual(s.cfg.khoaMod.ids, ['stored']);
+  s.nv.tuiDo.stored = 1;
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['stored']);
+  assert.deepEqual(s.nv.lockedItems, ['manual']);
+  assert.deepEqual(plain(s.cfg.khoaMod.ids), []);
+});
+
+test('Đổi mẫu giữ guard túi thật, khóa tay và mở khóa sau khi món về túi', () => {
+  let easy = false;
+  const templates = () => [{
+    gd:3,
+    ds:(easy ? ['grid', 'pocket', 'manual'] : ['stored', 'manual']).map(id => ({id, gd:3})),
+    giu:new Map(),
+  }];
+  const s = lockFixture({
+    bag:{stored:1, pocket:1, manual:1}, grid:['grid'], locked:['manual'],
+    known:['grid', 'pocket', 'stored', 'manual'], templates,
+  });
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['stored']);
+  delete s.nv.tuiDo.stored;
+  easy = true;
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['stored', 'pocket']);
+  assert(s.cfg.khoaMod.ids.includes('stored'));
+  s.game.toggleItemLock('pocket');
+  s.khoaBuild();
+  assert(s.cfg.khoaMod.bo.includes('pocket'));
+  s.nv.tuiDo.stored = 1;
+  s.khoaBuild();
+  assert.deepEqual(s.calls, ['stored', 'pocket', 'pocket', 'stored']);
+  assert.deepEqual(s.nv.lockedItems, ['manual']);
+  assert.deepEqual(s.messages, []);
 });

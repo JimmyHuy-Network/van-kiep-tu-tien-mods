@@ -72,6 +72,7 @@ module.exports = o.flatMap((x) => {
   return ['hợp', 'thường', 'lệch'].flatMap((ten, i) =>
     Array.from({ length: Math.ceil((luoi[i] - tu0) / MOI) }, (_, j) => ({
       name: [x, ten, tu0 + j * MOI, nhom].join('-'),
+      character: { realm: r },
       cfg: { kmMauKiep: null, kmBoRieng: true, kmMauLoai: { [k + ':' + r]: 'day' }, kmMauBo: { 0: 'phai:' + k } },
       arg: { k, r, ten, tu: tu0 + j * MOI, den: Math.min(luoi[i], tu0 + (j + 1) * MOI), day: day[k][r].mon, mau, nhom, co },
       fn,

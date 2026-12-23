@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.11",
+      "version": "8.12.12",
       "ngay": "2026-12-23",
-      "ghiChu": "Thêm 156 mẫu cho 26 hướng tu, cải thiện Xếp theo mẫu và hoàn tác từng bộ Kinh mạch. Dừng tự chạy khi nạp save.",
+      "ghiChu": "Sửa nút nổi tự đóng sau khi chạm và bỏ thao tác khóa/mở khóa tự động với mảnh đã rời túi.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.11.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.11",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.12.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.12",
       "files": {
-        "main.js": "f36b3f5566f2807e765df8f30fe65c7e4721f0d22ae7517cc12ea714cc2fcab0",
-        "mod.yaml": "a45c353928d5ab130fff23d2b88482690d0f0d227bcd444c3909bb07bd0d1916"
+        "main.js": "546d24dc97cd4388ff84f36edff3216cc7a3d428549def9fc99d669589f5eaf4",
+        "mod.yaml": "5abba4e3447ad24ed30d6b2fa3dc5f7f33756194f16ce446def595e327c568b2"
       }
     },
     "ma_tu_chi_nam": {

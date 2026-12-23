@@ -3,7 +3,7 @@
 // J: số trang song song (mặc định 3). Biến môi trường riêng của từng việc xem ở đầu tệp việc.
 const fs = require('node:fs');
 const path = require('node:path');
-const { installedGame, reload, cfgKey } = require('../../tests/v8-game-fixture.cjs');
+const { installedGame, reload, cfgKey, setCharacter } = require('../../tests/v8-game-fixture.cjs');
 
 const [, , jobFile, zip, out] = process.argv;
 const scripts = ['mo-phong.js', 'nguoi-mon.js', 'tran-dai.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
@@ -43,25 +43,25 @@ const readLines = (file) =>
           const j = todo[i++],
             t = Date.now();
           try {
-            await page.evaluate(
-              ([key, cfg]) =>
-                sessionStorage.setItem(
-                  'v8-test-cfg',
-                  JSON.stringify({
-                    ...JSON.parse(localStorage.getItem(key) || '{}'),
-                    mauRepo: false,
-                    kmMuc: 'chien',
-                    kmTuDong: false,
-                    kmBuildTuDong: false,
-                    khoaBuild: false,
-                    khoaBo: false,
-                    kmMoc: null,
-                    ...cfg,
-                  }),
-                ),
-              [cfgKey, j.cfg || {}],
-            );
-            await reload(page);
+            const cfg = {
+              mauRepo: false,
+              kmMuc: 'chien',
+              kmTuDong: false,
+              kmBuildTuDong: false,
+              khoaBuild: false,
+              khoaBo: false,
+              kmMoc: null,
+              ...j.cfg,
+            };
+            if (j.character) {
+              await setCharacter(page, { ...j.character, cfg });
+            } else {
+              await page.evaluate(([key, cfg]) => sessionStorage.setItem('v8-test-cfg', JSON.stringify({
+                ...JSON.parse(localStorage.getItem(key) || '{}'),
+                ...cfg,
+              })), [cfgKey, cfg]);
+              await reload(page);
+            }
             await page.waitForFunction(() => !!window.__HTT_HUONG, null, { timeout: 30000 });
             for (const content of scripts) await page.addScriptTag({ content });
             const r = await page.evaluate(j.fn, j.arg);
