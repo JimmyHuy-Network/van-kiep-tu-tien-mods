@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.12.11 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.12.12 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.12.11'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.12.12'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -7034,7 +7034,10 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const boc = (ten) => { const f = P[ten]; if (typeof f !== 'function') return false; P[ten] = function (...a) { if (KHOA_MOD) return f.apply(this, a); const truoc = nvKhoa();
       try { return f.apply(this, a); } finally { safe(() => { const sau = nvKhoa(); for (const id of truoc) if (!sau.has(id)) KHOA_TAY.add(id); }); } }; return true; };
     const ok = safe(() => boc('toggleItemLock'), false); safe(() => boc('setLoadoutItemsLocked')); if (ok) safe(() => { P.__httKhoaBocV8 = 1; }); return !!ok; }
-  const daoKhoa = (id) => { const t = safe(() => G().toggleItemLock, null); if (typeof t !== 'function') return false; const a = nvKhoa().has(id); KHOA_MOD = true; try { safe(() => t.call(G(), id)); } finally { KHOA_MOD = false; } return nvKhoa().has(id) !== a; };
+  /* Game chỉ cho đổi khóa món đang có số lượng dương trong túi và còn trong danh mục.
+     Tên trên mảnh kinh mạch, trong kho hoặc trong build đã lưu không đủ. */
+  const coDeDaoKhoa = (id) => runNow()?.nhanVat?.tuiDo?.[id] > 0 && !!ctxNow()?.content?.items?.has(id);
+  const daoKhoa = (id) => { if (!coDeDaoKhoa(id)) return false; const t = safe(() => G().toggleItemLock, null); if (typeof t !== 'function') return false; const a = nvKhoa().has(id); KHOA_MOD = true; try { safe(() => t.call(G(), id)); } finally { KHOA_MOD = false; } return nvKhoa().has(id) !== a; };
   /* 8.2.0: chuyển từ 7.x sang V8: khóa do 7.x đặt nằm trong save game, V8 không biết là của mod nên sẽ không bao giờ mở. Lần đầu mỗi kiếp: nhận các món 7.x đã khóa (đọc cấu hình 7.x, chỉ đọc)
      và, nếu 7.x đủ bản 7.2.8 (khoaMod.v = 3), cả danh sách "bạn tự mở" của nó. Cấu hình 7.x không bị sửa. */
   function khoaNhapTu7(KM, sk, dangKhoa) { try { const raw = localStorage.getItem('mod:ho_tro_tan_thu_tm:cfg'); const c = raw ? JSON.parse(raw) : null; const K7 = c && c.khoaMod; if (!K7 || K7.seed !== sk) return 0; let n = 0;
@@ -7061,9 +7064,8 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     if (bat) for (const id of safe(() => buildIdsGiu(), []) || []) trong.add(id);   /* rà soát 2026-12-09: đổi bộ không mở khóa món build của bộ kia */
     if (CFG.khoaBo !== false) for (const id of boMon(nv).keys()) trong.add(id);   /* 7.2.10 (Huy): bỏ công tắc 7.2.7, món chỉ còn trong bộ đã lưu luôn khóa (game không chặn Nộp / Bán nhanh món đó) */
     if (bat && CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctxNow()), []) || []) for (const x of M.ds) if (x.gd === M.gd) trong.add(x.id);   /* tm4-1400 (Huy): món build mẫu của cảnh giới hiện tại cũng khóa */   /* tm4-1115 (Huy): khóa mọi món đang nằm trong một bộ kinh mạch bất kỳ, rời mọi bộ thì mở (chỉ món mod khóa) */
-    const co = (id) => (nv.tuiDo || {})[id] > 0 || (nv.kinhMach && (nv.kinhMach.manh || []).some((q) => q.item === id));
     for (const id of [...KM.ids]) if (!trong.has(id)) { if (daoKhoa(id)) { KM.ids = KM.ids.filter((x) => x !== id); doi = true; } }   /* rời build / tắt công tắc: mở khóa món mod đã khóa */
-    for (const id of trong) { if (dangKhoa.has(id) || KM.bo.includes(id) || !co(id)) continue; if (daoKhoa(id)) { KM.ids.push(id); doi = true; } else { KM.loi = 'game không nhận khóa ' + id; break; } }
+    for (const id of trong) { if (dangKhoa.has(id) || KM.bo.includes(id) || !coDeDaoKhoa(id)) continue; if (daoKhoa(id)) { KM.ids.push(id); doi = true; } else { KM.loi = 'game không nhận khóa ' + id; break; } }
     KM.bo = KM.bo.filter((id) => trong.has(id) && !nvKhoa().has(id));   /* 7.2.10 (test 7.2.8): bạn khóa lại tay thì bỏ khỏi danh sách tự mở */   /* món rời build thì quên lựa chọn mở khóa của Huy */
     if (doi) saveCfg(); }
   safe(() => setInterval(() => { safe(boDongBo); safe(khoaBuild); }, 3000));
@@ -10093,5 +10095,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.12.11", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.12.12", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
