@@ -11,7 +11,7 @@ Năm mod V8, Kho Dị Bảo, Tự Lưu Save, Hệ Thống Hộ Đạo, Chỉnh C
 | Tải lại trang, xuất rồi nhập save | Giữ nguyên tất cả |
 | Tắt từng mod trong năm mod, chơi tiếp, bật lại | Không mất gì. Tắt Chỉnh Chỉ Số thì về chỉ số thật |
 | Về Checkpoint đặt trước lúc uống đan và nhận nhiệm vụ | Mọi thứ về đúng lúc đặt, đan uống lại được, mỗi kiếp một lần |
-| Về Checkpoint lúc V8 đang Tự săn | V8 dừng, năm không chạy tiếp |
+| Về Checkpoint lúc V8 đang Tự săn | Nạp xong thì V8 dừng, năm không chạy tiếp. Bấm tay thì phải dừng Tự săn trước, xem mục dưới |
 | Luân hồi gốc | Có đúng một viên đan. Mức chỉnh chỉ số và lựa chọn cũ không lây sang kiếp mới |
 | V8 tự luân hồi nhiều lượt | Mỗi kiếp thay thế có đúng một viên. Đã uống rồi roll thì không có thêm |
 | Nhiệm vụ Hộ Đạo và Tự xếp | Tự xếp không gỡ mảnh đã gắn, V8 không bán hay ném mảnh nhiệm vụ |
@@ -20,6 +20,12 @@ Năm mod V8, Kho Dị Bảo, Tự Lưu Save, Hệ Thống Hộ Đạo, Chỉnh C
 Cài thêm Điều Chỉnh Thu Hoạch, Boss & Rơi Dị Bảo và Ma Tu Chỉ Nam (tám mod cùng lúc): game nhận đủ các hàm thay, không hai mod nào thay cùng một hàm. Tỉ lệ rơi Dị Bảo cố định 30% không bị hệ số ×10 của Thu Hoạch nhân thêm. Chưa thử tắt bật từng mod trong ba mod này.
 
 Không thử Hỗ Trợ Tân Thủ 7.x cùng V8: hai bản chung gốc, cài cả hai thì chỉ bản nạp trước chạy.
+
+## Dừng Tự săn trước khi về Checkpoint
+
+Lúc Tự săn chạy, V8 tự bấm **Hủy** mọi hộp hỏi của game để không bị kẹt. Hộp "Về check point" của Tự Lưu Save cũng bị đóng theo: đo bốn lần với V8 8.12.11 và Tự Lưu Save 0.2.5, hộp chỉ mở được 0,2 tới 0,3 giây rồi V8 săn tiếp. Bấm **Dừng săn**, đánh xong trận đang dở (nút Checkpoint ẩn trong trận) rồi về Checkpoint thì bình thường.
+
+Ca test ở bảng trên bấm nhanh hơn mức đó nên thường đạt, và có thể rớt lúc máy bận. Chỗ cần sửa nằm ở V8 (`autoStep`), chưa sửa.
 
 ## Đặt theo trình duyệt, không đi theo save
 
