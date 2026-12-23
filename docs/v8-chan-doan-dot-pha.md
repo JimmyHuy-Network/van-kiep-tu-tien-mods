@@ -24,6 +24,7 @@ Giữa ① và ② là việc cần làm: **Cần làm trước** (thiếu thì 
 - Đang mang chướng thì câu khuyên nói ngay ở đầu: tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt đó. Mod không chọn thay người chơi.
 - Nguyên Anh chưa ngộ đạo thì việc cần làm là lên Đại viên mãn, dù Hậu kỳ đã đủ bậc, vì ngộ đạo chỉ tới khi bế quan ở đó.
 - Ôn dưỡng phẩm chất chỉ được gợi ý khi làm xong vẫn còn đủ thọ để xung kích.
+- Hạ tâm ma: khung tách phần do nghiệp ra, chỉ nêu cách nào game đang cho làm, và số điểm bớt được lấy từ hàm của game. Còn nghiệp thì không khuyên nhờ sư phụ, vì sư phụ từ chối và trừ hảo cảm.
 - Phần nào không đọc được thì khung ghi rõ là không đọc được và không tính phần đó. Không đọc được cả bảng của game thì kết luận là "Chưa kết luận được".
 - Chỗ khác và người hộ pháp ở nơi khác chỉ được gợi ý khi đi mất không quá 3 năm.
 - Kết quả của một save đã định sẵn: nạp lại rồi bấm y như cũ thì ra đúng kết quả cũ. Mod không đọc và không tiết lộ kết quả đó.
@@ -78,6 +79,16 @@ Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng r
 - **Ngộ đạo chỉ tới trong lúc bế quan ở Nguyên Anh Đại viên mãn.** Không món nào hay sự kiện nào cho thẳng, Ngộ Đạo Trà chỉ giúp lúc xung kích. Thử mỗi nhóm 12 nhân vật, mỗi người bế quan ba lần: ở Hậu kỳ không ai ngộ đạo, ở Đại viên mãn 7 người, ở Đại viên mãn với ngộ tính cao 11 người.
 - **Đan phá bình cảnh và đan chữa đạo cơ dùng được ngay trong túi**, không mất năm nào. Mỗi viên chữa đúng một vết.
 - **Ôn dưỡng phẩm chất** mất 3 năm ở Trúc Cơ, 8 năm ở Kết Đan, 20 năm ở Nguyên Anh. Mỗi cảnh giới một lần, lên cảnh giới sau thì muộn.
+- **Phần tâm ma do nghiệp chỉ gỡ được bằng khổ tu sám hối hoặc thắng Trảm tâm ma.** Nhân vật chính đạo toàn tâm ma do nghiệp thì uống đan, tĩnh tâm ở chùa hay nhờ sư phụ đều không bớt điểm nào, nhờ sư phụ còn mất 5 hảo cảm.
+
+  | Cách | Ở đâu | Mất gì | Bớt bao nhiêu | Giới hạn |
+  |---|---|---|---|---|
+  | Đan, linh vật giảm tâm ma | Ngay trong túi, màn Bế quan không cho chọn | Viên đan | Theo từng viên, không chạm phần nghiệp | Dùng liền mấy viên cùng loại thì yếu dần: ba viên Tĩnh Phách Đan bớt 12, 7 rồi 4 điểm |
+  | Sư phụ áp chế | Tông môn của mình, mục Thỉnh giáo sư phụ | Không mất gì | Một nửa phần không do nghiệp | Mỗi cảnh giới một lần, sư phụ phải hơn cảnh giới, mình không được dính nghiệp |
+  | Tĩnh tâm | Cổ tự trong thành, trấn, thôn hoặc Thiền đường của tông môn Phật | 1 năm và linh thạch cúng dường | 15 điểm hoặc một phần tư, lấy số lớn hơn, không chạm phần nghiệp | Mười năm một lần |
+  | Khổ tu sám hối | Như trên | 3 năm | 10 điểm hoặc ba phần mười phần nghiệp, lấy số lớn hơn | Phải có nghiệp |
+  | Trảm tâm ma | Màn Bế quan, từ Nguyên Anh, tâm ma từ 20 | Thua thì tâm ma tăng, bị thương nặng | Thắng thì về 0, cả phần nghiệp | Hai mươi năm một lần |
+
 - **Ở Hóa Thần, nút Đột phá là trùng kết.** Nút đó đổi phẩm chất chứ không lên cảnh giới mới, nên khung không hiện.
 
 ## Chỗ cũ của V8 đã thay
