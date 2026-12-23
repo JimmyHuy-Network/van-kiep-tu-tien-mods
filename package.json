@@ -15,7 +15,7 @@
     "test:ho-dao:live": "node --test tests/ho-dao-live.cjs",
     "test:chi-so:live": "node --test tests/chi-so-live.cjs",
     "test:save:live": "node --test tests/save-checkpoint-live.cjs",
-    "test:kdb:live": "node --test --test-concurrency=1 tests/kho-di-bao-live.cjs tests/kho-di-bao-v8-live.cjs",
+    "test:kdb:live": "node --test --test-concurrency=1 tests/kho-di-bao-live.cjs tests/kho-di-bao-v8-live.cjs tests/kho-di-bao-nghi-live.cjs",
     "test:tuong-thich:live": "node --test tests/tuong-thich-live.cjs"
   },
   "devDependencies": {

@@ -2,13 +2,13 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.2';
-  const GAME_VERSION = '0.3.4';
+  const VER = '0.2.3';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
   const RUN = 'core/kernel/run';
   const RELICS = 'core/progress/relics';
+  const EFFECTS = 'core/kernel/effects';
   const UI = 'hud/screens/RelicCarrySelection';
   const PILL_NAME = 'Túc Kiếp Quy Nguyên Đan';
   const PILL_HINT = 'Dùng từ Luyện Khí. Nâng Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt lên mức gốc của kiếp liền trước nếu hiện thấp hơn. Không hạ chỉ số cao hơn. Tiêu hao một viên.';
@@ -66,6 +66,21 @@
   let enabled = false;
   let nativeSlots;
   let tt;
+  // Các hàm game mà mod phải thay được, kèm dấu mã nguồn lúc viết mod. So dấu chứ không so số bản: game từng
+  // được đăng lại với hàm khác dưới cùng số 0.3.4b, còn bản mới không đụng các hàm này thì mod vẫn chạy đúng.
+  const patched = [];
+  let changed; // tên các hàm đã khác dấu; null là không đọc được bảng dấu của game
+  let check;
+
+  // Game tự bỏ riêng từng hàm khác dấu. Chọn ở bến, cấp viên và uống đi liền nhau, thiếu một khâu là mất đan,
+  // nên chỉ cần một hàm khác dấu thì cả mod nghỉ.
+  async function changedFunctions() {
+    try {
+      const res = await fetch('/mod/patchable.json', { cache: 'no-cache' });
+      const { files } = await res.json();
+      return patched.filter(p => !p.ok || files[p.path]?.[p.name]?.hash !== p.expect).map(p => p.name);
+    } catch { return null; }
+  }
 
   function noCarvings(meta, content = tt?.content) {
     const f = tt?.core?.['progress/challenge']?.challengeOf;
@@ -104,6 +119,7 @@
     return p;
   }
   function blockDose(run, meta) {
+    if (!enabled) return TITLE + ' đang tạm nghỉ. Giữ viên này tới khi mod chạy lại.';
     if (!(run?.nhanVat?.canhGioi >= 1)) return 'Cần đạt Luyện Khí mới dùng được ' + PILL_NAME + '.';
     if (!dose(run, meta)) return PILL_NAME + ' không thuộc kiếp này hoặc đã dùng.';
     if (!copyStats(run.nhanVat)) return 'Không đọc được đủ năm chỉ số gốc.';
@@ -169,23 +185,49 @@
       version: VER,
       apiVersion: 1,
       boot(game, mod) {
-        if (game.gameVersion !== GAME_VERSION || typeof mod.patch !== 'function' ||
-          typeof game.React?.createElement !== 'function') return;
         tt = game;
         try { cap = capValue(JSON.parse(localStorage.getItem(SLOT_KEY))); } catch { cap = null; }
+        // Khai viên đan trước, kể cả khi mod sẽ nghỉ: món không có trong nội dung thì game xóa khỏi túi lúc nạp save.
         mod.addContent({ 'kho_di_bao/items.yaml': Object.values(KHO).map(m => structuredClone(m.content)) });
         const icon = mod.assetUrl?.('tuc-kiep-quy-nguyen.svg');
         if (icon) game.assets?.set('item', BAT_DIET.id, icon);
-        mod.patch('hud/ui/ItemCard', 'ItemDrugInfo', Native => function (props) {
-          const h = tt.React.createElement;
-          return enabled && props.it?.id === BAT_DIET.id
-            ? h('p', { className: 'hud-phu', 'data-kdb-pill-hint': '' }, PILL_HINT)
-            : h(Native, props);
-        }, { expect: '2f47cd4d' });
-        mod.patch(RELICS, 'allRelics', next => function (content) {
+        mod.addEffect('kho_di_bao_uong', () => {});
+        mod.addAction('tra_dan', ctx => {
+          if (dose(ctx.run, ctx.meta) && !holding(ctx.run)) ctx.run.nhanVat.tuiDo[BAT_DIET.id] = 1;
+          return 'khong_tick';
+        });
+        // Điểm móc chính thức, vẫn chặn cả khi game bỏ phần thay useItem: lúc mod nghỉ thì viên đan không bị uống mất.
+        // Bản game không có điểm móc này thì mod cũng nghỉ. Để lỗi dừng boot thì viên đan không được khai.
+        try {
+          mod.modify('itemUseBlock', ({ id }) => {
+            if (id !== BAT_DIET.id) return undefined;
+            const st = enabled ? tt.state() : {};
+            return blockDose(st.run, st.meta);
+          });
+        } catch (e) {
+          patched.push({ name: 'itemUseBlock', ok: false });
+          mod.log('Không gắn được itemUseBlock: ' + e.message);
+        }
+        // Dòng cách dùng của đúng viên đan, món khác trả nguyên cho game. Không cần expect và không tính vào việc
+        // cho mod nghỉ: game sửa hàm này thì cùng lắm mất dòng chữ.
+        try {
+          mod.patch('hud/ui/ItemCard', 'ItemDrugInfo', Native => function (props) {
+            const h = tt.React.createElement;
+            return props.it?.id === BAT_DIET.id
+              ? h('p', { className: 'hud-phu', 'data-kdb-pill-hint': '' }, PILL_HINT)
+              : h(Native, props);
+          });
+        } catch (e) { mod.log('Không hiện được cách dùng viên đan: ' + e.message); }
+        const patch = (path, name, factory, { expect }) => {
+          const p = { path, name, expect, ok: false };
+          patched.push(p);
+          try { mod.patch(path, name, factory, { expect }); p.ok = true; }
+          catch (e) { mod.log('Không thay được ' + name + ': ' + e.message); }
+        };
+        patch(RELICS, 'allRelics', next => function (content) {
           return next.apply(this, arguments).filter(it => !BEN_ONLY.has(it.id));
         }, { expect: '17a7180c' });
-        mod.patch(CARRY, 'relicCarrySlots', next => {
+        patch(CARRY, 'relicCarrySlots', next => {
           nativeSlots = next;
           return function (meta) {
             return enabled ? totalSlots(meta) : next.apply(this, arguments);
@@ -193,14 +235,14 @@
         }, { expect: 'a55ad07f' });
         // Only this list sees the custom candidate. The native UI renders its
         // ordinary item tile and uses the native click/keyboard selection.
-        mod.patch(CARRY, 'relicCarryCandidates', next => function (meta, content) {
+        patch(CARRY, 'relicCarryCandidates', next => function (meta, content) {
           const native = next.apply(this, arguments);
           return eligible(meta, content) ? [...native, BAT_DIET.id] : native;
         }, { expect: 'a402bacf' });
-        mod.patch(CARRY, 'needsRelicCarrySelection', next => function (meta) {
+        patch(CARRY, 'needsRelicCarrySelection', next => function (meta) {
           return enabled && totalSlots(meta) === 0 ? false : next.apply(this, arguments);
         }, { expect: 'fbf749b2' });
-        mod.patch(CARRY, 'relicCarryChosen', next => function (meta, content) {
+        patch(CARRY, 'relicCarryChosen', next => function (meta, content) {
           const chosen = next.apply(this, arguments);
           if (!enabled) return chosen;
           const slots = totalSlots(meta);
@@ -212,13 +254,13 @@
           }
           return chosen.slice(0, slots);
         }, { expect: 'fd56608b' });
-        mod.patch(CARRY, 'selectRelicCarry', next => function (meta, content, ids) {
+        patch(CARRY, 'selectRelicCarry', next => function (meta, content, ids) {
           const result = next.apply(this, arguments);
           const p = enabled && prior(meta);
           if (p) delete p.selected;
           return result;
         }, { expect: '9e7909b4' });
-        mod.patch(CARRY, 'migrateRelicCarry', next => function (meta) {
+        patch(CARRY, 'migrateRelicCarry', next => function (meta) {
           // Native migration archives Nghịch Thiên choices in Bảo lục.
           // Never archive our transient selection, even on reload of the ferry.
           const chosen = meta.vatTheoKiep;
@@ -227,12 +269,12 @@
           try { return next.apply(this, arguments); }
           finally { meta.vatTheoKiep = chosen; }
         }, { expect: '7a7e1b5e' });
-        mod.patch(CARRY, 'prepareRelicCarry', next => function () {
+        patch(CARRY, 'prepareRelicCarry', next => function () {
           // Native handles every ordinary item; grant this one only inside
           // the same-lineage guard below rather than from the generic list.
           return next.apply(this, arguments).filter(id => id !== BAT_DIET.id);
         }, { expect: '7ddc75d3' });
-        mod.patch(RUN, 'endLife', next => function (meta, run, content) {
+        patch(RUN, 'endLife', next => function (meta, run, content) {
           const key = runKey(run);
           const stats = copyStats(run?.nhanVat);
           const result = next.apply(this, arguments);
@@ -246,19 +288,19 @@
           } else delete data[ID];
           return result;
         }, { expect: 'ab9009d3' });
-        mod.patch(UI, 'RelicCarrySelection', Native => {
+        patch(UI, 'RelicCarrySelection', Native => {
           const Panel = mountVongXuyen(Native);
           return function (props) {
             return tt.React.createElement(enabled ? Panel : Native, props);
           };
-        }, { expect: '1741e700' });
-        mod.patch(RELICS, 'heldRelics', next => function () {
+        }, { expect: 'ce24db4d' });
+        patch(RELICS, 'heldRelics', next => function () {
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: '3d405b87' });
-        mod.patch(CARRY, 'relicPool', next => function () {
+        patch(CARRY, 'relicPool', next => function () {
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: 'ea00015c' });
-        mod.patch(RUN, 'createRun', next => function (env, meta, opts) {
+        patch(RUN, 'createRun', next => function (env, meta, opts) {
           const own = enabled && env === tt.game.env ? prior(meta) : null;
           const used = !!own && drunk(tt.state().run, own.key);
           const p = own && !used && selected(meta, env.content) ? own : null;
@@ -280,20 +322,9 @@
             }
           }
           return run;
-        }, { expect: 'b25cfd22' });
-        mod.addEffect('kho_di_bao_uong', () => {});
-        mod.addAction('tra_dan', ctx => {
-          if (dose(ctx.run, ctx.meta) && !holding(ctx.run)) ctx.run.nhanVat.tuiDo[BAT_DIET.id] = 1;
-          return 'khong_tick';
-        });
-        mod.patch('core/kernel/effects', 'itemUseBlockReason', next => function (nv, item) {
-          const why = next.apply(this, arguments);
-          if (!enabled || item?.id !== BAT_DIET.id) return why;
-          const st = tt.state();
-          return blockDose(st.run, st.meta) || why;
-        }, { expect: '1eb5d6c0' });
-        mod.patch('core/kernel/effects', 'useItem', next => function (ctx, id) {
-          if (!enabled || id !== BAT_DIET.id) return next.apply(this, arguments);
+        }, { expect: '29a662eb' });
+        patch(EFFECTS, 'useItem', next => function (ctx, id) {
+          if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
           // Ordinary gameplay refusals must not disable this or other hooks.
           const refuse = (message) => { if (!ctx.readOnly) tt.ui.toast(message); return 'khong_tick'; };
@@ -314,14 +345,23 @@
           ctx.run.modData[ID] = { consumed: p.key };
           return result;
         }, { expect: '286134dd' });
+        check = changedFunctions().then(names => { changed = names; });
       },
       ready(game, mod) {
-        if (game !== tt || !nativeSlots || !game.content.items.has(BAT_DIET.id)) {
-          mod.log(TITLE + ': không có API/nội dung cần thiết, không thay luân hồi.');
-          return;
-        }
-        enabled = true;
-        returnPill();
+        const start = () => {
+          enabled = changed?.length === 0 && game.content.items.has(BAT_DIET.id);
+          if (enabled) return returnPill();
+          mod.log('Tạm nghỉ: ' + (!changed ? 'không đọc được /mod/patchable.json' :
+            changed.length ? 'khác dấu ở ' + changed.join(', ') : 'game không nhận viên đan') + '.');
+          const { run, meta } = game.state();
+          const alive = run && !run.ketThuc;
+          game.ui.toast(TITLE + ' tạm nghỉ: ' + (changed ? 'bản game này khác bản mod đã kiểm, chờ bản mod mới.' :
+            'chưa kiểm được bản game này, tải lại trang để thử lại.') +
+            (alive && holding(run) ? ' Viên đan trong túi vẫn được giữ.' :
+              !alive && prior(meta) ? ' Muốn mang viên đan sang kiếp sau thì khoan luân hồi.' : ''));
+        };
+        // Game cũng đọc bảng dấu này trước khi dựng nội dung, nên tới đây gần như luôn có sẵn kết quả.
+        if (changed === undefined) check.then(start); else start();
         game.subscribe(returnPill);
       },
     });
@@ -494,5 +534,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.2", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.3", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

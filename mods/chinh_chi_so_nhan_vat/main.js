@@ -2,8 +2,7 @@
   'use strict';
 
   const ID = 'chinh_chi_so_nhan_vat';
-  const VER = '0.1.0';
-  const GAME_VERSION = '0.3.4';
+  const VER = '0.1.1';
   const TITLE = 'Chỉnh Chỉ Số Nhân Vật';
   const STORAGE = 'mod:' + ID + ':v1:';
   const LIMIT = 1000;
@@ -57,6 +56,8 @@
     return key && { run: state.run, key };
   }
 
+  // Không khóa theo số bản game: game bỏ riêng hàm nào khác dấu expect. Thiếu một trong hai hàm thì mọi chỉ số
+  // giữ nguyên như game tính, và readStats() báo ngay trên bảng.
   function registerPatches(mod) {
     // Game dùng bản sao của run khi xử lý hành động và đọc ngữ cảnh.
     // Chỉ đánh dấu đúng đối tượng nhân vật của ngữ cảnh đang chơi.
@@ -204,7 +205,6 @@
     version: VER,
     apiVersion: 1,
     boot(game, mod) {
-      if (game.gameVersion !== GAME_VERSION) return;
       registerPatches(mod);
       window.addEventListener('storage', event => {
         if (event.key === null || event.key === cachedKey) cachedKey = undefined;
@@ -383,5 +383,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_chi_so_nhan_vat", "0.1.0", "Chỉnh Chỉ Số Nhân Vật");
+})("chinh_chi_so_nhan_vat", "0.1.1", "Chỉnh Chỉ Số Nhân Vật");
 /*@HET CAP_NHAT*/

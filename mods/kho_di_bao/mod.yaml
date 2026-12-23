@@ -1,8 +1,8 @@
 id: kho_di_bao
 name: Kho Dị Bảo
-version: 0.2.2
+version: 0.2.3
 api_version: 1
-game_version: 0.3.4
+game_version: 0.3.4b
 author: Huy
 description: |
   Kho vật phẩm do mod thêm, khởi đầu với Túc Kiếp Quy Nguyên Đan (Nghịch Thiên) tại Bến Vong Xuyên.

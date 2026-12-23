@@ -170,9 +170,10 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   const eventCheck = () => page.evaluate(eventId => {
     const ctx = game.readCtx();
     const { checkChance, rollCheck } = tuTien.src['core/kernel/checks'];
-    const check = ctx.content.encounters.get(eventId).choices[0].check;
-    const chance = checkChance(ctx, check);
-    return { check, chance, branch: rollCheck(ctx, check) };
+    const choice = ctx.content.encounters.get(eventId).choices[0];
+    const branch = rollCheck(ctx, choice.check);
+    // Read the outcome text from the game: its wording changes between deployments.
+    return { check: choice.check, chance: checkChance(ctx, choice.check), branch, log: choice[branch].find(effect => effect.log).log };
   }, eventId);
   const unmodified = await eventCheck();
   assert.deepEqual(unmodified.check, { chi_so: 'ngo_tinh', do_kho: '+70' });
@@ -186,12 +187,7 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await choice.click();
-  const logs = {
-    success: 'Tới câu cuối ngươi tụng thành tiếng cùng bộ xương.',
-    partial: /Ngươi theo được nửa quyển/,
-    failure: /Khẩu hình xoay mãi/,
-  };
-  await page.getByText(logs[adjusted.branch]).first().waitFor();
+  await page.getByText(adjusted.log).first().waitFor();
   console.log('Hồn Tháp', unmodified.chance, '→', adjusted.chance,
     'official UI resolved', adjusted.branch, '(cloned context base prediction:', unmodified.branch + ')');
 
