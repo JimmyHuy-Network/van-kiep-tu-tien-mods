@@ -149,6 +149,11 @@ function huyDpTamMa(sau, roi) {
   const le = yen(() => P.tamMaHieuDung({ ...sau, run: { ...sau.run, npc: {}, companions: [] } }, { dan: [] }), null);
   return { ten, diem, muc, le: le > diem ? { diem: le, muc: yen(() => P.mucTamMa(le), muc) } : null };
 }
+/* Số năm thọ mà Huyết độn khỏi trận tâm ma có thể đốt: hỏi hàm của game lúc máu gần cạn và hai bên nhanh ngang nhau, là lúc đắt nhất. */
+function huyDpHuyetDon(ctx, max) {
+  const nv = ctx.run.nhanVat, ta = { khiHuyet: 1, khiHuyetToiDa: 1000, toc: 1, thoNguyenToiDa: max, escapeCostFactor: fn('character/tui_do', 'equippedVehicle')(nv, ctx.content)?.bo_chay };
+  return fn('combat/actions', 'giaBoChay')({ ta, dich: [{ khiHuyet: 1, toc: 1, canhGioi: nv.canhGioi }] }).nam || null;
+}
 /* Thứ chỉ có sau khi bấm. co: 'chac' (luôn xảy ra) | 'co_the' | 'khong' (lúc này không) | 'khong_ro'. `sau` là lượt chơi ở lúc xét. */
 function huyDpSau(ctx, dp, d, sau) {
   const run = ctx.run, nv = run.nhanVat, ds = []; const them = (ma, ten, co, ly) => ds.push({ ma, ten, co, ly: huyDpCau(ly) });
@@ -180,7 +185,8 @@ function huyDpSau(ctx, dp, d, sau) {
   const ta = yen(() => fn('character/path', 'pathOf')(nv) === 'ta', false), tm = d.tamMa;
   if (tm) them('tam_ma', 'Tâm ma', 'chac', 'Phải tự tay đánh ' + (tm.ten || 'tâm ma') + ', mức ' + huyDpMucTM(tm.muc) + ' (sức ' + num(tm.diem) + '), bằng bộ kinh mạch đang mang'
     + (tm.le ? '. Con số này đã tính có người hộ pháp, không có thì sức ' + num(tm.le.diem) + ', mức ' + huyDpMucTM(tm.le.muc) : '') + (d.dan.dung.some((x) => x.epTM) ? '. Đan ép tâm ma chọn lúc bấm sẽ hạ thêm' : '')
-    + '. Thắng mới tới lượt tung kết quả. Thua là hỏng và không có mức nhẹ. Bỏ chạy là hỏng nhẹ, nhưng tâm ma tăng và phải đốt thọ nguyên hoặc bỏ lại đồ, linh thạch');
+    + '. Thắng mới tới lượt tung kết quả. Thua là hỏng và không có mức nhẹ. Bỏ chạy là hỏng nhẹ, nhưng tâm ma tăng và phải đốt thọ nguyên hoặc bỏ lại đồ, linh thạch'
+    + (d.huyetDon ? '. Lúc đó thọ chỉ còn ' + yrs(d.thoCon - nam) + ', mà Huyết độn có thể đốt tới ' + yrs(d.huyetDon) + ' và game không nhắc là sẽ hết thọ. Muốn chạy thì ném linh thạch hoặc đồ' : ''));
   else them('tam_ma', 'Tâm ma', 'khong', d.len >= 4 && ta ? 'Tà tu không phải đánh tâm ma ở cửa này' : 'Cửa này chưa phải đánh tâm ma, từ Nguyên Anh trở lên mới có');
 
   const chet = d.len >= 4 || d.thuongSau > 0, binh = huyBinhCanh(nv);
@@ -374,6 +380,8 @@ function huyDpDoc(ctx) {
   if (!Array.isArray(roi.nguon)) d.khongDoc.push('yếu tố hỗ trợ');
   if (!Array.isArray(dp.pillOptions)) d.khongDoc.push('đan dùng được');
   d.hoTro = huyDpHoTro(ctx, roi, d.thuongSau); d.dan = huyDpDan(ctx, dp); d.tamMa = huyDpTamMa(sau, roi);
+  /* Chỉ nhắc khi đốt xong có thể không còn đủ thọ để hồi phục (tới ba lần số năm xung kích). */
+  if (d.tamMa && d.tho && d.tho !== 'het') { const dot = doc('số năm thọ Huyết độn đốt', () => huyDpHuyetDon(ctx, max)); if (dot !== null && d.thoCon - dot <= 4 * d.nam) d.huyetDon = dot; }
   const day = huyDpChamDay(sau, roi); if (!day) d.khongDoc.push('phần cản có lấn hết phần giúp không');
   d.lanHet = !!(day && day.dungDan); d.canDan = !!(day && day.khongDan && !day.dungDan);
   d.sau = huyDpSau(ctx, dp, d, sau);
