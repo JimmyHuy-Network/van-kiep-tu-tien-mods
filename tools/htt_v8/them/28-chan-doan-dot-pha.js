@@ -233,6 +233,48 @@ function huyDpTimCho(ctx) {
   return ds.sort((a, b) => b.diem - a.diem || a.quay - b.quay || a.y - b.y).slice(0, 3);
 }
 
+/* Chùa gần nhất trong các nơi đã khám phá: thành, trấn, thôn có Cổ tự, hoặc tông môn Phật có Thiền đường. */
+function huyDpChua(ctx) {
+  const la = fn('progress/heartDemon', 'atTemple'), run = { ...ctx.run }, thu = { ...ctx, run }; let gan = null; if (!la) return null;
+  for (const slot of new Set([ctx.run.viTri, ...ctx.run.daKhamPha])) {
+    run.viTri = slot; if (!yen(() => la(thu), false)) continue;
+    const y = slot === ctx.run.viTri ? 0 : travelY(ctx, slot); if (typeof y === 'number' && y <= HUY_DP_XA && (!gan || y < gan.y)) gan = { slot, y };
+  }
+  if (gan) gan.ten = yen(() => ctx.content.encounters.get(ctx.world.info(gan.slot).diaDanh.loai === 'tong_mon' ? 'ev.tinh_tam_chua' : 'ev.co_tu_thien_duong').ten, 'chùa ở') + ' ' + placeName(ctx, gan.slot);
+  return gan;
+}
+/* Các cách hạ tâm ma dùng được lúc này. Nút bấm theo cách đầu tiên cần đi đâu hoặc cần mở màn nào.
+   Game giữ riêng phần tâm ma do nghiệp: đan và tĩnh tâm ở chùa không gỡ được phần đó, sư phụ thấy có nghiệp thì từ chối và trừ hảo cảm.
+   Chỉ khổ tu sám hối ở chùa hoặc thắng Trảm tâm ma mới gỡ được. dan: tên các viên giảm tâm ma đang có trong túi. */
+function huyDpHaTamMa(ctx, d, dan) {
+  const P = C('balance/path'), nv = ctx.run.nhanVat, tm = nv.chiSo.tam_ma, nghiep = Math.min(Number(nv.karmaDemon) || 0, tm), le = tm - nghiep, chua = huyDpChua(ctx);
+  const hoi = (f, ...x) => (f ? yen(() => f(...x), null) : null), bot = (n, toiDa) => (n > 0 ? ' thì bớt ' + num(Math.min(n, toiDa)) : ''), kip = (nam, y) => !(d.thoCon - nam - y <= d.nam);
+  const noiChua = chua ? ' tại ' + chua.ten + ' (' + diMat(chua.y) + ')' : ' ở chùa (quanh đây chưa khám phá được chùa nào)', namSam = P.PENANCE_YEARS ?? 3, samHoi = nghiep > 0 && kip(namSam, chua ? chua.y : 0);
+  const cau = []; let nut = null; const di = (slot) => { if (!nut && slot !== ctx.run.viTri) nut = { kieu: 'di', slot }; };
+
+  if (nghiep > 0) {
+    cau.push((le > 0 ? 'Có ' + num(nghiep) + ' điểm' : 'Tâm ma này') + ' là do nghiệp, đan hay sư phụ không gỡ được');
+    cau.push(samHoi ? 'Khổ tu sám hối ' + yrs(namSam) + bot(hoi(fn('progress/heartDemon', 'penanceAmount'), nghiep), tm) + ',' + noiChua : 'Thọ còn lại không đủ để khổ tu sám hối ' + yrs(namSam) + ' rồi mới xung kích');
+    if (samHoi && chua) di(chua.slot);
+  }
+  if (le > 0) {
+    const mo = (x) => (nghiep > 0 ? 'Phần còn lại thì ' + x[0].toLowerCase() + x.slice(1) : x), chan = fn('progress/heartDemon', 'masterSuppressBlock');
+    const tong = ctx.run.flags.mon_phai, xa = tong === ctx.run.viTri ? 0 : tong ? travelY(ctx, tong) : null;
+    const suPhu = !nghiep && chan && typeof xa === 'number' && xa <= HUY_DP_XA && kip(0, xa) && (hoi(fn('character/su_mon', 'nguoiSuMon'), ctx, tong, { vai: 'su_phu_cua_ta' }) || []).some((id) => yen(() => !chan(ctx, id), false));
+    if (suPhu) { cau.push('Thỉnh giáo sư phụ ở tông môn (' + diMat(xa) + '), xin áp chế tâm ma' + bot(Math.ceil(le * (P.MASTER_SUPPRESS ?? 0.5)), le) + ', mỗi cảnh giới một lần'); di(tong); }
+    if (dan.length) cau.push(mo('Trong túi có ' + dan.slice(0, 3).join(', ') + ', dùng ngay trong túi'));
+    else if (!suPhu) {
+      const o = chua && { ...ctx, run: { ...ctx.run, viTri: chua.slot } }, cam = fn('progress/heartDemon', 'templeCalmBlock');
+      const gia = o && hoi(fn('progress/heartDemon', 'templeCost'), o), tinhTam = o && cam && kip(1, chua.y) && yen(() => !cam(o), false);
+      cau.push(mo('Dùng đan giảm tâm ma') + (tinhTam ? ', hoặc ' + (gia > 0 ? 'cúng dường ' + num(gia) + ' linh thạch rồi ' : '') + 'tĩnh tâm một năm' + bot(hoi(fn('progress/heartDemon', 'templeCalmAmount'), le), le) + ',' + (samHoi ? ' cũng ở đó' : noiChua) : ''));
+      nut = nut || { kieu: 'tim', q: 'giảm tâm ma' };
+    }
+  }
+  const tram = fn('progress/heartDemon', 'slayDemonBlock');
+  if (tram && yen(() => !tram(ctx), false)) { cau.push('Bế quan → Trảm tâm ma đang mở: thắng thì về 0, thua thì tăng thêm và bị thương nặng'); nut = nut || { kieu: 'be_quan' }; }
+  return { cau, nut };
+}
+
 /* Việc nên làm, theo thứ tự: bắt buộc hoặc bấm là mất mạng ('phai'), đang cản mà sửa được ('nen'), giúp thêm ('them').
    viec là câu ngắn để ghép vào dòng kết luận, nên dòng kết luận và danh sách luôn nói cùng một thứ. */
 function huyDpChuanBi(ctx, dp, d) {
@@ -266,9 +308,8 @@ function huyDpChuanBi(ctx, dp, d) {
   if (can('hoa_doc')) { const ids = mon((it) => dung(it, 'giai_hoa_doc') !== undefined), sanCo = co(ids); them(can('hoa_doc').nang >= 2 ? 'nen' : 'them', 'hoa_doc', 'Giải hỏa độc', (sanCo.length ? tuiCo(sanCo) + '. ' : '') + 'Không giải thì hỏa độc cũng tự tan dần theo năm', sanCo.length ? null : { kieu: 'mon', ids, q: 'giải hỏa độc' }); }
   const elite = C('balance/breakthrough').TAM_MA_ELITE_AT ?? 15, manh = d.tamMa && d.tamMa.diem >= elite;
   if (manh || (can('tam_ma') && can('tam_ma').nang >= 2)) {
-    const tram = fn('progress/heartDemon', 'slayDemonBlock'), duoc = tram ? yen(() => !tram(ctx), false) : false;
-    const ids = mon((it) => dung(it, 'tam_ma') < 0 && (it.canh_gioi ?? 0) <= d.len), sanCo = co(ids);
-    them('nen', 'tam_ma', 'Hạ tâm ma', [manh ? 'Sức tâm ma dưới ' + num(elite) + ' thì chỉ gặp bậc thường' : '', sanCo.length ? tuiCo(sanCo) : '', duoc ? 'Bế quan → Trảm tâm ma đang mở: thắng thì về 0, thua thì tăng thêm và bị thương nặng' : ''].filter(Boolean).join('. '), sanCo.length || duoc ? { kieu: 'be_quan' } : { kieu: 'tim', q: 'giảm tâm ma' });
+    const ha = huyDpHaTamMa(ctx, d, co(mon((it) => dung(it, 'tam_ma') < 0 && (it.canh_gioi ?? 0) <= d.len)));
+    them('nen', 'tam_ma', 'Hạ tâm ma', [manh ? 'Sức tâm ma dưới ' + num(elite) + ' thì chỉ gặp bậc thường' : '', ...ha.cau].filter(Boolean).join('. '), ha.nut);
   }
   const choXau = ['noi', 'linh_khi'].map(can).filter(Boolean), choCan = choXau.some((x) => x.nang >= 2);
   if (!hang('cho') && (choXau.length || d.sau.some((x) => x.ma === 'bien_co' && x.co === 'co_the'))) them(choCan ? 'nen' : 'them', 'cho', 'Đổi chỗ xung kích', choXau.length ? 'Đang bị cản bởi ' + choXau.map((x) => x.ten[0].toLowerCase() + x.ten.slice(1)).join(', ') : 'Tìm nơi yên hơn để đỡ bị quấy', { kieu: 'cho' });
