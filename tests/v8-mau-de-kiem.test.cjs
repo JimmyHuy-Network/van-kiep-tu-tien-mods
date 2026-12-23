@@ -36,9 +36,11 @@ test('Chưa chọn thì theo mặc định của từng ô, đã chọn thì the
   const cells = {3:cell(true), 4:cell(false), 5:{mon:[['hiem', 'atk', '', []]]}};
   const ids = (cfg, realm) => { const m = load({cfg, cells}); return m.huyMauTran(m.p, 'chien', realm).mon.map(x => x[0]).join(); };
   assert.deepEqual([3, 4, 5].map(g => ids({}, g)), ['chieu', 'hiem', 'hiem']);
-  assert.deepEqual([3, 4, 5].map(g => ids({kmMauLoai:'de'}, g)), ['chieu', 'chieu', 'hiem']);
-  assert.deepEqual([3, 4, 5].map(g => ids({kmMauLoai:'day'}, g)), ['hiem', 'hiem', 'hiem']);
-  assert.deepEqual([3, 4, 5].map(g => ids({kmMauLoai:'toString'}, g)), ['chieu', 'hiem', 'hiem'], 'cấu hình lạ thì bỏ qua');
+  for (const kmMauLoai of ['de', 'day', 'toString', null, {'ngu_thu:4':'toString'}]) {
+    assert.deepEqual([3, 4, 5].map(g => ids({kmMauLoai}, g)), ['chieu', 'hiem', 'hiem'], 'bỏ qua giá trị toàn cục hoặc lạ');
+  }
+  const cfg = {kmMauLoai:{'ngu_thu:3':'day', 'ngu_thu:4':'de', 'ngu_thu:5':'de'}};
+  assert.deepEqual([3, 4, 5].map(g => ids(cfg, g)), ['hiem', 'chieu', 'hiem']);
   const m = load({cells});
   assert.equal(m.huyMauTran(m.p, 'bequan', 3), null, 'chỉ mục tiêu Chiến đấu có mẫu đã thử trận');
   assert.equal(m.huyMauTran({k:'ngu_thu', combo:{}}, 'chien', 3), null);
@@ -75,15 +77,65 @@ test('Chiêu lệnh ghi rõ tác dụng và khi nào Tự chiến đấu mới d
 test('Đổi loại mẫu hoặc có thêm món thế chỗ thì phải lập lại danh sách', () => {
   const cells = {4:cell(true, [['chieu', 'atk', '', ['gay'], 0, ['hiem']]])};
   const khoa = (cfg, bag) => { const m = load({cfg, cells, bag}); return m.huyMauTranKhoa(m.ctx, m.huyMauTran(m.p, 'chien', 4), 0); };
-  const ds = [khoa({}, {}), khoa({}, {gay:1}), khoa({}, {hiem:1}), khoa({kmMauLoai:'day'}, {})];
+  const ds = [khoa({}, {}), khoa({}, {gay:1}), khoa({}, {hiem:1}), khoa({kmMauLoai:{'ngu_thu:4':'day'}}, {})];
   assert.equal(new Set(ds).size, 4, ds.join(' / '));
 });
 
-test('Món của loại mẫu kia vẫn được giữ khi bán hoặc nộp', () => {
-  const giu = runInNewContext(cut('30-kinh-mach.js', 'const mauIdsGiu =', 'const mauNhan =') + '\nmauIdsGiu', {});
-  const M = {gd:4, ds:[{id:'a', gd:4}, {id:'b', gd:5}], map:new Map([['a', 0], ['b', 0]]), giu:new Map([['c', 4], ['d', 5]])};
-  assert.deepEqual(plain(giu(M)), ['a', 'b', 'c', 'd']);
-  assert.deepEqual(plain(giu(M, true)), ['a', 'c']);
+test('Nút chọn mẫu lưu riêng theo phái và cảnh giới, kể cả khi chỉ chọn được cảnh giới sau', () => {
+  const cfg = {kmMauLoai:'de'}, nv = {canhGioi:3}, ctx = {run:{nhanVat:nv}, content:{items:ITEMS}};
+  const tran = {ngu_thu:{3:cell(false), 4:cell(false)}, ma_huyet:{3:cell(true), 4:cell(true)}};
+  let saved, school = 'ngu_thu', redraws = 0;
+  const state = {MUA:{manualBuild:{}, combo:{}, kq:new Map([['hiem', 1]]), k:'old'}, KM_TD:{k:'old', bk:'old'}, HUY_BUILD_LAN:1};
+  const {mauCua, mauIdsGiu, huyMauLoaiChon, mauUuTien, doiLoaiMau, generation} = runInNewContext(read('29-mau-da-thu.js') + '\n' +
+    cut('30-kinh-mach.js', 'function mauCua(', 'const mauNhan =') +
+    cut('30-kinh-mach.js', 'function mauUuTien(', 'const mauIdsXep =') +
+    '\n({mauCua, mauIdsGiu, huyMauLoaiChon, mauUuTien, doiLoaiMau, generation:() => HUY_BUILD_LAN})', {
+    ...state,
+    CFG:cfg, BUILD_MAU:{tran}, MAU_C:{}, MAU_TEN:{}, MAU_GD:['PN','LK','TC','KĐ','NA'], safe,
+    mauHuong:() => ({bo:0, muc:'chien'}), mauPhai:() => ({k:school}),
+    boAct:() => 0, C:() => ({}), saveCfg:() => { saved = plain(cfg); },
+    el:() => ({setAttribute(){}, append(label, buttons){ this.buttons = buttons; }}),
+    chonNut:(rows, active, click) => Object.fromEntries(rows.map(([k]) => [k, {active:active(k), click:() => click(k)}])),
+  });
+  const current = () => mauCua(ctx, 0), buttons = () => huyMauLoaiChon(current(), () => { doiLoaiMau(); redraws++; }).buttons;
+  assert(buttons().day.active);
+  buttons().de.click();
+  assert.equal(redraws, 1);
+  assert.equal(generation(), 2);
+  assert.deepEqual(state.MUA, {manualBuild:null, combo:null, kq:new Map(), k:''});
+  assert.deepEqual(state.KM_TD, {k:'', bk:''});
+  assert.deepEqual(saved.kmMauLoai, {'ngu_thu:3':'de'});
+  assert(buttons().de.active);
+  const M = current();
+  assert.deepEqual(plain(M.ds.map(x => [x.id, x.gd])), [['chieu', 3], ['hiem', 4]]);
+  assert.equal(M.map.get('hiem').gd, 4);
+  assert(mauUuTien(M, 'chieu'));
+  assert(!mauUuTien(M, 'hiem'), 'Build mục tiêu không ưu tiên món chỉ được chọn ở cảnh giới sau');
+  assert(mauUuTien({...M, tran:null}, 'hiem'), 'mẫu thường giữ quy tắc cũ');
+  assert.deepEqual(plain(mauIdsGiu(M, true)).sort(), ['chieu', 'hiem'], 'món mẫu đầy đủ trùng món đang chọn của cảnh giới sau');
+  school = 'ma_huyet';
+  buttons().day.click();
+  school = 'ngu_thu';
+  assert(buttons().de.active);
+  nv.canhGioi = 4;
+  assert(buttons().day.active);
+  nv.canhGioi = 3;
+  delete tran.ngu_thu[3].de;
+  buttons().de.click();
+  assert.deepEqual(saved.kmMauLoai, {'ngu_thu:3':'de', 'ma_huyet:3':'day', 'ngu_thu:4':'de'});
+  assert.equal(current().loai, 'day');
+});
+
+test('Bản lưu cùng ngày không khôi phục mặc định cũ của Ngự thú Kết Đan', () => {
+  const embedded = {ngay:'2026-12-23', tran:{ngu_thu:{3:cell(false)}}};
+  const repo = {ngay:embedded.ngay, tran:{ngu_thu:{3:cell(true), 4:cell(false)}}};
+  const apply = runInNewContext(cut('30-kinh-mach.js', 'function mauDung(', 'safe(() => { const c = lsGet') +
+    '\n(d => { mauDung(d, "repo"); return BUILD_MAU.tran.ngu_thu; })', {BUILD_MAU_NHUNG:embedded, BUILD_MAU:null, MAU_C:{}, MAU_NGUON:{}});
+  const merged = apply(repo);
+  assert.equal(merged[3].de.macDinh, false);
+  assert.equal(merged[4], repo.tran.ngu_thu[4]);
+  assert.equal(repo.tran.ngu_thu[3].de.macDinh, true);
+  assert.equal(apply({...repo, ngay:'2026-12-24'})[3], repo.tran.ngu_thu[3]);
 });
 
 test('Nguồn: chỉ kệ đang mở, bảo khố đủ bậc và tự luyện đủ nguyên liệu mới là đã xác minh', () => {

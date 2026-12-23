@@ -32,7 +32,7 @@ const press = async (page, name) => { await button(page, name).dispatchEvent('cl
 const wholeRun = page => page.evaluate(() => JSON.stringify(game.state.run));
 const people = (page, school, realm) => page.evaluate(([k, r]) => OPT.people(k, r).tr.map(p => ({...p, colors:HY.person(p).kinhMach.mau})), [school, realm]);
 const character = (who, {school, realm}, loai, more) => ({realm, body:who.body, elements:who.he, open:'canh_gioi', colors:who.colors, path:who.path, stats:{tam_ma:who.path === 'ta' ? 20 : 0, dao_tam:3}, ...more,
-  cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauLoai:loai, kmMauBo:{0:'phai:' + school}, ...more.cfg}});
+  cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauLoai:loai && {[school + ':' + realm]:loai}, kmMauBo:{0:'phai:' + school}, ...more.cfg}});
 async function meridians(page) { await openV8Panel(page); await press(page, 'Bản thân'); await press(page, 'Kinh mạch'); }
 async function openFold(page, name) {
   const fold = page.locator(`[data-khung="${name}"]`).first(), head = fold.locator('> .htt-khung-dau');
@@ -123,18 +123,30 @@ describe('V8 mẫu đồ dễ kiếm trên game thật', {concurrency:Number(pro
     await meridians(page);
     const save = await wholeRun(page), dau = await audit(page), box = page.locator('[data-htt-loai-mau]').first();
     const names = await page.evaluate(ids => Object.fromEntries(ids.map(id => [id, game.env.content.items.get(id).ten])), [...first.cell.mon, ...first.cell.de.mon].map(x => x[0]));
-    const shown = async rows => { const text = await (await openFold(page, 'km_mau')).innerText(); return rows.filter(x => !text.includes(': ' + names[x[0]] + ' (')).map(x => x[0]); };
+    const shown = async rows => {
+      const fold = await openFold(page, 'km_mau');
+      await fold.getByText(/^Bây giờ · /).first().waitFor();
+      const text = (await fold.innerText()).split('Chuẩn bị · ')[0];
+      const missing = rows.filter(x => !text.includes(': ' + names[x[0]] + ' (')).map(x => x[0]);
+      if (missing.length) console.log(text.slice(-1300));
+      return missing;
+    };
     await openFold(page, 'km_mau');
-    for (const loai of ['day', 'de', 'day']) {
+    const initial = first.cell.de.macDinh ? 'de' : 'day', selected = initial === 'day' ? 'de' : 'day';
+    const rows = loai => loai === 'day' ? first.cell.mon : first.cell.de.mon.filter(x => !(x[5] || []).length);
+    assert.deepEqual(await shown(rows(initial)), [], 'Đúng mẫu mặc định');
+    for (const loai of [selected, initial, selected]) {
       await page.locator('[data-khung="km_mau"] [data-htt-loai-mau]').getByRole('button', {name:LOAI[loai], exact:true}).dispatchEvent('click');
       await settle(page);
-      assert.deepEqual(await shown(loai === 'day' ? first.cell.mon : first.cell.de.mon.filter(x => !(x[5] || []).length)), [], 'Đủ món của ' + LOAI[loai]);
+      assert.deepEqual(await shown(rows(loai)), [], 'Đủ món của ' + LOAI[loai]);
     }
     assert(await box.count());
     assert.equal(await wholeRun(page), save);
     assert.deepEqual((await audit(page)).huong.slice(0, 3), dau.huong.slice(0, 3));
     await reload(page);
-    assert.equal(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).kmMauLoai, cfgKey), 'day', 'Giữ lựa chọn sau khi tải lại');
+    assert.deepEqual(await page.evaluate(key => JSON.parse(localStorage.getItem(key)).kmMauLoai, cfgKey), {[first.school + ':' + first.realm]:selected}, 'Giữ lựa chọn sau khi tải lại');
+    await meridians(page);
+    assert.deepEqual(await shown(rows(selected)), [], 'Sau khi tải lại vẫn dùng mẫu đã chọn');
   });
 
   if (first) run('Nút chọn và bảng số đo vừa màn hình rộng 390 px', async page => {

@@ -64,10 +64,11 @@ Mẫu dễ kiếm chỉ thành mặc định của một ô khi đạt đủ:
 3. Cận trên của khoảng tin cậy 95% cũng phải trong 10 điểm. Ước lượng đạt mà cận trên chưa đạt thì đo thêm một lần với gấp đôi số lưới, vẫn chưa đạt thì coi là không đạt.
 4. Giữ cơ chế.
    - Huyết tu: có đủ món nâng trần huyết nguyên, chồng chảy máu, nổ chảy máu, nạp ma niệm, đốt ma niệm, tiêu huyết nguyên. Có tiêu huyết nguyên ở ít nhất nửa số trận. Tỷ lệ lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm.
-   - Ngự thú: thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra, có ít nhất một chiêu lệnh cho thú và chiêu đó được dùng ở ít nhất nửa số trận.
+   - Ngự thú: thú ra trận ở từng trận cả hai mẫu cùng chơi mà mẫu đầy đủ đưa được thú ra. Ghép cùng hồ sơ, seed, chỉ số trận và đối thủ. Phần bị cắt sau khi chết không tính là trận vắng thú. Cần có ít nhất một chiêu lệnh cho thú và chiêu đó được dùng ở ít nhất nửa số trận.
 5. Số món chính khó kiếm phải ít hơn mẫu đầy đủ.
+6. Hợp hệ phải giữ tỷ lệ sống sau 10 và 20 trận không nghỉ ở từng cỡ chuồng. Thiếu dữ liệu từng trận thì chưa đủ bằng chứng đổi sang đồ dễ kiếm.
 
-Không đạt điều nào thì mẫu đầy đủ vẫn là mặc định, mẫu dễ kiếm là lựa chọn người chơi tự bấm, và bảng ghi rõ lý do. Phàm thể, lệch hệ và chuỗi không nghỉ không tham gia luật trên nhưng phải báo riêng, kể cả khi mẫu dễ kiếm thua.
+Không đạt điều nào thì mẫu đầy đủ vẫn là mặc định, mẫu dễ kiếm là lựa chọn người chơi tự bấm, và bảng ghi rõ lý do. Phàm thể và lệch hệ không tham gia luật trên nhưng phải báo riêng, kể cả khi mẫu dễ kiếm thua.
 
 ### Đo lại lần hai, vì bước xếp lưới không lặp lại được
 
@@ -85,14 +86,14 @@ Chốt trước khi chạy lần hai:
 
 ### Đọc kết quả
 
-Ba ô đạt luật, đồ dễ kiếm làm mặc định:
+Hai ô đạt luật, đồ dễ kiếm làm mặc định:
 
 - **Huyết tu Nguyên Anh.** Hợp hệ ngang mẫu đầy đủ (92,9% so với 93,4%), Phàm thể hơn 20,2 điểm, lệch hệ hơn 7,6 điểm, không còn món khó kiếm nào. Mẫu dễ kiếm tiêu huyết nguyên ở 66,1% số trận, mẫu đầy đủ 0,4%. Đổi lại trận kéo dài hơn: 7,5 hiệp so với 4,2.
 - **Huyết tu Hóa Thần.** Hợp hệ giảm 5,2 điểm, bớt cả sáu món khó kiếm, lượt vượt trần ma niệm từ 67,9% còn 9,7%. Kém rõ nhất trước 12 loại Chân Quân (thắng 26% còn 17%), 21 loại đối thủ còn lại thì 69% còn 66%. Cả hai mẫu đều chưa thắng ổn định ở cảnh giới này, nhất là Phàm thể (15,5% còn 13,5%).
-- **Ngự thú Kết Đan.** Hợp hệ giảm 7,2 điểm khi nuôi 1 thú, 5,3 điểm khi nuôi 5 thú. Kém bền hơn hẳn: nuôi 5 thú thì tỷ lệ sống sau 10 trận không nghỉ từ 47,5% còn 28,8%. Sống sót không nằm trong luật mặc định, nên mod ghi rõ điều này ngay ở chỗ chọn mẫu. Ai hay đánh liền nhiều trận không dưỡng thương thì nên chọn mẫu đầy đủ.
 
-Hai ô giữ mẫu đầy đủ, đồ dễ kiếm là lựa chọn tự bấm:
+Ba ô giữ mẫu đầy đủ, đồ dễ kiếm là lựa chọn tự bấm:
 
+- **Ngự thú Kết Đan.** Hợp hệ giảm 7,2 điểm khi nuôi 1 thú, 5,3 điểm khi nuôi 5 thú. Kém bền hơn hẳn: nuôi 5 thú thì tỷ lệ sống sau 10 trận không nghỉ từ 47,5% còn 28,8%.
 - **Ngự thú Nguyên Anh.** Chỉ xét tỷ lệ thắng thì ô này trong mốc 10 điểm: hơn 10,3 điểm khi nuôi 1 thú, giảm 4,5 điểm khi nuôi 5 thú. Ô trượt ở điều kiện đặt thêm trong Phần 2: nuôi 5 thú thì số hạ được địch giảm 8,8 điểm, cận xấu 11,1 điểm. Một phần trận thắng của mẫu dễ kiếm là địch bỏ chạy (19,7% số trận, mẫu đầy đủ 15,3%). Mẫu dễ kiếm cũng chỉ đủ ngự lực cho 4 thú theo bên, mẫu đầy đủ đưa được 5. Mới có một thú thì nên chọn đồ dễ kiếm.
 - **Ngự thú Hóa Thần.** Tụt mạnh: hợp hệ giảm 17,6 điểm khi nuôi 1 thú, 24,8 điểm khi nuôi 5 thú, lệch hệ giảm 13,2 và 16,8 điểm. Mẫu dễ kiếm chỉ nên dùng tạm lúc chưa gom được đồ hiếm.
 
@@ -113,8 +114,8 @@ Cột **Giảm không quá 10 điểm** chỉ xét tỷ lệ thắng ở hàng �
 | Huyết tu Kết Đan | 85,6 | không cần |  |  | 0 | **Mẫu đầy đủ**, vốn đã dễ kiếm |
 | Huyết tu Nguyên Anh | 93,4 | 92,9 | -0,5 (từ -1,7 tới +0,7) | đạt | 3 → 0 | **Đồ dễ kiếm** |
 | Huyết tu Hóa Thần | 54,0 | 48,8 | -5,2 (từ -7,2 tới -3,3) | đạt | 6 → 0 | **Đồ dễ kiếm** |
-| Ngự thú Kết Đan (1 thú) | 77,2 | 70,0 | -7,2 (từ -8,9 tới -5,5) | đạt | 4 → 1 | **Đồ dễ kiếm** |
-| Ngự thú Kết Đan (5 thú) | 93,1 | 87,7 | -5,3 (từ -6,6 tới -4,1) | đạt | 4 → 1 | **Đồ dễ kiếm** |
+| Ngự thú Kết Đan (1 thú) | 77,2 | 70,0 | -7,2 (từ -8,9 tới -5,5) | đạt | 4 → 1 | **Mẫu đầy đủ** |
+| Ngự thú Kết Đan (5 thú) | 93,1 | 87,7 | -5,3 (từ -6,6 tới -4,1) | đạt | 4 → 1 | **Mẫu đầy đủ** |
 | Ngự thú Nguyên Anh (1 thú) | 49,8 | 60,1 | +10,3 (từ +7,9 tới +12,8) | đạt | 8 → 1 | **Mẫu đầy đủ** |
 | Ngự thú Nguyên Anh (5 thú) | 76,9 | 72,5 | -4,5 (từ -6,5 tới -2,5) | đạt | 8 → 1 | **Mẫu đầy đủ** |
 | Ngự thú Hóa Thần (1 thú) | 43,6 | 26,0 | -17,6 (từ -20,0 tới -15,3) | không đạt | 11 → 1 | **Mẫu đầy đủ** |
@@ -123,6 +124,8 @@ Cột **Giảm không quá 10 điểm** chỉ xét tỷ lệ thắng ở hàng �
 ### Lần đo đầu và lần đo chính thức
 
 Lần đo đầu chạy trước khi sửa bước xếp lưới (Phần 2). Mọi kết luận trong tài liệu và trong mod lấy từ lần đo chính thức. Không ô nào đổi kết luận. Mức chênh tỷ lệ thắng giữa hai mẫu lệch nhiều nhất 5,0 điểm giữa hai lần đo.
+
+Các cột mặc định trong bảng đo lặp dưới đây ghi lại quyết định cũ, trước khi xét sức trụ và kiểm từng trận.
 
 | Ô và nhân vật | Số lưới, lần đầu | Thắng % lần đầu | Số lưới, chính thức | Thắng % chính thức | Mặc định theo lần đầu | Mặc định chính thức |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -342,6 +345,8 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 
 ### Chấm từng điều kiện của luật mặc định
 
+Chấm lại từ số đo cũ. Số thú trung bình của một chuỗi không chứng minh từng trận đều có thú. Cấu hình lưu theo từng cặp hướng tu và cảnh giới. Lựa chọn cũ thiếu địa chỉ cặp nên dùng mặc định cho tới khi người chơi chọn lại.
+
 #### Huyết tu Nguyên Anh
 
 | Điều kiện | Kết quả | Số đo |
@@ -356,6 +361,8 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 | Tiêu huyết nguyên ở ít nhất nửa số trận | đạt | 66,1% |
 | Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm | đạt | mẫu đầy đủ 75,0%, đồ dễ kiếm 78,4% |
 | Món chính khó kiếm ít hơn mẫu đầy đủ | đạt | 0 so với 3 |
+| Sống sau 10 trận không nghỉ hợp hệ: không giảm | đạt | 63,8% → 65,0% |
+| Sống sau 20 trận không nghỉ hợp hệ: không giảm | đạt | 22,5% → 26,2% |
 
 #### Huyết tu Hóa Thần
 
@@ -371,6 +378,8 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 | Tiêu huyết nguyên ở ít nhất nửa số trận | đạt | 97,9% |
 | Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm | đạt | mẫu đầy đủ 67,9%, đồ dễ kiếm 9,7% |
 | Món chính khó kiếm ít hơn mẫu đầy đủ | đạt | 0 so với 6 |
+| Sống sau 10 trận không nghỉ hợp hệ: không giảm | đạt | 0,0% → 0,0% |
+| Sống sau 20 trận không nghỉ hợp hệ: không giảm | đạt | 0,0% → 0,0% |
 
 #### Ngự thú Kết Đan
 
@@ -385,9 +394,13 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm | đạt | chênh -4,2 |
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm | đạt | từ -6,0 tới -2,4 |
 | Đủ món cho từng chức năng của phái | đạt | đủ 2 |
-| Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra | đạt | 0 chuỗi vắng thú |
+| Có thú từng trận chung khi mẫu đầy đủ có thú | chưa xác minh | Thiếu số từng trận trong dữ liệu cũ |
 | Dùng chiêu lệnh cho thú ở ít nhất nửa số trận | đạt | 98,5%, 99,1% |
 | Món chính khó kiếm ít hơn mẫu đầy đủ | đạt | 1 so với 4 |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | không đạt | 6,9% → 3,1% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | đạt | 0,0% → 0,0% |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | không đạt | 47,5% → 28,8% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | không đạt | 11,2% → 2,5% |
 
 #### Ngự thú Nguyên Anh
 
@@ -402,9 +415,13 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm | đạt | chênh -8,8 |
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm | **không đạt** | từ -11,1 tới -6,6 |
 | Đủ món cho từng chức năng của phái | đạt | đủ 2 |
-| Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra | đạt | 0 chuỗi vắng thú |
+| Có thú từng trận chung khi mẫu đầy đủ có thú | chưa xác minh | Thiếu số từng trận trong dữ liệu cũ |
 | Dùng chiêu lệnh cho thú ở ít nhất nửa số trận | đạt | 95,1%, 98,8% |
 | Món chính khó kiếm ít hơn mẫu đầy đủ | đạt | 1 so với 8 |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | đạt | 0,6% → 2,5% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | đạt | 0,0% → 0,0% |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | không đạt | 8,8% → 6,2% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | đạt | 0,0% → 0,0% |
 
 #### Ngự thú Hóa Thần
 
@@ -419,9 +436,13 @@ Tụt mạnh là giảm từ 10 điểm trở lên ở tỷ lệ thắng, hạ �
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: giảm không quá 10 điểm | **không đạt** | chênh -22,1 |
 | Tỷ lệ hạ được địch hợp hệ, chuồng 5 thú: cận xấu của khoảng tin cậy 95% trong 10 điểm | **không đạt** | từ -24,2 tới -20,0 |
 | Đủ món cho từng chức năng của phái | đạt | đủ 2 |
-| Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra | đạt | 0 chuỗi vắng thú |
+| Có thú từng trận chung khi mẫu đầy đủ có thú | chưa xác minh | Thiếu số từng trận trong dữ liệu cũ |
 | Dùng chiêu lệnh cho thú ở ít nhất nửa số trận | đạt | 97,2%, 98,9% |
 | Món chính khó kiếm ít hơn mẫu đầy đủ | đạt | 1 so với 11 |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | đạt | 0,0% → 0,0% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm | đạt | 0,0% → 0,0% |
+| Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | không đạt | 1,2% → 0,0% |
+| Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm | đạt | 0,0% → 0,0% |
 
 <!-- /bang -->
 

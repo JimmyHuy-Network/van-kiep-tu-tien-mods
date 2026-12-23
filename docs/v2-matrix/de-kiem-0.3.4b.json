@@ -721,7 +721,7 @@
        81
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -1194,7 +1194,7 @@
        62
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -1667,7 +1667,7 @@
        53
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     }
    ],
    "xet": [
@@ -1730,6 +1730,18 @@
      true,
      "0 so với 3",
      "không bớt được món khó kiếm nào"
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ: không giảm",
+     true,
+     "63,8% → 65,0%",
+     ""
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ: không giảm",
+     true,
+     "22,5% → 26,2%",
+     ""
     ]
    ],
    "macDinh": true
@@ -2168,7 +2180,7 @@
        77
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -2431,7 +2443,7 @@
        29
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -2694,7 +2706,7 @@
        94
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     }
    ],
    "xet": [
@@ -2757,6 +2769,18 @@
      true,
      "0 so với 6",
      "không bớt được món khó kiếm nào"
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
     ]
    ],
    "macDinh": true
@@ -3514,7 +3538,7 @@
        63
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "hợp",
@@ -4154,7 +4178,7 @@
        85
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -4801,7 +4825,7 @@
        17
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -5441,7 +5465,7 @@
        23
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -6088,7 +6112,7 @@
        77
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -6728,7 +6752,7 @@
        57
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     }
    ],
    "xet": [
@@ -6787,10 +6811,10 @@
      "thiếu món "
     ],
     [
-     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
-     true,
-     "0 chuỗi vắng thú",
-     "0 chuỗi trận thú không ra được"
+     "Có thú từng trận chung khi mẫu đầy đủ có thú",
+     false,
+     "Thiếu số từng trận trong dữ liệu cũ",
+     "chưa xác minh từng trận trên toàn bộ lưới"
     ],
     [
      "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
@@ -6803,9 +6827,33 @@
      true,
      "1 so với 4",
      "không bớt được món khó kiếm nào"
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     false,
+     "6,9% → 3,1%",
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú 6,9% → 3,1%"
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     false,
+     "47,5% → 28,8%",
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú 47,5% → 28,8%"
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     false,
+     "11,2% → 2,5%",
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú 11,2% → 2,5%"
     ]
    ],
-   "macDinh": true
+   "macDinh": false
   },
   "ngu_thu4": {
    "mon": [
@@ -7399,7 +7447,7 @@
        83
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "hợp",
@@ -7865,7 +7913,7 @@
        43
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -8338,7 +8386,7 @@
        51
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -8804,7 +8852,7 @@
        41
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -9277,7 +9325,7 @@
        76
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -9743,7 +9791,7 @@
        95
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     }
    ],
    "xet": [
@@ -9802,10 +9850,10 @@
      "thiếu món "
     ],
     [
-     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
-     true,
-     "0 chuỗi vắng thú",
-     "0 chuỗi trận thú không ra được"
+     "Có thú từng trận chung khi mẫu đầy đủ có thú",
+     false,
+     "Thiếu số từng trận trong dữ liệu cũ",
+     "chưa xác minh từng trận trên toàn bộ lưới"
     ],
     [
      "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
@@ -9818,6 +9866,30 @@
      true,
      "1 so với 8",
      "không bớt được món khó kiếm nào"
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     true,
+     "0,6% → 2,5%",
+     ""
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     false,
+     "8,8% → 6,2%",
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú 8,8% → 6,2%"
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
     ]
    ],
    "macDinh": false
@@ -10226,7 +10298,7 @@
        0
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "hợp",
@@ -10482,7 +10554,7 @@
        96
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -10745,7 +10817,7 @@
        28
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "thường",
@@ -11001,7 +11073,7 @@
        81
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -11264,7 +11336,7 @@
        90
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     },
     {
      "he": "lệch",
@@ -11520,7 +11592,7 @@
        100
       ]
      ],
-     "thuVang": 0
+     "thuVangTheoTrungBinhCu": 0
     }
    ],
    "xet": [
@@ -11579,10 +11651,10 @@
      "thiếu món "
     ],
     [
-     "Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra",
-     true,
-     "0 chuỗi vắng thú",
-     "0 chuỗi trận thú không ra được"
+     "Có thú từng trận chung khi mẫu đầy đủ có thú",
+     false,
+     "Thiếu số từng trận trong dữ liệu cũ",
+     "chưa xác minh từng trận trên toàn bộ lưới"
     ],
     [
      "Dùng chiêu lệnh cho thú ở ít nhất nửa số trận",
@@ -11595,6 +11667,30 @@
      true,
      "1 so với 11",
      "không bớt được món khó kiếm nào"
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 1 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
+    ],
+    [
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     false,
+     "1,2% → 0,0%",
+     "Sống sau 10 trận không nghỉ hợp hệ, chuồng 5 thú 1,2% → 0,0%"
+    ],
+    [
+     "Sống sau 20 trận không nghỉ hợp hệ, chuồng 5 thú: không giảm",
+     true,
+     "0,0% → 0,0%",
+     ""
     ]
    ],
    "macDinh": false

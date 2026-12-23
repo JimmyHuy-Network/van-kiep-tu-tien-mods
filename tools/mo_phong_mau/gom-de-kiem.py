@@ -167,6 +167,26 @@ def nguon_do(tiem, item_id):
     return '; '.join(ra)
 
 
+def dem_thu(cap, phep, so_tran):
+    """Hai mẫu dùng chung lịch đối thủ. Chỉ so phần cả hai đã chơi, kể cả trận chết."""
+    vang = chung = cat_day = cat_de = 0
+    for day, de in cap:
+        if len(day[phep]) != 2 or len(de[phep]) != 2:
+            raise ValueError('thiếu chuỗi ' + phep)
+        for a, b in zip(day[phep], de[phep]):
+            for c in (a, b):
+                n = len(c['s'])
+                if not (0 < n <= so_tran) or (n < so_tran and not c['chet']):
+                    raise ValueError('chuỗi thiếu trận không rõ lý do')
+                if len(c.get('thuRa', [])) != n or any(type(x) is not int or x < 0 for x in c['thuRa']):
+                    raise ValueError('cần đo lại thuRa từng trận bằng so-dai.cjs')
+            cat_day += so_tran - len(a['s'])
+            cat_de += so_tran - len(b['s'])
+            chung += min(len(a['s']), len(b['s']))
+            vang += sum(x > 0 and y == 0 for x, y in zip(a['thuRa'], b['thuRa']))
+    return {'vang': vang, 'chung': chung, 'catDay': cat_day, 'catDe': cat_de}
+
+
 def so(args):
     tiem = json.loads((GOC / 'docs/v2-matrix/ke-tiem-0.3.4b.json').read_text(encoding='utf-8'))
     de = lambda i: i in tiem['coDinh'] or tiem['ke'].get(i, [0])[0] >= tiem['nguong']
@@ -181,8 +201,14 @@ def so(args):
             if foes.setdefault(cell, r['foes']) != r['foes']:
                 raise SystemExit('hai lần đo khác danh sách đối thủ: ' + cell)
             for g in r['ra']:
-                at = o[cell, r['ten'], g['thu']].setdefault(g['luoi'], {'doi': g['doi'], 'mau': {}})
-                if at['doi'] != g['doi'] or any(at['mau'].setdefault(t, m) != m for t, m in g['mau'].items()):
+                lich = {'doi': g['doi']}
+                if g['thu']:
+                    lich.update(doiLien=g['doiLien'], theGioi=g['theGioi'])
+                    for key, n in [('doi', CHINH), ('doiLien', 20)]:
+                        if len(lich[key]) != 2 or any(len(ds) != n or any(not 0 <= i < len(r['foes']) for i in ds) for ds in lich[key]):
+                            raise SystemExit('sai lịch đối thủ: ' + cell)
+                at = o[cell, r['ten'], g['thu']].setdefault(g['luoi'], {**lich, 'mau': {}})
+                if any(at[k] != v for k, v in lich.items()) or any(at['mau'].setdefault(t, m) != m for t, m in g['mau'].items()):
                     raise SystemExit(f"cùng lưới, cùng seed mà số khác nhau: {cell} {r['ten']} lưới {g['luoi']}")
     out = {'game': args.game, 'nguongGiam': NGUONG_GIAM, 'o': {}}
     for cell in sorted({k[0] for k in o}):
@@ -205,7 +231,9 @@ def so(args):
                     row.update(de=tom([b for _, b in cap]), chenh={'thang': chenh(cap, thang), 'ha': chenh(cap, ha)}, luoiKem=sum(thang(b) < thang(a) for a, b in cap), dich=dich_thua(luoi, foes[cell], ten_dich, ten))
                     if thu != 5:
                         row['chenh']['cu'] = chenh(cap, cu)
-                    row['thuVang'] = sum(x['ra'] > 0 and y['ra'] < min(x['ra'], 1) - 1e-9 for a, b in cap for x, y in zip(a['chinh'], b['chinh']))
+                    if thu:
+                        row['thuTran'] = {'chinh': dem_thu(cap, 'chinh', CHINH), 'lien': dem_thu(cap, 'lien', 20)}
+                        row['thuVang'] = sum(d['vang'] for d in row['thuTran'].values())
                 kq['so'].append(row)
         if mon[ten]:
             kq['xet'] = xet(cell, kq)
@@ -230,6 +258,8 @@ def xet(cell, kq):
     huyet = cell.startswith('ma_huyet')
     hop = [r for r in kq['so'] if r['he'] == 'hợp']
     out = []
+    if {r['thu'] for r in hop} != ({0} if huyet else {1, 5}):
+        raise ValueError('thiếu cấu hình hợp hệ: ' + cell)
     for r in hop:
         chuong = f", chuồng {r['thu']} thú" if r['thu'] else ''
         khi = f" khi nuôi {r['thu']} thú" if r['thu'] else ''
@@ -241,6 +271,10 @@ def xet(cell, kq):
             # Ước lượng đã trượt thì khoảng tin cậy không cho người chơi biết thêm gì.
             out.append([f'{ten} hợp hệ{chuong}: cận xấu của khoảng tin cậy 95% trong {NGUONG_GIAM} điểm', lo >= -NGUONG_GIAM, f'từ {dau(lo)} tới {dau(hi)}',
                         f'{nho} giảm {so_vn(-d)} điểm, chưa chắc nằm trong {NGUONG_GIAM} điểm' if dat else ''])
+        for n in (10, 20):
+            a, b = (r[t][f'song{n}'] for t in ('day', 'de'))
+            out.append([f'Sống sau {n} trận không nghỉ hợp hệ{chuong}: không giảm', b >= a,
+                        f'{so_vn(a)}% → {so_vn(b)}%', f'tỷ lệ sống sau {n} trận không nghỉ{khi} giảm từ {so_vn(a)}% xuống {so_vn(b)}%'])
     thieu = [v for k, v in CHUC[cell[:-1]].items() if k not in kq['nhom']]
     out.append(['Đủ món cho từng chức năng của phái', not thieu, 'thiếu ' + ', '.join(thieu) if thieu else 'đủ ' + str(len(CHUC[cell[:-1]])), 'thiếu món ' + ', '.join(thieu)])
     if huyet:
@@ -249,8 +283,8 @@ def xet(cell, kq):
         a, b = hop[0]['day']['vuotTran'], hop[0]['de']['vuotTran']
         out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'mẫu đầy đủ {so_vn(a)}%, đồ dễ kiếm {so_vn(b)}%', f'lượt vượt trần ma niệm cao hơn {so_vn(b - a)} điểm'])
     else:
-        vang, lenh = sum(r['thuVang'] for r in hop), [r['de']['lenh'] for r in hop]
-        out.append(['Thú ra trận ở mọi trận mà mẫu đầy đủ đưa được thú ra', not vang, f'{vang} chuỗi vắng thú', f'{vang} chuỗi trận thú không ra được'])
+        vang, lenh = sum(d['vang'] for r in hop for d in r['thuTran'].values()), [r['de']['lenh'] for r in hop]
+        out.append(['Trong các trận cả hai cùng chơi, có thú khi mẫu đầy đủ có thú', not vang, f'{vang} trận vắng thú', f'{vang} trận thú không ra được'])
         out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', min(lenh) >= 50, ', '.join(so_vn(x) + '%' for x in lenh), f'chỉ dùng chiêu lệnh ở {so_vn(min(lenh))}% số trận'])
     a, b = (len(kq['kho'][t]['chinh']) for t in kq['kho'])
     out.append(['Món chính khó kiếm ít hơn mẫu đầy đủ', b < a, f'{b} so với {a}', 'không bớt được món khó kiếm nào'])
@@ -388,5 +422,6 @@ p.add_argument('vao', type=Path)
 p.add_argument('--mon', type=Path, required=True, help='mon.json xuất bằng xuat-mon.cjs, chỉ để lấy tên món')
 p.add_argument('--ra', type=Path, required=True)
 p.set_defaults(ham=bang)
-args = parser.parse_args()
-args.ham(args)
+if __name__ == '__main__':
+    args = parser.parse_args()
+    args.ham(args)

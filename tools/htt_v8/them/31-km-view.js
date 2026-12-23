@@ -260,7 +260,7 @@ function huyKmView(a, ctx, again) {
         const template = CFG.kmMau !== false && live && active && boAct(active) === act0
           ? safe(() => mauCua(live, act0), null) : null;
         templatePanel = template ? mauBangXep(template, active.canhGioi, apDung) : null;
-        const loaiMau = template && huyMauO(template, template.muc, template.gd)?.de && huyMauLoaiChon(template, () => { MUA.combo = null; KM_TD.bk = ''; again(); });
+        const loaiMau = template && huyMauO(template, template.muc, template.gd)?.de && huyMauLoaiChon(template, () => { doiLoaiMau(); again(); });
         modeWrap.replaceChildren(...(loaiMau ? [loaiMau] : []), templatePanel || el('div', S.sub, CFG.kmMau === false ? 'Build mẫu đang tắt. Bật lại trong 📘 Build mẫu → Tùy chọn build mẫu.' : 'Bộ này chưa có hướng tu nên chưa có build mẫu. Bấm Đổi hướng ở trên để chọn.'));
       }
       modes.onchange = () => {

@@ -13,9 +13,18 @@ function huyLenhTran(k, it) { return k === 'ngu_thu' ? HUY_LENH_TRAN[it.chieu?.l
 
 const HUY_MAU_LOAI = { day: 'Mẫu đầy đủ', de: 'Đồ dễ kiếm' };
 function huyMauO(p, muc, cg) { return muc === 'chien' && !p.combo && BUILD_MAU.tran?.[p.k]?.[cg] || null; }
-/* Người chơi chưa chọn thì theo mặc định của từng ô. */
-function huyMauLoai(o) { return !o?.de ? 'day' : Object.hasOwn(HUY_MAU_LOAI, CFG.kmMauLoai) ? CFG.kmMauLoai : o.de.macDinh ? 'de' : 'day'; }
-function huyMauTran(p, muc, cg) { const o = huyMauO(p, muc, cg); return huyMauLoai(o) === 'de' ? { ...o.de, dai: o.dai, loai: 'de' } : o; }
+/* Cấu hình cũ chỉ có chuỗi, không ghi phái/cảnh giới nên không thể gán an toàn cho ô nào. */
+function huyMauTuyChon() {
+  const m = CFG.kmMauLoai;
+  return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+}
+function huyMauLoai(p, muc, cg) {
+  const o = huyMauO(p, muc, cg);
+  if (!o?.de) return 'day';
+  const v = huyMauTuyChon()[p.k + ':' + cg];
+  return v === 'day' || v === 'de' ? v : o.de.macDinh ? 'de' : 'day';
+}
+function huyMauTran(p, muc, cg) { const o = huyMauO(p, muc, cg); return huyMauLoai(p, muc, cg) === 'de' ? { ...o.de, dai: o.dai, loai: 'de' } : o; }
 
 /* Món chính luôn nằm trong danh sách để người chơi biết cần tìm gì. Chưa có món chính mà có món thay thì thêm món thay, ghi rõ là dùng tạm.
    Mẫu dễ kiếm: đang có món của mẫu đầy đủ hợp chỗ thì dùng món đó trước, khỏi tìm món dễ kiếm ở chỗ ấy nữa. */
@@ -56,17 +65,17 @@ function huyMauTranNang(ds, gd) {
 
 /* Chọn loại mẫu. Chỉ hiện khi cảnh giới này hoặc cảnh giới sau có phương án đồ dễ kiếm. Chỉ cảnh giới sau có thì ghi rõ tên cảnh giới đó. */
 function huyMauLoaiChon(M, veLai) {
-  const co = [M.gd, M.gd + 1].map(g => huyMauO(M, M.muc, g)).filter(o => o?.de);
-  if (!co.length) return null;
+  const cg = [M.gd, M.gd + 1].find(g => huyMauO(M, M.muc, g)?.de);
+  if (cg === undefined) return null;
   const box = el('div', 'display:grid;gap:4px');
   box.setAttribute('data-htt-loai-mau', '');
-  box.append(el('strong', '', 'Loại mẫu' + (huyMauO(M, M.muc, M.gd)?.de ? '' : ' cho ' + MAU_GD[M.gd + 1])), chonNut(Object.entries(HUY_MAU_LOAI), v => huyMauLoai(co[0]) === v, v => { CFG.kmMauLoai = v; saveCfg(); veLai(); }));
+  box.append(el('strong', '', 'Loại mẫu' + (cg === M.gd ? '' : ' cho ' + MAU_GD[cg])), chonNut(Object.entries(HUY_MAU_LOAI), v => huyMauLoai(M, M.muc, cg) === v, v => { CFG.kmMauLoai = { ...huyMauTuyChon(), [M.k + ':' + cg]: v }; saveCfg(); veLai(); }));
   return box;
 }
 
 /* Số đo chuỗi trận dài của ô đang xem: mỗi hàng một nhân vật thử, mỗi cột một mẫu, Ngự thú tách theo số thú đang nuôi. */
 function huyMauDaiBox(ctx, M) {
-  const { dai } = M.tran, o = huyMauO(M, M.muc, M.gd), loai = huyMauLoai(o), box = el('div', 'display:grid;gap:4px');
+  const { dai } = M.tran, o = huyMauO(M, M.muc, M.gd), loai = huyMauLoai(M, M.muc, M.gd), box = el('div', 'display:grid;gap:4px');
   const cot = Object.keys(HUY_MAU_LOAI).filter(k => dai[k]).flatMap(k => dai[k].map((so, i) => ({ k, so, ten: HUY_MAU_LOAI[k] + (dai.thu ? ', ' + dai.thu[i] + ' thú' : '') })));
   const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1.3fr) repeat(' + cot.length + ',minmax(0,1fr));gap:3px 8px;align-items:end');
   grid.setAttribute('data-htt-so-do', '');

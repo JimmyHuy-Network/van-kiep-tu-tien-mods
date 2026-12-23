@@ -188,15 +188,17 @@ def reason(cell):
     hard = [len(cell['kho'][k]['chinh']) for k in ('day', 'de')]
     if cell['macDinh']:
         text = f'Mặc định là đồ dễ kiếm: hợp hệ thắng {easy}%{pets}, mẫu đầy đủ {full}%, mà món chính khó kiếm từ {hard[0]} còn {hard[1]}.'
-        # Sống sót không nằm trong luật mặc định. Tụt mạnh thì phải nói ngay ở chỗ chọn mẫu, đừng để người chơi đọc tài liệu mới biết.
-        frail = max((x for x in cell['so'] if x['he'] == 'hợp'), key=lambda x: x['day']['song10'] - x['de']['song10'])
-        alive = [frail[k]['song10'] for k in ('day', 'de')]
-        if round(alive[0] - alive[1], 1) >= 10:
-            text += f" Nhưng kém bền hơn: {'nuôi ' + str(frail['thu']) + ' thú, ' if frail['thu'] else ''}đánh liền 10 trận không nghỉ thì còn sống {round(alive[1])}%, mẫu đầy đủ {round(alive[0])}%. Hay đánh liền thì nên chọn mẫu đầy đủ."
         return text
+    frail = max((x for x in cell['so'] if x['he'] == 'hợp'), key=lambda x: x['day']['song10'] - x['de']['song10'])
+    a, b = (frail[k]['song10'] for k in ('day', 'de'))
+    if a - b >= 10 and frail['thu'] and -10 <= frail['chenh']['thang'][0] < 0:
+        a, b, loss = (str(v).replace('.', ',') for v in (a, b, -frail['chenh']['thang'][0]))
+        return (f"Mặc định là mẫu đầy đủ. Đồ dễ kiếm kém bền hơn: hợp hệ nuôi {frail['thu']} thú, "
+                f"tỷ lệ sống sau 10 trận không nghỉ giảm từ {a}% còn {b}%, "
+                f"dù tỷ lệ thắng chỉ giảm {loss} điểm phần trăm.")
     failed = [short for _, ok, _, short in cell['xet'] if not ok and short]
     # Đã trượt ngay ở tỷ lệ thắng thì chỉ nói điều đó, đủ mọi điều kiện xem trong tài liệu.
-    failed = '; '.join([x for x in failed if x.startswith('tỷ lệ thắng')] or failed)
+    failed = '; '.join([x for x in failed if x.startswith('tỷ lệ thắng')] or [x for x in failed if x.startswith('tỷ lệ hạ được địch')] or failed)
     return f'Mặc định là mẫu đầy đủ: hợp hệ thắng {full}%{pets}, đồ dễ kiếm {easy}%. Đồ dễ kiếm bớt món chính khó kiếm từ {hard[0]} còn {hard[1]} nhưng chưa đạt mốc: {failed}.'
 
 

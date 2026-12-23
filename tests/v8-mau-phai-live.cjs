@@ -38,7 +38,7 @@ describe('V8 mẫu đã thử trận của từng phái', {concurrency:Number(pr
       for (const [realm, {mon, thang, dai}] of Object.entries(data.tran[school])) {
         const who = people[realm], main = mon.filter(x => !x[4]).map(x => x[0]);
         await setCharacter(page, {realm:+realm, body:who.body, elements:who.he, open:'canh_gioi', colors:who.colors, path:who.path, stats:{tam_ma:who.path === 'ta' ? 20 : 0, dao_tam:3},
-          bag:mon.map(x => x[0]), cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauLoai:'day', kmMauBo:{0:'phai:' + school}}});
+          bag:mon.map(x => x[0]), cfg:{kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:who.path === 'ta', kmMauLoai:{[school + ':' + realm]:'day'}, kmMauBo:{0:'phai:' + school}}});
         const save = await page.evaluate(() => JSON.stringify(game.state.run));
         await openV8Panel(page); await press(page, 'Bản thân'); await press(page, 'Kinh mạch');
         const fold = page.locator('[data-khung="km_mau"]').first(), head = fold.locator('> .htt-khung-dau');
