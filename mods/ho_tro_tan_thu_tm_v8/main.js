@@ -4304,6 +4304,8 @@ function huyCss() {
     + '.htt-km-action-pair{grid-template-columns:repeat(2,minmax(0,1fr))}.htt-root .htt-km [data-htt-km-actions] :is(.nut-chinh,.nut-phu){min-height:44px}'
     + '.htt-root .htt-km :is(button,select){max-width:100%}.htt-root .htt-km button{white-space:normal!important}.htt-km .htt-km-empty:empty{display:none!important}'
     + '.htt-km [data-htt-km-before-after]>div{min-width:0}.htt-km [data-htt-km-before-after]>div>span,.htt-km [data-htt-km-before-after]>div>strong{min-width:0}'
+    // Góc trang trí của bảng game nhô ra 4px, tạo vùng cuộn ngang khi mở Kinh mạch.
+    + '.mod-panel:has(>.mod-mount>.htt-root .htt-km)::before{inset-inline:0}'
     + '@media (pointer:coarse){.htt-km summary{min-height:44px;align-content:center}.htt-root .htt-km .htt-khung-dau{min-height:44px}}';
 }
 
