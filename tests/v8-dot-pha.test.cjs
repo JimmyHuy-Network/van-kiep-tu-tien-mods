@@ -45,6 +45,9 @@ function life({nv = {}, run = {}, rows = [], blocked = '', demon = null, floor =
     'character/linh_can':{isNoRoot:x => x === 'vo'}, 'character/kinh_mach':{tinhKinhMach:() => ({coCongPhapThong:false})}, 'character/path':{pathOf:() => 'chinh'},
     'character/npc':{hoPhap:ctx => ctx.run.npc[ctx.run.companions[0]?.npc] || Object.values(ctx.run.admin || {}).map(a => a.guardInvite && ctx.run.npc[a.guardInvite.npc]).find(Boolean)},
     'character/npc_items':{npcLifespan:n => n.tho}, 'encounter/bien_co':{rutBienCo:(ctx, kind, slot) => ctx.rngFor('bien_co:' + slot).weighted([], () => 1)},
+    // như game: 3% thọ tối đa, máu dưới một phần mười thì gấp ba, có phi hành pháp bảo thì rẻ hơn
+    'combat/actions':{giaBoChay:({ta, dich}) => ({nam:Math.ceil(.03 * ta.thoNguyenToiDa * (ta.khiHuyet < ta.khiHuyetToiDa / 10 ? 3 : 1) * (ta.escapeCostFactor ?? 1) * dich.filter(x => x.khiHuyet > 0).length)})},
+    'character/tui_do':{equippedVehicle:x => x.phiHanh},
     'balance/encounter':{BEAT_YEARS:5}, 'balance/breakthrough':{SO_DAN_TOI_DA:2, TAM_MA_ELITE_AT:15},
   };
   const ctx = {run:state, content:{items}, rngFor:() => assert.fail('không được đọc dãy ngẫu nhiên thật của kiếp')};
@@ -225,6 +228,24 @@ test('Vết thương và thọ nguyên xét tới lúc có kết quả', () => {
   assert.deepEqual([dying.d.tho, tasks(dying.d, 'phai')], ['het', ['tho']]);
   assert.match(dying.line, /^Đừng bấm lúc này/);
   assert.deepEqual([close.tho, tasks(close, 'nen').includes('tho')], ['sat', true]);
+  // Cửa 2 năm, hỏng thì hồi phục tới 6 năm: thọ còn hơn 8 năm mới thôi nhắc.
+  assert.deepEqual([82.1, 81.9].map(tuoi => diagnose(life({nv:{tuoi}})).d.tho), ['sat', 'du']);
+});
+
+test('Gần cạn thọ thì nhắc đừng Huyết độn khỏi tâm ma, còn nhiều thọ hoặc không phải đánh tâm ma thì không nhắc', () => {
+  // Thọ tối đa 90, máu cạn thì đốt 9 năm. Cửa Nguyên Anh 5 năm, hỏng thì hồi phục tới 15 năm: thọ còn trên 29 năm mới yên tâm.
+  const demon = {ten:'Tâm ma', diem:20, muc:'tinh_anh'}, at = (tuoi, nv, o) => diagnose(life({nv:{canhGioi:3, tuoi, ...nv}, demon, ...o})).d, says = d => row(d, 'tam_ma').ly;
+  const tight = at(61), fine = at(60);
+  assert.deepEqual([tight.tho, tight.huyetDon, fine.tho, fine.huyetDon], ['du', 9, 'du', undefined]);
+  assert.match(says(tight), /Lúc đó thọ chỉ còn 24 năm, mà Huyết độn có thể đốt tới 9 năm và game không nhắc là sẽ hết thọ\. Muốn chạy thì ném linh thạch hoặc đồ\.$/);
+  assert.doesNotMatch(says(fine), /Huyết độn/);
+  assert.equal(at(61, {phiHanh:{bo_chay:.5}}).huyetDon, undefined, 'Có phi hành pháp bảo thì đốt ít hơn');
+  assert.equal(at(61, {}, {demon:null}).huyetDon, undefined, 'Không phải đánh tâm ma');
+  assert.deepEqual([at(86).tho, at(86).huyetDon], ['het', undefined], 'Đằng nào cũng không sống tới lúc đó');
+
+  const blind = life({nv:{canhGioi:3, tuoi:61}, demon}); delete blind.core['combat/actions'];
+  const {d} = diagnose(blind);
+  assert.deepEqual([d.ketLuan, d.huyetDon, d.khongDoc], ['du', undefined, ['số năm thọ Huyết độn đốt']]);
 });
 
 test('Nếu hỏng thì nói đúng thứ sẽ mất ở từng bậc', () => {

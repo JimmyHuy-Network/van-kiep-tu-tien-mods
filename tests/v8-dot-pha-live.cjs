@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const {after, before, describe, test} = require('node:test');
 const {cfgKey, installedGame, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
 const {faint, go, open, openAll, overflow, phone, tiny} = require('./v8-giao-dien-fixture.cjs');
-const {changes, claims, compare, diagnoseThenAttempt, lab, outcome, random, randomCase} = require('./v8-dot-pha-fixture.cjs');
+const {changes, claims, compare, diagnoseThenAttempt, lab, lifeClaims, outcome, random, randomCase, shortLife} = require('./v8-dot-pha-fixture.cjs');
 
 const each = Number(process.env.V8_DOT_PHA_N) || 80, worlds = [0.13, 0.42, 0.77], jobs = Number(process.env.V8_TEST_JOBS) || 3;
 const names = ['Phàm Nhân lên Luyện Khí', 'Luyện Khí lên Trúc Cơ', 'Trúc Cơ lên Kết Đan', 'Kết Đan lên Nguyên Anh', 'Nguyên Anh lên Hóa Thần'];
@@ -146,6 +146,31 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
     await make(page, {realm:3, slot, left:3});
     const d = await read(page), x = await attempt(page);
     assert.deepEqual([d.tho, task(d, 'tho').nhom, x.after.end, x.seen], ['het', 'phai', 'het_tho', null]);
+
+    // Hỏng thì hồi phục mất tới ba lần số năm xung kích. Thọ hơn bốn lần số đó thì khung không nhắc, còn ít hơn thì nhắc.
+    for (const [left, tho] of [[4 * d.nam + .1, 'du'], [2.5 * d.nam, 'sat']]) {
+      const ends = [];
+      for (let rng = 0; rng < 12; rng++) {
+        await make(page, {realm:3, slot, left, rng, stats:{dao_tam:10, tam_ma:30, can_cot:30, than_thuc:30}});
+        const now = await read(page), end = await attempt(page);
+        assert.deepEqual([now.tho, task(now, 'tho')?.nhom], [tho, tho === 'sat' ? 'nen' : undefined]);
+        assert.ok(end.seen, 'Thọ còn ' + left + ' năm thì vẫn sống tới lúc có kết quả');
+        ends.push(end.after.end);
+      }
+      assert.equal(ends.includes('het_tho'), tho === 'sat', tho + ': ' + ends);
+    }
+
+    // Huyết độn khỏi tâm ma đốt thọ theo thọ tối đa: còn 21 năm, khung nói đủ thọ để xung kích, mà chạy kiểu đó là chết, ném linh thạch thì sống. Máu càng cạn càng tốn, đúng tới con số khung đã báo.
+    const flee = async (left, how) => {
+      await make(page, {realm:3, slot, left, rng:1, stats:{dao_tam:10, tam_ma:30, can_cot:30, than_thuc:30}});
+      const now = await read(page), end = await attempt(page, {}, how);
+      return {tho:now.tho, warned:now.huyetDon, says:row(now, 'tam_ma').ly, price:end.price.nam, end:end.after.end};
+    };
+    const blood = await flee(21, 'chay'), empty = await flee(70, 'kiet'), stones = await flee(21, 'nem'), rich = await flee(100, 'kiet');
+    assert.deepEqual([blood.tho, blood.end, stones.end], ['du', 'het_tho', '']);
+    assert.ok(blood.says.includes(`Lúc đó thọ chỉ còn 16 năm, mà Huyết độn có thể đốt tới ${blood.warned} năm`), blood.says);
+    assert.ok(blood.price < blood.warned && empty.price === empty.warned && empty.warned === blood.warned, JSON.stringify([blood, empty]));
+    assert.deepEqual([rich.warned, rich.price, rich.end], [undefined, empty.price, ''], 'Còn nhiều thọ thì không nhắc, và huyết độn lúc máu cạn vẫn sống');
 
     await make(page, {realm:4, slot, left:112, rng:3});
     const trap = await read(page), bad = trap.thieuDot.find(t => !t.kip);
@@ -403,7 +428,7 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       await box.getByRole('button', {name:/^Xung kích \(/}).click();
       if (await page.evaluate(() => __LAB.pressed())) for (const b of ['Bỏ chạy', /^Huyết độn/, 'Đốt thọ nguyên', 'Tiếp tục']) await press(b);
       await page.waitForFunction(() => __LAB.report().seen);
-      const byHand = await page.evaluate(() => __LAB.report()), {end, ...byCommand} = x;
+      const byHand = await page.evaluate(() => __LAB.report()), {end, price, ...byCommand} = x;
       assert.deepEqual(byHand, byCommand, name + (end ? ' (' + end + ')' : ''));
       assert.deepEqual(compare({c, how, chosen:dan, d, x:byHand}).off, [], name);
       await press('Tiếp tục');
@@ -496,22 +521,36 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
   });
 });
 
-const rows = [];
+const rows = [], tight = [], few = Math.ceil(each / 4);
+// Sinh n nhân vật, đọc chẩn đoán rồi xung kích thật từng người, cất vào into. Không lượt nào được có chỗ chẩn đoán nói sai.
+async function sweep(page, seed, n, next, into) {
+  const {calm, all} = await page.evaluate(() => __LAB.places()), r = random(seed), slots = [...Array(120)].map((_, i) => r.pick(i % 4 ? calm : all)), off = [];
+  for (let i = 0; i < n; i++) {
+    const x = await page.evaluate(diagnoseThenAttempt, next(r, slots, i)), k = compare(x);
+    into.push(x);
+    if (k.off.length) off.push({off:k.off, c:x.c, how:x.how, chosen:x.chosen});
+  }
+  assert.deepEqual(off, []);
+}
 describe('V8 Chẩn đoán Đột phá: nhân vật ngẫu nhiên, đọc chẩn đoán rồi xung kích thật', {concurrency:jobs}, () => {
-  for (const world of worlds) run(`Thế giới ${world}: ${each} lượt không có chỗ nào chẩn đoán nói sai`, async page => {
-    const {calm, all} = await page.evaluate(() => __LAB.places()), r = random(world * 1000), slots = [...Array(120)].map((_, i) => r.pick(i % 4 ? calm : all)), off = [];
-    for (let i = 0; i < each; i++) {
-      const x = await page.evaluate(diagnoseThenAttempt, randomCase(r, slots, i)), k = compare(x);
-      rows.push(x);
-      if (k.off.length) off.push({off:k.off, c:x.c, how:x.how, chosen:x.chosen});
-    }
-    assert.deepEqual(off, []);
-  }, {world, timeout:60000 + each * 1500});
+  for (const world of worlds) run(`Thế giới ${world}: ${each} lượt không có chỗ nào chẩn đoán nói sai`, page => sweep(page, world * 1000, each, randomCase, rows), {world, timeout:60000 + each * 1500});
+  for (const world of worlds) run(`Thế giới ${world}: ${few} người sắp cạn thọ, câu nào nói về thọ cũng đúng`, async page => {
+    const years = await page.evaluate(() => [1, 2, 3, 4, 5].map(i => __LAB.mod('kernel/realms').canhGioi(i).namXungKich));
+    await sweep(page, world * 1000 + 1, few, (r, slots, i) => shortLife(r, slots, 'tho' + i, years), tight);
+  }, {world, timeout:60000 + few * 1500});
+});
+
+const print = lines => console.log(lines.map((l, i) => '| ' + l.join(' | ') + ' |' + (i ? '' : '\n|' + l.map(() => '---|').join(''))).join('\n'));
+test('Bảng thọ nguyên: báo không sống tới lúc có kết quả thì đúng vậy, không nhắc gì thì không ai hết thọ', t => {
+  if (tight.length < worlds.length * few) return t.skip('các lượt sắp cạn thọ chưa chạy đủ');
+  const table = lifeClaims(tight), [none, slow, flee, quiet] = table;
+  print([['Khung nói gì về thọ', 'Số lượt', 'Hết thọ trước khi có kết quả', 'Hết thọ lúc hồi phục', 'Không hết thọ'], ...table]);
+  assert.ok(none[1] && none[2] === none[1] && quiet[1] && quiet[4] === quiet[1], 'Hai câu nói chắc');
+  for (const [name, , before, during, alive] of [slow, flee]) assert.ok(before + during && alive, name + ': câu nói có thể thì phải có cả ca hết thọ và ca không');
 });
 
 test('Bảng đối chiếu: câu nào chẩn đoán nói chắc thì đều đúng, cửa nào cũng có ca bị từ chối, ca thành và ca hỏng', t => {
   if (rows.length < worlds.length * each) return t.skip('các lượt ngẫu nhiên chưa chạy đủ');
-  const print = lines => console.log(lines.map((l, i) => '| ' + l.join(' | ') + ' |' + (i ? '' : '\n|' + l.map(() => '---|').join(''))).join('\n'));
   const {sure, maybe, screen} = claims(rows);
   print([['Chẩn đoán nói trước khi bấm', 'Số lượt', 'Đúng sau khi bấm'], ...sure]);
   print([['Chẩn đoán nói có thể', 'Số lượt', 'Đã xảy ra'], ...maybe]);

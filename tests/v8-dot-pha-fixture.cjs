@@ -9,7 +9,7 @@ function lab() {
   const K = mod('character/kinh_mach'), R = mod('kernel/realms'), CH = mod('character/character'), NPC = mod('character/npc');
   const nextAction = mod('combat/playerAutomation').nextAutomatedAction;
   const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-  let base = '', seen = null, rolling = false;
+  let base = '', seen = null, rolling = false, price = null;   // price: giá bỏ chạy khỏi tâm ma mà game đòi
 
   // Lúc game tung kết quả: năm nào, còn thương thế bậc mấy, có bị quấy không, ai hộ pháp, bảng yếu tố và con số game dùng.
   spy('progress/dot_pha', 'nguonTiLe', old => (...args) => { const rows = old(...args); if (rolling) seen.sources = rows.map(x => [x.ma, x.gt]); return rows; });
@@ -59,17 +59,20 @@ function lab() {
       if (c.guard === 'di_cung') run.companions = [{npc:id, den:run.nam + (c.until ?? 5)}];
     }
     if (c.rng !== undefined) {
-      run.rngKeys['dot_pha:' + realm + '.' + stage] = hash('a|' + c.rng); run.rngKeys.dot_pha_phu = hash('b|' + c.rng); run.rng = hash('c|' + c.rng);
+      run.rngKeys['dot_pha:' + realm + '.' + stage] = hash('a|' + c.rng); run.rngKeys.dot_pha_phu = hash('b|' + c.rng); run.rngKeys.dao_insight = hash('d|' + c.rng); run.rng = hash('c|' + c.rng);
     }
     const worse = await game.importSave(await game.exportSave()); if (worse) throw Error('Không nạp lại được: ' + worse);
     if (c.after) new Function('run', 'nv', 'game', 'mod', c.after)(game.state.run, game.state.run.nhanVat, game, mod);
     return brief();
   }
 
-  // Đánh trận tâm ma bằng đúng các lệnh mà nút trong trận gửi đi. how: 'thang' tự đánh, 'thua' bỏ lượt, 'chay' huyết độn.
+  // Đánh trận tâm ma bằng đúng các lệnh mà nút trong trận gửi đi. how: 'thang' tự đánh, 'thua' bỏ lượt, 'chay' huyết độn, 'kiet' huyết độn lúc máu gần cạn, 'nem' ném linh thạch rồi chạy.
   function fight(how) {
     const auto = {skillPriority:[], usePills:false, useTalismans:false, autoEndTurn:true}, tran = () => game.state.run.tran;
-    if (how === 'chay') game.hanhDongTran({loai:'bo_chay', gia:'huyet_don'});
+    if (how === 'kiet') tran().ta.khiHuyet = 1;
+    price = mod('combat/actions').giaBoChay(tran());
+    if (how === 'chay' || how === 'kiet') game.hanhDongTran({loai:'bo_chay', gia:'huyet_don'});
+    else if (how === 'nem') game.hanhDongTran({loai:'bo_chay', gia:'nem_do', nem:{linhThach:price.linhThach, items:{}}});
     else {
       game.hanhDongTran({loai:'giao_chien'});
       for (let i = 0; i < 600 && tran() && !tran().ketThuc; i++) game.hanhDongTran(how === 'thua' ? {loai:'ket_luot'} : nextAction(tran(), game.env.content, auto) || {loai:'ket_luot'});
@@ -85,9 +88,9 @@ function lab() {
 
   // Bấm Xung kích bằng các lệnh mà nút của game gọi: mở màn Đột phá, chọn đan, xung kích, đánh tâm ma nếu có.
   function attempt(choice = {}, how = 'thang') {
-    begin(); let end = '';
+    begin(); price = null; let end = '';
     if (game.canDo('ev.dot_pha')) { game.dotPha(); game.xungKich({dan:[], thieuDot:0, ...choice}); if (pressed()) end = fight(how); }
-    return {...report(), end};
+    return {...report(), end, price};
   }
 
   // Dùng một món trong túi, bế quan tối đa nam năm: đúng các lệnh mà nút của game gọi. Chuyện xen ngang lần bế quan trước thì bỏ qua.
@@ -139,6 +142,9 @@ function randomCase(r, slots, rng) {
   return {c, usePills:r.chance(.8), how:r.pick(['thang', 'thang', 'thang', 'thua', 'chay'])};
 }
 
+// Người sắp cạn thọ: còn từ nửa lần tới hai mươi lần số năm xung kích, hay thua hoặc Huyết độn khỏi tâm ma, có lúc máu đã cạn. Các câu nói về thọ chỉ khác nhau ở vùng này, mà phần ngẫu nhiên ở trên có ít người như vậy.
+const shortLife = (r, slots, rng, years) => { const x = randomCase(r, slots, rng); x.c.left = years[x.c.realm] * (.5 + 19.5 * r.next() ** 2); x.how = r.pick(['thang', 'thua', 'chay', 'kiet']); return x; };
+
 // Dựng nhân vật, đọc chẩn đoán rồi mới bấm Xung kích. Chạy trong trang.
 const diagnoseThenAttempt = async ({c, how, usePills}) => {
   await __LAB.make(c);
@@ -153,7 +159,7 @@ const outcome = ({before, after, refused, seen}) => refused ? 'bị từ chối'
 // So lời chẩn đoán trước khi bấm với điều đã xảy ra. off: chỗ chẩn đoán nói sai. moved: người hộ pháp đổi ý ngoài lịch, điều mà chẩn đoán đã nói là game xét lại.
 function compare({c, how, chosen, d, x}) {
   const off = [], say = text => off.push(text), row = ma => d.sau.find(s => s.ma === ma) || {ly:''}, near = (a, b) => Math.abs(a - b) < 1e-4;
-  const {before, after, seen, demon} = x, ready = d.ketLuan === 'du' || d.ketLuan === 'som';
+  const {before, after, seen, demon} = x, blood = demon && /^(chay|kiet)$/.test(how) && d.huyetDon, ready = d.ketLuan === 'du' || d.ketLuan === 'som';
   if (!ready && d.ketLuan !== 'thieu') say('không kết luận được: ' + d.khongDoc);
   if (d.khongDoc.length) say('không đọc được: ' + d.khongDoc);
   if (d.batBuoc.some(b => b.ma === 'khac')) say('game chặn vì điều chưa có trong bảng: ' + d.batBuoc.find(b => b.ma === 'khac').ly);
@@ -161,10 +167,11 @@ function compare({c, how, chosen, d, x}) {
   if (ready === d.batBuoc.some(b => b.ok !== true)) say('dòng điều kiện không khớp kết luận');
   if (x.refused) { if (JSON.stringify(after) !== JSON.stringify(before)) say('bị từ chối mà nhân vật vẫn đổi'); return {off, moved:false}; }
   if (d.tho === 'het') { if (after.end !== 'het_tho' || seen) say('báo không đủ thọ mà không hết thọ'); return {off, moved:false}; }
-  if (!seen) { if (!(after.end === 'het_tho' && how === 'chay' && d.tho === 'sat')) say('hết thọ trước lúc có kết quả mà không báo'); return {off, moved:false}; }
+  if (!seen) { if (!(after.end === 'het_tho' && blood)) say('hết thọ trước lúc có kết quả mà không báo'); return {off, moved:false}; }
 
   if (!near((demon || seen).year - before.year, d.nam)) say('số năm tới lúc có kết quả ' + ((demon || seen).year - before.year) + ', báo ' + d.nam);
   if (seen.wound !== d.thuongSau) say('thương thế lúc tung ' + seen.wound + ', báo ' + d.thuongSau);
+  if (after.end === 'het_tho' && d.tho !== 'sat' && !blood) say('hỏng rồi hết thọ lúc hồi phục mà không nhắc trước');
   if (seen.disturbed && row('bien_co').co !== 'co_the') say('báo không có biến cố mà vẫn bị quấy');
   if ((row('tam_ma').co === 'chac') !== !!demon) say('trận tâm ma ' + !!demon + ', báo ' + row('tam_ma').co);
   const moved = !!seen.guard !== (row('ho_phap').co === 'co_the');
@@ -205,7 +212,7 @@ function compare({c, how, chosen, d, x}) {
 // Câu "có thể" không đúng cũng không sai, nên để riêng ở maybe: [câu, số lượt, số lượt xảy ra].
 // screen: vì sao chẩn đoán không đưa tỉ lệ. Màn của game tính con số lúc bấm, tới lúc tung thì tính lại, còn thua hoặc bỏ chạy tâm ma thì không tung.
 function claims(rows) {
-  const says = (r, ma) => r.d.sau.find(s => s.ma === ma) || {}, count = (name, ds, ok) => [name, ds.length, ds.filter(ok).length];
+  const says = (r, ma) => r.d.sau.find(s => s.ma === ma) || {}, count = (name, ds, ok) => [name, ds.length, ds.filter(ok).length], life = tho => rows.filter(r => !r.x.refused && r.d.tho === tho);
   const ran = rows.filter(r => r.x.seen), failed = ran.filter(r => r.x.seen.result !== 'thanh_cong'), deadly = r => /có thể chết/.test(says(r, 'hau_qua').ly);
   const calmed = r => r.d.dan.dung.some(p => p.epTM && r.chosen.includes(p.id)), rolled = ran.filter(r => r.x.seen.rate !== undefined);
   return {
@@ -213,7 +220,8 @@ function claims(rows) {
     sure:[
       count('Chưa xung kích được: game từ chối', rows.filter(r => r.d.ketLuan === 'thieu'), r => r.x.refused),
       count('Đủ điều kiện hoặc còn sớm: game cho xung kích', rows.filter(r => /^(du|som)$/.test(r.d.ketLuan)), r => !r.x.refused),
-      count('Hết thọ trước khi có kết quả', rows.filter(r => !r.x.refused && r.d.tho === 'het'), r => r.x.after.end === 'het_tho' && !r.x.seen),
+      count('Hết thọ trước khi có kết quả', life('het'), r => r.x.after.end === 'het_tho' && !r.x.seen),
+      count('Không nhắc gì về thọ: không hết thọ, kể cả khi hỏng', life('du').filter(r => !r.d.huyetDon), r => r.x.after.end !== 'het_tho'),
       count('Mất đúng số năm đã báo mới tới lúc có kết quả hoặc gặp tâm ma', ran, r => Math.abs((r.x.demon || r.x.seen).year - r.x.before.year - r.d.nam) < 1e-4),
       count('Thương thế còn lại lúc có kết quả', ran.filter(r => r.c.wound), r => r.x.seen.wound === r.d.thuongSau),
       count('Không có biến cố', ran.filter(r => says(r, 'bien_co').co === 'khong'), r => !r.x.seen.disturbed),
@@ -226,10 +234,20 @@ function claims(rows) {
       count('Hỏng mà không báo có thể chết: không chết', failed.filter(r => !deadly(r)), r => r.x.after.end !== 'dot_pha'),
     ],
     maybe:[
+      count('Nếu hỏng thì có thể không đủ thọ để hồi phục: hết thọ thật', life('sat'), r => r.x.after.end === 'het_tho'),
       count('Có thể bị quấy: bị quấy thật', ran.filter(r => says(r, 'bien_co').co === 'co_the'), r => r.x.seen.disturbed),
       count('Hỏng mà có báo có thể chết: chết thật', failed.filter(deadly), r => r.x.after.end === 'dot_pha'),
     ],
   };
+}
+
+// Khung nói gì về thọ, bao nhiêu lượt được xung kích, và trong đó: hết thọ trước khi có kết quả, hết thọ lúc hồi phục, không hết thọ.
+function lifeClaims(rows) {
+  const says = d => d.tho === 'het' ? 0 : d.tho === 'sat' ? 1 : d.huyetDon ? 2 : 3, dead = r => r.x.after.end === 'het_tho';
+  return ['Không sống tới lúc có kết quả', 'Nếu hỏng thì có thể không đủ thọ để hồi phục', 'Đủ thọ, nhưng Huyết độn khỏi tâm ma thì có thể hết', 'Không nhắc gì'].map((name, i) => {
+    const ds = rows.filter(r => !r.x.refused && says(r.d) === i);
+    return [name, ds.length, ds.filter(r => dead(r) && !r.x.seen).length, ds.filter(r => dead(r) && r.x.seen).length, ds.filter(r => !dead(r)).length];
+  });
 }
 
 // Những chỗ khác nhau giữa hai bản chụp, ghi theo đường dẫn.
@@ -239,4 +257,4 @@ function changes(a, b, at = '') {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => changes(a[k], b[k], at + '/' + k));
 }
 
-module.exports = {changes, claims, compare, diagnoseThenAttempt, lab, outcome, random, randomCase};
+module.exports = {changes, claims, compare, diagnoseThenAttempt, lab, lifeClaims, outcome, random, randomCase, shortLife};
