@@ -281,3 +281,49 @@ test('Bản dựng không còn dòng đoán tỉ lệ đột phá cũ', () => {
   assert.doesNotMatch(built, /duDoanDotPha|DEATH_RISK|Dự đoán đột phá|Tỉ lệ hiện tại/);
   assert.ok(built.includes(source.trim()), 'main.js phải được dựng lại từ nguồn');
 });
+
+test('Thiếu dữ liệu không khuyên thiêu đốt, dùng đan hay mở hộp gốc để xem', () => {
+  for (const value of [undefined, NaN, 0, -1]) {
+    for (const field of ['thọ tối đa', 'số năm xung kích']) {
+      const w = life();
+      if (field === 'thọ tối đa') w.core['character/character'].thoNguyenToiDa = () => value;
+      else w.core['kernel/realms'].canhGioi = () => ({namXungKich:value});
+      const {d} = diagnose(w);
+      assert.ok(d.khongDoc.includes(field));
+      assert.deepEqual(d.thieuDot, []);
+      assert.equal(task(d, 'thieu_dot'), undefined);
+    }
+  }
+  for (const pillOptions of [{}, [null], [{}]]) {
+    const w = life(), p = w.core['progress/dot_pha'], read = p.chuanBiDotPha;
+    p.chuanBiDotPha = ctx => ({...read(ctx), pillOptions});
+    const {d, line} = diagnose(w);
+    assert.match(line, /Không đọc được .*đan dùng được/);
+    assert.equal(task(d, 'dan'), undefined);
+  }
+  assert.doesNotMatch(diagnose({...life(), core:{}}).line, /Xung kích|Thôi/);
+  assert.doesNotMatch(source, /bấm Thôi|Muốn xem số của game/);
+});
+
+test('Hỏa độc giảm trong lúc xung kích, qua ngưỡng hoặc tan hết trên bản sao', () => {
+  function sample(fireToxin, canhGioi = 2) {
+    const w = life({nv:{fireToxin, canhGioi}, run:{flags:{ngo_dao:true}}});
+    freeze(w.ctx.run);
+    w.core['balance/fire'] = {FIRE_TOXIN_DECAY:.3, FIRE_TOXIN_DECAY_REALM:[1,1,1,1,2,4]};
+    const p = w.core['progress/dot_pha'], read = p.chuanBiDotPha;
+    p.chuanBiDotPha = ctx => ({...read(ctx), nguon:[{ma:'hoa_doc', gt:-.01 * (ctx.run.nhanVat.fireToxin ?? 0)}]});
+    return w;
+  }
+  for (const [value, realm, level] of [[4.5,2,1], [4.6,2,2], [.604,2,0], [5.5,4,2], [5.49,4,1]]) {
+    const w = sample(value, realm), {d} = diagnose(w);
+    assert.equal(d.hoTro.find(h => h.ma === 'hoa_doc')?.nang ?? 0, level);
+    assert.equal(task(d, 'hoa_doc')?.nhom, [undefined, 'them', 'nen'][level]);
+    assert.equal(w.ctx.run.nhanVat.fireToxin, value);
+  }
+  const w = sample(4.5);
+  delete w.core['balance/fire'];
+  const {d, line} = diagnose(w);
+  assert.match(line, /Không đọc được .*hỏa độc/);
+  assert.equal(task(d, 'hoa_doc'), undefined);
+  assert.ok(!d.hoTro.some(h => h.ma === 'hoa_doc'));
+});

@@ -194,13 +194,13 @@ function compare({c, how, chosen, d, x}) {
       if (before.cleared && after.stage === before.stage && !after.cleared) say('đã phá bình cảnh mà hỏng xong phải phá lại');
     }
   }
-  // Từng yếu tố hỗ trợ: có mặt, đúng chiều, đúng mức ở lúc game tung kết quả. Hỏa độc tan bớt và tâm ma đổi sau trận nên chỉ xét chiều.
+  // Từng yếu tố hỗ trợ: có mặt, đúng chiều, đúng mức ở lúc game tung kết quả. Tâm ma đổi sau trận nên chỉ xét chiều.
   // Từ Nguyên Anh, còn sớm thì game nhân cả bảng cho một hệ số, nên không xét mức của dòng đó.
   if (seen.sources) {
     const skip = new Set(['goc', 'cap', 'floor', 'blocked', 'ho_phap', 'dan', 'bi_quay', 'thang_tam_ma']), real = new Map(), level = v => Math.abs(v) >= .1 ? 3 : Math.abs(v) >= .04 ? 2 : 1;
     for (const [ma, gt] of seen.sources) if (!skip.has(ma)) { const k = ma === 'early' ? 'som' : ma; real.set(k, (real.get(k) || 0) + gt); }
     for (const h of d.hoTro.filter(h => h.nang)) {
-      const gt = real.get(h.ma), loose = h.ma === 'hoa_doc' || h.ma === 'tam_ma' || h.ma === 'som' && d.len >= 4;
+      const gt = real.get(h.ma), loose = h.ma === 'tam_ma' || h.ma === 'som' && d.len >= 4;
       if (gt === undefined ? !loose : gt > 0 !== h.giup || !loose && level(gt) !== h.nang) say('yếu tố ' + h.ma + ' báo ' + (h.giup ? '+' : '−') + h.nang + ', lúc tung ' + gt);
     }
     for (const [ma, gt] of real) if (Math.abs(gt) > 1e-9 && !d.hoTro.some(h => h.ma === ma && h.nang)) say('thiếu yếu tố ' + ma + ' ' + gt);

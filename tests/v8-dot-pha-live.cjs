@@ -440,7 +440,7 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       const {calm:[slot]} = await page.evaluate(() => __LAB.places());
       for (const [ketLuan, c, title] of [
         ['thieu', {realm:4, stage:1, enlightened:false, slot, wound:2, stats:{tam_ma:45}}, 'Chưa xung kích được'],
-        ['som', {realm:1, stage:2, slot, wound:3, toxin:20, bag:['item.truc_co_dan', 'item.thanh_tam_dan', 'item.ket_kim_dan'], guard:'di_cung'}, 'Xung kích được nhưng còn sớm'],
+        ['som', {realm:1, stage:2, slot, wound:3, toxin:4.2, bag:['item.truc_co_dan', 'item.thanh_tam_dan', 'item.ket_kim_dan'], guard:'di_cung'}, 'Xung kích được nhưng còn sớm'],
         ['du', {...ready, realm:3, slot, left:12, stones:90000, flags:{'dot_pha_that_bai.4':1}, bag:['item.duong_anh_dan', 'item.tran_hon_dan']}, 'Đủ điều kiện xung kích'],
       ]) {
         await make(page, c);
@@ -449,6 +449,7 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
         await frame(page).getByRole('button', {name:'Tìm chỗ quanh đây'}).first().click();
         await settle(page);
         const text = await frame(page).innerText(), d = await read(page), at = ketLuan + ' trên ' + device;
+        if (c.toxin) assert.equal(d.hoTro.find(h => h.ma === 'hoa_doc')?.nang, 1, at + ' hỏa độc 4,2 còn 3,9');
         assert.equal(await frame(page).getAttribute('data-ket-luan'), ketLuan, at);
         assert.equal(d.ketLuan, ketLuan, at);
         assert.ok(text.includes(title), at);
@@ -490,8 +491,17 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       const start = await snapshot(), said = await read(page);
       assert.ok(start.save['tu-tien:run'] && start.run.nhanVat.tuiDo, 'Bản chụp có save và túi đồ');
 
+      const checkPanel = async phase => {
+        const now = await snapshot();
+        const events = ({run:{active, flags, history, rng, rngKeys}}) => ({active, flags, history, rng, rngKeys});
+        assert.deepEqual(changes(events(start), events(now)), [], name + ': sự kiện và trạng thái ngẫu nhiên ' + phase);
+        assert.deepEqual(changes(start, now), [], name + ': toàn bộ bản chụp ' + phase);
+      };
+      assert.ok(Number.isFinite(start.run.rng) && start.run.rngKeys && start.run.flags, 'Có dữ liệu ngẫu nhiên và cờ sự kiện');
       await showFrame(page);
       await openAll(page);
+      await checkPanel('khi mở bảng V8');
+      assert.equal(await page.getByRole('dialog', {name:/^Xung kích/}).count(), 0, 'V8 không mở hộp Xung kích');
       const search = frame(page).getByRole('button', {name:'Tìm chỗ quanh đây'});
       for (let i = 0; i < await search.count(); i++) await search.nth(i).click();
       await page.evaluate(() => { __HTT_DOTPHA(true); __HTT_TINHTRANG(true); });
@@ -507,9 +517,9 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       await page.locator('.htt-win').getByRole('button', {name:/Đóng/}).first().click();
       await page.locator('.htt-win').waitFor({state:'hidden'});
       await sleep(2500);
-      assert.deepEqual(changes(start, await snapshot()), [], name);
+      await checkPanel('sau khi đóng bảng V8');
 
-      // Màn Xung kích của chính game: mở rồi bấm Thôi thì nhân vật, túi, linh thạch và năm cũng giữ nguyên.
+      // Đối chứng riêng với hộp gốc. Mở rồi bấm Thôi có thể ghi bộ đếm hoặc trạng thái ngẫu nhiên của sự kiện.
       if (said.ketLuan === 'thieu') continue;
       await page.getByRole('button', {name:/^Đột phá/}).first().click();
       await page.getByRole('dialog', {name:/^Xung kích/}).getByRole('button', {name:'Thôi', exact:true}).click();

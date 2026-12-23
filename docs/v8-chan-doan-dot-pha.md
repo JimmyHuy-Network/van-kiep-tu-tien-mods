@@ -37,7 +37,9 @@ Ngày 23/12/2026 game đăng lại bản 0.3.4b: tệp chính đổi từ `index
 
 ## Vì sao không đưa tỉ lệ
 
-Con số trên màn Xung kích của game tính ở lúc bấm, còn lúc tung kết quả thì game tính lại. Trong 389 lượt thử có tung kết quả, hai con số lệch nhau từ 5 điểm phần trăm trở lên ở 81 lượt. 176 lượt khác thua hoặc bỏ chạy tâm ma nên con số đó không được dùng tới. Người chơi vẫn xem được con số của game bằng cách bấm Đột phá trên thẻ nhân vật, xem rồi bấm Thôi.
+Con số trên màn Xung kích của game tính ở lúc bấm, còn lúc tung kết quả thì game tính lại. Trong 389 lượt thử có tung kết quả, hai con số lệch nhau từ 5 điểm phần trăm trở lên ở 81 lượt. 176 lượt khác thua hoặc bỏ chạy tâm ma nên con số đó không được dùng tới.
+
+V8 tính hỏa độc trên bản sao nhân vật. Game (gói `index-Co9x-opf.js`) trừ `FIRE_TOXIN_DECAY / FIRE_TOXIN_DECAY_REALM[cảnh giới hiện tại] × số năm xung kích` một lần, làm tròn hai chữ số và xóa hỏa độc khi hết. Chẳng hạn Trúc Cơ lên Kết Đan mất 2 năm, hỏa độc 4,5 còn 3,9 với mức giảm mặc định 0,3 mỗi năm. Khi thiếu dữ liệu, bảng báo chưa tính được hỏa độc. Khi thiếu thọ tối đa hoặc thời gian xung kích, bảng không gợi ý thiêu đốt thọ nguyên.
 
 ## Đối chiếu với Xung kích thật
 
