@@ -169,7 +169,7 @@ def nguon_do(tiem, item_id):
 
 def dem_thu(cap, phep, so_tran):
     """Hai mẫu dùng chung lịch đối thủ. Chỉ so phần cả hai đã chơi, kể cả trận chết."""
-    vang = chung = cat_day = cat_de = 0
+    vang = it_hon = chung = cat_day = cat_de = 0
     for day, de in cap:
         if len(day[phep]) != 2 or len(de[phep]) != 2:
             raise ValueError('thiếu chuỗi ' + phep)
@@ -183,8 +183,10 @@ def dem_thu(cap, phep, so_tran):
             cat_day += so_tran - len(a['s'])
             cat_de += so_tran - len(b['s'])
             chung += min(len(a['s']), len(b['s']))
-            vang += sum(x > 0 and y == 0 for x, y in zip(a['thuRa'], b['thuRa']))
-    return {'vang': vang, 'chung': chung, 'catDay': cat_day, 'catDe': cat_de}
+            for x, y in zip(a['thuRa'], b['thuRa']):
+                vang += x > 0 and y == 0
+                it_hon += 0 < y < x
+    return {'vang': vang, 'itHon': it_hon, 'chung': chung, 'catDay': cat_day, 'catDe': cat_de}
 
 
 def so(args):
@@ -283,8 +285,11 @@ def xet(cell, kq):
         a, b = hop[0]['day']['vuotTran'], hop[0]['de']['vuotTran']
         out.append(['Lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm', b - a <= 10, f'mẫu đầy đủ {so_vn(a)}%, đồ dễ kiếm {so_vn(b)}%', f'lượt vượt trần ma niệm cao hơn {so_vn(b - a)} điểm'])
     else:
-        vang, lenh = sum(d['vang'] for r in hop for d in r['thuTran'].values()), [r['de']['lenh'] for r in hop]
-        out.append(['Trong các trận cả hai cùng chơi, có thú khi mẫu đầy đủ có thú', not vang, f'{vang} trận vắng thú', f'{vang} trận thú không ra được'])
+        dem = [d for r in hop for d in r['thuTran'].values()]
+        vang = sum(d['vang'] for d in dem)
+        it_hon = sum(d['itHon'] for d in dem)
+        lenh = [r['de']['lenh'] for r in hop]
+        out.append(['Trong các trận cả hai cùng chơi, giữ số thú ra trận', not (vang or it_hon), f'{vang} trận vắng thú, {it_hon} trận ít thú hơn', f'{vang} trận vắng thú, {it_hon} trận ít thú hơn'])
         out.append(['Dùng chiêu lệnh cho thú ở ít nhất nửa số trận', min(lenh) >= 50, ', '.join(so_vn(x) + '%' for x in lenh), f'chỉ dùng chiêu lệnh ở {so_vn(min(lenh))}% số trận'])
     a, b = (len(kq['kho'][t]['chinh']) for t in kq['kho'])
     out.append(['Món chính khó kiếm ít hơn mẫu đầy đủ', b < a, f'{b} so với {a}', 'không bớt được món khó kiếm nào'])

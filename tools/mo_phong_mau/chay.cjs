@@ -32,7 +32,7 @@ const readLines = (file) =>
       Array.from({ length: Math.min(J, todo.length) }, async () => {
         const { page, close } = await inst.boot({ viewport: { width: 500, height: 400 } });
         page.setDefaultTimeout(0);
-        await page.addInitScript((key) => {
+        if (todo.some(j => !j.character)) await page.addInitScript((key) => {
           const c = sessionStorage.getItem('v8-test-cfg');
           if (c) {
             localStorage.setItem(key, c);

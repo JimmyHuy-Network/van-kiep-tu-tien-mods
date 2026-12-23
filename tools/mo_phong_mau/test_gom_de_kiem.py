@@ -19,12 +19,13 @@ class Gate(unittest.TestCase):
 
     def test_cung_trung_binh(self):
         self.assertEqual(self.dem(chuoi([1, 1]), chuoi([0, 2]))['vang'], 1)
+        self.assertEqual(self.dem(chuoi([2, 2]), chuoi([1, 3]))['itHon'], 1)
 
     def test_chet_som(self):
         self.assertEqual(self.dem(chuoi([1, 1]), chuoi([1], True)),
-                         {'vang': 0, 'chung': 3, 'catDay': 0, 'catDe': 1})
+                         {'vang': 0, 'itHon': 0, 'chung': 3, 'catDay': 0, 'catDe': 1})
         self.assertEqual(self.dem(chuoi([1], True), chuoi([0, 0])),
-                         {'vang': 1, 'chung': 3, 'catDay': 1, 'catDe': 0})
+                         {'vang': 1, 'itHon': 0, 'chung': 3, 'catDay': 1, 'catDe': 0})
 
     def test_thieu_du_lieu(self):
         with self.assertRaises(ValueError):
@@ -38,6 +39,6 @@ class Gate(unittest.TestCase):
             self.assertTrue(all(x[1] for x in gom['xet'](cell, o[cell])))
         kq = o['ngu_thu3']
         for row in kq['so']:
-            row['thuTran'] = {'chinh': {'vang': 0}, 'lien': {'vang': 0}}
+            row['thuTran'] = {'chinh': {'vang': 0, 'itHon': 0}, 'lien': {'vang': 0, 'itHon': 0}}
         self.assertTrue(any('10 trận' in x[0] and '5 thú' in x[0] and not x[1]
                             for x in gom['xet']('ngu_thu3', kq)))

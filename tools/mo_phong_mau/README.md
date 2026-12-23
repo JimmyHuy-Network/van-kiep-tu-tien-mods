@@ -77,3 +77,16 @@ python3 -c "import json; t = json.load(open('data/build-mauV2.json'))['tran']; j
 - Đối thủ thường và tinh anh cùng cảnh giới. Boss, dị bảo và món riêng của tông không nằm trong phép thử.
 - Lượt của người chơi do máy đánh của game chọn, không phải người bấm.
 - Nửa đối thủ để đo không bao giờ dùng lúc dò hay lúc quyết định thay mẫu.
+
+### Đo lại bốn lưới kiểm chứng của Ngự thú
+
+Lấy đúng món đã commit từ dữ liệu build. Mỗi ô đo nhân vật hợp hệ ở cả hai cỡ chuồng 1 và 5 thú. Dùng đường dẫn đầu ra mới khi đổi ZIP hoặc bản game.
+
+```sh
+python3 -c 'import json; d=json.load(open("data/build-mauV2.json"))["tran"]["ngu_thu"]; print(json.dumps({"ngu_thu"+str(g):{"de":d[str(g)]["de"]["mon"]} for g in (3,4,5)}))' > /tmp/v8-ngu-thu-de.json
+J=1 O=ngu_thu3,ngu_thu4,ngu_thu5 MAU=/tmp/v8-ngu-thu-de.json NHOM=te TU=0 LUOI=4,0,0 CO=chinh,lien,cu \
+  node tools/mo_phong_mau/chay.cjs tools/mo_phong_mau/viec/so-dai.cjs dist/ho_tro_tan_thu_tm_v8.zip /tmp/v8-ngu-thu.jsonl
+python3 tools/mo_phong_mau/gom-de-kiem.py so /tmp/v8-ngu-thu.jsonl --mau /tmp/v8-ngu-thu-de.json --ra /tmp/v8-ngu-thu-tong.json
+```
+
+Mỗi chuỗi ghi số thú theo vị trí trong lịch đối thủ. Trận kết thúc vì nhân vật chết vẫn được so nếu cả hai mẫu đã chơi. Các trận sau đó được đếm riêng. Bốn lưới dùng để kiểm lại cách chấm, không đủ thay cho mẫu dùng để chọn mặc định.

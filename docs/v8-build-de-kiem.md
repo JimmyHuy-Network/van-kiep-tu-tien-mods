@@ -6,6 +6,21 @@ Mốc so sánh: V8 8.12.11, ZIP sha256 `c43e2a464f4fefdf136e13d5a07de0d914d79dcc
 
 Đối chiếu lại ngày 2026-12-23: sau lần đo, game được đăng lại hai lần mà vẫn ghi 0.3.4b, `index-DH7JpwDu.js` (sha256 `4922a6b8d1ba…`) rồi `index-Co9x-opf.js` (sha256 `11624b1f5c3a…`). Hai bản này chỉ khác dấu thời gian và tên tệp con. So với bản đã đo, 20 trong 10.731 hàm của game đổi, không hàm nào thuộc phần trận đánh. Đánh lại 204 lượt trên bản mới, đủ sáu ô và ba nhân vật, cả hai mẫu ở năm ô có mẫu dễ kiếm: 22.718 trận trùng từng trận với số gốc. Kệ tiệm đếm lại trùng cả 8 kiếp. Vì vậy các bảng dưới đây vẫn đúng cho bản mới.
 
+## Kiểm tra từng trận trên V8 8.12.12
+
+Chạy bốn lưới đầu của tập kiểm chứng trên bản game web, dùng hai mẫu đã commit. Mỗi cỡ chuồng có 240 trận chính cho mỗi mẫu và tám chuỗi không nghỉ. Đọc số theo thứ tự mẫu đầy đủ → đồ dễ kiếm.
+
+| Ngự thú | Chuồng | Thắng % | Sống sau 10 trận % | Sống sau 20 trận % | Vắng / ít thú hơn / trận chung | Trận bị cắt đầy đủ → dễ kiếm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Kết Đan | 1 | 74,6 → 67,1 | 0,0 → 0,0 | 0,0 → 0,0 | 0 / 9 / 271 | 124 → 129 |
+| Kết Đan | 5 | 94,6 → 86,2 | 37,5 → 25,0 | 25,0 → 0,0 | 0 / 10 / 300 | 66 → 99 |
+| Nguyên Anh | 1 | 46,7 → 57,9 | 0,0 → 0,0 | 0,0 → 0,0 | 0 / 0 / 268 | 132 → 122 |
+| Nguyên Anh | 5 | 75,0 → 74,2 | 25,0 → 0,0 | 0,0 → 0,0 | 0 / 278 / 278 | 106 → 116 |
+| Hóa Thần | 1 | 46,2 → 25,0 | 0,0 → 0,0 | 0,0 → 0,0 | 0 / 34 / 258 | 138 → 142 |
+| Hóa Thần | 5 | 74,2 → 48,3 | 0,0 → 0,0 | 0,0 → 0,0 | 0 / 1 / 263 | 128 → 133 |
+
+Số trận vắng thú chỉ tính khi mẫu đầy đủ có thú trong cùng trận. Mẫu nhỏ này kiểm tra cách ghi và so từng trận. Số liệu lịch sử ở phần dưới vẫn là căn cứ chính cho tỷ lệ thắng và sức trụ.
+
 ## Phần 1. Cách đo, chốt trước khi dò món
 
 Phần này được commit trước khi đo bất kỳ phương án dễ kiếm nào. Nếu sau đó có đổi, chỗ đổi và lý do ghi ở cuối phần.
@@ -64,7 +79,7 @@ Mẫu dễ kiếm chỉ thành mặc định của một ô khi đạt đủ:
 3. Cận trên của khoảng tin cậy 95% cũng phải trong 10 điểm. Ước lượng đạt mà cận trên chưa đạt thì đo thêm một lần với gấp đôi số lưới, vẫn chưa đạt thì coi là không đạt.
 4. Giữ cơ chế.
    - Huyết tu: có đủ món nâng trần huyết nguyên, chồng chảy máu, nổ chảy máu, nạp ma niệm, đốt ma niệm, tiêu huyết nguyên. Có tiêu huyết nguyên ở ít nhất nửa số trận. Tỷ lệ lượt vượt trần ma niệm không cao hơn mẫu đầy đủ quá 10 điểm.
-   - Ngự thú: thú ra trận ở từng trận cả hai mẫu cùng chơi mà mẫu đầy đủ đưa được thú ra. Ghép cùng hồ sơ, seed, chỉ số trận và đối thủ. Phần bị cắt sau khi chết không tính là trận vắng thú. Cần có ít nhất một chiêu lệnh cho thú và chiêu đó được dùng ở ít nhất nửa số trận.
+   - Ngự thú: giữ số thú ra sân ở từng trận cả hai mẫu cùng chơi. Ghép cùng hồ sơ, seed, chỉ số trận và đối thủ. Phần bị cắt sau khi chết không tính là trận vắng thú. Cần có ít nhất một chiêu lệnh cho thú và chiêu đó được dùng ở ít nhất nửa số trận.
 5. Số món chính khó kiếm phải ít hơn mẫu đầy đủ.
 6. Hợp hệ phải giữ tỷ lệ sống sau 10 và 20 trận không nghỉ ở từng cỡ chuồng. Thiếu dữ liệu từng trận thì chưa đủ bằng chứng đổi sang đồ dễ kiếm.
 
