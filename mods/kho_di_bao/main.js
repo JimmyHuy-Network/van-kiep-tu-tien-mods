@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.2';
+  const VER = '0.2.3';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
@@ -534,5 +534,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.2", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.3", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

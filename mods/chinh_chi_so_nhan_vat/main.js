@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'chinh_chi_so_nhan_vat';
-  const VER = '0.1.0';
+  const VER = '0.1.1';
   const TITLE = 'Chỉnh Chỉ Số Nhân Vật';
   const STORAGE = 'mod:' + ID + ':v1:';
   const LIMIT = 1000;
@@ -383,5 +383,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_chi_so_nhan_vat", "0.1.0", "Chỉnh Chỉ Số Nhân Vật");
+})("chinh_chi_so_nhan_vat", "0.1.1", "Chỉnh Chỉ Số Nhân Vật");
 /*@HET CAP_NHAT*/
