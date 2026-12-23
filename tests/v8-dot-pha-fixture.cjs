@@ -23,6 +23,7 @@ function lab() {
   const brief = () => {
     const run = game.state.run, nv = run.nhanVat;
     return {year:run.nam, age:nv.tuoi, realm:nv.canhGioi, stage:nv.tieuCanhGioi, tuVi:nv.tuVi, binhCanh:nv.binhCanh || 0, stuck:CH.atBottleneck(nv), cleared:CH.peakBottleneckCleared(nv), wound:nv.thuongThe, demon:nv.chiSo.tam_ma, stones:nv.linhThach, bag:{...nv.tuiDo},
+      obstacle:nv.obstacle?.id || '', insight:nv.pendingEnlightenment || '', insights:(nv.enlightenments || []).length, grade:nv.phamChat[nv.canhGioi] || '',
       scar:Number(run.flags['dot_pha_that_bai.' + (nv.canhGioi + 1)] || 0), root:Number(run.flags.can_co_ton || 0), end:run.ketThuc?.lyDo || '', guard:NPC.hoPhap(game.readCtx() || {run, content:game.env.content})?.ten || ''};
   };
 
@@ -89,13 +90,17 @@ function lab() {
     return {...report(), end};
   }
 
+  // Dùng một món trong túi, bế quan tối đa nam năm: đúng các lệnh mà nút của game gọi. Chuyện xen ngang lần bế quan trước thì bỏ qua.
+  const use = id => { game.useItem(id); return brief(); };
+  const sit = (nam, more) => { delete game.state.run.active; game.beQuan(); game.nhapDinh({nam, dan:[], ...more}); return brief(); };
+
   // all: mọi nơi. calm: nơi ngồi xung kích được ở mọi cảnh giới. blocked[cảnh giới]: một nơi game không cho ngồi ở cảnh giới đó.
   function places() {
     const ctx = game.readCtx(), ask = mod('progress/be_quan').chuanBiBeQuan, all = [...ctx.world.slots.values()].map(s => s.id), realms = [0, 1, 2, 3, 4];
     const why = (id, realm) => ask({...ctx, run:{...ctx.run, viTri:id, nhanVat:{...ctx.run.nhanVat, canhGioi:realm}}}, {}).chan;
     return {all, calm:all.filter((id, i) => i % 3 === 0 && realms.every(r => !why(id, r))), blocked:realms.map(r => all.find(id => why(id, r)))};
   }
-  return window.__LAB = {mod, spy, make, places, brief, begin, pressed, report, attempt};
+  return window.__LAB = {mod, spy, make, places, brief, begin, pressed, report, attempt, fight, use, sit};
 }
 
 // Bộ sinh số cố định để lần chạy nào cũng thử đúng những nhân vật đó.

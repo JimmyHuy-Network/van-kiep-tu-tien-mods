@@ -14,6 +14,7 @@ const code = "'use strict';" + between('/* Kẹt bình cảnh theo đúng game',
 const names = ['Phàm Nhân', 'Luyện Khí', 'Trúc Cơ', 'Kết Đan', 'Nguyên Anh', 'Hóa Thần'], items = new Map([
   ['dan.manh', {id:'dan.manh', ten:'Đan mạnh', dot_pha:{ti_le:.15}}],
   ['dan.pha_ai', {id:'dan.pha_ai', ten:'Phá Ải Đan', dung:[{pha_binh_canh:{canh_gioi:2}}]}],
+  ['dan.duong', {id:'dan.duong', ten:'Dưỡng Phẩm Đan', dung:[{duong_pham:{canh_gioi:2, nam:20}}]}],
 ]);
 const RATE = .4327;   // con số riêng của game giả, để thấy ngay nếu nó lọt ra lời chẩn đoán
 
@@ -39,7 +40,7 @@ function life({nv = {}, run = {}, rows = [], blocked = '', demon = null, floor =
       breakthroughPillBlockReason:() => '',
     },
     'progress/be_quan':{chuanBiBeQuan:() => ({chan:blocked})},
-    'character/character':{atBottleneck:x => x.tieuCanhGioi === 3 && x.tuVi >= 100 && x.binhCanh < 60, binhCanhThreshold:() => 60, thoNguyenToiDa:() => 90},
+    'character/character':{atBottleneck:x => x.tieuCanhGioi === 3 && x.tuVi >= 100 && x.binhCanh < 60, binhCanhThreshold:() => 60, activeObstacle:() => undefined, thoNguyenToiDa:() => 90},
     'character/linh_can':{isNoRoot:x => x === 'vo'}, 'character/kinh_mach':{tinhKinhMach:() => ({coCongPhapThong:false})}, 'character/path':{pathOf:() => 'chinh'},
     'character/npc':{hoPhap:ctx => ctx.run.npc[ctx.run.companions[0]?.npc] || Object.values(ctx.run.admin || {}).map(a => a.guardInvite && ctx.run.npc[a.guardInvite.npc]).find(Boolean)},
     'character/npc_items':{npcLifespan:n => n.tho}, 'encounter/bien_co':{rutBienCo:(ctx, kind, slot) => ctx.rngFor('bien_co:' + slot).weighted([], () => 1)},
@@ -50,14 +51,14 @@ function life({nv = {}, run = {}, rows = [], blocked = '', demon = null, floor =
 }
 function diagnose({ctx, core, game}) {
   const C = name => core[name] || {}, fn = (name, key) => typeof C(name)[key] === 'function' ? C(name)[key] : null, yen = (f, d = null) => { try { return f(); } catch { return d; } };
-  const api = vm.runInNewContext(code + '\n;({huyDpDoc, huyDpTom, huyDpChu, huyKetBinh, huyTichBinh});', {window:{}, C, fn, yen, G:() => game, num:n => String(n), yrs:n => n + ' năm', diMat:n => n + ' năm đường',
+  const api = vm.runInNewContext(code + '\n;({huyDpDoc, huyDpTom, huyDpChu, huyKetBinh, huyTichBinh, huyCauKetBinh});', {window:{}, C, fn, yen, G:() => game, num:n => String(n), yrs:n => n + ' năm', diMat:n => n + ' năm đường',
     realmName:(c, t) => names[c] + ' ' + ['Sơ kỳ', 'Trung kỳ', 'Hậu kỳ', 'Đại viên mãn'][t], tenCG:c => names[c], placeName:(_, slot) => slot, itemName:(_, id) => items.get(id)?.ten || id,
     itemsBy:(_, ok) => [...items.values()].filter(it => yen(() => ok(it), false)), travelY:() => null});
   const d = JSON.parse(JSON.stringify(api.huyDpDoc(ctx))), t = api.huyDpTom(d);
-  return {d, title:t.tieuDe, line:t.cau, all:[t.tieuDe, t.cau, ...api.huyDpChu(ctx), JSON.stringify(d)].join('\n'), stuck:api.huyKetBinh(ctx.run.nhanVat), progress:api.huyTichBinh(ctx.run.nhanVat)};
+  return {d, title:t.tieuDe, line:t.cau, all:[t.tieuDe, t.cau, ...api.huyDpChu(ctx), JSON.stringify(d)].join('\n'), stuck:api.huyKetBinh(ctx.run.nhanVat), progress:api.huyTichBinh(ctx.run.nhanVat), card:near => api.huyCauKetBinh(ctx, near)};
 }
 const freeze = o => { if (o && typeof o === 'object' && !Object.isFrozen(o)) { Object.freeze(o); Object.values(o).forEach(freeze); } return o; };
-const missing = d => d.batBuoc.filter(b => b.ok === false).map(b => b.ma), row = (d, ma) => d.sau.find(x => x.ma === ma), tasks = (d, group) => d.chuanBi.filter(v => v.nhom === group).map(v => v.ma);
+const missing = d => d.batBuoc.filter(b => b.ok === false).map(b => b.ma), row = (d, ma) => d.sau.find(x => x.ma === ma), task = (d, ma) => d.chuanBi.find(v => v.ma === ma), tasks = (d, group) => d.chuanBi.filter(v => v.nhom === group).map(v => v.ma);
 
 test('Nêu hết điều kiện còn thiếu dù game chỉ báo điều đầu tiên, dòng kết luận nói cùng danh sách việc', () => {
   const {d, title, line} = diagnose(life({nv:{canhGioi:4, tieuCanhGioi:1, tuVi:50}, run:{realmTrip:{}}, blocked:'Nơi này là tử địa'}));
@@ -65,7 +66,7 @@ test('Nêu hết điều kiện còn thiếu dù game chỉ báo điều đầu 
   assert.deepEqual(missing(d), ['ranh', 'tu_vi', 'ngo_dao', 'cho']);
   assert.deepEqual(tasks(d, 'phai'), ['ranh', 'tu_vi', 'ngo_dao', 'cho']);
   assert.equal(title, 'Chưa xung kích được');
-  assert.equal(line, 'Cần: làm xong việc đang dở, bế quan lên Hậu kỳ, ngộ đạo khi bế quan ở Nguyên Anh Đại viên mãn và 1 việc nữa.');
+  assert.equal(line, 'Cần: làm xong việc đang dở, bế quan lên Đại viên mãn, ngộ đạo khi bế quan ở Nguyên Anh Đại viên mãn và 1 việc nữa.');
   assert.equal(d.batBuoc.find(b => b.ma === 'cho').ly, 'Nơi này là tử địa.', 'Giữ nguyên lý do của game');
 });
 
@@ -97,7 +98,7 @@ test('Không đọc được gì thì nói rõ, không báo đủ và không vă
   const full = life({nv:{thuongThe:1}, rows:[['dao_tam', .1]]});
   for (const [module, name, says] of [
     ['progress/dot_pha', 'chuanBiDotPha', 'bảng xung kích của game'], ['progress/be_quan', 'chuanBiBeQuan', 'chỗ đang đứng'], ['kernel/time', 'namLanhHet', 'thời gian lành vết thương'],
-    ['character/character', 'thoNguyenToiDa', 'thọ tối đa'], ['character/character', 'atBottleneck', 'bình cảnh'], ['character/npc', 'hoPhap', 'hộ pháp'], ['encounter/bien_co', 'rutBienCo', 'biến cố'],
+    ['character/character', 'thoNguyenToiDa', 'thọ tối đa'], ['character/character', 'atBottleneck', 'bình cảnh'], ['character/character', 'activeObstacle', 'chướng đang mang'], ['character/npc', 'hoPhap', 'hộ pháp'], ['encounter/bien_co', 'rutBienCo', 'biến cố'],
     ['progress/dot_pha', 'tiLeDotPha', 'phần cản có lấn hết phần giúp không'], ['kernel/realms', 'canhGioi', 'số năm xung kích'],
   ]) {
     const w = {...full, core:{...full.core, [module]:{...full.core[module], [name]:undefined}}}, {d, line} = diagnose(w);
@@ -130,6 +131,46 @@ test('Kẹt bình cảnh là do game báo, không phải do có số đã tích'
   assert.equal(partly.progress, 'đã tích 20/60');
   assert.deepEqual([tasks(stuck.d, 'nen'), tasks(done.d, 'nen')], [['binh_canh'], []]);
   assert.match(diagnose(life({nv:{tuiDo:{'dan.pha_ai':1}}})).d.chuanBi.find(v => v.ma === 'binh_canh').ly, /^Trong túi có Phá Ải Đan/);
+});
+
+test('Chưa ngộ đạo thì phải lên tới Đại viên mãn, đã ngộ đạo thì Hậu kỳ là đủ để bấm', () => {
+  const at = (tieuCanhGioi, ngo_dao) => { const w = life({nv:{canhGioi:4, tieuCanhGioi, tuoi:10}, run:{flags:{ngo_dao}}}); w.core['character/character'].atBottleneck = () => true; return diagnose(w); };
+  for (const stage of [0, 1, 2]) {
+    const {d, all} = at(stage, false);
+    assert.deepEqual(tasks(d, 'phai'), ['binh_canh', 'tu_vi', 'ngo_dao'], 'Bậc ' + stage);
+    assert.equal(task(d, 'tu_vi').viec, 'Bế quan lên Đại viên mãn');
+    assert.doesNotMatch(all, /Hậu kỳ là đủ để bấm/);
+  }
+  assert.deepEqual(tasks(at(3, false).d, 'phai'), ['ngo_dao']);
+  assert.match(task(at(1, true).d, 'tu_vi').ly, /^Hậu kỳ là đủ để bấm/);
+  assert.deepEqual([tasks(at(2, true).d, 'phai'), tasks(at(2, true).d, 'nen').includes('tu_vi')], [[], true]);
+});
+
+test('Đang mang chướng thì nói ngay ở đầu câu rằng qua ải bằng đan là mất lượt ngộ', () => {
+  const near = 'Gần đây có cơ duyên phá bình cảnh', stuck = (id, obstacles) => {
+    const w = life({nv:{binhCanh:20}});
+    w.core['character/character'].activeObstacle = () => id;
+    w.ctx.content = {...w.ctx.content, obstacles};
+    const {d, card} = diagnose(w);
+    return [task(d, 'binh_canh').ly, card(), card(near)];
+  };
+  const named = stuck('sat', new Map([['chuong.sat', {ten:'Sát chướng'}]]));
+  for (const text of named) assert.match(text, /^Đang mang Sát chướng: tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt ngộ đó\. /);
+  assert.ok(named[2].endsWith(near + '. Bình cảnh đã tích 20/60.'));
+  assert.match(stuck('la')[0], /^Đang mang chướng: /, 'Không đọc được tên thì vẫn dặn');
+  const plain = stuck();
+  assert.doesNotMatch(plain.join(' '), /chướng/);
+  assert.match(plain[1], /^Tu vi đã đầy nhưng chưa phá bình cảnh\. .* Bình cảnh đã tích 20\/60\.$/);
+  assert.equal(plain[2], near + '. Hoặc dùng đan phá bình cảnh. Bình cảnh đã tích 20/60.');
+});
+
+test('Ôn dưỡng: nói đúng số năm, số vết, và không gợi ý khi ôn dưỡng xong không còn đủ thọ', () => {
+  const grade = nv => task(diagnose(life({nv, rows:[['pham', -.05]]})).d, 'pham'), scar = n => task(diagnose(life({run:{flags:{'dot_pha_that_bai.3':n}}, rows:[['that_bai', -.1]]})).d, 'dao_co').ly;
+  assert.equal(grade({}).nhom, 'nen');
+  assert.match(grade({}).ly, /^Dùng Dưỡng Phẩm Đan \(mất 20 năm\), mỗi cảnh giới chỉ được một lần\. Lên Kết Đan rồi thì không nâng được/);
+  assert.equal(grade({tuoi:69}), undefined, 'Còn 21 năm, ôn dưỡng 20 năm thì không đủ 2 năm xung kích');
+  assert.equal(grade({nurturedRealms:[2]}), undefined, 'Cảnh giới này đã ôn dưỡng rồi');
+  assert.deepEqual([/vết/.test(scar(1)), /Đang có 2 vết, mỗi viên chữa một vết/.test(scar(2))], [false, true]);
 });
 
 test('Hộ pháp tính theo lúc có kết quả, không theo lúc bấm', () => {
@@ -175,6 +216,12 @@ test('Phần cản lấn hết phần giúp: phân biệt không cứu được 
   assert.deepEqual([never.d.lanHet, never.d.canDan], [true, false]);
   assert.match(never.line, /^Chưa nên bấm/);
   assert.deepEqual([pills.d.lanHet, pills.d.canDan, tasks(pills.d, 'nen').includes('dan')], [false, true, true]);
+});
+
+test('Vân tay hàm game có đủ những hàm mà chẩn đoán gọi, để game đổi là biết', () => {
+  const list = readFileSync(path.join(root, 'tools/htt_v8/them/92-van-tay.js'), 'utf8'), used = [...source.matchAll(/fn\('([\w/]+)', '(\w+)'\)/g)].map(m => m[1] + '.' + m[2]);
+  assert.ok(used.length > 15);
+  assert.deepEqual(used.filter(name => !list.includes(`"${name}":`)), []);
 });
 
 test('Bản dựng không còn dòng đoán tỉ lệ đột phá cũ', () => {

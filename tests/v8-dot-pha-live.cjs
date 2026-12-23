@@ -228,6 +228,109 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
     assert.ok(useless, 'Có cả đan không dùng được');
   });
 
+  run('Bình cảnh: nói đúng đang mang chướng nào, tự phá thì được ngộ, qua ải cách khác thì mất lượt', async page => {
+    const {calm:[slot]} = await page.evaluate(() => __LAB.places());
+    const reach = "game.act(e => mod('character/character').addTuVi(e, 1));", lost = {stuck:false, obstacle:'', insight:'', insights:0};   // tu vi chạm ải thì game mới đặt chướng
+    const part = x => ({stuck:x.stuck, obstacle:x.obstacle, insight:x.insight, insights:x.insights});
+    const called = await page.evaluate(() => Object.fromEntries([...globalThis.game.env.content.obstacles].map(([id, o]) => [id.replace('chuong.', ''), o.ten])));
+    for (const [realm, stage, pill] of [[1, 3, 'item.xung_quan_dan'], [2, 2, 'item.pha_chuong_dan'], [3, 2, 'item.toai_bich_dan'], [4, 2, 'item.thong_huyen_dan']]) {
+      const c = {realm, stage, slot}, at = 'Ải ở cảnh giới ' + realm, effect = (e, times = 1) => reach + `game.act(e => mod('kernel/effects').applyEffects(${JSON.stringify(Array(times).fill(e))}, e));`;
+      const start = await make(page, {...c, after:`nv.tuiDo = {'${pill}':9};` + reach}), name = called[start.obstacle];
+      assert.ok(start.stuck && name, at + ': đang kẹt và mang chướng');
+      assert.ok(task(await read(page), 'binh_canh').ly.startsWith(`Đang mang ${name}: tự phá thì được chọn một ngộ, qua ải bằng đan thì mất lượt ngộ đó.`), at);
+      const pills = await page.evaluate(pill => { let x; do x = __LAB.use(pill); while (x.stuck && x.bag[pill]); return x; }, pill);
+      assert.deepEqual([part(pills), pills.year], [lost, start.year], at + ': dùng đan ngay trong túi thì qua ải mà không có ngộ');
+      assert.deepEqual(part(await make(page, {...c, after:effect({break_obstacle:start.obstacle})})), {...lost, obstacle:start.obstacle, insight:start.obstacle}, at + ': tự phá thì qua ải và chờ chọn ngộ');
+      assert.deepEqual(part(await make(page, {...c, after:effect({co_duyen_binh_canh:1}, 9)})), lost, at + ': cơ duyên');
+      assert.deepEqual(part(await make(page, {...c, after:reach + "game.act(e => mod('character/character').addTuVi(e, 1e9));"})), lost, at + ': bế quan tiếp');
+    }
+    // Lên cảnh giới mới khi còn mang chướng.
+    let rng = 0, x;
+    do { await make(page, {...ready, realm:1, slot, cleared:0, rng, after:reach}); x = await attempt(page); } while (outcome(x) !== 'thành' && ++rng < 40);
+    assert.ok(x.before.obstacle && outcome(x) === 'thành', 'Tìm được ca thành');
+    assert.deepEqual(part(x.after), lost, 'Đột phá thành thì chướng tan, không có ngộ');
+    // Ải nhỏ không có chướng.
+    assert.equal((await make(page, {realm:3, stage:1, slot, after:reach})).obstacle, '');
+    assert.doesNotMatch(task(await read(page), 'binh_canh').ly, /chướng/);
+
+    // Thẻ Việc nên làm nói cùng câu đó, và cách phá nằm ở phần Mục tiêu, phía trên khung chẩn đoán.
+    const name = called[(await make(page, {realm:1, slot, after:reach})).obstacle];
+    await showFrame(page);
+    const text = await page.locator('.htt-win .htt-root').innerText(), said = `Đang mang ${name}`, spots = [text.indexOf(said + ': tự phá'), text.indexOf('Mục tiêu: lên'), text.indexOf(said, text.indexOf('Mục tiêu: lên')), text.indexOf('Chẩn đoán Đột phá: lên'), text.lastIndexOf(said + ': tự phá')];
+    assert.deepEqual(spots, [...new Set(spots)].filter(i => i >= 0).sort((a, b) => a - b));
+  });
+
+  run('Ngộ đạo, phẩm chất, đạo cơ, tâm ma: làm theo lời khuyên thì ra đúng như lời ghi', async page => {
+    const {calm:[slot]} = await page.evaluate(() => __LAB.places()), use = id => page.evaluate(id => __LAB.use(id), id), sit = (nam, more) => page.evaluate(([nam, more]) => __LAB.sit(nam, more), [nam, more]);
+    // Ngộ đạo chỉ tới khi bế quan ở Đại viên mãn, ngộ tính cao thì dễ hơn, không món hay cơ duyên nào cho thẳng.
+    const lives = async (stage, ngo_tinh) => {
+      let got = 0;
+      for (let rng = 0; rng < 12; rng++) {
+        await make(page, {realm:4, stage, full:stage === 3 ? 1 : .01, enlightened:false, slot, rng, stats:{ngo_tinh}});
+        for (let i = 0; i < 3; i++) assert.equal((await sit(10)).stage, stage);
+        if (await page.evaluate(() => !!globalThis.game.state.run.flags.ngo_dao)) got++;
+      }
+      return got;
+    };
+    const early = await lives(2, 300), plain = await lives(3, 0), bright = await lives(3, 300);
+    const seen = `Bế quan ba lần, số người ngộ đạo trên 12: Hậu kỳ ${early}, Đại viên mãn ${plain}, Đại viên mãn ngộ tính cao ${bright}`;
+    console.log(seen);
+    assert.ok(early === 0 && plain > 0 && bright > plain, seen);
+    assert.deepEqual(await page.evaluate(() => { const {items, encounters} = globalThis.game.env.content; return [...items.values(), ...encounters.values()].filter(x => /"ngo_dao"/.test(JSON.stringify({...x, id:'', hien_khi:0}))).map(x => x.id); }), []);
+
+    // Ôn dưỡng phẩm chất: đúng số năm, lên một bậc, mỗi cảnh giới một lần, lên cảnh giới sau thì muộn. Chỉ gợi ý khi ôn dưỡng xong còn đủ thọ để xung kích.
+    for (const [realm, id, years] of [[2, 'item.co_co_dan', 3], [3, 'item.uan_dan_lo', 8], [4, 'item.uan_anh_lien', 20]]) {
+      const c = {...ready, realm, slot, grade:'ha', after:`nv.tuiDo = {'${id}':3};`}, start = await make(page, c), d = await read(page);
+      assert.ok(task(d, 'pham').ly.includes(`(mất ${years} năm)`), task(d, 'pham').ly);
+      const once = await use(id);
+      assert.deepEqual([once.year - start.year, start.grade, once.grade, once.bag[id], task(await read(page), 'pham')], [years, 'ha', 'trung', 2, undefined], id);
+      assert.deepEqual(await use(id), once, id + ': lần hai không có tác dụng');
+      const late = await make(page, {...c, realm:realm + 1});
+      assert.deepEqual(await use(id), late, id + ': lên cảnh giới sau thì không nâng được nữa');
+      for (const [left, enough] of [[years + d.nam, false], [years + d.nam + 1, true]]) {
+        await make(page, {...c, left});
+        const tip = !!task(await read(page), 'pham');
+        await use(id);
+        assert.deepEqual([tip, (await read(page)).tho !== 'het'], [enough, enough], `${id}, còn ${left} năm`);
+      }
+    }
+
+    // Đạo cơ chấn tổn: mỗi viên chữa đúng một vết, không mất năm nào.
+    for (const [realm, id] of [[1, 'item.on_co_dan'], [2, 'item.bo_khuyet_dan'], [3, 'item.hoan_nguyen_dan'], [4, 'item.bo_thien_dan']]) {
+      const start = await make(page, {...ready, realm, slot, flags:{['dot_pha_that_bai.' + (realm + 1)]:2}, after:`nv.tuiDo = {'${id}':3};`});
+      assert.match(task(await read(page), 'dao_co').ly, /Đang có 2 vết, mỗi viên chữa một vết/);
+      const one = await use(id), still = !!task(await read(page), 'dao_co'), two = await use(id);
+      assert.deepEqual([one.scar, still, two.scar, two.year, task(await read(page), 'dao_co')], [1, true, 0, start.year, undefined], id);
+    }
+
+    // Trảm tâm ma: báo đang mở khi và chỉ khi game cho. Thắng thì tâm ma về 0, thua thì tăng thêm và bị thương nặng.
+    const open = {true:0, false:0};
+    for (const realm of [2, 3, 4]) for (const tam_ma of [12, 30, 60]) {
+      const c = {...ready, realm, slot, stats:{...ready.stats, tam_ma}};
+      await make(page, c);
+      const tip = task(await read(page), 'tam_ma'); if (!tip) continue;
+      const says = /Trảm tâm ma đang mở/.test(tip.ly), allowed = await page.evaluate(() => { const s = globalThis.game.slayDemonStatus(); return !!s && !s.block; });
+      assert.equal(says, allowed, `cảnh giới ${realm}, tâm ma ${tam_ma}`); open[says]++;
+      if (!says) continue;
+      for (const how of ['thang', 'thua']) {
+        await make(page, c);
+        // Ca thắng: hạ khí huyết tâm ma xuống 1, vì ở đây chỉ xét luật sau trận chứ không xét có đánh nổi hay không.
+        const x = await page.evaluate(how => { globalThis.game.slayHeartDemon(); if (how === 'thang') globalThis.game.state.run.tran.dich[0].khiHuyet = 1; return {fight:__LAB.fight(how), ...__LAB.brief()}; }, how);
+        assert.deepEqual([x.fight, how === 'thang' ? x.demon === 0 : x.demon > tam_ma && x.wound === 3], [how, true], `cảnh giới ${realm}, tâm ma ${tam_ma}`);
+      }
+    }
+    assert.ok(open.true && open.false, 'Có cả lúc mở và lúc chưa mở: ' + JSON.stringify(open));
+
+    // Tà tu: bật Trấn ma niệm lúc bế quan thì ma niệm giảm, không bật thì không.
+    const heavy = {...ready, realm:3, slot, path:'ta', stats:{...ready.stats, dao_tam:20, tam_ma:90}};
+    for (const suppress of [true, false]) {
+      await make(page, heavy);
+      assert.match(task(await read(page), 'ma_niem').ly, /bật Trấn ma niệm/);
+      let x; for (let i = 0; i < 4; i++) x = await sit(10, {suppress});
+      assert.equal(x.demon < 90, suppress);
+    }
+  });
+
   run('Bấm bằng nút thật của game: kết quả khớp chẩn đoán và giống hệt khi thử bằng lệnh', async page => {
     const {calm:[slot]} = await page.evaluate(() => __LAB.places()), bag = ['item.truc_co_dan'];
     const press = name => page.getByRole('button', {name}).first().click();
