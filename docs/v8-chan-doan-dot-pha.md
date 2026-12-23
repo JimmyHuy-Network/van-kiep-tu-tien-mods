@@ -25,9 +25,15 @@ Giữa ① và ② là việc cần làm: **Cần làm trước** (thiếu thì 
 - Nguyên Anh chưa ngộ đạo thì việc cần làm là lên Đại viên mãn, dù Hậu kỳ đã đủ bậc, vì ngộ đạo chỉ tới khi bế quan ở đó.
 - Ôn dưỡng phẩm chất chỉ được gợi ý khi làm xong vẫn còn đủ thọ để xung kích.
 - Hạ tâm ma: khung tách phần do nghiệp ra, chỉ nêu cách nào game đang cho làm, và số điểm bớt được lấy từ hàm của game. Còn nghiệp thì không khuyên nhờ sư phụ, vì sư phụ từ chối và trừ hảo cảm.
+- Thọ nguyên: xung kích mất một lần số năm của cửa đó, hỏng thì hồi phục mất thêm tới ba lần. Thọ còn không quá một lần thì việc cần làm là kéo dài thọ. Không quá bốn lần thì khung nhắc là hỏng có thể không đủ thọ để hồi phục. Hơn bốn lần thì khung không nhắc.
+- Phải đánh tâm ma mà Huyết độn có thể đốt lẹm vào phần thọ để hồi phục thì dòng Tâm ma nhắc riêng, kèm số năm lấy từ hàm của game lúc máu gần cạn. Số đó là mức cao nhất, giá thật hiện trong trận.
 - Phần nào không đọc được thì khung ghi rõ là không đọc được và không tính phần đó. Không đọc được cả bảng của game thì kết luận là "Chưa kết luận được".
 - Chỗ khác và người hộ pháp ở nơi khác chỉ được gợi ý khi đi mất không quá 3 năm.
 - Kết quả của một save đã định sẵn: nạp lại rồi bấm y như cũ thì ra đúng kết quả cũ. Mod không đọc và không tiết lộ kết quả đó.
+
+## Bản game đã đối chiếu
+
+Ngày 23/12/2026 game đăng lại bản 0.3.4b: tệp chính đổi từ `index-CC67sGJg.js` sang `index-DH7JpwDu.js` mà số bản giữ nguyên. So từng hàm của hai tệp thì phần đột phá không đổi luật, chỉ lượt xét ngộ đạo chuyển sang dãy ngẫu nhiên riêng. 750 lượt dưới đây chạy trên cả hai bản và ra cùng một bảng.
 
 ## Vì sao không đưa tỉ lệ
 
@@ -35,13 +41,14 @@ Con số trên màn Xung kích của game tính ở lúc bấm, còn lúc tung k
 
 ## Đối chiếu với Xung kích thật
 
-Chromium, game 0.3.4b (`index-CC67sGJg.js`), 750 nhân vật ngẫu nhiên trong ba thế giới. Mỗi lượt đọc chẩn đoán trước, rồi mới xung kích bằng đúng lệnh mà nút của game gửi đi. Nhân vật và hồ sơ trình duyệt đều dùng một lần.
+Chromium, game 0.3.4b (`index-DH7JpwDu.js`), 750 nhân vật ngẫu nhiên trong ba thế giới. Mỗi lượt đọc chẩn đoán trước, rồi mới xung kích bằng đúng lệnh mà nút của game gửi đi. Nhân vật và hồ sơ trình duyệt đều dùng một lần.
 
 | Chẩn đoán nói trước khi bấm | Số lượt | Đúng sau khi bấm |
 |---|---|---|
 | Chưa xung kích được: game từ chối | 161 | 161 |
 | Đủ điều kiện hoặc còn sớm: game cho xung kích | 589 | 589 |
 | Hết thọ trước khi có kết quả | 22 | 22 |
+| Không nhắc gì về thọ: không hết thọ, kể cả khi hỏng | 549 | 549 |
 | Mất đúng số năm đã báo mới tới lúc có kết quả hoặc gặp tâm ma | 565 | 565 |
 | Thương thế còn lại lúc có kết quả | 148 | 148 |
 | Không có biến cố | 462 | 462 |
@@ -53,7 +60,7 @@ Chromium, game 0.3.4b (`index-CC67sGJg.js`), 750 nhân vật ngẫu nhiên trong
 | Phần cản lấn hết phần giúp: không thành | 95 | 95 |
 | Hỏng mà không báo có thể chết: không chết | 136 | 136 |
 
-Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng rồi chết thật ở 25/282 lượt.
+Những câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng rồi chết thật ở 25/282 lượt, thọ sát nút rồi hết thọ thật ở 11/18 lượt.
 
 | Cửa | Số lượt | Bị từ chối | Thành | Hỏng nhẹ | Tụt bậc | Tán tu vi | Tẩu hỏa | Chết | Hết thọ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -66,17 +73,31 @@ Hai câu chỉ nói "có thể": bị quấy thật ở 24/103 lượt, hỏng r
 Đọc bảng cho đúng:
 
 - Bảng này kiểm lời chẩn đoán, không đo người chơi dễ hay khó đột phá. Nhân vật được cố ý dựng nhiều vết thương, tâm ma và thọ cạn hơn bình thường.
+- 33 người hết thọ gồm 22 người khung báo là không sống tới lúc có kết quả và 11 người khung nhắc là thọ sát nút: 9 người hỏng rồi không kịp hồi phục, 2 người Huyết độn khỏi tâm ma.
 - 0 lần sai trong n lượt chưa loại được khả năng sai thật tới khoảng 3/n. Với dòng hộ pháp (72 lượt) là khoảng 4%.
+- Dòng "không nhắc gì về thọ" phần lớn là người còn cả trăm năm thọ, nên bảng dưới đây thử riêng người sắp cạn thọ.
 - Người hộ pháp có thể đổi chỗ ngoài lịch, nên khung luôn ghi "Game xét lại". Chưa gặp ca nào như vậy trong lần chạy này.
+
+Thêm 189 người còn từ nửa lần tới hai mươi lần số năm xung kích, cố ý cho hay thua hoặc Huyết độn khỏi tâm ma. Số lượt dưới đây không tính người bị game từ chối:
+
+| Khung nói gì về thọ | Số lượt | Hết thọ trước khi có kết quả | Hết thọ lúc hồi phục | Không hết thọ |
+|---|---|---|---|---|
+| Không sống tới lúc có kết quả | 26 | 26 | 0 | 0 |
+| Nếu hỏng thì có thể không đủ thọ để hồi phục | 34 | 6 | 15 | 13 |
+| Đủ thọ, nhưng Huyết độn khỏi tâm ma thì có thể hết | 27 | 5 | 2 | 20 |
+| Không nhắc gì | 58 | 0 | 0 | 58 |
+
+Ba dòng đầu là những câu khung có nhắc. Người không được nhắc gì thì không ai hết thọ, kể cả khi hỏng.
 
 ## Điều đo được ở game 0.3.4b
 
 - **Lời mời trưởng lão hộ pháp không có tác dụng.** Tông chủ mời thì màn Xung kích có cộng và nhật ký ghi người đó tới, nhưng game xóa lời mời trước khi tung kết quả. Khung nói rõ điều này.
 - **Thiêu đốt thọ nguyên có thể làm hết thọ.** Game chỉ đòi đốt xong còn hơn 1 năm thọ, không tính số năm xung kích. Khung cảnh báo nấc nào đốt xong không sống tới lúc có kết quả.
+- **Huyết độn khỏi tâm ma cũng có thể làm hết thọ.** Game đốt 3% thọ tối đa, máu dưới ba phần mười thì gấp đôi, dưới một phần mười thì gấp ba, độ khó cao thì đắt hơn nữa. Màn bỏ chạy ghi số năm phải đốt mà không ghi thọ còn lại, khác với nút Thiêu đốt trong trận. Đo ở Kết Đan thọ tối đa 550, độ khó thường: 17 năm lúc máu đầy, 50 năm lúc máu cạn. Người còn 21 năm thọ Huyết độn thì chết ngay trong trận, ném linh thạch để chạy thì sống.
 - **Vết thương bị trừ theo lúc bấm.** Màn Xung kích vẫn trừ dù vết thương sẽ lành trước lúc có kết quả.
 - **Mở màn Xung kích rồi bấm Thôi có ghi vào save.** Nhân vật, túi, linh thạch, năm và chỗ đứng giữ nguyên, nhưng game đếm thêm một lần mở sự kiện và đổi trạng thái ngẫu nhiên của sự kiện sau. Mở chẩn đoán của V8 thì save không đổi gì.
 - **Chướng ở ải lớn.** Có bốn ải như vậy: Luyện Khí Đại viên mãn, và Hậu kỳ của Trúc Cơ, Kết Đan, Nguyên Anh. Tự phá chướng thì qua ải ngay và được chọn một ngộ. Qua ải bằng đan, cơ duyên hay bế quan, hoặc lên cảnh giới mới khi còn chướng, thì chướng tan mà không có ngộ.
-- **Ngộ đạo chỉ tới trong lúc bế quan ở Nguyên Anh Đại viên mãn.** Không món nào hay sự kiện nào cho thẳng, Ngộ Đạo Trà chỉ giúp lúc xung kích. Thử mỗi nhóm 12 nhân vật, mỗi người bế quan ba lần: ở Hậu kỳ không ai ngộ đạo, ở Đại viên mãn 7 người, ở Đại viên mãn với ngộ tính cao 11 người.
+- **Ngộ đạo chỉ tới trong lúc bế quan ở Nguyên Anh Đại viên mãn.** Không món nào hay sự kiện nào cho thẳng, Ngộ Đạo Trà chỉ giúp lúc xung kích. Thử mỗi nhóm 12 nhân vật, mỗi người bế quan ba lần: ở Hậu kỳ không ai ngộ đạo, ở Đại viên mãn 4 người, ở Đại viên mãn với ngộ tính cao 11 người.
 - **Đan phá bình cảnh và đan chữa đạo cơ dùng được ngay trong túi**, không mất năm nào. Mỗi viên chữa đúng một vết.
 - **Ôn dưỡng phẩm chất** mất 3 năm ở Trúc Cơ, 8 năm ở Kết Đan, 20 năm ở Nguyên Anh. Mỗi cảnh giới một lần, lên cảnh giới sau thì muộn.
 - **Phần tâm ma do nghiệp chỉ gỡ được bằng khổ tu sám hối hoặc thắng Trảm tâm ma.** Nhân vật chính đạo toàn tâm ma do nghiệp thì uống đan, tĩnh tâm ở chùa hay nhờ sư phụ đều không bớt điểm nào, nhờ sư phụ còn mất 5 hảo cảm.
