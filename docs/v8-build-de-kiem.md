@@ -87,7 +87,7 @@ Ba ô đạt luật, đồ dễ kiếm làm mặc định:
 
 - **Huyết tu Nguyên Anh.** Hợp hệ ngang mẫu đầy đủ (92,9% so với 93,4%), Phàm thể hơn 20,2 điểm, lệch hệ hơn 7,6 điểm, không còn món khó kiếm nào. Mẫu dễ kiếm tiêu huyết nguyên ở 66,1% số trận, mẫu đầy đủ 0,4%. Đổi lại trận kéo dài hơn: 7,5 hiệp so với 4,2.
 - **Huyết tu Hóa Thần.** Hợp hệ giảm 5,2 điểm, bớt cả sáu món khó kiếm, lượt vượt trần ma niệm từ 67,9% còn 9,7%. Kém rõ nhất trước 12 loại Chân Quân (thắng 26% còn 17%), 21 loại đối thủ còn lại thì 69% còn 66%. Cả hai mẫu đều chưa thắng ổn định ở cảnh giới này, nhất là Phàm thể (15,5% còn 13,5%).
-- **Ngự thú Kết Đan.** Hợp hệ giảm 7,2 điểm khi nuôi 1 thú, 5,3 điểm khi nuôi 5 thú. Kém bền hơn hẳn: nuôi 5 thú thì tỷ lệ sống sau 10 trận không nghỉ từ 47,5% còn 28,8%. Sống sót không nằm trong luật mặc định. Ai hay đánh liền nhiều trận không dưỡng thương thì nên chọn mẫu đầy đủ.
+- **Ngự thú Kết Đan.** Hợp hệ giảm 7,2 điểm khi nuôi 1 thú, 5,3 điểm khi nuôi 5 thú. Kém bền hơn hẳn: nuôi 5 thú thì tỷ lệ sống sau 10 trận không nghỉ từ 47,5% còn 28,8%. Sống sót không nằm trong luật mặc định, nên mod ghi rõ điều này ngay ở chỗ chọn mẫu. Ai hay đánh liền nhiều trận không dưỡng thương thì nên chọn mẫu đầy đủ.
 
 Hai ô giữ mẫu đầy đủ, đồ dễ kiếm là lựa chọn tự bấm:
 

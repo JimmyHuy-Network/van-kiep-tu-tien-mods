@@ -187,7 +187,13 @@ def reason(cell):
     full, easy = (round(worst[k]['thang']) for k in ('day', 'de'))
     hard = [len(cell['kho'][k]['chinh']) for k in ('day', 'de')]
     if cell['macDinh']:
-        return f'Mặc định là đồ dễ kiếm: hợp hệ thắng {easy}%{pets}, mẫu đầy đủ {full}%, mà món chính khó kiếm từ {hard[0]} còn {hard[1]}.'
+        text = f'Mặc định là đồ dễ kiếm: hợp hệ thắng {easy}%{pets}, mẫu đầy đủ {full}%, mà món chính khó kiếm từ {hard[0]} còn {hard[1]}.'
+        # Sống sót không nằm trong luật mặc định. Tụt mạnh thì phải nói ngay ở chỗ chọn mẫu, đừng để người chơi đọc tài liệu mới biết.
+        frail = max((x for x in cell['so'] if x['he'] == 'hợp'), key=lambda x: x['day']['song10'] - x['de']['song10'])
+        alive = [frail[k]['song10'] for k in ('day', 'de')]
+        if round(alive[0] - alive[1], 1) >= 10:
+            text += f" Nhưng kém bền hơn: {'nuôi ' + str(frail['thu']) + ' thú, ' if frail['thu'] else ''}đánh liền 10 trận không nghỉ thì còn sống {round(alive[1])}%, mẫu đầy đủ {round(alive[0])}%. Hay đánh liền thì nên chọn mẫu đầy đủ."
+        return text
     failed = [short for _, ok, _, short in cell['xet'] if not ok and short]
     # Đã trượt ngay ở tỷ lệ thắng thì chỉ nói điều đó, đủ mọi điều kiện xem trong tài liệu.
     failed = '; '.join([x for x in failed if x.startswith('tỷ lệ thắng')] or failed)

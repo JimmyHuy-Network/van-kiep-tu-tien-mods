@@ -51,5 +51,8 @@ test('Đồ dễ kiếm chỉ là mặc định khi hợp hệ giảm không qu�
     assert(c.dai.kho.de.length <= c.dai.kho.day.length && c.dai.kho.de.every(id => c.de.mon.some(x => x[0] === id)), name);
     if (c.de.macDinh) assert(hop.every(x => x.day.thang - x.de.thang <= 10) && o.kho.de.chinh.length < o.kho.day.chinh.length, name);
     assert(c.de.ly.startsWith(c.de.macDinh ? 'Mặc định là đồ dễ kiếm' : 'Mặc định là mẫu đầy đủ'), name);
+    // Sống sót không nằm trong luật, nên mẫu mặc định mà kém bền hẳn thì mod phải nói ngay ở chỗ chọn mẫu.
+    const kem = c.de.macDinh && hop.some(x => x.day.song10 - x.de.song10 >= 10);
+    assert.equal(/kém bền hơn/.test(c.de.ly), kem, name);
   }
 });
