@@ -17,7 +17,7 @@ const outside = 'item.thuong_lan_kiem';
 const fixture = {
   bag: template, grid: [outside], locked: ['item.thanh_suong_kiem'], explored: 30, stones: 5000,
   cfg: {
-    daChao:manifestField('version'), nhom:'tl', sub:{g_tl:'km'}, fabPos:{x:12,y:15}, tuDongBo:false,
+    daChao:manifestField('version'), nhom:'tl', sub:{g_tl:'km'}, fabPos:{x:12,y:15}, tuDongBo:true,
     kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, kmMauBo:{0:'phai:kiem'},
   },
 };
