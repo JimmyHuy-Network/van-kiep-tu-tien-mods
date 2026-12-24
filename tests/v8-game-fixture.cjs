@@ -46,10 +46,11 @@ async function installZip(page, buffer, cfg) {
   // Game lấy hạt giống thế giới từ Math.random. V8_TEST_WORLD (0 tới dưới 1) đổi sang thế giới khác.
   await page.addInitScript(({key, cfg, world, origin}) => {
     if (location.origin !== origin) return;
-    if (cfg) {
+    if (cfg && !sessionStorage.getItem('v8-fixture-configured')) {
       // Cấu hình thử ở định dạng V8 hiện tại, sau bước xóa cài đặt đời cũ.
       localStorage.setItem(key.replace(/cfg$/, 'xoa6'), '1');
       localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), ...cfg}));
+      sessionStorage.setItem('v8-fixture-configured', '1');
     }
     Math.random = () => world;
   }, {key:cfgKey, cfg, world:Number(process.env.V8_TEST_WORLD || 0.42), origin:new URL(gameUrl).origin});
