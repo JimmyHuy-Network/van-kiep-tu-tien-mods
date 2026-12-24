@@ -108,7 +108,7 @@ function huyKmTruocSau(before, after, units, note, full) {
     rows.push({label: isTraining ? 'Tu luyện (kinh mạch)' : key, text, x, y});
   }
   const third = rows.some(r => r.text[1] !== r.text[2]);
-  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) repeat(' + (third ? 3 : 2) + ',auto);gap:3px 10px;align-items:baseline');
+  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1.3fr) repeat(' + (third ? 3 : 2) + ',minmax(0,1fr));gap:3px 5px;align-items:baseline');
   const right = 'text-align:right;font-variant-numeric:tabular-nums';
   if (rows.length) grid.append(el('span', S.sub, ''), ...['Đang dùng', 'Vừa gắn', 'Đủ lực'].slice(0, third ? 3 : 2)
     .map(t => el('span', S.sub + ';text-align:right', t)));

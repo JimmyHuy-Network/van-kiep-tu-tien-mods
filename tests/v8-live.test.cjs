@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, openV8Fold, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { statSync } = require('node:fs');
 
 test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { timeout: process.env.V8_TEST_RESTORE ? 240000 : 90000 }, async (t) => {
@@ -192,6 +192,8 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
       }
       await initial.dispatchEvent('click', {}, { timeout: 8000 });
+      await page.locator('[data-khung="km_build_mon"], [data-htt-saved-plan]').first().waitFor({ timeout: 20000 });
+      if (await page.locator('[data-khung="km_build_mon"]').count()) await openV8Fold(page, 'km_build_mon');
       await list.waitFor({ timeout: 20000 });
       await item.waitFor({ timeout: 5000 });
       const timestamp = () => JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBuild?.t;
@@ -204,9 +206,8 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         await page.getByRole('button', { name: 'Tu hành', exact: true }).dispatchEvent('click');
         await page.getByRole('button', { name: 'Bản thân', exact: true }).dispatchEvent('click');
         await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {});
-        if (!await list.isVisible()) {
-          await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click', {}, { timeout: 8000 });
-        }
+        await openV8Fold(page, 'km_build');
+        if (await page.locator('[data-khung="km_build_mon"]').count()) await openV8Fold(page, 'km_build_mon');
         await list.waitFor({timeout:10000}).catch(async error => {
           const body = (await page.locator('body').innerText()).split('\n')
             .filter(line => /Lập|Build mục tiêu|Vô Minh Kiếm|Điều kiện vận hành/.test(line)).slice(-16);
@@ -225,11 +226,11 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
           await page.getByRole('button',{name:'Kinh mạch',exact:true}).dispatchEvent('click');
           if (!await page.getByRole('button',{name:/Lập(?: lại)? build mục tiêu$/}).isVisible())
             await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click');
+          if (await page.locator('[data-khung="km_build_mon"]').count()) await openV8Fold(page, 'km_build_mon');
         };
         const switchTo = async index => {
           const button = page.getByRole('button',{name:'Đổi sang Bộ ' + (index + 1),exact:true});
-          if (!await button.isVisible())
-            await page.getByText(/Bộ kinh mạch · đang dùng Bộ/).first().dispatchEvent('click');
+          if (!await button.isVisible()) await openV8Fold(page, 'km_bo');
           await button.dispatchEvent('click');
           await page.waitForFunction(index => game.state.run.nhanVat.kinhMach.activeLoadout === index &&
             JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).kmBoAct === index,index,{timeout:12000});
@@ -317,14 +318,14 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
       return [L.activeLoadout(nv),L.loadoutsOf(nv).map(x=>x.pieces.length),nv.kinhMach.manh.length];
     });
     assert.deepEqual(fixture,[1,[1,0],0]);
-    await page.getByRole('button', { name: 'Bản thân', exact: true }).click({ timeout: 8000 });
+    await page.getByRole('button', { name: 'Bản thân', exact: true }).dispatchEvent('click', {}, { timeout: 12000 });
     await page.getByRole('button', { name: 'Kinh mạch', exact: true }).dispatchEvent('click', {}, { timeout: 8000 });
     const settings = page.getByText(/Cách xếp$/).first();
     const combat=page.getByRole("button",{name:"Chiến đấu",exact:true}).last();
     if(!await combat.isVisible()) await settings.dispatchEvent("click",{},{timeout:5000});
     await combat.dispatchEvent("click",{},{timeout:5000});
-    const fold=page.getByText("🎯 Build mục tiêu",{exact:true});
-    if(!await page.getByRole("button",{name:"So đồ có sẵn · chỉ xem",exact:true}).isVisible()) await fold.dispatchEvent("click",{},{timeout:8000});
+    await openV8Fold(page, 'km_build');
+    await openV8Fold(page, 'km_build_dk');
     const preview=page.getByRole("button",{name:"So đồ có sẵn · chỉ xem",exact:true});
     await preview.dispatchEvent("click",{},{timeout:8000});
 

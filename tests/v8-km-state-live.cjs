@@ -2,7 +2,7 @@
 // Trạng thái Kinh mạch qua giao diện mod trên game web thật: xem trước, áp dụng, hoàn tác, tự xếp, đổi bộ, F5 và Theo build mẫu.
 const assert = require('node:assert/strict');
 const {after, before, describe, test} = require('node:test');
-const {openV8Panel} = require('./v8-support.cjs');
+const {openV8Panel, openV8Fold} = require('./v8-support.cjs');
 const {cfgKey, installedGame, reload, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
 
 const basic = ['item.thanh_phong_kiem', 'item.canh_kim_quyet', 'item.thanh_van_kiem_quyet'];
@@ -55,6 +55,7 @@ async function byTemplate(page) {
     return b && !b.disabled && !b.parentElement.innerText.includes('Đang tìm cách xếp món đang có');
   }, null, {timeout:60000});
   await settle(page);
+  if (await page.locator('[data-khung="km_xem_mon"]').count()) await openV8Fold(page, 'km_xem_mon');
   return button(page, 'Xếp theo mẫu').locator('..').innerText();
 }
 
@@ -82,6 +83,7 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await setCharacter(page, {bag:[...basic, ...swords], grid:[first], learned:[first], cfg:manual});
     await meridians(page);
     await best(page);
+    await openV8Fold(page, 'km_xem_bang');
     const table = page.locator('[data-htt-km-before-after]').first();
     assert.match(await table.innerText(), /Đang dùng\s+Vừa gắn\s+Đủ lực/);
     const row = await table.evaluate(box => {
@@ -168,8 +170,8 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     for (const board of [1, 0]) { await page.evaluate(i => game.switchLoadout(i), board); await sleep(3300); }
     await reload(page);
     await meridians(page);
-    const summary = page.getByText(/Build mục tiêu$/).first();
-    await summary.dispatchEvent('click');
+    await openV8Fold(page, 'km_build');
+    await openV8Fold(page, 'km_build_mon');
     await settle(page);
     assert.equal(await page.locator('[data-htt-saved-plan]').count(), 1, 'Danh sách còn nguyên sau khi đổi bộ và F5');
     await press(page, 'Xóa build mục tiêu');
