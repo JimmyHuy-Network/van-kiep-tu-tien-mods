@@ -43,6 +43,35 @@ async function replaceZip(page, buffer) {
     window.tuTienMods?.some(mod => mod.id === id), modId, {timeout:60000});
 }
 
+async function returnToQuickAction(page, pane, action) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    const box = await pane.boundingBox();
+    assert(box && box.height > 250, 'Có đủ chỗ vuốt trong khung Kinh mạch');
+    const target = () => action.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
+      return {x,y,hit:el.contains(document.elementFromPoint(x,y))};
+    });
+    let swipes = 0, point = await target();
+    while (!point.hit && swipes < 8) {
+      const x = box.x + box.width * 0.55, start = box.y + 84;
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+      for (let step = 1; step <= 12; step++) {
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start + (box.height - 145) * step / 12}]});
+        await page.waitForTimeout(16);
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      await page.waitForTimeout(250);
+      swipes++;
+      point = await target();
+    }
+    assert(point.hit, 'Vuốt lên tới nút Xếp theo mẫu');
+    await page.touchscreen.tap(point.x, point.y);
+    return swipes;
+  } finally { await cdp.detach(); }
+}
+
 test('Cài đè V8: giữ cấu hình, bộ đồ và chặn cuộn cũ tại giới hạn mới', {timeout:420000}, async () => {
   assert(process.env.V8_KM_BASELINE_ZIP, 'Cần ZIP 8.12.12 từ main');
   const next = readFileSync(process.env.V8_TEST_ZIP || zipPath);
@@ -102,6 +131,11 @@ test('Cài đè V8: giữ cấu hình, bộ đồ và chặn cuộn cũ tại gi
     assert.deepEqual(await save(page), originalSave, 'Mở lần đầu sau cài đè giữ nguyên save');
     assert.equal(await saveWrites(page), 0, 'Mở lần đầu sau cài đè không gọi saveNow');
     console.log({savedOffset, restored, activeLoadout:originalSave.kinhMach.activeLoadout, saveNowCalls:await saveWrites(page)});
+    const swipes = await returnToQuickAction(page, pane, panel.getByRole('button',{name:'Xếp theo mẫu',exact:true}));
+    const mode = panel.getByRole('combobox',{name:'Chế độ Tự xếp'});
+    await mode.locator('option[value="mau"]:checked').waitFor({state:'attached'});
+    assert.equal(await saveWrites(page), 0, 'Quay lại và xem trước không gọi saveNow');
+    console.log({swipes, quickMode:await mode.inputValue(), scrollTop:await pane.evaluate(el => el.scrollTop)});
     assert.deepEqual(page.errors, []);
   } finally {
     if (close) await close();

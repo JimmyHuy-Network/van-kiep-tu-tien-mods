@@ -379,11 +379,12 @@ async function details(page, mobile, width, height) {
       const text = document.querySelector('[data-htt-km-preview]')?.textContent;
       return text && !text.startsWith('Đang thử cách xếp');
     }, null, {timeout:60000});
-    assert.match(await result.innerText(), /Đang dùng|Hiện tại|Có sẵn|Có thể|Chưa đủ/);
+    assert.match(await result.innerText(), /Điểm mod|Đang dùng|Hiện tại|Có sẵn|Có thể|Chưa đủ/i);
     assert.equal(await title.innerText(), previewTitle, 'Mô phỏng giữ tiêu đề xem trước cách xếp');
     assert.equal(await gameState(page), readOnlySave, 'Mô phỏng giữ nguyên save');
     await tap(button(page, 'Hủy'), mobile);
-    await tap(button(page, '🎯 Lập build mục tiêu'), mobile);
+    const build = root(page).locator('[data-khung="km_build"]');
+    await tap(build.getByRole('button', {name:/Lập(?: lại)? build mục tiêu$/}), mobile);
     await fold(page, 'km_build_mon').waitFor({timeout:60000});
     await openGroup(page, 'km_build_mon', /Chi tiết kế hoạch/, mobile);
     await openGroup(page, 'km_build_bang', /Chỉ số Trước → Sau/, mobile);
