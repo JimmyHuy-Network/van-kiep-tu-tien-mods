@@ -18,7 +18,7 @@ const danLyThuong = (ctx, it) => { const nv = ctx.run.nhanVat; const H = danHam(
 /* số viên chữa thương dùng được đang có trong túi */
 const danCo = (ctx) => { let n = 0; for (const [id, k] of Object.entries(ctx.run.nhanVat.tuiDo || {})) { if (!(k > 0)) continue; const it = ctx.content.items.get(id); if (it && danHealOf(it) > 0 && !danLyThuong(ctx, it)) n += k; } return n; };
 const DMUA = { t: 0 };
-function danTuMua() { if (!CFG.dan.tuMua) return;
+function danTuMua() { if (!BUILD_OWNER.canAuto() || !CFG.dan.tuMua) return;
   if (!document.querySelector('.ui-trade')) return; const r = runNow(); if (!r || r.tran || r.bienCo || r.truyDuoi || r.ketThuc) return;
   if (Date.now() - DMUA.t < 2000) return; const g = G(); if (typeof g.shopBuy !== 'function' || typeof g.shopView !== 'function') return; const sv = safe(() => g.shopView(), null); if (!sv || !Array.isArray(sv.offers) || sv.currency !== 'linh_thach') return;
   DMUA.t = Date.now(); const ctx = ctxNow(); if (!ctx) return; const ct = ctx.content; const nam = Math.floor(r.nam || 0);

@@ -1,0 +1,585 @@
+// Game thật, ZIP cài qua Mods và hồ sơ mới. Mọi nhân vật/túi đồ ở đây đều là dữ liệu thử.
+const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
+const {readFileSync} = require('node:fs');
+const path = require('node:path');
+const {after, test} = require('node:test');
+const {request} = require('playwright');
+const {browserFor, gameUrl, openV8Panel} = require('./v8-support.cjs');
+
+const V8 = 'ho_tro_tan_thu_tm_v8';
+const BUILD = 'ho_dao_build';
+const targets = [V8, BUILD];
+const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.5j';
+const manual = {
+  kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
+};
+const locked = 'item.thiet_kiem', missing = 'item.thuong_lan_kiem';
+const protectedItem = 'item.han_thiet_dao', watched = 'item.ho_bi';
+const template = require('../data/build-mauV2.json').tran.kiem[2].mon.map(([id]) => id);
+const initialStock = [locked, ...template, 'item.thanh_van_kiem_quyet'];
+const button = (root, name) => root.getByRole('button', {name, exact:typeof name === 'string'});
+
+function packageFor(id) {
+  const manifest = readFileSync(path.join(__dirname, '../mods', id, 'mod.yaml'), 'utf8');
+  const field = key => manifest.match(new RegExp('^' + key + ':\\s*([^\\r\\n]+)', 'm'))[1].trim();
+  const name = field('name');
+  const zip = process.env[id === BUILD ? 'BUILD_TEST_ZIP' : 'V8_TEST_ZIP'] ||
+    path.join(__dirname, '../dist', id + '.zip');
+  const buffer = readFileSync(zip);
+  console.log(id, field('version'), createHash('sha256').update(buffer).digest('hex'));
+  return {id, name, version:field('version'), buffer};
+}
+
+let proxyRequest;
+const assets = new Map();
+after(() => proxyRequest?.dispose());
+
+async function fresh(t, mobile = false) {
+  if (process.env.BUILD_TEST_USE_HTTPS_PROXY === '1' && !proxyRequest) {
+    assert(process.env.HTTPS_PROXY, 'BUILD_TEST_USE_HTTPS_PROXY cần HTTPS_PROXY');
+    proxyRequest = await request.newContext({proxy:{server:process.env.HTTPS_PROXY}});
+  }
+  const browser = await browserFor(t);
+  const context = await browser.newContext({
+    locale:'vi-VN', viewport:mobile ? {width:390,height:844} : {width:1280,height:900},
+    isMobile:mobile, hasTouch:mobile, serviceWorkers:'block',
+  });
+  // A CI runner connects directly. Managed environments can use their configured proxy and Node CA.
+  // In both paths every game asset comes from the official origin over verified HTTPS.
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== new URL(gameUrl).origin) return route.abort();
+    if (!proxyRequest) return route.continue();
+    const cacheable = url.pathname.startsWith('/assets/') && route.request().method() === 'GET';
+    const saved = cacheable && assets.get(url.href);
+    const pending = saved || proxyRequest.fetch(route.request(), {maxRedirects:0});
+    if (cacheable && !saved) assets.set(url.href, pending);
+    const response = await pending;
+    if (!response.ok()) assets.delete(url.href);
+    return route.fulfill({response});
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(25000);
+  const pageErrors = [], invalidLocks = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('console', message => {
+    if (/invalid[ _-]*(?:item[ _-]*)?lock|khóa món không hợp lệ/i.test(message.text())) invalidLocks.push(message.text());
+  });
+  await page.addInitScript(() => { Math.random = () => 0.42; });
+  return {page, pageErrors, invalidLocks};
+}
+
+async function config(page) {
+  const control = button(page, 'Cấu hình').first();
+  if (await control.isVisible()) await control.click();
+  else await page.getByText('Cấu hình', {exact:true}).last().click();
+  await button(page, /(?:^|\s)Mods(?:\s|$)/i).first().waitFor();
+}
+
+async function openMods(page) {
+  await config(page);
+  await button(page, /(?:^|\s)Mods(?:\s|$)/i).first().click();
+  await button(page, 'Cài mod').waitFor();
+}
+
+async function upload(page, mod) {
+  await button(page, 'Cài mod').click();
+  const chooser = page.waitForEvent('filechooser');
+  await button(page, 'Chọn tệp .zip / .js').click();
+  await (await chooser).setFiles({name:mod.id + '.zip', mimeType:'application/zip', buffer:mod.buffer});
+  const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
+  await confirm.waitFor();
+  await button(page, 'Cài').last().click();
+  await confirm.waitFor({state:'hidden'});
+  await page.getByText(mod.name + mod.version, {exact:true}).first().waitFor();
+}
+
+async function life(page) {
+  await page.waitForFunction(() => !!window.game?.state?.run?.nhanVat, null, {timeout:65000});
+}
+
+async function boot(page, mods) {
+  const response = await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:60000});
+  assert(response?.ok());
+  assert.equal(new URL(page.url()).origin, new URL(gameUrl).origin);
+  await button(page, 'Vào game').click();
+  await page.getByText('Bỏ qua', {exact:true}).first().click();
+  await openMods(page);
+  const runtime = (await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/)?.[1];
+  assert.equal(runtime, version);
+  for (const mod of mods) await upload(page, mod);
+  await button(page, 'Tải lại').last().click();
+  const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = button(page, 'Khởi đầu');
+  await skip.or(start).first().waitFor({timeout:65000});
+  if (await skip.isVisible()) await skip.click();
+  const consent = page.getByRole('checkbox', {name:/Tôi đồng ý/});
+  if (await consent.isVisible()) await consent.check();
+  await start.click();
+  await life(page);
+  await active(page, mods.map(mod => mod.id));
+  const tip = button(page, 'Tắt gợi ý');
+  if (await tip.isVisible()) await tip.click();
+}
+
+async function active(page, ids) {
+  await page.waitForFunction(({targets, ids}) => {
+    if (window.tuTien?.phase !== 'ready') return false;
+    const installed = new Set(window.tuTienMods?.map(mod => mod.id));
+    return targets.every(id => installed.has(id) === ids.includes(id));
+  }, {targets, ids}, {timeout:65000});
+}
+
+async function reload(page, ids) {
+  await page.reload({waitUntil:'domcontentloaded', timeout:60000});
+  await life(page);
+  await active(page, ids);
+}
+
+async function synthetic(page, ids, preferences = {}) {
+  await page.evaluate(async ({locked, stock, ids, defaults, preferences}) => {
+    const [names, get] = __tuTienPatch['core/character/kinh_mach'];
+    const fns = get(), K = Object.fromEntries(names.split(',').map((name, i) => [name, fns[i]]));
+    const run = game.state.run, nv = run.nhanVat, content = game.env.content;
+    Object.assign(nv, {canhGioi:2, tieuCanhGioi:3, theChat:'the_chat.kiem_cot', linhCan:{pham:'thien', he:['kim']}});
+    const km = nv.kinhMach = K.taoKinhMach(content.theChat.get(nv.theChat), nv.linhCan,
+      {int:() => 42, pick:a => a[0], shuffle:a => a}, content.linhCan.get('linh_can.thien'));
+    km.trangThai.fill('thong');
+    nv.tuiDo = Object.fromEntries(stock.map(id => [id, 1]));
+    km.daLinhNgo = stock;
+    const first = [...K.validPlacements(nv, content, locked, [0,1,2,3])].find(position => {
+      km.manh = [position];
+      return K.tinhKinhMach(nv, content).manh.some(piece => piece.thong);
+    });
+    if (!first) throw Error('Không dựng được mảnh thử');
+    km.loadouts = [{pieces:[first],used:true}, {pieces:[],used:true}];
+    km.activeLoadout = 0;
+    nv.lockedItems = [locked];
+    nv.linhThach = 99999;
+    await game.saveNow(run);
+    for (const id of ids) {
+      const key = 'mod:' + id + ':cfg';
+      const cfg = {
+        ...JSON.parse(localStorage.getItem(key) || '{}'), ...defaults,
+        khoaMod:null, kmMoc:null, kmBuildXoa:null, kmBuildCat:{}, ...preferences[id],
+      };
+      const seed = run.seed + '|' + run.namBatDau;
+      cfg.kmMauKiep = JSON.stringify([seed, run.kiep]);
+      if (cfg.watchByLoadout?.life === '__LIFE__') cfg.watchByLoadout.life = cfg.kmMauKiep;
+      cfg.kmBoAct = 0;
+      cfg.kmMuc = 'chien';
+      const plans = [cfg.kmBuild, ...Object.values(cfg.kmBuildBo || {})];
+      for (const plan of plans) if (plan?.seed === '__SEED__') {
+        plan.seed = seed;
+        plan.kiep = run.kiep;
+        plan.plan = plan.bo === 0 ? [first] : [];
+      }
+      sessionStorage.setItem('build-fixture-' + id, JSON.stringify(cfg));
+    }
+  }, {locked, stock:initialStock, ids, defaults:manual, preferences});
+  await page.addInitScript(ids => {
+    for (const id of ids) {
+      const key = 'build-fixture-' + id;
+      const config = sessionStorage.getItem(key);
+      if (config) {
+        localStorage.setItem('mod:' + id + ':cfg', config);
+        sessionStorage.removeItem(key);
+      }
+    }
+  }, ids);
+  await reload(page, ids);
+}
+
+async function observeNative(page) {
+  await page.evaluate(() => {
+    window.buildTestCalls = {locks:[], hunts:[], placements:[]};
+    const place = game.datManh.bind(game);
+    game.datManh = piece => {
+      window.buildTestCalls.placements.push(piece);
+      return place(piece);
+    };
+    const lock = game.toggleItemLock.bind(game), hunt = game.targetedHunt.bind(game);
+    game.toggleItemLock = (id, ...args) => {
+      const nv = game.state.run.nhanVat;
+      const call = {id, inBag:nv.tuiDo[id] > 0, wasLocked:nv.lockedItems.includes(id)};
+      const result = lock(id, ...args);
+      window.buildTestCalls.locks.push({...call, isLocked:game.state.run.nhanVat.lockedItems.includes(id)});
+      return result;
+    };
+    game.targetedHunt = (id, ...args) => {
+      window.buildTestCalls.hunts.push(id);
+      return hunt(id, ...args);
+    };
+  });
+}
+
+const state = page => page.evaluate(() => {
+  const nv = game.state.run.nhanVat, km = nv.kinhMach;
+  return {active:km.activeLoadout, pieces:km.manh, boards:km.loadouts, locks:nv.lockedItems, stock:nv.tuiDo};
+});
+
+async function standalone(page) {
+  const launch = page.locator('#ho_dao_build_open'), panel = page.locator('#ho_dao_build_panel');
+  if (!await panel.isVisible()) await launch.click();
+  await panel.waitFor();
+  return panel;
+}
+
+async function v8(page) {
+  await openV8Panel(page);
+  await button(page, 'Bản thân').dispatchEvent('click');
+  await button(page, 'Kinh mạch').dispatchEvent('click');
+}
+
+async function fold(root, name) {
+  const section = root.locator('[data-khung="' + name + '"]');
+  const head = section.locator(':scope > .htt-khung-dau');
+  await head.waitFor();
+  if (await head.getAttribute('aria-expanded') !== 'true') await head.click();
+  return section;
+}
+
+async function templateDirection(root, direction) {
+  const field = root.locator('[data-htt-chon-huong]').first();
+  if (!await field.isVisible()) await fold(root, 'km_mau');
+  await field.selectOption('phai:' + direction);
+  assert.equal(await field.inputValue(), 'phai:' + direction);
+}
+
+async function assertLockCalls(page) {
+  const calls = await page.evaluate(() => window.buildTestCalls);
+  assert.deepEqual(calls.hunts, [], 'Không tự săn khi chưa yêu cầu trong UI');
+  assert.deepEqual(calls.locks.filter(call => !call.inBag || call.wasLocked === call.isLocked), []);
+  assert((await state(page)).locks.includes(locked), 'Khóa tay của fixture được giữ');
+}
+
+async function manualBuild(page, root, mobile) {
+  const before = await state(page);
+  await templateDirection(root, 'kiem');
+  assert.deepEqual(await state(page), before);
+  const autoMode = root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true});
+  await autoMode.selectOption('tot');
+  await root.locator('[data-htt-km-run-best]').click();
+  const apply = button(root, '✓ Áp dụng').first();
+  await apply.waitFor({timeout:90000});
+  const diff = root.locator('[data-htt-km-before-after]:visible').first();
+  assert.match(await diff.innerText(), /Chỉ số Trước → Sau/);
+  assert.deepEqual(await state(page), before, 'Xem trước tốt nhất không đổi save');
+  if (mobile) {
+    const rect = await root.boundingBox();
+    assert(rect && rect.x >= -1 && rect.x + rect.width <= 391, JSON.stringify(rect));
+    assert(await root.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  }
+  await button(root, 'Hủy').first().click();
+  assert.equal(await apply.count(), 0);
+  assert.deepEqual(await state(page), before, 'Hủy không đổi save');
+  await autoMode.selectOption('mau');
+  const find = button(root, 'Xếp theo mẫu');
+  await find.click();
+  await apply.waitFor({timeout:90000});
+  assert.deepEqual(await state(page), before, 'Xem trước xếp mẫu không đổi save');
+  await apply.click();
+  assert((await state(page)).pieces.length > before.pieces.length);
+  await button(root, '↶ Hoàn tác lần xếp trước').click();
+  assert.deepEqual((await state(page)).pieces, before.pieces);
+
+  const options = await fold(root, 'km_tc');
+  for (const objective of ['Bế quan', 'Đột phá', 'Chiến đấu']) {
+    await button(options, objective).first().click();
+    assert.match(await options.innerText(), new RegExp('Mục tiêu: ' + objective));
+  }
+  const boards = await fold(root, 'km_bo');
+  await button(boards, 'Đổi sang Bộ 2').click();
+  assert.equal((await state(page)).active, 1);
+  await templateDirection(root, 'ngu_thu');
+  assert.match(await root.locator('[data-khung="km_mau"]').innerText(), /Ngự thú/i);
+  assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Kết khế/i);
+  await templateDirection(root, 'huyet');
+  assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Huyết tu/i);
+  await button(boards, 'Đổi sang Bộ 1').click();
+  assert.equal((await state(page)).active, 0);
+  await templateDirection(root, 'kiem');
+  await assertLockCalls(page);
+}
+
+
+async function savedPlan(page, root) {
+  await page.evaluate(missing => {
+    game.shopView = () => ({
+      title:'Kệ thử', offers:[{itemId:missing, unitPrice:123, currency:'linh_thach'}],
+    });
+  }, missing);
+  const section = await fold(root, 'km_build');
+  const list = section.locator('[data-htt-saved-plan="0"]');
+  if (await list.count() !== 1) {
+    const details = await page.evaluate(id => {
+      const {seed, namBatDau, kiep} = game.state.run;
+      const {kmBuild, kmBuildBo, kmBuildCat, kmMoc} = JSON.parse(localStorage.getItem('mod:' + id + ':cfg') || '{}');
+      return {life:[seed, namBatDau, kiep], kmBuild, kmBuildBo, kmBuildCat, kmMoc};
+    }, BUILD);
+    assert.fail((await section.innerText()) + '\n' + JSON.stringify(details));
+  }
+  const text = await list.innerText();
+  assert.match(text, /còn thiếu 1 món/);
+  assert.match(text, /Đã có 1 món/);
+  assert.match(text, /Kệ thử · 123 linh thạch/);
+  await list.getByText('Tra tất cả nguồn', {exact:true}).click();
+  await list.getByText(/Chỉ gồm dữ liệu đã biết/).waitFor();
+  const before = await state(page);
+  await button(section, /Lập lại build mục tiêu/).click();
+  await root.getByRole('status').filter({hasText:/Đã lập build mục tiêu mới|Chưa lập được build mới/}).waitFor({timeout:45000});
+  assert.deepEqual(await state(page), before, 'Lập lại danh sách không áp kinh mạch hoặc mua món');
+  await section.locator(':scope > .htt-khung-dau').click();
+}
+
+async function watchItem(page, root) {
+  const watch = await fold(root, 'build_watch');
+  const search = watch.getByRole('searchbox', {name:'Tìm món để canh'});
+  await search.fill('item.ho_bi');
+  await button(watch, 'Canh món').first().click();
+  await search.fill('');
+  await button(watch, 'Thôi canh').waitFor();
+  assert.match(await watch.innerText(), /Hồ Bì/);
+  await button(watch, 'Thôi canh').click();
+  assert.match(await watch.innerText(), /Chưa có món đang canh/);
+  await assertLockCalls(page);
+  await watch.locator(':scope > .htt-khung-dau').click();
+}
+
+async function autoArrange(page, root) {
+  const options = await fold(root, 'km_tc');
+  const toggle = options.locator('.hud-cau-hinh-hang')
+    .filter({hasText:'Tự xếp khi có cách tốt hơn'}).locator('button.htt-gat');
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+  await page.evaluate(() => {
+    game.state.run.nhanVat.tuiDo['item.trong_nhac_kiem_phap'] = 1;
+    game.state.run.nam++;
+  });
+  await page.waitForFunction(() => game.state.run.nhanVat.kinhMach.manh.length > 1, null, {timeout:40000});
+  await assertLockCalls(page);
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+}
+
+async function autoLock(page, root) {
+  const board = await fold(root, 'km_bo');
+  const toggle = name => board.locator('.hud-cau-hinh-hang')
+    .filter({hasText:name}).locator('button.htt-gat');
+  const permission = toggle('Cho phép mod tự đổi khóa món');
+  const loadout = toggle('Tự khóa món trong các bộ');
+  assert.equal(await permission.getAttribute('aria-pressed'), 'false');
+  assert.equal(await loadout.getAttribute('aria-pressed'), 'false');
+  await loadout.click();
+  assert.deepEqual((await state(page)).locks, [locked], 'Quyền tự khóa vẫn tắt');
+  await permission.click();
+  await page.waitForFunction(() => window.buildTestCalls.locks.some(call => call.isLocked));
+  await assertLockCalls(page);
+  await permission.click();
+  await page.waitForFunction(locked => {
+    const ids = game.state.run.nhanVat.lockedItems;
+    return ids.length === 1 && ids[0] === locked;
+  }, locked);
+  await assertLockCalls(page);
+}
+
+test('Build độc lập trên giao diện 390 × 844', {timeout:240000}, async t => {
+  const {page, pageErrors, invalidLocks} = await fresh(t, true);
+  await boot(page, [packageFor(BUILD)]);
+  await synthetic(page, [BUILD], {[BUILD]:{
+    kmMauBo:{0:'phai:kiem'}, kmChot:true,
+    kmBuild:{seed:'__SEED__', bo:0, cg:2, mt:'chien', mua:[missing]},
+  }});
+  await observeNative(page);
+  const initial = await state(page);
+  const root = await standalone(page);
+  assert.deepEqual(await state(page), initial, 'Chỉ mở Build không sửa save');
+  await savedPlan(page, root);
+  await watchItem(page, root);
+  await manualBuild(page, root, true);
+  await autoArrange(page, root);
+  await autoLock(page, root);
+  assert.deepEqual(pageErrors, []);
+  assert.deepEqual(invalidLocks, []);
+});
+
+test('V8 độc lập vẫn hiện Tự xếp', {timeout:180000}, async t => {
+  const {page, pageErrors, invalidLocks} = await fresh(t);
+  await boot(page, [packageFor(V8)]);
+  await synthetic(page, [V8]);
+  await v8(page);
+  assert.equal(await page.locator('#ho_dao_build_open').count(), 0);
+  await page.locator('[data-htt-km-run-best]').waitFor();
+  assert.deepEqual(pageErrors, []);
+  assert.deepEqual(invalidLocks, []);
+});
+
+async function chooseEnabled(page, mod, enabled, ids) {
+  await openMods(page);
+  const toggle = page.getByRole('switch', {name:'Bật ' + mod.name, exact:true});
+  assert.equal(await toggle.getAttribute('aria-checked'), String(!enabled));
+  await toggle.click();
+  assert.equal(await toggle.getAttribute('aria-checked'), String(enabled));
+  await button(page, 'Tải lại').last().click();
+  await life(page);
+  await active(page, ids);
+}
+
+const preferences = (page, id) => page.evaluate(id => {
+  const cfg = JSON.parse(localStorage.getItem('mod:' + id + ':cfg') || '{}');
+  return {directions:cfg.kmMauBo, sorting:cfg.kmTuDong, planning:cfg.kmBuildTuDong, lock:cfg.khoaBo};
+}, id);
+
+const planFixture = (bo, mt, item) => ({seed:'__SEED__', bo, cg:2, mt, mua:[item]});
+
+async function switchBoard(page, root, number) {
+  const boards = await fold(root, 'km_bo');
+  await button(boards, 'Đổi sang Bộ ' + number).click();
+  assert.equal((await state(page)).active, number - 1);
+}
+
+async function readPlan(root, board) {
+  const section = await fold(root, 'km_build');
+  return section.locator('[data-htt-saved-plan="' + board + '"]');
+}
+
+async function applyOnce(page, root) {
+  await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('tot');
+  await root.locator('[data-htt-km-run-best]').click();
+  const apply = button(root, '✓ Áp dụng');
+  await apply.waitFor({timeout:90000});
+  assert.equal(await page.getByRole('button', {name:'✓ Áp dụng', exact:true}).count(), 1);
+  await apply.click();
+  const placements = await page.evaluate(() => window.buildTestCalls.placements);
+  assert(placements.length > 0, 'Một lần bấm phải thực sự áp kinh mạch');
+  assert.equal(new Set(placements.map(p => JSON.stringify(p))).size, placements.length, 'Không lặp thao tác đặt cùng một mảnh');
+  await button(root, '↶ Hoàn tác lần xếp trước').click();
+}
+
+async function protectFromCleanup(page) {
+  const item = await page.evaluate(id => {
+    const nv = game.state.run.nhanVat;
+    nv.tuiDo[id] = 1;
+    const control = [...game.env.content.items.values()].find(it => it.id !== id
+      && it.canh_gioi === 0 && it.loai === 'nguyen_lieu'
+      && !it.cho_an && !it.nhiem_vu && !it.tu_luyen && !it.dot_pha && !it.thuoc && !it.chua_thuong);
+    if (!control) throw Error('Không có nguyên liệu đối chứng');
+    nv.tuiDo[control.id] = 1;
+    game.shopView = () => ({
+      title:'Kệ thử', offering:window.buildTestOffering ? {cap:1000, offered:0} : undefined,
+      currency:window.buildTestOffering ? 'cong_hien' : 'linh_thach',
+      sells:[id, control.id].map(itemId => ({itemId, count:1, unitPrice:100})),
+    });
+    return {protected:game.env.content.items.get(id).ten, control:control.ten};
+  }, protectedItem);
+  await openV8Panel(page);
+  await button(page, 'Tài vật').dispatchEvent('click');
+  await button(page, 'Túi đồ').dispatchEvent('click');
+  const cleanup = await fold(page, 'tui_don');
+  assert.equal(await cleanup.getByText(item.protected + ' ×1', {exact:true}).count(), 0);
+  await cleanup.getByText(item.control + ' ×1', {exact:true}).waitFor();
+  await button(cleanup, /Bán 1 món đã chọn/).waitFor();
+  const {filter, discard} = await page.evaluate(() => ({filter:__HTT_BAN(), discard:__HTT_NEM()}));
+  assert(filter.hold.includes(item.protected), 'Bộ lọc bán nhanh giữ món Build');
+  assert(!filter.xem.some(row => row.startsWith(item.protected + '×')));
+  assert(discard.giu_lai.includes(item.protected + ' (thuộc build)'));
+  assert(!discard.se_nem.some(row => row.startsWith(item.protected + ' ×')));
+  await page.evaluate(() => { window.buildTestOffering = true; });
+  await cleanup.locator(':scope > .htt-khung-dau').click();
+  await fold(page, 'tui_don');
+  await button(cleanup, /Nộp 1 món đã chọn/).waitFor();
+  assert.equal(await cleanup.getByText(item.protected + ' ×1', {exact:true}).count(), 0);
+  await button(page, 'Đóng mod').click();
+}
+
+async function removePlan(page, root) {
+  const first = await readPlan(root, 0);
+  assert.match(await first.innerText(), /còn thiếu 1 món/);
+  const watch = await fold(root, 'build_watch');
+  assert.match(await watch.innerText(), /Thiết Kiếm/i);
+  assert.doesNotMatch(await watch.innerText(), /Hồ Bì/);
+  await switchBoard(page, root, 2);
+  const second = await readPlan(root, 1);
+  await second.waitFor();
+  assert.match(await watch.innerText(), /Hồ Bì/);
+  assert.doesNotMatch(await watch.innerText(), /Thiết Kiếm/i);
+  await protectFromCleanup(page);
+  await button(root, 'Xóa build mục tiêu').click();
+  assert.equal(await second.count(), 0);
+  await switchBoard(page, root, 1);
+  await first.waitFor();
+  await switchBoard(page, root, 2);
+  assert.equal(await second.count(), 0);
+  await page.evaluate(() => game.saveNow(game.state.run));
+}
+
+async function assertRemovedPlan(root) {
+  await fold(root, 'km_build');
+  assert.equal(await root.locator('[data-htt-saved-plan]').count(), 0, 'Không phục hồi build vừa xóa của Bộ 2');
+  const watch = await fold(root, 'build_watch');
+  assert.match(await watch.innerText(), /Hồ Bì/, 'Danh sách canh còn qua đổi bộ và tải lại');
+}
+
+for (const first of [V8, BUILD]) {
+  test('Hai mod cùng bật, cài ' + first + ' trước', {timeout:240000}, async t => {
+    const {page, pageErrors, invalidLocks} = await fresh(t);
+    const mods = [packageFor(first), packageFor(first === V8 ? BUILD : V8)];
+    await boot(page, mods);
+    const regression = first === V8;
+    const coexistence = regression ? {
+      kmBuild:planFixture(0, 'chien', missing),
+      kmBuildBo:{1:planFixture(1, 'bequan', protectedItem)},
+      kmChot:true, watchByLoadout:{life:'__LIFE__', boards:{0:['item.thiet_kiem'], 1:[watched]}},
+    } : {};
+    await synthetic(page, targets, {[V8]:{kmMauBo:{0:'phai:huyet'}}, [BUILD]:{kmMauBo:{0:'phai:kiem'}, ...coexistence}});
+    await observeNative(page);
+    const before = await state(page);
+    const oldCfg = await preferences(page, V8);
+    await v8(page);
+    assert.equal(await page.locator('[data-htt-km-run-best]:visible').count(), 0, 'V8 chuyển quyền Build');
+    await button(page, 'Mở Hộ Đạo Build').click();
+    const root = await standalone(page);
+    assert.equal(await page.locator('[data-htt-km-run-best]:visible').count(), 1);
+    await templateDirection(root, 'ngu_thu');
+    assert.deepEqual(await state(page), before, 'Mở Build và đổi hướng không chạm lưới hoặc khóa');
+    assert.deepEqual(await preferences(page, V8), oldCfg);
+    assert.equal((await preferences(page, BUILD)).directions[0], 'phai:ngu_thu');
+    await assertLockCalls(page);
+    if (regression) {
+      await templateDirection(root, 'kiem');
+      await applyOnce(page, root);
+      await removePlan(page, root);
+    }
+
+    await reload(page, targets);
+    if (regression) {
+      const persistedRoot = await standalone(page);
+      await assertRemovedPlan(persistedRoot);
+      await button(persistedRoot, 'Đóng').click();
+    }
+    assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
+    assert.deepEqual(await preferences(page, V8), oldCfg);
+
+    const [disable] = mods;
+    const remaining = disable.id === V8 ? BUILD : V8;
+    await chooseEnabled(page, disable, false, [remaining]);
+    if (remaining === BUILD) {
+      const remainingRoot = await standalone(page);
+      await assertRemovedPlan(remainingRoot);
+      await button(remainingRoot, 'Đóng').click();
+      assert.equal(await button(page, 'Hỗ Trợ Tân Thủ').count(), 0);
+    } else {
+      await v8(page);
+      assert.equal(await page.locator('#ho_dao_build_open').count(), 0);
+      await page.locator('[data-htt-km-run-best]').waitFor();
+    }
+    await reload(page, [remaining]);
+    await chooseEnabled(page, disable, true, targets);
+    if (regression) await assertRemovedPlan(await standalone(page));
+    assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
+    assert.deepEqual(await preferences(page, V8), oldCfg);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(invalidLocks, []);
+  });
+}

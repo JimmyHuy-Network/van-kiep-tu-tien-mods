@@ -60,3 +60,38 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
   b.seed='other';
   assert.equal(load(ctx),null);
 });
+
+test('Xóa Build riêng từng bộ và giữ dấu xóa qua lần tải lại', () => {
+  const nv = { active:0, kinhMach:{manh:[]} };
+  const ctx = {run:{kiep:1, nhanVat:nv},content:{items:new Map()}};
+  const a = {seed:'s',kiep:1,bo:0,plan:[{item:'a'}]};
+  const b = {seed:'s',kiep:1,bo:1,plan:[{item:'b'}]};
+  const cfg = {kmBoAct:0,kmBuild:a,kmBuildBo:{0:a,1:b}};
+  const boot = current => runInNewContext(source+';({huyXoaBuild,huyBuildDaXoa,huyBuildDaLuu})',{
+    CFG:current, BUILD_OWNER:{canBuild:()=>true}, ctxNow:()=>ctx, boAct:()=>nv.active,
+    boDongBo:()=>{}, safe:(callback,fallback)=>{try{return callback();}catch{return fallback;}}, MUA:{kq:new Map()}, KM_TD:{},
+    DATA_VER:0, saveCfg:()=>{}, seedKey:()=>'s',
+    kmKhoaTuLap:arg=>[arg.run.kiep,nv.active,arg.run.nhanVat.newItems || ''].join('|'),
+  });
+  const first = boot(cfg);
+  first.huyXoaBuild(true);
+  assert.equal(cfg.kmBuildBo[0],null);
+  assert.equal(first.huyBuildDaXoa(ctx),true);
+
+  nv.active = 1;
+  assert.equal(first.huyBuildDaLuu(ctx).plan,b);
+  cfg.kmBoAct = 1;
+  cfg.kmBuild = b;
+  assert.equal(first.huyBuildDaXoa(ctx),false);
+
+  const restored = JSON.parse(JSON.stringify(cfg));
+  nv.active = 0;
+  const afterReload = boot(restored);
+  assert.equal(afterReload.huyBuildDaLuu(ctx),null);
+  restored.kmBoAct = 0;
+  restored.kmBuild = null;
+  assert.equal(afterReload.huyBuildDaXoa(ctx),true);
+  nv.newItems = 'new';
+  assert.equal(afterReload.huyBuildDaXoa(ctx),false);
+  assert.equal(restored.kmBuildBo[1].plan[0].item,'b');
+});

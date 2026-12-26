@@ -15,6 +15,7 @@ let HUY_BUILD_LAN = 0;
 // Xóa build của bộ đang dùng, cả bản cất theo bộ. tay = người chơi bấm Xóa:
 // mod không tự lập lại cho tới khi có món mới, lên cảnh giới, đổi mục tiêu hoặc bấm Lập.
 function huyXoaBuild(tay = false) {
+  if (!BUILD_OWNER.canBuild()) return;
   const ctx = ctxNow(), nv = ctx?.run?.nhanVat;
   safe(boDongBo);
   if (nv && CFG.kmBuildBo) CFG.kmBuildBo[boAct(nv)] = null;
@@ -25,12 +26,20 @@ function huyXoaBuild(tay = false) {
   MUA.kq.clear();
   KM_TD.k = '';
   KM_TD.bk = tay && nv ? kmKhoaTuLap(ctx) : '';
-  CFG.kmBuildXoa = tay && nv ? kmKhoaTuLap(ctx) : null;
+  if (nv) huyBuildXoaDat(ctx, tay ? KM_TD.bk : null);
   DATA_VER++;
   saveCfg();
 }
+function huyBuildXoaDat(ctx, stamp) {
+  const board = CFG.kmBoRieng === false ? 'chung' : boAct(ctx.run.nhanVat);
+  (CFG.kmBuildXoaBo ||= {})[board] = stamp;
+  if (CFG.kmBuildXoa === kmKhoaTuLap(ctx)) delete CFG.kmBuildXoa;
+}
 function huyBuildDaXoa(ctx) {
-  return !!CFG.kmBuildXoa && !CFG.kmBuild && CFG.kmBuildXoa === kmKhoaTuLap(ctx);
+  if (!ctx?.run?.nhanVat || CFG.kmBuild) return false;
+  const board = CFG.kmBoRieng === false ? 'chung' : boAct(ctx.run.nhanVat);
+  const stamp = CFG.kmBuildXoaBo?.[board] ?? CFG.kmBuildXoa;
+  return !!stamp && stamp === kmKhoaTuLap(ctx);
 }
 
 function huyBuildDaLuu(ctx, report) {

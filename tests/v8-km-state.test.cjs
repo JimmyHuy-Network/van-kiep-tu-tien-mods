@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
-const {runInNewContext} = require('node:vm');
+const {runV8Block} = require('./v8-block.cjs');
 
 const read = name => readFileSync(join(__dirname, '../tools/htt_v8/them', name), 'utf8');
 const km = read('30-kinh-mach.js'), saved = read('31-km-da-luu.js');
@@ -29,7 +29,7 @@ function solver(score, {bag, grid}) {
   };
   const need = new Set(Object.keys(score).filter(id => id.startsWith('need')));
   const on = k => (k?.manh || []).map(p => p.item).filter(id => need.has(id));
-  const kmMay = runInNewContext(block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
+  const kmMay = runV8Block(block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
     structuredClone, performance, setTimeout, CFG:{kmNghichCD:'can'}, C:()=>K, safe, num:String,
     huyHuongBo:() => ({k:'phu', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyChoMa:()=>false, laDoMa:()=>false, uyMa:()=>({uy:0}), thaoMax:()=>2,
     toHop:function* () {}, itemName:(_, id) => id,
@@ -63,7 +63,7 @@ test('Nhóm bắt buộc đang Thông luôn đứng trên điểm', async () => 
 function state() {
   const nv = {canhGioi:2, tieuCanhGioi:0, tuiDo:{a:1, b:1, da:3}, lockedItems:[], kinhMach:{manh:[pos('a', 0)], activeLoadout:0}};
   const env = {nv, life:'k1', CFG:{khoaMod:{seed:'s', ids:[]}, kmMuc:'chien'}, saves:0};
-  const api = runInNewContext(block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
+  const api = runV8Block(block('const nvKhoa = ()', '/* 7.2.8 (test 7.2.7') + block('const kmKhoaManh =', '// Xem trước độc lập') +
     block('const kmMoc = (bo)', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
     '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
@@ -152,7 +152,7 @@ test('Build đã xóa không sống lại từ bản cất theo bộ, bộ bên 
   const nv = {}, ctx = {run:{kiep:1, nhanVat:nv}, content:{items:new Map()}};
   const MUA = {manualBuild:{}, combo:{}, kq:new Map([['a', {}]])}, KM_TD = {k:'cũ', bk:'cũ'};
   let board = 0, key = 'món1';
-  const {huyBuildDaLuu:load, huyXoaBuild:clear, huyBuildDaXoa:cleared} = runInNewContext(saved + '\n({huyBuildDaLuu, huyXoaBuild, huyBuildDaXoa})', {
+  const {huyBuildDaLuu:load, huyXoaBuild:clear, huyBuildDaXoa:cleared} = runV8Block(saved + '\n({huyBuildDaLuu, huyXoaBuild, huyBuildDaXoa})', {
     CFG, MUA, KM_TD, DATA_VER:0, safe, boDongBo(){}, boAct:()=>board, seedKey:()=>'s', ctxNow:()=>ctx, mauKiep:()=>'k',
     kmKhoaTuLap:()=>key, saveCfg(){},
   });
@@ -176,7 +176,8 @@ test('Tự lập build ngầm: đổi bộ, xóa hoặc thay build giữa chừn
     let mark = 'bộ1';
     const M = {mt:'chien', base:0, camMa:()=>false, cs:()=>({}), tinh:n=>n.kinhMach.manh.length, diem:x=>x, diemThat:x=>x,
       giai:async () => { during({CFG, move:() => { mark = 'bộ2'; }}); return {plan:[pos('x', 0)]}; }};
-    const {muaCombo} = runInNewContext(block('const gopMon =', 'async function muaChay(') + '\n({muaCombo})', {
+    const {muaCombo} = runV8Block(block('function huyBuildDaXoa(', 'function huyBuildDaLuu(', saved) +
+      block('const gopMon =', 'async function muaChay(') + '\n({muaCombo})', {
       CFG, structuredClone, performance, setTimeout, MUA:{kq:new Map()}, AUTO:{}, MUA_MT:{}, kmMay:()=>M,
       huyBuildDau:()=>mark, runNow:()=>({nhanVat:nv}), boAct:()=>0, muaKhoa:()=>'m', seedKey:()=>'s', safe,
       C:()=>({laManh:()=>true, canhGioiDungManh:()=>0, itemPlaceError:()=>null}), mauCua:()=>null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
@@ -194,7 +195,7 @@ test('Tự lập build ngầm: đổi bộ, xóa hoặc thay build giữa chừn
 
 test('Bảng Trước → Sau tách số thật và số giả định', () => {
   const el = (tag, style, text = '') => ({children:[], get text() { return [text, ...this.children.map(c => c.text)].join(' '); }, setAttribute(){}, append(...c) { this.children.push(...c); }});
-  const show = runInNewContext(saved + '\nhuyKmTruocSau', {el, S:{}, MUC:{}, num:String});
+  const show = runV8Block(saved + '\nhuyKmTruocSau', {el, S:{}, MUC:{}, num:String});
   const text = show({x:10, y:5, z:1}, {x:8, y:5, z:1}, {}, 'ghi chú', {x:16, y:7, z:1}).text.replace(/\s+/g, ' ');
   assert.match(text, /Chỉ số Trước → Sau Đang dùng Vừa gắn Đủ lực x 10 → 8 16 y 5 → 5 7 ghi chú/);
   assert.doesNotMatch(text, / z /);
@@ -218,7 +219,7 @@ function lockFixture({bag = {}, grid = [], targets = [], locked = [], owned = []
   }
   const game = new Game();
   const CFG = {kmBuild:{seed:'s', plan:targets.map(item => ({item}))}, khoaMod:{seed:'s', ids:[...owned], v:3, mig:1, nam:10, bo:[]}};
-  const khoaBuild = runInNewContext(block('const nvKhoa = ()', '/* tm4-1400 (Huy): món nằm trong build') + '\nkhoaBuild', {
+  const khoaBuild = runV8Block(block('const nvKhoa = ()', '/* tm4-1400 (Huy): món nằm trong build') + '\nkhoaBuild', {
     CFG, safe, seedKey:()=>'s', runNow:()=>r, ctxNow:()=>({run:r,content:{items}}), G:()=>game, saveCfg:()=>{},
     setInterval:()=>{}, buildIdsGiu:()=>[], boMon:()=>new Map(grid.map(id => [id, {}])), mauMoiBo:()=>[],
   });

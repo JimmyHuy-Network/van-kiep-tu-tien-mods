@@ -19,7 +19,7 @@ from pathlib import Path
 from giao_dien import CHU, VA as VA_GIAO_DIEN
 
 GOC_VER = '4.13.0'
-VER = '8.12.12'
+VER = '8.12.13'
 ROOT = Path(__file__).resolve().parent.parent.parent
 HTT = ROOT / 'tools' / 'htt_v8'
 DICH = ROOT / 'mods' / 'ho_tro_tan_thu_tm_v8' / 'main.js'
@@ -208,7 +208,7 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
      "if (x) list.push({ linhCan: x.nv.linhCan, theChat: x.nv.theChat, td: rrTd(x.nv), tvn: x.nv.__tvn, tm: x.nv.__tm });", 1),
     # 7.2.0 (như 5.0.3): bỏ chạy ném đồ không ném món thuộc bộ kinh mạch / build, kể cả khi tắt tự khóa
     ('bỏ chạy: giữ món bộ / build', "const locked = new Set(nv.lockedItems || []); const items = Object.entries(t.ta.tui || {})",
-     "const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...(safe(() => buildIdsGiu(), []) || []), ...(safe(() => [...huyGiuThem(c).keys()], []) || [])]); const items = Object.entries(t.ta.tui || {})", 1),   # 8.3.5: thêm build mẫu / yêu thích / đơn tông (huyGiuThem, them/32)
+     "const locked = new Set([...(nv.lockedItems || []), ...(safe(() => [...boMon(nv).keys()], []) || []), ...BUILD_OWNER.protectedIds(), ...(safe(() => [...huyGiuThem(c).keys()], []) || [])]); const items = Object.entries(t.ta.tui || {})", 1),   # 8.3.5: thêm build mẫu / yêu thích / đơn tông (huyGiuThem, them/32)
     # 7.2.5 (test 7.2.4: ném cả Sinh Cơ Đan, Hoàn Hồn Đan, Toái Bích Đan): món "đồ đang cần" (giuChac: chữa thương, vật theo kiếp, đan đột phá…) ném SAU CÙNG
     ('bỏ chạy: ném đồ cần giữ sau cùng', "x.it.loai !== 'lenh_bai').sort((p, q) => p.it.gia - q.it.gia);",
      "x.it.loai !== 'lenh_bai').sort((p, q) => (huyNemSau(c, p.id) - huyNemSau(c, q.id)) || p.it.gia - q.it.gia);", 1),
@@ -288,7 +288,7 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
     ('xếp hạng: bỏ nhịp khi không xem', "if (HANG.busy || hangBan()) return; const c = ctxNow();", "if (HANG.busy || !hangXem() || hangBan()) return; const c = ctxNow();", 1),
     ('Hé lộ: chỉ quét khi game đổi DOM', "new MutationObserver(() => { if (HL_RAF) return; HL_RAF =", "new MutationObserver((ms) => { if (HL_RAF || !huyDomGame(ms)) return; HL_RAF =", 1),
     ('móc khởi động', "ready(tt, mod) {\nTT = tt; MOD = mod;\n",
-     "ready(tt, mod) {\nTT = tt; MOD = mod;\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
+     "ready(tt, mod) {\nTT = tt; MOD = mod;\nBUILD_OWNER.setOpen(() => moMuc(['tl', 'km']));\nBUILD_OWNER.protect(() => safe(() => huyBuildGiu(ctxNow()), new Set()));\nBUILD_OWNER.setShopScan(vdBuildQuet);\nsetTimeout(() => { for (const f of HUY_KHOI) safe(() => f(tt, mod)); }, 0);\n", 1),
     # 7.0.0 (test 2026-12-09): game.duKienTran có kết quả "địch tháo chạy" (thang = false, ketQua.enemyFled) = không thua:
     # game cho tốc chiến, tốc chiến buông tha và nhặt nửa chiến lợi phẩm. Bản gốc coi là thua → bỏ chạy / dừng nhầm.
     ('trận: địch tháo chạy không phải thua', "if (!d.thang) { for (const i of yen(",
@@ -327,9 +327,43 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
      "nb.classList.add('htt-ban-muc'); nb.disabled = !tN || BAN.on || !b.loai.length; nb.dataset.httBanTat = nb.disabled ? '1' : ''; safe(() => huyBanKhoVe(nb));", 1),
     # — 7.1.0: Kinh mạch nâng cao (them/30-kinh-mach.js, 31-km-view.js, port 5.0.3) —
     ('Kinh mạch: màn của Huy', "km(a, ctx, again) {\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');",
-     "km(a, ctx, again) { if (CFG.kmHuy !== false) return huyKmView(a, ctx, again);\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');", 1),
+     "km(a, ctx, again) { if (!BUILD_OWNER.canBuild()) return huyKhungBuildRieng(a); if (CFG.kmHuy !== false) return huyKmView(a, ctx, again);\nconst K = C('character/kinh_mach'); const L = C('character/meridianLoadout');", 1),
     ('Kinh mạch: hướng theo bộ + tự xếp trong nhịp kiểm', "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));",
-     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nsafe(boDongBo); if (CFG.kmTuDong || CFG.kmBuildTuDong) safe(() => kmTuDong(ctx));", 1),
+     "NOTI_LIVE = new Set();\ntry {\nsafe(() => danBao(ctx));\nif (BUILD_OWNER.canBuild()) { safe(boDongBo); if (CFG.kmTuDong || CFG.kmBuildTuDong) safe(() => kmTuDong(ctx)); }", 1),
+    ('Hộ Đạo Build: nhả lượt khi dừng tự động', "function autoStop(why, quiet, key) {\n",
+     "function autoStop(why, quiet, key) {\nif (AUTO.huyetDon) { AUTO.huyetDon = null; CFG.sanDang = 0; saveCfg(); }\nBUILD_OWNER.releaseAuto();\n", 1),
+    ('Hộ Đạo Build: một mod tự động mỗi lượt', "function autoStart(tiep, mode) {\n",
+     "function autoStart(tiep, mode) {\nif (AUTO.huyetDon) { if (!tiep) toast('Hãy trả lời xác nhận huyết độn trước.'); return; }\nif (!BUILD_OWNER.canAuto()) { if (!tiep) toast('Hộ Đạo Build đang tự săn. Hãy dừng lượt đó trước.'); return; }\n", 1),
+    ('Hộ Đạo Build: kiểm tra quyền mỗi nhịp tự động', "function autoTick() {\nif (!AUTO.on) return;",
+     "function autoTick() {\nif (!AUTO.on) return;\nif (!BUILD_OWNER.ownsAuto()) return autoStop('Đã tắt lượt tự động.', true);\nif (huyLaSan() && monSan() && autoXacNhanGame()) { AUTO.timer = setTimeout(autoTick, 500); return; }", 1),
+    ('Hộ Đạo Build: săn món nhường bảng xác nhận của game', 'function autoStep() {\n{ const p = yen(() => document.querySelector(\'.hud-man-hoi [role="alertdialog"], [role="alertdialog"].hud-xac-nhan\')); if (p) {',
+     'const autoXacNhanGame = () => yen(() => document.querySelector(\'.hud-man-hoi [role="alertdialog"], [role="alertdialog"].hud-xac-nhan\'));\nfunction autoStep() {\n{ const p = autoXacNhanGame(); if (p) { if (huyLaSan() && monSan()) return 500;', 1),
+    ('Hộ Đạo Build: giữ quyền khi chờ xác nhận huyết độn', "AUTO.on = false; clearTimeout(AUTO.timer); autoBadge();",
+     "const before = runNow(); const pending = {}; AUTO.huyetDon = pending;\nAUTO.on = false; clearTimeout(AUTO.timer); autoBadge();", 1),
+    ('Hộ Đạo Build: chỉ huyết độn trận đã xác nhận, luôn nhả quyền',
+     _giua('if (w && WIN.el === w) w.style.display = \'flex\';\nif (ok) { try { G().hanhDongTran({ loai: \'bo_chay\', gia: \'huyet_don\' });', "safe(autoSync);\n});"),
+     """if (AUTO.huyetDon !== pending || !BUILD_OWNER.ownsAuto()) return;
+const current = runNow();
+const sameBattle = before?.tran && current && current.seed === before.seed && current.kiep === before.kiep && current.tran === before.tran && !current.tran.ketThuc;
+if (ok && sameBattle) { try { G().hanhDongTran({ loai: 'bo_chay', gia: 'huyet_don' }); if (AUTO.st) AUTO.st.chay++; alog('🩸 Đạo hữu chọn huyết độn: đốt ' + cost.nam + ' năm thọ để thoát.'); } catch (e) { note(e); } AUTO.why = 'Đã huyết độn thoát trận. Kiểm tra thương thế rồi bấm Bắt đầu lại.'; }
+else AUTO.why = sameBattle ? 'Trận dự đoán thua, đạo hữu tự xử lý.' : 'Trận đã đổi, bỏ xác nhận huyết độn cũ.';
+}).catch(note).finally(() => {
+if (w && WIN.el === w) w.style.display = 'flex';
+if (AUTO.huyetDon !== pending) return;
+AUTO.huyetDon = null;
+BUILD_OWNER.releaseAuto();
+CFG.sanDang = 0;
+saveCfg();
+safe(autoSync);
+});""", 1),
+    ('Hộ Đạo Build: tạm dừng thao tác phụ trong lượt tự săn của mod khác', "if (CFG.tuThu || CFG.tuAn) safe(() => tuLamKhiRanh(ctx));",
+     "if (BUILD_OWNER.canAuto() && (CFG.tuThu || CFG.tuAn)) safe(() => tuLamKhiRanh(ctx));", 1),
+    ('Hộ Đạo Build: tạm dừng bán tự động trong lượt tự săn của mod khác', "function banStep() { const g = G();",
+     "function banStep() { if (!BUILD_OWNER.canAuto()) return null; const g = G();", 1),
+    ('Hộ Đạo Build: không bắt đầu bán giữa lượt tự săn của mod khác', "function banStart(why) { if (BAN.on) return;",
+     "function banStart(why) { if (!BUILD_OWNER.canAuto()) { toast('Hộ Đạo Build đang tự săn. Hãy dừng lượt đó trước.'); return; } if (BAN.on) return;", 1),
+    ('Hộ Đạo Build: không tự quay lại giữa lượt tự săn của mod khác', "if (r2 && !BAN.on && !AUTO.on && !r2.active && !r2.tran",
+     "if (BUILD_OWNER.canAuto() && r2 && !BAN.on && !AUTO.on && !r2.active && !r2.tran", 1),
     ('Túi đồ: Đề xuất nộp / bán + viền của Huy', "a.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));",
      "safe(() => huyTuiMuc(a, ctx));\na.append(nhomT('💰 Bán (giống Bán nhanh của game)'), banBang(ctx, dau));", 1),
     ('Bán nhanh: giữ món bộ kinh mạch / build', "if (vk && vk.has(id)) return 'vật theo kiếp'; const d = it.dung;",
@@ -436,7 +470,7 @@ if (!keep && !pathEntry && cuMuc(entry)) {""", 1),
     ('nạp save: kiểm trước mỗi nhịp tự động', "function autoTick() {\nif (!AUTO.on) return;", "function autoTick() {\nif (!AUTO.on) return;\nif (safe(huyNapKiem, false) || !AUTO.on) return;", 1),
     ('săn món: chặn trước nhịp tự động đầu tiên của kiếp khác', "function autoTick() {\nif (!AUTO.on) return;",
      "function autoTick() {\nif (!AUTO.on) return;\nif (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);", 1),
-    ('nạp save: bấm Chạy thì lấy save đang mở làm mốc', "AUTO.on = true; AUTO.n = 0; AUTO.why = '';", "if (!tiep) NAP.moc = null; AUTO.on = true; AUTO.n = 0; AUTO.why = '';", 1),
+    ('nạp save: bấm Chạy thì lấy save đang mở làm mốc', "AUTO.on = true; AUTO.n = 0; AUTO.why = '';", "if (!BUILD_OWNER.claimAuto()) return; clearTimeout(AUTO.timer); if (!tiep) NAP.moc = null; AUTO.on = true; AUTO.n = 0; AUTO.why = '';", 1),
     ('tự săn mới: bắt đầu lượt mới xóa đếm bỏ chạy / bị đuổi', "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; }", "if (!tiep) { AUTO.bypass = {}; AUTO.skipEnemy = {}; AUTO.chayN = 0; AUTO.duoi = null; AUTO.duoiN = 0; AUTO.veLai = null; }", 1),
     ('tự săn mới: thắng thì đếm lại số lần bỏ chạy', "AUTO.daDem = true; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", "AUTO.daDem = true; AUTO.mauLog = 0; if (kq === 'thang') AUTO.chayN = 0; if (AUTO.st) { if (kq === 'thang') AUTO.st.thang++;", 1),
     ('tự săn mới: né trùm trong trận', """const d = g.duKienTran();
@@ -525,6 +559,12 @@ def dung():
         loi.append('không thấy chỗ chèn phần thêm (return { id: ID … })')
     else:
         s = s.replace(moc, '\n/* ───── phần thêm của Huy (tools/htt_v8/them) ───── */\nconst HUY_KHOI = [];\n' + khoi + '\n/* ───── hết phần thêm ───── */' + moc)
+    dang_ky = "(window.tuTienMods || (window.tuTienMods = [])).push({"
+    if s.count(dang_ky) != 1:
+        loi.append('không thấy chỗ đăng ký mod để nối quyền Build')
+    else:
+        chu_so_huu = (ROOT / 'shared' / 'build-ownership.js').read_text(encoding='utf-8').rstrip('\n')
+        s = s.replace(dang_ky, chu_so_huu + '\nconst BUILD_OWNER = vkBuildOwnership(VA_ID);\n' + dang_ky)
     for cu, moi in CHU:
         if cu not in s:
             loi.append(f'chữ "{cu}": không còn trong mã, bỏ khỏi CHU')

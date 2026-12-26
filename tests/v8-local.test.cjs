@@ -1,3 +1,4 @@
+const { runV8Block } = require('./v8-block.cjs');
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { browserFor, manifestField, modId, scriptPath } = require('./v8-support.cjs');
@@ -73,13 +74,14 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
   // Chạy mã dựng đến lúc chuyển túi giả cho bộ giải. Không giả lập sức chiến đấu.
   const stop = new Error('solver input');
   let candidates;
-  const { muaKhoa, muaCombo } = require('node:vm').runInNewContext([
+  const { muaKhoa, muaCombo } = runV8Block([
+    modBlock('function huyBuildDaXoa(', 'function huyBuildDaLuu('),
     modBlock('const muaKhoa =', 'async function muaGiai('),
     modBlock('const muaKhoaOk =', 'async function muaChay('),
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
-    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
+    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run, boAct: () => 0,
     safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
     C: () => ({ laManh: Boolean, canhGioiDungManh: it => it.realm, itemPlaceError: (x, it, id) =>
@@ -124,14 +126,15 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     diem: x => x + 10, diemThat: x => x,
     giai: () => assert.fail('Không chạy lại solver khi giữ chốt'),
   };
-  const { muaCombo, gopMon } = require('node:vm').runInNewContext([
+  const { muaCombo, gopMon } = runV8Block([
+    modBlock('function huyBuildDaXoa(', 'function huyBuildDaLuu('),
     modBlock('const gopMon =', 'async function muaChay('),
     '({ muaCombo, gopMon })',
   ].join('\n'), {
     CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
     structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
-    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run,
+    huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run, boAct: () => 0,
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,
     huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyDkGiuManh: () => true, huyDkTheoPlan: () => null, saveCfg: () => {},
     keIds: () => [], dgIds: () => [], tongKe: () => [], chanMua: () => false,
@@ -195,7 +198,8 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
   let board = 0, reply, rendered, toastText, beforeResolve;
   const cfg = { kmBuild:null };
   const mua = {};
-  const helpers = require('node:vm').runInNewContext(modBlock('const huyBuildKey =', '/* 7.2.2 (Huy: "1 dòng') +
+  const helpers = runV8Block(modBlock('function huyBuildXoaDat(', 'function huyBuildDaLuu(') +
+    modBlock('const huyBuildKey =', '/* 7.2.2 (Huy: "1 dòng') +
     '\n({huyLapBuild,huyBuildReport})', {
       CFG:cfg, MUA:mua, KM_TD:{}, DATA_VER:0, document:{querySelector:()=>null}, ctxNow:()=>ctx,
       boAct:()=>board, muaKhoa:()=> 'run', comboKhoa:()=> 'offers', seedKey:()=> 'seed',
@@ -222,6 +226,32 @@ test('Lập lại build mục tiêu giữ hàng qua lần vẽ lại và bỏ k�
   assert.match(toastText,/Đã bỏ kết quả/);
   assert.equal(helpers.huyBuildReport(ctx),null);
   assert.equal(cfg.kmBuild.mua[0],'kiếm B');
+});
+
+test('V8 giữ món của Hộ Đạo Build khi lọc bán, nộp hoặc ném đồ', () => {
+  const worn = new Map([['worn', [2]]]);
+  const ids = ['target', 'disposable', 'worn'];
+  const run = { nhanVat: { canhGioi: 4, tuiDo: Object.fromEntries(ids.map(id => [id, 1])) } };
+  const ctx = { run, content: { schools: new Map(), items: new Map(ids.map(id => [id, {
+    id, ten: id, loai: 'nguyen_lieu', canh_gioi: 0, gia: 10, pham_cap: 1,
+  }])) } };
+  const { sale, donate, flee } = runV8Block([
+    "vkBuildOwnership('ho_dao_build').protect(() => new Set(['target']));",
+    modBlock('const BAN_LOAI =', 'const banXem ='),
+    modBlock('function donTuiDeXuat(', 'const VD ='),
+    modBlock('function huyGiuThem(', '/* 7.1.0: nút "💰 Bán nhanh"'),
+    modBlock('function huyKhongBan(', 'const HUY_MEM_LY'),
+    modBlock('function huyNemXem(', 'HUY_KHOI.push'),
+    '({sale: banLoc(true).hold, donate: donTuiDeXuat(ctx).map(x => x.id), flee: huyNemXem(1).se_nem})',
+  ].join('\n'), {
+    ctx, VER: 'fixture', CFG: { ban: { cho: { target: 1 } } },
+    TT: { state: () => ({ run }) }, ctxNow: () => ctx, G: () => ({ readCtx: () => ctx }),
+    C: () => ({ laManh: () => false }), boMon: () => worn, huyNemSau: () => 0,
+    safe: fn => fn(),
+  });
+  assert.deepEqual({ ...sale }, { target: 1e9, worn: 1e9 });
+  assert.deepEqual([...donate], ['disposable']);
+  assert.deepEqual([...flee], ['disposable ×1']);
 });
 
 test('Tra nguồn phân biệt tiệm từng thấy, kỳ đấu giá và bảo khố thiếu quyền', () => {
@@ -295,7 +325,6 @@ test('Luân hồi chỉ hiện Tự đủ số lần khi dò nhanh và có giớ
 });
 
 test('Tự Săn Hồ Bì xác nhận menu theo ID, chỉ bắt đầu khi bấm và bỏ mục tiêu khi đổi kiếp', async () => {
-  const vm = require('node:vm');
   const item = 'item.ho_bi';
   const fox = { id: 'enemy.bach_linh_ho', ten: 'Bạch Linh Hồ', dia_hinh: ['son'] };
   const locations = ['hu-son-a', 'hu-son-b'];
@@ -309,7 +338,7 @@ test('Tự Săn Hồ Bì xác nhận menu theo ID, chỉ bắt đầu khi bấm 
   const cfg = { san: { mau: { safe: true } }, sanDang: 0 };
   const auto = { on: false };
   const body = { rows: [], append(...rows) { this.rows.push(...rows); } };
-  const api = vm.runInNewContext(modBlock('function huyMenuSan(', '/* thẻ "🎯 Săn món"') +
+  const api = runV8Block(modBlock('function huyMenuSan(', '/* thẻ "🎯 Săn món"') +
     ';({ huyNoiSan, huySanMonDungNeuDoiKiep })', {
     CFG: cfg, AUTO: auto, S: { txt: '', sub: '' },
     G: () => ({ targetHuntBlock: () => null, huntTargets: () => menu, huntRisk: () => ({ level: 'safe' }) }),

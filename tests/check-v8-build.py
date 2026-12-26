@@ -1,4 +1,4 @@
-"""Validate the committed V8 build and ZIP without modifying the checkout."""
+"""Validate the committed V8 build and both Build ZIPs without modifying the checkout."""
 
 import hashlib
 import json
@@ -23,6 +23,21 @@ def field(manifest, key):
     return match.group(1).strip().strip("\"'")
 
 
+
+def check_zip(mod_id):
+    mod_dir = ROOT / "mods" / mod_id
+    artifact = json.loads((ROOT / "versions.json").read_text(encoding="utf-8"))["mods"][mod_id]
+    with zipfile.ZipFile(ROOT / artifact["zip"]) as archive:
+        names = archive.namelist()
+        if sorted(names) != sorted(artifact["files"]):
+            raise SystemExit(f"FAIL: nội dung ZIP {mod_id} không khớp metadata")
+        for name in names:
+            entry = archive.read(name)
+            if hashlib.sha256(entry).hexdigest() != artifact["files"][name]:
+                raise SystemExit(f"FAIL: SHA-256 sai trong ZIP {mod_id}: {name}")
+            if entry != (mod_dir / name).read_bytes():
+                raise SystemExit(f"FAIL: ZIP {mod_id} không khớp mã đã commit: {name}")
+
 def main():
     # The release check is read-only; do not invoke the packager without --kiem.
     subprocess.run([sys.executable, "tools/phat_hanh.py", "--kiem"], cwd=ROOT, check=True)
@@ -40,6 +55,8 @@ def main():
         disposable = Path(directory)
         shutil.copytree(ROOT / "tools/htt_v8", disposable / "tools/htt_v8")
         shutil.copytree(ROOT / MOD_DIR, disposable / MOD_DIR)
+        (disposable / "shared").mkdir()
+        shutil.copy(ROOT / "shared/build-ownership.js", disposable / "shared")
         (disposable / "data").mkdir()
         shutil.copy(ROOT / "data/build-mauV2.json", disposable / "data")
         generated = disposable / MOD_DIR / "main.js"
@@ -48,16 +65,8 @@ def main():
             raise SystemExit("FAIL: dựng lại V8 không khớp main.js đã commit")
         subprocess.run(["node", "--check", str(generated)], check=True)
 
-    with zipfile.ZipFile(ROOT / artifact["zip"]) as archive:
-        names = archive.namelist()
-        if sorted(names) != sorted(artifact["files"]):
-            raise SystemExit("FAIL: nội dung ZIP không khớp danh sách file metadata")
-        for name in names:
-            entry = archive.read(name)
-            if hashlib.sha256(entry).hexdigest() != artifact["files"][name]:
-                raise SystemExit(f"FAIL: SHA-256 sai trong ZIP: {name}")
-            if entry != (ROOT / MOD_DIR / name).read_bytes():
-                raise SystemExit(f"FAIL: ZIP không khớp mã đã commit: {name}")
+    for mod_id in (MOD, "ho_dao_build"):
+        check_zip(mod_id)
     print(f"PASS: dựng lại xác định, cú pháp và ZIP V8 {version} (game khai báo: {game})")
 
 

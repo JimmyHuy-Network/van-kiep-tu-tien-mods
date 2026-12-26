@@ -11,6 +11,9 @@ on:
       - 'package*.json'
       - 'playwright.config.*'
       - 'tools/htt_v8/**'
+      - 'tools/ho_dao_build/**'
+      - 'mods/ho_dao_build/**'
+      - 'dist/ho_dao_build.zip'
       - 'tools/phat_hanh.py'
       - 'tools/mods.json'
       - 'mods/ho_tro_tan_thu_tm_v8/**'
@@ -37,5 +40,6 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - run: npm run check:v8
+      - run: npm run check:standalone
       - run: npx playwright install --with-deps chromium
       - run: npm test

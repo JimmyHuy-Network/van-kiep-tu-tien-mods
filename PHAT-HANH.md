@@ -7,6 +7,7 @@ Cần: Python 3 và git. Chạy mọi lệnh ở thư mục gốc repo.
 ## Các bước
 
 1. **Sửa mã** trong `mods/<id>/main.js` (giữ kiểu xuống dòng sẵn có của tệp: Điều Chỉnh Thu Hoạch, Tự Lưu Save dùng CRLF; Ma Tu Chỉ Nam dùng LF).
+   **Hộ Đạo Build** dùng chung nguồn Build với V8. Chạy `npm ci --ignore-scripts` rồi `npm run build:standalone` để dựng hai tệp JavaScript. Cách dùng và phạm vi ở [Hộ Đạo Build](docs/ho-dao-build.md).
    **Hỗ Trợ Tân Thủ 8.x không sửa tay `main.js`**: sửa `tools/htt_v8/dung.py` (số bản `VER`, danh sách vá) hoặc `tools/htt_v8/them/*.js`, rồi chạy `python tools/htt_v8/dung.py` trước bước 3. Tệp dựng ra là `mods/ho_tro_tan_thu_tm_v8/main.js` và dùng LF. Mã nguồn dựng V8 nằm riêng trong `tools/htt_v8/`; bản 7.x dùng tệp `mods/ho_tro_tan_thu_tm/main.js` độc lập.
 2. **Tăng số bản** ở hai chỗ, phải khớp nhau (tool báo lỗi nếu lệch):
    - `mod.yaml` → `version:`
