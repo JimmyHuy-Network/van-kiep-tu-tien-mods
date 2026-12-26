@@ -263,11 +263,14 @@ async function fold(root, name) {
   return section;
 }
 
-async function templateDirection(root, direction) {
-  const field = root.locator('[data-htt-chon-huong]').first();
-  if (!await field.isVisible()) await fold(root, 'km_mau');
-  await field.selectOption('phai:' + direction);
-  assert.equal(await field.inputValue(), 'phai:' + direction);
+async function templateDirection(root, direction, board = 0) {
+  const samples = await fold(root, 'km_mau');
+  const field = samples.locator('[data-htt-chon-huong="' + board + '"]');
+  if (!await field.isVisible()) await button(samples, new RegExp('^Bộ ' + (board + 1) + ' ·')).first().click();
+  const value = 'phai:' + direction;
+  assert(await field.locator('option[value="' + value + '"]').count(), 'Không có hướng ' + value);
+  await field.selectOption(value);
+  assert.equal(await field.inputValue(), value);
 }
 
 async function assertLockCalls(page) {
@@ -315,10 +318,10 @@ async function manualBuild(page, root, mobile) {
   const boards = await fold(root, 'km_bo');
   await button(boards, 'Đổi sang Bộ 2').click();
   assert.equal((await state(page)).active, 1);
-  await templateDirection(root, 'ngu_thu');
+  await templateDirection(root, 'ngu_thu', 1);
   assert.match(await root.locator('[data-khung="km_mau"]').innerText(), /Ngự thú/i);
   assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Kết khế/i);
-  await templateDirection(root, 'huyet');
+  await templateDirection(root, 'ma_huyet', 1);
   assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Huyết tu/i);
   await button(boards, 'Đổi sang Bộ 1').click();
   assert.equal((await state(page)).active, 0);
@@ -472,10 +475,14 @@ async function readPlan(root, board) {
 }
 
 async function applyOnce(page, root) {
-  await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('tot');
-  await root.locator('[data-htt-km-run-best]').click();
-  const apply = button(root, '✓ Áp dụng');
-  await apply.waitFor({timeout:90000});
+  await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('mau');
+  const arrange = button(root, 'Xếp theo mẫu');
+  await arrange.click();
+  const panel = arrange.locator('..');
+  const apply = button(panel, '✓ Áp dụng');
+  const result = panel.getByText(/Không có món nào|Chưa tìm được bố cục|Bộ đang dùng đã xếp như cách này|thử lại khi rảnh|Bấm Xếp theo mẫu để tính lại/);
+  await apply.or(result).first().waitFor({timeout:90000});
+  assert(await apply.isVisible(), await panel.innerText());
   assert.equal(await page.getByRole('button', {name:'✓ Áp dụng', exact:true}).count(), 1);
   await apply.click();
   const placements = await page.evaluate(() => window.buildTestCalls.placements);
@@ -560,7 +567,7 @@ for (const first of [V8, BUILD]) {
       kmBuildBo:{1:planFixture(1, 'bequan', protectedItem)},
       kmChot:true, watchByLoadout:{life:'__LIFE__', boards:{0:['item.thiet_kiem'], 1:[watched]}},
     } : {};
-    await synthetic(page, targets, {[V8]:{kmMauBo:{0:'phai:huyet'}}, [BUILD]:{kmMauBo:{0:'phai:kiem'}, ...coexistence}});
+    await synthetic(page, targets, {[V8]:{kmMauBo:{0:'phai:ma_huyet'}}, [BUILD]:{kmMauBo:{0:'phai:kiem'}, ...coexistence}});
     await observeNative(page);
     const before = await state(page);
     const oldCfg = await preferences(page, V8);
@@ -576,8 +583,13 @@ for (const first of [V8, BUILD]) {
     await assertLockCalls(page);
     if (regression) {
       await templateDirection(root, 'kiem');
-      await applyOnce(page, root);
       await removePlan(page, root);
+      console.log('Cùng bật · phân biệt kế hoạch và món canh hai bộ, kiểm tra bảo vệ và xóa kế hoạch');
+      await switchBoard(page, root, 1);
+      await applyOnce(page, root);
+      console.log('Cùng bật · một lần Áp dụng theo mẫu, hoàn tác thành công');
+      await switchBoard(page, root, 2);
+      await page.evaluate(() => game.saveNow(game.state.run));
     }
 
     await reload(page, targets);
