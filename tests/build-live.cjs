@@ -23,6 +23,13 @@ const protectedItem = 'item.han_thiet_dao', watched = 'item.ho_bi';
 const template = require('../data/build-mauV2.json').tran.kiem[2].mon.map(([id]) => id);
 const initialStock = [locked, ...template, 'item.thanh_van_kiem_quyet'];
 const button = (root, name) => root.getByRole('button', {name, exact:typeof name === 'string'});
+async function activate(locator) {
+  if (!useProxy) return locator.click();
+  await locator.waitFor({state:'visible'});
+  assert(await locator.isEnabled(), 'Không thể bấm nút đang khóa');
+  // Kích hoạt nút qua đúng handler UI một lần khi Chromium Cloud vướng chờ sự kiện con trỏ.
+  return locator.dispatchEvent('click');
+}
 
 function packageFor(id) {
   const manifest = readFileSync(path.join(__dirname, '../mods', id, 'mod.yaml'), 'utf8');
@@ -91,25 +98,25 @@ async function fresh(t, mobile = false) {
 
 async function config(page) {
   const control = button(page, 'Cấu hình').first();
-  if (await control.isVisible()) await control.click();
-  else await page.getByText('Cấu hình', {exact:true}).last().click();
+  if (await control.isVisible()) await activate(control);
+  else await activate(page.getByText('Cấu hình', {exact:true}).last());
   await button(page, /(?:^|\s)Mods(?:\s|$)/i).first().waitFor();
 }
 
 async function openMods(page) {
   await config(page);
-  await button(page, /(?:^|\s)Mods(?:\s|$)/i).first().click();
+  await activate(button(page, /(?:^|\s)Mods(?:\s|$)/i).first());
   await button(page, 'Cài mod').waitFor();
 }
 
 async function upload(page, mod) {
-  await button(page, 'Cài mod').click();
+  await activate(button(page, 'Cài mod'));
   const chooser = page.waitForEvent('filechooser');
   await button(page, 'Chọn tệp .zip / .js').click();
   await (await chooser).setFiles({name:mod.id + '.zip', mimeType:'application/zip', buffer:mod.buffer});
   const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
   await confirm.waitFor();
-  await button(page, 'Cài').last().click();
+  await activate(button(page, 'Cài').last());
   await confirm.waitFor({state:'hidden'});
   await page.getByText(mod.name + mod.version, {exact:true}).first().waitFor();
 }
@@ -127,19 +134,19 @@ async function boot(page, mods) {
   await enter.or(skipIntro).first().waitFor({timeout:45000}).catch(async error => {
     throw new Error('Không vào được màn mở đầu: ' + (await page.locator('body').innerText()).slice(0, 500), {cause:error});
   });
-  if (await enter.isVisible()) await enter.click();
-  await skipIntro.click();
+  if (await enter.isVisible()) await activate(enter);
+  await activate(skipIntro);
   await openMods(page);
   const runtime = (await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/)?.[1];
   assert.equal(runtime, version);
   for (const mod of mods) await upload(page, mod);
-  await button(page, 'Tải lại').last().click();
+  await activate(button(page, 'Tải lại').last());
   const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = button(page, 'Khởi đầu');
   await skip.or(start).first().waitFor({timeout:65000});
-  if (await skip.isVisible()) await skip.click();
+  if (await skip.isVisible()) await activate(skip);
   const consent = page.getByRole('checkbox', {name:/Tôi đồng ý/});
   if (await consent.isVisible()) await consent.check();
-  await start.click();
+  await activate(start);
   await life(page);
   await active(page, mods.map(mod => mod.id));
   const tip = button(page, 'Tắt gợi ý');
@@ -244,7 +251,7 @@ const state = page => page.evaluate(() => {
 
 async function standalone(page) {
   const launch = page.locator('#ho_dao_build_open'), panel = page.locator('#ho_dao_build_panel');
-  if (!await panel.isVisible()) await launch.click();
+  if (!await panel.isVisible()) await activate(launch);
   await panel.waitFor();
   return panel;
 }
@@ -267,14 +274,14 @@ async function fold(root, name) {
   const section = root.locator('[data-khung="' + name + '"]');
   const head = section.locator(':scope > .htt-khung-dau');
   await head.waitFor();
-  if (await head.getAttribute('aria-expanded') !== 'true') await head.click();
+  if (await head.getAttribute('aria-expanded') !== 'true') await activate(head);
   return section;
 }
 
 async function templateDirection(root, direction, board = 0) {
   const samples = await fold(root, 'km_mau');
   const field = samples.locator('[data-htt-chon-huong="' + board + '"]');
-  if (!await field.isVisible()) await button(samples, new RegExp('^Bộ ' + (board + 1) + ' ·')).first().click();
+  if (!await field.isVisible()) await activate(button(samples, new RegExp('^Bộ ' + (board + 1) + ' ·')).first());
   const value = 'phai:' + direction;
   assert(await field.locator('option[value="' + value + '"]').count(), 'Không có hướng ' + value);
   await field.selectOption(value);
@@ -294,7 +301,7 @@ async function manualBuild(page, root, mobile) {
   assert.deepEqual(await state(page), before);
   const autoMode = root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true});
   await autoMode.selectOption('tot');
-  await root.locator('[data-htt-km-run-best]').click();
+  await activate(root.locator('[data-htt-km-run-best]'));
   const apply = button(root, '✓ Áp dụng').first();
   await apply.waitFor({timeout:90000});
   const diff = root.locator('[data-htt-km-before-after]:visible').first();
@@ -305,33 +312,33 @@ async function manualBuild(page, root, mobile) {
     assert(rect && rect.x >= -1 && rect.x + rect.width <= 391, JSON.stringify(rect));
     assert(await root.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   }
-  await button(root, 'Hủy').first().click();
+  await activate(button(root, 'Hủy').first());
   assert.equal(await apply.count(), 0);
   assert.deepEqual(await state(page), before, 'Hủy không đổi save');
   await autoMode.selectOption('mau');
   const find = button(root, 'Xếp theo mẫu');
-  await find.click();
+  await activate(find);
   await apply.waitFor({timeout:90000});
   assert.deepEqual(await state(page), before, 'Xem trước xếp mẫu không đổi save');
-  await apply.click();
+  await activate(apply);
   assert((await state(page)).pieces.length > before.pieces.length);
-  await button(root, '↶ Hoàn tác lần xếp trước').click();
+  await activate(button(root, '↶ Hoàn tác lần xếp trước'));
   assert.deepEqual((await state(page)).pieces, before.pieces);
 
   const options = await fold(root, 'km_tc');
   for (const objective of ['Bế quan', 'Đột phá', 'Chiến đấu']) {
-    await button(options, objective).first().click();
+    await activate(button(options, objective).first());
     assert.match(await options.innerText(), new RegExp('Mục tiêu: ' + objective));
   }
   const boards = await fold(root, 'km_bo');
-  await button(boards, 'Đổi sang Bộ 2').click();
+  await activate(button(boards, 'Đổi sang Bộ 2'));
   assert.equal((await state(page)).active, 1);
   await templateDirection(root, 'ngu_thu', 1);
   assert.match(await root.locator('[data-khung="km_mau"]').innerText(), /Ngự thú/i);
   assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Kết khế/i);
   await templateDirection(root, 'ma_huyet', 1);
   assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Huyết tu/i);
-  await button(boards, 'Đổi sang Bộ 1').click();
+  await activate(button(boards, 'Đổi sang Bộ 1'));
   assert.equal((await state(page)).active, 0);
   await templateDirection(root, 'kiem');
   await assertLockCalls(page);
@@ -358,27 +365,27 @@ async function savedPlan(page, root) {
   assert.match(text, /còn thiếu 1 món/);
   assert.match(text, /Đã có 1 món/);
   assert.match(text, /Kệ thử · 123 linh thạch/);
-  await list.getByText('Tra tất cả nguồn', {exact:true}).click();
+  await activate(list.getByText('Tra tất cả nguồn', {exact:true}));
   await list.getByText(/Chỉ gồm dữ liệu đã biết/).waitFor();
   const before = await state(page);
-  await button(section, /Lập lại build mục tiêu/).click();
+  await activate(button(section, /Lập lại build mục tiêu/));
   await root.getByRole('status').filter({hasText:/Đã lập build mục tiêu mới|Chưa lập được build mới/}).waitFor({timeout:45000});
   assert.deepEqual(await state(page), before, 'Lập lại danh sách không áp kinh mạch hoặc mua món');
-  await section.locator(':scope > .htt-khung-dau').click();
+  await activate(section.locator(':scope > .htt-khung-dau'));
 }
 
 async function watchItem(page, root) {
   const watch = await fold(root, 'build_watch');
   const search = watch.getByRole('searchbox', {name:'Tìm món để canh'});
   await search.fill('item.ho_bi');
-  await button(watch.locator('.htt-card').filter({has:page.getByText('Hồ Bì', {exact:true})}), 'Canh món').click();
+  await activate(button(watch.locator('.htt-card').filter({has:page.getByText('Hồ Bì', {exact:true})}), 'Canh món'));
   await search.fill('');
   await button(watch, 'Thôi canh').waitFor();
   assert.match(await watch.innerText(), /Hồ Bì/);
-  await button(watch, 'Thôi canh').click();
+  await activate(button(watch, 'Thôi canh'));
   assert.match(await watch.innerText(), /Chưa có món đang canh/);
   await assertLockCalls(page);
-  await watch.locator(':scope > .htt-khung-dau').click();
+  await activate(watch.locator(':scope > .htt-khung-dau'));
 }
 
 async function autoArrange(page, root) {
@@ -386,7 +393,7 @@ async function autoArrange(page, root) {
   const toggle = options.locator('.hud-cau-hinh-hang')
     .filter({hasText:'Tự xếp khi có cách tốt hơn'}).locator('button.htt-gat');
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
-  await toggle.click();
+  await activate(toggle);
   assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
   await page.evaluate(() => {
     game.state.run.nhanVat.tuiDo['item.trong_nhac_kiem_phap'] = 1;
@@ -394,7 +401,7 @@ async function autoArrange(page, root) {
   });
   await page.waitForFunction(() => game.state.run.nhanVat.kinhMach.manh.length > 1, null, {timeout:40000});
   await assertLockCalls(page);
-  await toggle.click();
+  await activate(toggle);
   assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
 }
 
@@ -406,12 +413,12 @@ async function autoLock(page, root) {
   const loadout = toggle('Tự khóa món trong các bộ');
   assert.equal(await permission.getAttribute('aria-pressed'), 'false');
   assert.equal(await loadout.getAttribute('aria-pressed'), 'false');
-  await loadout.click();
+  await activate(loadout);
   assert.deepEqual((await state(page)).locks, [locked], 'Quyền tự khóa vẫn tắt');
-  await permission.click();
+  await activate(permission);
   await page.waitForFunction(() => window.buildTestCalls.locks.some(call => call.isLocked));
   await assertLockCalls(page);
-  await permission.click();
+  await activate(permission);
   await page.waitForFunction(locked => {
     const ids = game.state.run.nhanVat.lockedItems;
     return ids.length === 1 && ids[0] === locked;
@@ -456,9 +463,9 @@ async function chooseEnabled(page, mod, enabled, ids) {
   await openMods(page);
   const toggle = page.getByRole('switch', {name:'Bật ' + mod.name, exact:true});
   assert.equal(await toggle.getAttribute('aria-checked'), String(!enabled));
-  await toggle.click();
+  await activate(toggle);
   assert.equal(await toggle.getAttribute('aria-checked'), String(enabled));
-  await button(page, 'Tải lại').last().click();
+  await activate(button(page, 'Tải lại').last());
   await life(page);
   await active(page, ids);
 }
@@ -472,7 +479,7 @@ const planFixture = (bo, mt, item) => ({seed:'__SEED__', bo, cg:2, mt, mua:[item
 
 async function switchBoard(page, root, number) {
   const boards = await fold(root, 'km_bo');
-  await button(boards, 'Đổi sang Bộ ' + number).click();
+  await activate(button(boards, 'Đổi sang Bộ ' + number));
   assert.equal((await state(page)).active, number - 1);
 }
 
@@ -484,18 +491,18 @@ async function readPlan(root, board) {
 async function applyOnce(page, root) {
   await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('mau');
   const arrange = button(root, 'Xếp theo mẫu');
-  await arrange.click();
+  await activate(arrange);
   const panel = arrange.locator('..');
   const apply = button(panel, '✓ Áp dụng');
   const result = panel.getByText(/Không có món nào|Chưa tìm được bố cục|Bộ đang dùng đã xếp như cách này|thử lại khi rảnh|Bấm Xếp theo mẫu để tính lại/);
   await apply.or(result).first().waitFor({timeout:90000});
   assert(await apply.isVisible(), await panel.innerText());
   assert.equal(await page.getByRole('button', {name:'✓ Áp dụng', exact:true}).count(), 1);
-  await apply.click();
+  await activate(apply);
   const placements = await page.evaluate(() => window.buildTestCalls.placements);
   assert(placements.length > 0, 'Một lần bấm phải thực sự áp kinh mạch');
   assert.equal(new Set(placements.map(p => JSON.stringify(p))).size, placements.length, 'Không lặp thao tác đặt cùng một mảnh');
-  await button(root, '↶ Hoàn tác lần xếp trước').click();
+  await activate(button(root, '↶ Hoàn tác lần xếp trước'));
 }
 
 async function protectFromCleanup(page) {
@@ -527,11 +534,11 @@ async function protectFromCleanup(page) {
   assert(discard.giu_lai.includes(item.protected + ' (thuộc build)'));
   assert(!discard.se_nem.some(row => row.startsWith(item.protected + ' ×')));
   await page.evaluate(() => { window.buildTestOffering = true; });
-  await cleanup.locator(':scope > .htt-khung-dau').click();
+  await activate(cleanup.locator(':scope > .htt-khung-dau'));
   await fold(page, 'tui_don');
   await button(cleanup, /Nộp 1 món đã chọn/).waitFor();
   assert.equal(await cleanup.getByText(item.protected + ' ×1', {exact:true}).count(), 0);
-  await button(page, 'Đóng mod').click();
+  await activate(button(page, 'Đóng mod'));
 }
 
 async function removePlan(page, root) {
@@ -546,7 +553,7 @@ async function removePlan(page, root) {
   assert.match(await watch.innerText(), /Hồ Bì/);
   assert.doesNotMatch(await watch.innerText(), /Thiết Kiếm/i);
   await protectFromCleanup(page);
-  await button(root, 'Xóa build mục tiêu').click();
+  await activate(button(root, 'Xóa build mục tiêu'));
   assert.equal(await second.count(), 0);
   await switchBoard(page, root, 1);
   await first.waitFor();
@@ -580,7 +587,7 @@ for (const first of [V8, BUILD]) {
     const oldCfg = await preferences(page, V8);
     await v8(page);
     assert.equal(await page.locator('[data-htt-km-run-best]:visible').count(), 0, 'V8 chuyển quyền Build');
-    await button(page, 'Mở Hộ Đạo Build').click();
+    await activate(button(page, 'Mở Hộ Đạo Build'));
     const root = await standalone(page);
     assert.equal(await page.locator('[data-htt-km-run-best]:visible').count(), 1);
     await templateDirection(root, 'ngu_thu');
@@ -603,7 +610,7 @@ for (const first of [V8, BUILD]) {
     if (regression) {
       const persistedRoot = await standalone(page);
       await assertRemovedPlan(persistedRoot);
-      await button(persistedRoot, 'Đóng').click();
+      await activate(button(persistedRoot, 'Đóng'));
     }
     assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
     assert.deepEqual(await preferences(page, V8), oldCfg);
@@ -614,7 +621,7 @@ for (const first of [V8, BUILD]) {
     if (remaining === BUILD) {
       const remainingRoot = await standalone(page);
       await assertRemovedPlan(remainingRoot);
-      await button(remainingRoot, 'Đóng').click();
+      await activate(button(remainingRoot, 'Đóng'));
       assert.equal(await button(page, 'Hỗ Trợ Tân Thủ').count(), 0);
     } else {
       await v8(page);
