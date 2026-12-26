@@ -77,6 +77,7 @@
   async function changedFunctions() {
     try {
       const res = await fetch('/mod/patchable.json', { cache: 'no-cache' });
+      if (!res.ok) return null;
       const { files } = await res.json();
       return patched.filter(p => !p.ok || files[p.path]?.[p.name]?.hash !== p.expect).map(p => p.name);
     } catch { return null; }
@@ -193,7 +194,7 @@
         if (icon) game.assets?.set('item', BAT_DIET.id, icon);
         mod.addEffect('kho_di_bao_uong', () => {});
         mod.addAction('tra_dan', ctx => {
-          if (dose(ctx.run, ctx.meta) && !holding(ctx.run)) ctx.run.nhanVat.tuiDo[BAT_DIET.id] = 1;
+          if (enabled && dose(ctx.run, ctx.meta) && !holding(ctx.run)) ctx.run.nhanVat.tuiDo[BAT_DIET.id] = 1;
           return 'khong_tick';
         });
         // Điểm móc chính thức, vẫn chặn cả khi game bỏ phần thay useItem: lúc mod nghỉ thì viên đan không bị uống mất.
@@ -287,7 +288,7 @@
             data[ID] = { prior: { key, kiep: run.kiep, map: run.banDo, stats } };
           } else delete data[ID];
           return result;
-        }, { expect: 'ab9009d3' });
+        }, { expect: '9035154e' });
         patch(UI, 'RelicCarrySelection', Native => {
           const Panel = mountVongXuyen(Native);
           return function (props) {
@@ -300,21 +301,20 @@
         patch(CARRY, 'relicPool', next => function () {
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: 'ea00015c' });
-        patch(RUN, 'createRun', next => function (env, meta, opts) {
-          const own = enabled && env === tt.game.env ? prior(meta) : null;
-          const used = !!own && drunk(tt.state().run, own.key);
-          const p = own && !used && selected(meta, env.content) ? own : null;
+        patch(RUN, 'createRun', next => function (env, realMeta) {
+          // Game và bản dò V8 truyền bản sao meta. createRun sửa bản sao đó
+          // khi sinh, nên đọc lựa chọn trước và chỉ ghi vào kiếp trả về.
+          const p = enabled && env === tt.game.env ? prior(realMeta) : null;
+          const used = !!p && drunk(tt.state().run, p.key);
+          const carry = !used && p && selected(realMeta, env.content);
           const run = next.apply(this, arguments);
+          if ((!used && !carry) || p.key !== prior(tt.state().meta)?.key ||
+            run.kiep !== p.kiep + 1 || run.banDo !== p.map) return run;
+
           // Roll lại kiếp đã uống: kiếp thay thế không có viên mới, và mang dấu để lượt roll sau nữa cũng vậy.
-          if (used && run.kiep === own.kiep + 1 && run.banDo === own.map) {
-            (run.modData ??= {})[ID] = { consumed: own.key };
-          }
-          // The engine also calls this on previews; only edit the returned
-          // draft, never the previous character or the original meta.
-          if (p && p.key === prior(tt.state().meta)?.key &&
-            run.kiep === p.kiep + 1 && run.banDo === p.map && !run.fromCode &&
-            run.difficulty !== 'oneLife' && !run.challenge?.noCarvings &&
-            tt.content.items.has(BAT_DIET.id)) {
+          if (used) {
+            (run.modData ??= {})[ID] = { consumed: p.key };
+          } else if (!run.fromCode && run.difficulty !== 'oneLife' && !run.challenge?.noCarvings) {
             const target = runKey(run);
             if (target) {
               run.nhanVat.tuiDo[BAT_DIET.id] = 1;
@@ -322,7 +322,7 @@
             }
           }
           return run;
-        }, { expect: '29a662eb' });
+        }, { expect: '18325f3b' });
         patch(EFFECTS, 'useItem', next => function (ctx, id) {
           if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
@@ -344,7 +344,7 @@
           delete nv.tuiDo[id];
           ctx.run.modData[ID] = { consumed: p.key };
           return result;
-        }, { expect: '286134dd' });
+        }, { expect: 'd0e0106a' });
         check = changedFunctions().then(names => { changed = names; });
       },
       ready(game, mod) {

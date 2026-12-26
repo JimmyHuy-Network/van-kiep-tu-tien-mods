@@ -9,7 +9,7 @@ Việc tool làm, cho từng thư mục mods/<id>/:
   3. Đóng gói dist/<id>.zip (link cố định cho "Cài từ link" / "Kiểm bản mới" của game)
      và release/<Ten-Zip>-<version>.zip (tên có số bản, để đính vào GitHub Release; thư mục release/ không đưa lên git).
   4. Ghi versions.json: số bản, ngày, ghi chú, sha256 từng tệp (mod tự cập nhật đối chiếu sha256 này).
---kiem: chỉ kiểm, không ghi gì (dùng trong GitHub Actions).
+--kiem: đối chiếu mã nguồn, versions.json và ZIP trong dist, không ghi gì.
 """
 import argparse, datetime, hashlib, json, re, sys, zipfile
 from pathlib import Path
@@ -119,6 +119,16 @@ def main():
         if a.kiem:
             if c_cu.get('files') != files or c_cu.get('version') != ver:
                 loi.append(f'{id_}: versions.json chưa khớp tệp trong mods/{id_} (chạy tools/phat_hanh.py --mod {id_})')
+            zip_path = ds['mods'][id_]['zip']
+            try:
+                with zipfile.ZipFile(GOC / zip_path) as z:
+                    zip_khop = sorted(z.namelist()) == sorted(files) and all(
+                        hashlib.sha256(z.read(name)).hexdigest() == sha for name, sha in files.items()
+                    )
+            except (OSError, zipfile.BadZipFile):
+                zip_khop = False
+            if not zip_khop:
+                loi.append(f'{id_}: {zip_path} chưa khớp tệp trong mods/{id_} (chạy tools/phat_hanh.py --mod {id_})')
         else:
             dong_zip(tm, GOC / 'dist' / f'{id_}.zip')
             dong_zip(tm, GOC / 'release' / ds['mods'][id_]['release'])

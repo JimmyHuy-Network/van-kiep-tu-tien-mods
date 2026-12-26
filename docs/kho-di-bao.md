@@ -32,5 +32,5 @@ Gói 0.2.2 phát hành ngày 2026-12-22 chỉ chạy khi số bản game đúng 
 
 Thêm định nghĩa vào danh mục `KHO` trong `mods/kho_di_bao/main.js` bằng ID `item.kho_di_bao_` và bổ sung cơ chế riêng nếu cần. Món tách khỏi Bảo lục gốc dùng `vongXuyenOnly: true`. Với Nghịch Thiên, đặt `pham_cap: 8` và `goi_y`; tránh tag `di_bao` nếu không muốn đưa vào nhóm rơi gốc. Không có bản sao các vật phẩm gốc được tạo bởi mod.
 
-Dấu hàm hiện khớp với game 0.3.4b. Máy còn chạy game 0.3.4 thì giữ gói cũ, vì hai hàm `createRun` và `RelicCarrySelection` ở đó khác dấu và bản này sẽ nghỉ. Chỉ ghi snapshot riêng khi kết thúc kiếp; việc tạo kiếp trên bản sao không thay save đang chơi. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
+Dấu hàm của bản sửa khớp với game 0.3.5i. Gói 0.2.3 đã phát hành có dấu dành cho 0.3.4b. Mod ghi năm chỉ số gốc khi kết thúc kiếp. Tạo kiếp chỉ ghi biên nhận lên nhân vật trả về cho đúng dòng luân hồi, kể cả khi V8 thử seed trên bản sao. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
 
