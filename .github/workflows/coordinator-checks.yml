@@ -13,8 +13,10 @@ on:
       - 'tools/htt_v8/**'
       - 'tools/phat_hanh.py'
       - 'tools/mods.json'
+      - 'mods/kho_di_bao/**'
       - 'mods/ho_tro_tan_thu_tm_v8/**'
       - 'shared/**'
+      - 'dist/kho_di_bao.zip'
       - 'dist/ho_tro_tan_thu_tm_v8.zip'
       - 'versions.json'
 
@@ -37,5 +39,6 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts
       - run: npm run check:v8
+      - run: python3 tools/phat_hanh.py --kiem --mod kho_di_bao
       - run: npx playwright install --with-deps chromium
       - run: npm test
