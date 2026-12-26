@@ -6,7 +6,7 @@ const path = require('node:path');
 const {test} = require('node:test');
 const {execFile} = require('node:child_process');
 const {promisify} = require('node:util');
-const {browserFor, gameUrl, openV8Panel} = require('./v8-support.cjs');
+const {browserFor, gameUrl} = require('./v8-support.cjs');
 
 const V8 = 'ho_tro_tan_thu_tm_v8';
 const BUILD = 'ho_dao_build';
@@ -249,6 +249,14 @@ async function standalone(page) {
   return panel;
 }
 
+async function openV8Panel(page) {
+  const menu = button(page, 'Tu hành');
+  if (await menu.isVisible()) return;
+  await button(page, 'Hỗ Trợ Tân Thủ').waitFor();
+  await page.keyboard.press('f');
+  await menu.waitFor();
+}
+
 async function v8(page) {
   await openV8Panel(page);
   await button(page, 'Bản thân').dispatchEvent('click');
@@ -437,7 +445,6 @@ test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), asy
 test('V8 độc lập vẫn hiện Tự xếp', testTimeout(180000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t);
   await boot(page, [packageFor(V8)]);
-  await synthetic(page, [V8]);
   await v8(page);
   assert.equal(await page.locator('#ho_dao_build_open').count(), 0);
   await page.locator('[data-htt-km-run-best]').waitFor();
