@@ -248,7 +248,11 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   const gate=await page.evaluate(id=>tuTien.core['kernel/effects'].itemUseBlockReason(game.state.run.nhanVat,tuTien.content.items.get(id),game.state.run.flags,tuTien.content),item);
   assert.match(gate,/Luyện Khí/);
   assert.equal(await page.evaluate(id=>game.state.run.nhanVat.tuiDo[id],item),1);
-  await page.evaluate(()=>game.dev(ctx=>{ctx.run.nhanVat.canhGioi=1;ctx.run.nhanVat.chiSo.khi_van=35;}));
+  const lenLuyenKhi = () => page.evaluate(() => game.dev(ctx => {
+    ctx.run.nhanVat.canhGioi = 1;
+    ctx.run.nhanVat.chiSo.khi_van = 35;
+  }));
+  await lenLuyenKhi();
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click({timeout:12000});
   await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click();
@@ -272,6 +276,12 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await button('Về check point').last().click();
   await page.waitForFunction(id => game.state.run.nhanVat.tuiDo[id] === 1, item);
   assert.deepEqual(await statsAndPill(), {stats:state2.nv.chiSo, pill:1});
-  console.log('PILL COUNTS', {rebirth:1, reload:1, used:0, repeatedUse:0, restoredCheckpoint:1});
+  await lenLuyenKhi();
+  await page.evaluate(id => game.useItem(id), item);
+  assert.deepEqual(await statsAndPill(), {stats:final, pill:0});
+  await page.reload();
+  await page.waitForFunction(() => window.game?.state.run?.modData?.kho_di_bao?.consumed);
+  assert.deepEqual(await statsAndPill(), {stats:final, pill:0});
+  console.log('PILL COUNTS', {rebirth:1, reload:1, used:0, repeatedUse:0, restoredCheckpoint:1, usedAfterRestoreAndReload:0});
   assert.deepEqual(errors,[]);
 });
