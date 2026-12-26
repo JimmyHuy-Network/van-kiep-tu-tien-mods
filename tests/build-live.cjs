@@ -143,7 +143,7 @@ async function boot(page, mods) {
   await life(page);
   await active(page, mods.map(mod => mod.id));
   const tip = button(page, 'Tắt gợi ý');
-  if (await tip.isVisible()) await tip.click();
+  if (await tip.isVisible()) await tip.dispatchEvent('click');
 }
 
 async function active(page, ids) {
