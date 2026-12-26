@@ -36,3 +36,12 @@ Playwright cài hai ZIP qua Mods trong một ngữ cảnh trình duyệt mới v
 ## Tương thích các PR đang mở
 
 Mốc `main` là `7c72930d2816de9ef67bb5c79c9490967ffd9026`, có #101 và #102. Sau khi #98 được nhập riêng, đối chiếu các chẩn đoán đột phá mới và quyết định phần nào thuộc bảng Build. Sau #99, dựng lại cả hai gói từ cùng dữ liệu mẫu rồi chạy các ca Ngự thú và Huyết tu. Sau #103, đối chiếu thứ tự hiển thị preview và thao tác mobile rồi chạy lại bộ kiểm thử qua Mods. #104 cập nhật Kho Dị Bảo trên nhánh riêng.
+
+## Gói kiểm thử
+
+| Gói | SHA-256 |
+|---|---|
+| `dist/ho_dao_build.zip` | `ad6339f6b5e0f7d3f02693850d0004d9d9adb0fbea3cb015a88c269a7db82028` |
+| `dist/ho_tro_tan_thu_tm_v8.zip` | `0f97c3a4048d5d1cc4fe9be3a5828000e9deb3515946dd7029f8dee6cf9ccebd` |
+
+[Coordinator checks](https://github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/actions/workflows/coordinator-checks.yml?query=branch%3Afeat%2Fho-dao-build) chạy khi có pull request vào `main`. Kết quả cục bộ gồm 78 ca trong bộ kiểm thử và ca khởi động độc lập qua `ready`. Hai lệnh kiểm bản dựng, nội dung ZIP và checksum đều đạt.
