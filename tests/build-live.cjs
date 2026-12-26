@@ -3,13 +3,17 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const path = require('node:path');
-const {after, test} = require('node:test');
-const {request} = require('playwright');
+const {test} = require('node:test');
+const {execFile} = require('node:child_process');
+const {promisify} = require('node:util');
 const {browserFor, gameUrl, openV8Panel} = require('./v8-support.cjs');
 
 const V8 = 'ho_tro_tan_thu_tm_v8';
 const BUILD = 'ho_dao_build';
 const targets = [V8, BUILD];
+const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
+const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
+const optionalAssets = new Set(['image', 'font']);
 const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.5j';
 const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
@@ -31,33 +35,48 @@ function packageFor(id) {
   return {id, name, version:field('version'), buffer};
 }
 
-let proxyRequest;
+const curl = promisify(execFile);
 const assets = new Map();
-after(() => proxyRequest?.dispose());
+
+async function proxyAsset(url) {
+  const fetch = () => curl('curl', [
+    '--fail', '--silent', '--show-error', '--compressed', '--max-time', '30',
+    '--write-out', '\n%{content_type}', url,
+  ], {encoding:'buffer', maxBuffer:32 * 1024 * 1024});
+  const {stdout} = await fetch().catch(fetch);
+  const type = stdout.lastIndexOf(10);
+  return {
+    status:200, contentType:stdout.subarray(type + 1).toString(),
+    body:stdout.subarray(0, type),
+  };
+}
 
 async function fresh(t, mobile = false) {
-  if (process.env.BUILD_TEST_USE_HTTPS_PROXY === '1' && !proxyRequest) {
-    assert(process.env.HTTPS_PROXY, 'BUILD_TEST_USE_HTTPS_PROXY cần HTTPS_PROXY');
-    proxyRequest = await request.newContext({proxy:{server:process.env.HTTPS_PROXY}});
-  }
   const browser = await browserFor(t);
   const context = await browser.newContext({
     locale:'vi-VN', viewport:mobile ? {width:390,height:844} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'block',
   });
-  // A CI runner connects directly. Managed environments can use their configured proxy and Node CA.
-  // In both paths every game asset comes from the official origin over verified HTTPS.
+  // The proxy path uses the Cloud system CA. Current static assets still come
+  // from the official game over verified HTTPS.
   await context.route('**/*', async route => {
-    const url = new URL(route.request().url());
-    if (url.origin !== new URL(gameUrl).origin) return route.abort();
-    if (!proxyRequest) return route.continue();
-    const cacheable = url.pathname.startsWith('/assets/') && route.request().method() === 'GET';
-    const saved = cacheable && assets.get(url.href);
-    const pending = saved || proxyRequest.fetch(route.request(), {maxRedirects:0});
-    if (cacheable && !saved) assets.set(url.href, pending);
-    const response = await pending;
-    if (!response.ok()) assets.delete(url.href);
-    return route.fulfill({response});
+    const {href, origin, pathname} = new URL(route.request().url());
+    const resource = route.request().resourceType();
+    if (origin !== new URL(gameUrl).origin || resource === 'media' || /\.(?:mp3|ogg|m4a|wav|aac|flac)$/i.test(pathname)) return route.abort();
+    if (!useProxy) return route.continue();
+    if (route.request().method() !== 'GET' || optionalAssets.has(resource)) return route.abort();
+    const cacheable = pathname.startsWith('/assets/');
+    const saved = cacheable && assets.get(href);
+    const pending = saved || proxyAsset(href);
+    if (cacheable && !saved) assets.set(href, pending);
+    try { await route.fulfill(await pending); }
+    catch (error) {
+      assets.delete(href);
+      if (pathname === '/' || pathname.startsWith('/assets/')) {
+        console.error('Không tải được ' + pathname + ' qua HTTPS: ' + error.message);
+      }
+      await route.abort().catch(() => {});
+    }
   });
   const page = await context.newPage();
   page.setDefaultTimeout(25000);
@@ -103,8 +122,13 @@ async function boot(page, mods) {
   const response = await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:60000});
   assert(response?.ok());
   assert.equal(new URL(page.url()).origin, new URL(gameUrl).origin);
-  await button(page, 'Vào game').click();
-  await page.getByText('Bỏ qua', {exact:true}).first().click();
+  const enter = button(page, 'Vào game');
+  const skipIntro = page.getByText('Bỏ qua', {exact:true}).first();
+  await enter.or(skipIntro).first().waitFor({timeout:45000}).catch(async error => {
+    throw new Error('Không vào được màn mở đầu: ' + (await page.locator('body').innerText()).slice(0, 500), {cause:error});
+  });
+  if (await enter.isVisible()) await enter.click();
+  await skipIntro.click();
   await openMods(page);
   const runtime = (await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/)?.[1];
   assert.equal(runtime, version);
@@ -336,7 +360,7 @@ async function watchItem(page, root) {
   const watch = await fold(root, 'build_watch');
   const search = watch.getByRole('searchbox', {name:'Tìm món để canh'});
   await search.fill('item.ho_bi');
-  await button(watch, 'Canh món').first().click();
+  await button(watch.locator('.htt-card').filter({has:page.getByText('Hồ Bì', {exact:true})}), 'Canh món').click();
   await search.fill('');
   await button(watch, 'Thôi canh').waitFor();
   assert.match(await watch.innerText(), /Hồ Bì/);
@@ -384,9 +408,10 @@ async function autoLock(page, root) {
   await assertLockCalls(page);
 }
 
-test('Build độc lập trên giao diện 390 × 844', {timeout:240000}, async t => {
+test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t, true);
   await boot(page, [packageFor(BUILD)]);
+  console.log('Build mobile · ZIP cài xong, đã vào kiếp thử');
   await synthetic(page, [BUILD], {[BUILD]:{
     kmMauBo:{0:'phai:kiem'}, kmChot:true,
     kmBuild:{seed:'__SEED__', bo:0, cg:2, mt:'chien', mua:[missing]},
@@ -397,14 +422,16 @@ test('Build độc lập trên giao diện 390 × 844', {timeout:240000}, async 
   assert.deepEqual(await state(page), initial, 'Chỉ mở Build không sửa save');
   await savedPlan(page, root);
   await watchItem(page, root);
+  console.log('Build mobile · đã kiểm tra kế hoạch và danh sách canh');
   await manualBuild(page, root, true);
+  console.log('Build mobile · đã kiểm tra đổi bộ, đổi hướng và áp / hoàn tác');
   await autoArrange(page, root);
   await autoLock(page, root);
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(invalidLocks, []);
 });
 
-test('V8 độc lập vẫn hiện Tự xếp', {timeout:180000}, async t => {
+test('V8 độc lập vẫn hiện Tự xếp', testTimeout(180000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t);
   await boot(page, [packageFor(V8)]);
   await synthetic(page, [V8]);
@@ -522,10 +549,11 @@ async function assertRemovedPlan(root) {
 }
 
 for (const first of [V8, BUILD]) {
-  test('Hai mod cùng bật, cài ' + first + ' trước', {timeout:240000}, async t => {
+  test('Hai mod cùng bật, cài ' + first + ' trước', testTimeout(240000), async t => {
     const {page, pageErrors, invalidLocks} = await fresh(t);
     const mods = [packageFor(first), packageFor(first === V8 ? BUILD : V8)];
     await boot(page, mods);
+    console.log('Cùng bật · đã cài ZIP theo thứ tự ' + mods.map(mod => mod.id).join(', '));
     const regression = first === V8;
     const coexistence = regression ? {
       kmBuild:planFixture(0, 'chien', missing),
