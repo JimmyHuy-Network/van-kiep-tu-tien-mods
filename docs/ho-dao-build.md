@@ -46,4 +46,8 @@ Mốc `main` là `7c72930d2816de9ef67bb5c79c9490967ffd9026`, có #101 và #102. 
 
 [Coordinator checks](https://github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/actions/workflows/coordinator-checks.yml?query=branch%3Afeat%2Fho-dao-build) chạy khi có pull request vào `main`. Kết quả cục bộ gồm 78 ca trong bộ kiểm thử và ca khởi động độc lập qua `ready`. Hai lệnh kiểm bản dựng, nội dung ZIP và checksum đều đạt.
 
-Playwright trên game 0.3.5j đã kiểm trọn ca Hộ Đạo Build chạy riêng ở viewport 390 × 844. Ca V8 chạy riêng đã đạt với gói tích hợp thử trước khi đưa số bản về 8.12.12. Các ca chạy chung đang đối chiếu với cặp ZIP trong bảng.
+### Kết quả live đã xác nhận
+
+- Game 0.3.5j, Chromium 390 × 844. Hộ Đạo Build chạy riêng qua Mods, vào kiếp thử, xem nguồn và giá fixture, lập lại mục tiêu, canh món, xem trước / hủy / áp / hoàn tác, đổi bộ và hướng, thử tự xếp và quyền tự khóa. Ca đạt với SHA Build trong bảng.
+- Game 0.3.5k, Chromium desktop. Cài Build trước rồi V8 với cặp ZIP trong bảng. Ca đã qua chuyển quyền, tải lại, tắt Build để kiểm Kinh mạch và Tự xếp của V8 chạy riêng, rồi bật Build lại. Không ghi nhận `pageerror` hoặc lỗi khóa trong ca này.
+- Game 0.3.5k, Chromium desktop. Cài V8 trước rồi Build. Ca đã xác nhận mục tiêu và món canh A/B khác nhau, món thuộc Build được giữ khi V8 lọc dọn, bán, nộp và ném đồ, xóa mục tiêu rồi đổi bộ, một lần Áp dụng với một lượt đặt mảnh và hoàn tác. Ca đầy đủ hết thời gian trước khi xác nhận xong lưu trạng thái qua tải lại và bật/tắt V8.
