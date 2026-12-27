@@ -44,10 +44,10 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     [abyss]: (floor) => floor < 40 ? 0 : Math.min(0.05, 0.015 + (floor - 40) / 800),
   };
   const window = {};
-  const api = { gameVersion: '0.3.4', game: { env: { content: {
+  const api = { gameVersion: '0.3.5l', game: { env: { content: {
     enemies: new Map([['enemy.boss', { id: 'enemy.boss', roi: [{ roi_di_bao: 0.02 }] }]]), encounters: new Map(),
   } } } };
-  const liveHash = { [boss]: '29a6ccdd', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
+  const liveHash = { [boss]: '4de2e061', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
   const patch = (key, name, fn, opts) => {
     const id = key + ' · ' + name;
     assert.equal(opts.expect, liveHash[id]);
@@ -60,6 +60,8 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
   assert.equal(mod.version, '0.3.1');
   mod.boot(api, { patch });
   mod.ready(api, { ui: { addPanel() {} } });
+  assert.equal(window.__CBD_DO().patch.length, Object.keys(liveHash).length);
+  assert.ok(window.__CBD_DO().patch.every(p => p.ok));
   return { ctx, rng, exec: (a) => hooks[effects](a, ctx), co: (c) => hooks[condition](c, ctx),
     effect: (a) => hooks[condition](hooks[effectCond](a), ctx), tower: hooks[abyss], boss: hooks[boss],
     rolls, stream, picks: () => picks, prizes: () => prizes, nexts: () => nexts, diag: window.__CBD_DO };
