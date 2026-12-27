@@ -97,16 +97,25 @@ async function fresh(t, mobile = false) {
 }
 
 async function config(page) {
-  const control = button(page, 'Cấu hình').first();
-  if (await control.isVisible()) await activate(control);
-  else await activate(page.getByText('Cấu hình', {exact:true}).last());
-  await button(page, /(?:^|\s)Mods(?:\s|$)/i).first().waitFor();
+  const mods = button(page, /(?:^|\s)Mods(?:\s|$)/i).filter({visible:true}).first();
+  if (await mods.isVisible()) return;
+  const control = page.locator('button[title="Cấu hình"]')
+    .or(page.getByRole('button', {name:/Cấu hình(?! khung)/}))
+    .or(page.getByText('Cấu hình', {exact:true})).filter({visible:true}).first();
+  if (await page.evaluate(() => !!window.game?.state?.run?.nhanVat)) {
+    await page.keyboard.press('o');
+    if (await mods.waitFor({timeout:10000}).then(() => true, () => false)) return;
+  }
+  await activate(control);
+  await mods.waitFor();
 }
 
 async function openMods(page) {
+  const install = button(page, 'Cài mod');
+  if (await install.isVisible()) return;
   await config(page);
-  await activate(button(page, /(?:^|\s)Mods(?:\s|$)/i).first());
-  await button(page, 'Cài mod').waitFor();
+  await activate(button(page, /(?:^|\s)Mods(?:\s|$)/i).filter({visible:true}).first());
+  await install.waitFor();
 }
 
 async function upload(page, mod) {
@@ -275,6 +284,7 @@ async function fold(root, name) {
   const head = section.locator(':scope > .htt-khung-dau');
   await head.waitFor();
   if (await head.getAttribute('aria-expanded') !== 'true') await activate(head);
+  await section.locator(':scope > .htt-khung-dau[aria-expanded="true"]').waitFor();
   return section;
 }
 
@@ -545,13 +555,14 @@ async function removePlan(page, root) {
   const first = await readPlan(root, 0);
   assert.match(await first.innerText(), /còn thiếu 1 món/);
   const watch = await fold(root, 'build_watch');
-  assert.match(await watch.innerText(), /Thiết Kiếm/i);
-  assert.doesNotMatch(await watch.innerText(), /Hồ Bì/);
+  await watch.getByText('Thiết Kiếm', {exact:true}).waitFor();
+  assert.equal(await watch.getByText('Hồ Bì', {exact:true}).count(), 0);
   await switchBoard(page, root, 2);
   const second = await readPlan(root, 1);
   await second.waitFor();
-  assert.match(await watch.innerText(), /Hồ Bì/);
-  assert.doesNotMatch(await watch.innerText(), /Thiết Kiếm/i);
+  await fold(root, 'build_watch');
+  await watch.getByText('Hồ Bì', {exact:true}).waitFor();
+  assert.equal(await watch.getByText('Thiết Kiếm', {exact:true}).count(), 0);
   await protectFromCleanup(page);
   await activate(button(root, 'Xóa build mục tiêu'));
   assert.equal(await second.count(), 0);
@@ -566,7 +577,7 @@ async function assertRemovedPlan(root) {
   await fold(root, 'km_build');
   assert.equal(await root.locator('[data-htt-saved-plan]').count(), 0, 'Không phục hồi build vừa xóa của Bộ 2');
   const watch = await fold(root, 'build_watch');
-  assert.match(await watch.innerText(), /Hồ Bì/, 'Danh sách canh còn qua đổi bộ và tải lại');
+  await watch.getByText('Hồ Bì', {exact:true}).waitFor();
 }
 
 for (const first of [V8, BUILD]) {
