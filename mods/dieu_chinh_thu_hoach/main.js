@@ -53,7 +53,7 @@
   // game lên bản mà hàm đổi thì game tự BỎ phần thay của hàm đó (kèm thông báo) thay vì để mod chạy sai trên hàm lạ.
   const DAU = {
     'core/kernel/effects · addStones': '626905a1', 'core/progress/tong_mon · doiCongHien': 'aa65716c',
-    'core/kernel/effects · addTuViAutoBreak': '48a328fe', 'core/character/character · addTuVi': 'f16b2f80',
+    'core/kernel/effects · addTuViAutoBreak': 'd7553339', 'core/character/character · addTuVi': '45d9994d',
     'core/combat/loot · drawLoot': '031cf63f', 'core/combat/loot · drawJackpot': '3925b813',
     'core/combat/loot · dropBeastCore': 'dfa44a8e', 'core/combat/loot · tableDropChances': 'd12efb97',
   };
@@ -61,12 +61,13 @@
   function datPatch() {
     thay('core/kernel/effects', 'addStones', (goc) => function (e, n) { const k = hs('lt'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.lt += m - n; n = m; } return goc.call(this, e, n); });
     thay('core/progress/tong_mon', 'doiCongHien', (goc) => function (e, n) { const k = hs('ch'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.ch += m - n; n = m; } return goc.call(this, e, n); });
-    // Tu vi: addTuVi = nơi duy nhất cộng tu vi người chơi (sự kiện, đan dược, song tu, rơi trận). Bế quan đi qua addTuViAutoBreak,
-    // hàm này chia nhỏ rồi gọi addTuVi nhiều lần (tự phá bình cảnh) → nhân một lần ở ngoài, bên trong không nhân lại.
+    // Game 0.3.5l: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
+    // hàm này gọi addTuVi trực tiếp hoặc chia lượng cộng quanh các lần tự phá bình cảnh.
+    // Nhân một lần trước khi chia; các lần addTuVi lồng bên trong giữ nguyên lượng game tính.
     let trongBQ = 0;
-    thay('core/kernel/effects', 'addTuViAutoBreak', (goc) => function (e, n) { const k = hs('tv'); if (!(typeof n === 'number' && n > 0) || k === 1) return goc.apply(this, arguments);
+    thay('core/kernel/effects', 'addTuViAutoBreak', (goc) => function (e, n) { const k = hs('tv'); if (!Number.isFinite(n) || n <= 0 || k === 1 || !Number.isFinite(n * k)) return goc.apply(this, arguments);
       const m = n * k; TD.them.tv += m - n; trongBQ++; try { return goc.call(this, e, m); } finally { trongBQ--; } });
-    thay('core/character/character', 'addTuVi', (goc) => function (e, n) { const k = hs('tv'); if (trongBQ || !(typeof n === 'number' && n > 0) || k === 1) return goc.apply(this, arguments);
+    thay('core/character/character', 'addTuVi', (goc) => function (e, n) { const k = hs('tv'); if (trongBQ || !Number.isFinite(n) || n <= 0 || k === 1 || !Number.isFinite(n * k)) return goc.apply(this, arguments);
       const m = n * k; TD.them.tv += m - n; return goc.call(this, e, m); });
     // drawLoot(ctx, bảng, mốc địch, ngân sách, còn lại, tally, khóa rng) → [{id, so}]: rút thêm lần (mỗi lần dùng luồng rng riêng)
     thay('core/combat/loot', 'drawLoot', (goc) => function (e, n, t, i, r, o, a) { const k = hs('roi'); if (k === 1) return goc.apply(this, arguments);
