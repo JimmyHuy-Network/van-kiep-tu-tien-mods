@@ -61,10 +61,10 @@
   // ═════ 2. Thay hàm dựng địch bằng mod.patch (chỉ gọi được ở pha boot) ═════
   const PATCH = []; const TD = { lan: 0, theo: new Map() };
   const GOC = { tao: null, cache: new Map() };
-  // Dấu mã nguồn đã kiểm với game 0.3.4, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn đã đối chiếu với /mod/patchable.json của game 0.3.5l. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay hàm này (kèm thông báo) thay vì để mod chạy sai.
   const DAU = {
-    'core/combat/setup · taoBenDich': '29a6ccdd',
+    'core/combat/setup · taoBenDich': '4de2e061',
     'core/kernel/effects · applyEffects': '7815aa4a',
     'core/kernel/effects · effectCondition': '63f4f908',
     'core/kernel/conditions · checkCondition': '9977b323',
@@ -168,7 +168,7 @@
   }
 
   function datPatch() {
-    // taoBenDich(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký theo /mod/patchable.json của game 0.3.3). ally = true: đồng minh / triệu hồi (không chỉnh).
+    // taoBenDich(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký đã đối chiếu trên game 0.3.5l). ally = true: đồng minh / triệu hồi (không chỉnh).
     thay('core/combat/setup', 'taoBenDich', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
       const u = goc.apply(this, arguments);
       if (!CFG.bat || i || !u || typeof u !== 'object') return u;
