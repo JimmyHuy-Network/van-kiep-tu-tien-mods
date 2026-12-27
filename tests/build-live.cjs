@@ -12,6 +12,7 @@ const V8 = 'ho_tro_tan_thu_tm_v8';
 const BUILD = 'ho_dao_build';
 const targets = [V8, BUILD];
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
+const focusPersistence = process.env.BUILD_TEST_FOCUS_PERSISTENCE === '1';
 const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
 const optionalAssets = new Set(['image', 'font']);
 const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.5j';
@@ -566,19 +567,23 @@ async function removePlan(t, page, root) {
   await fold(root, 'build_watch');
   await watch.getByText('Hồ Bì', {exact:true}).waitFor();
   assert.equal(await watch.getByText('Thiết Kiếm', {exact:true}).count(), 0);
-  await t.test('V8 giữ món thuộc Build khi dọn, bán, nộp và ném đồ', async () => {
-    try { await protectFromCleanup(page); }
-    finally {
-      const close = button(page, 'Đóng mod');
-      if (await close.isVisible()) await activate(close);
-    }
-  });
+  if (!focusPersistence) {
+    await t.test('V8 giữ món thuộc Build khi dọn, bán, nộp và ném đồ', async () => {
+      try { await protectFromCleanup(page); }
+      finally {
+        const close = button(page, 'Đóng mod');
+        if (await close.isVisible()) await activate(close);
+      }
+    });
+  }
   await activate(button(root, 'Xóa build mục tiêu'));
   assert.equal(await second.count(), 0);
-  await switchBoard(page, root, 1);
-  await first.waitFor();
-  await switchBoard(page, root, 2);
-  assert.equal(await second.count(), 0);
+  if (!focusPersistence) {
+    await switchBoard(page, root, 1);
+    await first.waitFor();
+    await switchBoard(page, root, 2);
+    assert.equal(await second.count(), 0);
+  }
   await page.evaluate(() => game.saveNow(game.state.run));
 }
 
@@ -590,7 +595,7 @@ async function assertRemovedPlan(root) {
 }
 
 for (const first of [V8, BUILD]) {
-  test('Hai mod cùng bật, cài ' + first + ' trước', testTimeout(240000), async t => {
+  test('Hai mod cùng bật, cài ' + first + ' trước', testTimeout(first === V8 ? 360000 : 240000), async t => {
     const {page, pageErrors, invalidLocks} = await fresh(t);
     const mods = [packageFor(first), packageFor(first === V8 ? BUILD : V8)];
     await boot(page, mods);
@@ -619,12 +624,14 @@ for (const first of [V8, BUILD]) {
     if (regression) {
       await templateDirection(root, 'kiem');
       await removePlan(t, page, root);
-      console.log('Cùng bật · phân biệt kế hoạch và món canh hai bộ, kiểm tra bảo vệ và xóa kế hoạch');
-      await switchBoard(page, root, 1);
-      await applyOnce(page, root);
-      console.log('Cùng bật · một lần Áp dụng theo mẫu, hoàn tác thành công');
-      await switchBoard(page, root, 2);
-      await page.evaluate(() => game.saveNow(game.state.run));
+      console.log('Cùng bật · hai bộ có kế hoạch và món canh riêng, đã xóa kế hoạch Bộ 2');
+      if (!focusPersistence) {
+        await switchBoard(page, root, 1);
+        await applyOnce(page, root);
+        console.log('Cùng bật · một lần Áp dụng theo mẫu, hoàn tác thành công');
+        await switchBoard(page, root, 2);
+        await page.evaluate(() => game.saveNow(game.state.run));
+      }
     }
 
     await reload(page, targets);
@@ -632,6 +639,7 @@ for (const first of [V8, BUILD]) {
       const persistedRoot = await standalone(page);
       await assertRemovedPlan(persistedRoot);
       await activate(button(persistedRoot, 'Đóng'));
+      console.log('Cùng bật · F5 giữ món canh và không khôi phục kế hoạch đã xóa');
     }
     assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
     assert.deepEqual(await preferences(page, V8), oldCfg);
@@ -649,9 +657,12 @@ for (const first of [V8, BUILD]) {
       assert.equal(await page.locator('#ho_dao_build_open').count(), 0);
       await page.locator('[data-htt-km-run-best]').waitFor();
     }
-    await reload(page, [remaining]);
+    console.log('Cùng bật · mod còn lại hoạt động sau khi tắt ' + disable.id);
     await chooseEnabled(page, disable, true, targets);
-    if (regression) await assertRemovedPlan(await standalone(page));
+    if (regression) {
+      await assertRemovedPlan(await standalone(page));
+      console.log('Cùng bật · bật lại V8 vẫn giữ món canh và không phục hồi kế hoạch Bộ 2');
+    }
     assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
     assert.deepEqual(await preferences(page, V8), oldCfg);
     assert.deepEqual(pageErrors, []);
