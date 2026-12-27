@@ -19,7 +19,7 @@ const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
 };
 const locked = 'item.thiet_kiem', missing = 'item.thuong_lan_kiem';
-const protectedItem = 'item.han_thiet_dao', watched = 'item.ho_bi';
+const protectedItem = 'item.han_thiet_dao', cleanupControl = 'item.u_minh_thiet', watched = 'item.ho_bi';
 const template = require('../data/build-mauV2.json').tran.kiem[2].mon.map(([id]) => id);
 const initialStock = [locked, ...template, 'item.thanh_van_kiem_quyet'];
 const button = (root, name) => root.getByRole('button', {name, exact:typeof name === 'string'});
@@ -176,7 +176,7 @@ async function reload(page, ids) {
   await active(page, ids);
 }
 
-async function synthetic(page, ids, preferences = {}) {
+async function synthetic(page, ids, preferences = {}, extraStock = []) {
   await page.evaluate(async ({locked, stock, ids, defaults, preferences}) => {
     const [names, get] = __tuTienPatch['core/character/kinh_mach'];
     const fns = get(), K = Object.fromEntries(names.split(',').map((name, i) => [name, fns[i]]));
@@ -216,7 +216,7 @@ async function synthetic(page, ids, preferences = {}) {
       }
       sessionStorage.setItem('build-fixture-' + id, JSON.stringify(cfg));
     }
-  }, {locked, stock:initialStock, ids, defaults:manual, preferences});
+  }, {locked, stock:[...initialStock, ...extraStock], ids, defaults:manual, preferences});
   await page.addInitScript(ids => {
     for (const id of ids) {
       const key = 'build-fixture-' + id;
@@ -516,27 +516,31 @@ async function applyOnce(page, root) {
 }
 
 async function protectFromCleanup(page) {
-  const item = await page.evaluate(id => {
+  const item = await page.evaluate(({id, controlId}) => {
     const nv = game.state.run.nhanVat;
-    nv.tuiDo[id] = 1;
-    const control = [...game.env.content.items.values()].find(it => it.id !== id
-      && it.canh_gioi === 0 && it.loai === 'nguyen_lieu'
-      && !it.cho_an && !it.nhiem_vu && !it.tu_luyen && !it.dot_pha && !it.thuoc && !it.chua_thuong);
-    if (!control) throw Error('Không có nguyên liệu đối chứng');
-    nv.tuiDo[control.id] = 1;
+    const control = game.env.content.items.get(controlId);
+    if (!control || !nv.tuiDo[controlId] || !nv.tuiDo[id]) throw Error('Túi thử thiếu món cần giữ hoặc món đối chứng');
     game.shopView = () => ({
       title:'Kệ thử', offering:window.buildTestOffering ? {cap:1000, offered:0} : undefined,
       currency:window.buildTestOffering ? 'cong_hien' : 'linh_thach',
-      sells:[id, control.id].map(itemId => ({itemId, count:1, unitPrice:100})),
+      sells:[id, controlId].map(itemId => ({itemId, count:1, unitPrice:100})),
     });
     return {protected:game.env.content.items.get(id).ten, control:control.ten};
-  }, protectedItem);
+  }, {id:protectedItem, controlId:cleanupControl});
   await openV8Panel(page);
   await button(page, 'Tài vật').dispatchEvent('click');
   await button(page, 'Túi đồ').dispatchEvent('click');
   const cleanup = await fold(page, 'tui_don');
   assert.equal(await cleanup.getByText(item.protected + ' ×1', {exact:true}).count(), 0);
-  await cleanup.getByText(item.control + ' ×1', {exact:true}).waitFor();
+  await cleanup.getByText(item.control + ' ×1', {exact:true}).waitFor().catch(async error => {
+    const debug = await page.evaluate(({id, controlId}) => {
+      const nv = game.state.run.nhanVat;
+      return {realm:nv.canhGioi, board:nv.kinhMach.activeLoadout,
+        protectedCount:nv.tuiDo[id], controlCount:nv.tuiDo[controlId],
+        holds:__HTT_BAN().hold, discard:__HTT_NEM().giu_lai};
+    }, {id:protectedItem, controlId:cleanupControl});
+    throw new Error('Món đối chứng không hiện trong đề xuất: ' + await cleanup.innerText() + '\n' + JSON.stringify(debug), {cause:error});
+  });
   await button(cleanup, /Bán 1 món đã chọn/).waitFor();
   const {filter, discard} = await page.evaluate(() => ({filter:__HTT_BAN(), discard:__HTT_NEM()}));
   assert(filter.hold.includes(item.protected), 'Bộ lọc bán nhanh giữ món Build');
@@ -548,10 +552,9 @@ async function protectFromCleanup(page) {
   await fold(page, 'tui_don');
   await button(cleanup, /Nộp 1 món đã chọn/).waitFor();
   assert.equal(await cleanup.getByText(item.protected + ' ×1', {exact:true}).count(), 0);
-  await activate(button(page, 'Đóng mod'));
 }
 
-async function removePlan(page, root) {
+async function removePlan(t, page, root) {
   const first = await readPlan(root, 0);
   assert.match(await first.innerText(), /còn thiếu 1 món/);
   const watch = await fold(root, 'build_watch');
@@ -563,7 +566,13 @@ async function removePlan(page, root) {
   await fold(root, 'build_watch');
   await watch.getByText('Hồ Bì', {exact:true}).waitFor();
   assert.equal(await watch.getByText('Thiết Kiếm', {exact:true}).count(), 0);
-  await protectFromCleanup(page);
+  await t.test('V8 giữ món thuộc Build khi dọn, bán, nộp và ném đồ', async () => {
+    try { await protectFromCleanup(page); }
+    finally {
+      const close = button(page, 'Đóng mod');
+      if (await close.isVisible()) await activate(close);
+    }
+  });
   await activate(button(root, 'Xóa build mục tiêu'));
   assert.equal(await second.count(), 0);
   await switchBoard(page, root, 1);
@@ -592,7 +601,8 @@ for (const first of [V8, BUILD]) {
       kmBuildBo:{1:planFixture(1, 'bequan', protectedItem)},
       kmChot:true, watchByLoadout:{life:'__LIFE__', boards:{0:['item.thiet_kiem'], 1:[watched]}},
     } : {};
-    await synthetic(page, targets, {[V8]:{kmMauBo:{0:'phai:ma_huyet'}}, [BUILD]:{kmMauBo:{0:'phai:kiem'}, ...coexistence}});
+    await synthetic(page, targets, {[V8]:{kmMauBo:{0:'phai:ma_huyet'}}, [BUILD]:{kmMauBo:{0:'phai:kiem'}, ...coexistence}},
+      regression ? [protectedItem, cleanupControl] : []);
     await observeNative(page);
     const before = await state(page);
     const oldCfg = await preferences(page, V8);
@@ -608,7 +618,7 @@ for (const first of [V8, BUILD]) {
     await assertLockCalls(page);
     if (regression) {
       await templateDirection(root, 'kiem');
-      await removePlan(page, root);
+      await removePlan(t, page, root);
       console.log('Cùng bật · phân biệt kế hoạch và món canh hai bộ, kiểm tra bảo vệ và xóa kế hoạch');
       await switchBoard(page, root, 1);
       await applyOnce(page, root);
