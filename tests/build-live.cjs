@@ -36,7 +36,8 @@ function packageFor(id) {
   const manifest = readFileSync(path.join(__dirname, '../mods', id, 'mod.yaml'), 'utf8');
   const field = key => manifest.match(new RegExp('^' + key + ':\\s*([^\\r\\n]+)', 'm'))[1].trim();
   const name = field('name');
-  const zip = process.env[id === BUILD ? 'BUILD_TEST_ZIP' : 'V8_TEST_ZIP'] ||
+  const override = {[BUILD]:'BUILD_TEST_ZIP', [V8]:'V8_TEST_ZIP', tu_luu_save:'SAVE_TEST_ZIP'}[id];
+  const zip = process.env[override] ||
     path.join(__dirname, '../dist', id + '.zip');
   const buffer = readFileSync(zip);
   console.log(id, field('version'), createHash('sha256').update(buffer).digest('hex'));
@@ -667,5 +668,104 @@ for (const first of [V8, BUILD]) {
     assert.deepEqual(await preferences(page, V8), oldCfg);
     assert.deepEqual(pageErrors, []);
     assert.deepEqual(invalidLocks, []);
+  });
+}
+
+// Pick a real catalog drop and a native local hunt menu in a disposable life.
+async function prepareSingleHunt(page) {
+  return page.evaluate(id => {
+    const g = game, run = g.state.run, nv = run.nhanVat;
+    const [names, get] = __tuTienPatch['core/content/itemSources'];
+    const itemSources = get()[names.split(',').indexOf('itemSources')];
+    const sources = itemSources(g.env.content).get(id);
+    const ids = new Set(sources
+      .filter(row => /^enemy(?:_rare)?$/.test(row.kind))
+      .map(row => row.from.match(/enemy\.[a-z0-9_]+/)?.[0]).filter(Boolean));
+    if (!ids.size) throw Error('Không tìm được quái rơi món thử');
+    nv.canhGioi = 5;
+    nv.tieuCanhGioi = 3;
+    nv.tuVi = 0;
+    const visited = run.daKhamPha.slice();
+    const slots = g.readCtx().world.slots;
+    for (const {id:slot} of slots.values()) {
+      run.viTri = slot;
+      if (g.targetHuntBlock()) continue;
+      const enemies = g.huntTargets().filter(enemy =>
+        ids.has(enemy.id) && !g.env.content.enemies.get(enemy.id)?.overlord &&
+        g.huntRisk(enemy.id, false)?.level === 'an_toan');
+      if (!enemies.length) continue;
+      run.daKhamPha = [...new Set([...visited, slot])];
+      return {slot, ids:enemies.map(enemy => enemy.id)};
+    }
+    throw Error('Không có mục tiêu an toàn trong menu Săn yêu tại chỗ');
+  }, watched);
+}
+
+if (process.env.BUILD_TEST_FOCUS_HUNT === '1') {
+  test('Một lượt săn Hồ Bì khi cả Build và V8 cùng bật', testTimeout(180000), async t => {
+    const {page, pageErrors, invalidLocks} = await fresh(t);
+    const mods = [packageFor(V8), packageFor(BUILD)];
+    const checkpoint = process.env.BUILD_TEST_HUNT_CHECKPOINT === '1' ? require('./build-checkpoint.cjs') : null;
+    if (checkpoint) mods.push(packageFor('tu_luu_save'));
+    await boot(page, mods);
+    console.log('Săn món · các ZIP đã vào kiếp thử trên game ' + version);
+    const fixture = await prepareSingleHunt(page);
+    await page.evaluate(() => {
+      window.buildHuntDispatches = [];
+      const original = game.targetedHunt.bind(game);
+      game.targetedHunt = (id, ...args) => {
+        const state = globalThis[Symbol.for('vktt.build-ownership.v1')];
+        const call = {id, owner:state.auto, busy:!!game.targetHuntBlock()};
+        window.buildHuntDispatches.push(call);
+        return original(id, ...args);
+      };
+    });
+    let checkpointReady = false;
+    if (checkpoint) {
+      await t.test('Chuẩn bị checkpoint trên kiếp thử', async () => {
+        await checkpoint.prepareCheckpoint(page, activate);
+        checkpointReady = true;
+      });
+    }
+    const ownership = () => page.evaluate(() => {
+      const state = globalThis[Symbol.for('vktt.build-ownership.v1')];
+      const cfg = JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg') || '{}');
+      return {auto:state.auto, hosts:[...state.hosts.keys()].sort(), v8Auto:cfg.sanDang || 0};
+    });
+    assert.deepEqual(await ownership(), {auto:null, hosts:[...targets].sort(), v8Auto:0});
+    const root = await standalone(page);
+    const watch = await fold(root, 'build_watch');
+    await watch.getByRole('searchbox', {name:'Tìm món để canh'}).fill(watched);
+    const card = watch.locator('.htt-card').filter({has:page.getByText('Hồ Bì', {exact:true})});
+    await card.getByText(/có trong menu Săn yêu hiện tại/).first().waitFor();
+    assert.deepEqual(await page.evaluate(() => window.buildHuntDispatches), []);
+    await activate(button(card, /Tự Săn món này/i));
+    await page.waitForFunction(() => window.buildHuntDispatches.length > 0, null, {timeout:25000}).catch(async error => {
+      throw new Error('Build chưa gọi săn: ' + await root.getByRole('status').innerText().catch(() => '(chưa báo)'), {cause:error});
+    });
+    const [first] = await page.evaluate(() => window.buildHuntDispatches);
+    assert(fixture.ids.includes(first.id));
+    assert.equal(first.owner, BUILD);
+    assert.equal(first.busy, false);
+    console.log('Săn món · game nhận đúng mục tiêu tại chỗ và chỉ Build giữ quyền', fixture, first);
+    const stop = button(root, 'Dừng săn món');
+    if (checkpointReady) {
+      await t.test('Giữ xác nhận checkpoint qua nhiều nhịp săn', async () => {
+        await checkpoint.assertCheckpointHeld(page, activate);
+      });
+      if (await stop.isVisible()) await stop.dispatchEvent('click');
+      await checkpoint.cancelCheckpoint(page, activate);
+    } else if (await stop.isVisible()) await activate(stop);
+    await page.waitForFunction(() => globalThis[Symbol.for('vktt.build-ownership.v1')].auto === null);
+    await page.waitForTimeout(2000);
+    const calls = await page.evaluate(() => window.buildHuntDispatches);
+    assert.equal(calls.length, 1, JSON.stringify(calls));
+    assert(fixture.ids.includes(calls[0].id));
+    assert.equal(calls[0].owner, BUILD);
+    assert.equal(calls[0].busy, false);
+    assert.deepEqual(await ownership(), {auto:null, hosts:[...targets].sort(), v8Auto:0});
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(invalidLocks, []);
+    console.log('Săn món · đúng một lần gọi game, quyền thuộc Build và đã được nhả', fixture, calls);
   });
 }

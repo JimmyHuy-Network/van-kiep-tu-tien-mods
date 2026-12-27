@@ -51,3 +51,15 @@ Mốc `main` là `7c72930d2816de9ef67bb5c79c9490967ffd9026`, có #101 và #102. 
 - Game 0.3.5j, Chromium 390 × 844. Hộ Đạo Build chạy riêng qua Mods, vào kiếp thử, xem nguồn và giá fixture, lập lại mục tiêu, canh món, xem trước / hủy / áp / hoàn tác, đổi bộ và hướng, thử tự xếp và quyền tự khóa. Ca đạt với SHA Build trong bảng.
 - Game 0.3.5k, Chromium desktop. Cài Build trước rồi V8 với cặp ZIP trong bảng. Ca đã qua chuyển quyền, tải lại, tắt Build để kiểm Kinh mạch và Tự xếp của V8 chạy riêng, rồi bật Build lại. Không ghi nhận `pageerror` hoặc lỗi khóa trong ca này.
 - Game 0.3.5k, Chromium desktop. Cài V8 trước rồi Build. Ca đã xác nhận mục tiêu và món canh A/B khác nhau, món thuộc Build được giữ khi V8 lọc dọn, bán, nộp và ném đồ, xóa mục tiêu rồi đổi bộ, một lần Áp dụng với một lượt đặt mảnh và hoàn tác. Lượt đầu xác nhận các thao tác đó rồi hết thời gian. Lượt tập trung `BUILD_TEST_FOCUS_PERSISTENCE=1` đã qua F5, tắt rồi bật lại V8 trong Mods. Sau mỗi lần, món canh vẫn hiện và Build mục tiêu đã xóa vẫn vắng mặt. Lượt tập trung không ghi nhận `pageerror` hoặc lỗi khóa.
+
+### Tự săn món và xác nhận checkpoint
+
+Game 0.3.5l, Chromium headless, kiếp tổng hợp qua Mods. Dùng hai ZIP trong bảng và Tự Lưu Save 0.2.5 với SHA-256 `cff50cccf848f719ebdd5dec4522f33745bb8a502831251c9245ffd607facefd`.
+
+- Bấm Tự Săn món này một lần cho Hồ Bì. Game nhận đúng một lệnh săn mục tiêu hợp lệ. Build giữ quyền trong lượt săn và nhả quyền khi dừng. V8 không chạy tự săn.
+- Mở xác nhận khôi phục checkpoint thật trong khi đang săn. Hộp vẫn mở sau 1.344 ms và hai nhịp săn. Run và meta giữ nguyên, không ghi save hoặc nạp checkpoint. Sau khi dừng săn, kiểm thử bấm Hủy. Không có `pageerror` hay lỗi khóa.
+
+```sh
+BUILD_TEST_GAME_VERSION=0.3.5l BUILD_TEST_FOCUS_HUNT=1 BUILD_TEST_HUNT_CHECKPOINT=1 \
+  node --test --test-name-pattern='Một lượt săn Hồ Bì' tests/build-live.cjs
+```
