@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.13",
-      "ngay": "2026-12-26",
+      "version": "8.12.12",
+      "ngay": "2026-12-27",
       "ghiChu": "Điều phối với Hộ Đạo Build",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.13.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.13",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.12.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.12",
       "files": {
-        "main.js": "85204dc52973d7ee57d2f8d28529f686e4632901218138650e8486c136418f83",
-        "mod.yaml": "4c1f582dc1baa1b832aaa8ff421028aad42cf77b72580c7bb96bc65559cc9f6a"
+        "main.js": "f37f3aa01fb281ef6881cdd9140c0dc5c0ceacf771e1135ff19a35f0d5be0181",
+        "mod.yaml": "bba3bd0fe8d4191980f61a13723d7aaae073ed44091970ccf0e0ec2cc6266b37"
       }
     },
     "ma_tu_chi_nam": {

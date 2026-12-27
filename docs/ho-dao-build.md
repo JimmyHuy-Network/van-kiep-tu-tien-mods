@@ -1,6 +1,6 @@
 # Hộ Đạo Build 0.1.0
 
-Trong **Mods → Cài từ tệp**, chọn `Ho-Dao-Build-0.1.0.zip`, bật mod rồi tải lại game. Bấm **Hộ Đạo Build** ở cạnh phải để mở bảng. Chỉ số trước và sau nằm đầu bảng. Baseline Playwright là game 0.3.5j và V8 8.12.13. Chọn bộ và hướng trước khi lập Build mục tiêu hoặc tính phương án xếp. Có thể xem trước, áp dụng, hủy và hoàn tác trong từng bộ.
+Trong **Mods → Cài từ tệp**, chọn `Ho-Dao-Build-0.1.0.zip`, bật mod rồi tải lại game. Bấm **Hộ Đạo Build** ở cạnh phải để mở bảng. Chỉ số trước và sau nằm đầu bảng. Hai gói thử nhắm game 0.3.5j. Gói V8 tích hợp giữ số bản 8.12.12. Chọn bộ và hướng trước khi lập Build mục tiêu hoặc tính phương án xếp. Có thể xem trước, áp dụng, hủy và hoàn tác trong từng bộ.
 
 Mod chạy độc lập. Nếu bật cùng V8 có hỗ trợ điều phối, Hộ Đạo Build quản lý Build và V8 vẫn chạy các phần khác. Mục Kinh mạch trong V8 chuyển sang bảng Hộ Đạo Build. Tắt Hộ Đạo Build rồi tải lại game để sử dụng lại Kinh mạch của V8. Hai bản lưu lựa chọn và lịch sử hoàn tác riêng. Hộ Đạo Build lưu danh sách canh và dấu xóa Build mục tiêu của mỗi bộ trong kiếp đang chơi. Hộ Đạo Build nhận biết bản V8 cũ đã nạp và yêu cầu cập nhật V8 hoặc tắt V8 trước khi sử dụng cùng. Khi chuyển mod, các khóa đã lưu trong game tiếp tục được coi là khóa có sẵn. Mod chỉ tự tháo các khóa do chính nó ghi nhận trong kiếp đó.
 
@@ -42,6 +42,8 @@ Mốc `main` là `7c72930d2816de9ef67bb5c79c9490967ffd9026`, có #101 và #102. 
 | Gói | SHA-256 |
 |---|---|
 | `dist/ho_dao_build.zip` | `ad6339f6b5e0f7d3f02693850d0004d9d9adb0fbea3cb015a88c269a7db82028` |
-| `dist/ho_tro_tan_thu_tm_v8.zip` | `0f97c3a4048d5d1cc4fe9be3a5828000e9deb3515946dd7029f8dee6cf9ccebd` |
+| `dist/ho_tro_tan_thu_tm_v8.zip` | `8f9ce7be831f4fc78bc520da6cdec3647183206465a07673357576dd8574a4c9` |
 
 [Coordinator checks](https://github.com/JimmyHuy-Network/van-kiep-tu-tien-mods/actions/workflows/coordinator-checks.yml?query=branch%3Afeat%2Fho-dao-build) chạy khi có pull request vào `main`. Kết quả cục bộ gồm 78 ca trong bộ kiểm thử và ca khởi động độc lập qua `ready`. Hai lệnh kiểm bản dựng, nội dung ZIP và checksum đều đạt.
+
+Playwright trên game 0.3.5j đã kiểm trọn ca Hộ Đạo Build chạy riêng ở viewport 390 × 844. Ca V8 chạy riêng đã đạt với gói tích hợp thử trước khi đưa số bản về 8.12.12. Các ca chạy chung đang đối chiếu với cặp ZIP trong bảng.
