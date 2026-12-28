@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.3';
+  const VER = '0.2.4';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
@@ -322,7 +322,7 @@
             }
           }
           return run;
-        }, { expect: '18325f3b' });
+        }, { expect: '8a2862f7' });
         patch(EFFECTS, 'useItem', next => function (ctx, id) {
           if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
@@ -534,5 +534,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.3", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.4", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

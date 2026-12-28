@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.3",
-      "ngay": "2026-12-26",
-      "ghiChu": "Hỗ trợ game 0.3.5i và giữ Túc Kiếp Quy Nguyên Đan khi mod tạm nghỉ do game đổi hàm.",
+      "version": "0.2.4",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5l.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.3.zip",
-      "tag": "kho_di_bao-v0.2.3",
+      "release": "Kho-Di-Bao-0.2.4.zip",
+      "tag": "kho_di_bao-v0.2.4",
       "files": {
-        "main.js": "623be5b4204c86bd0f0293e2f3d08b90ff22927fa56e94ba0896092a3a4ef9ea",
-        "mod.yaml": "eca43c91779c0f5c542328a3c25246a8773a08b0d2c0a7dbc4331b5b2c3c937a",
+        "main.js": "e42600d4261322103b9c35906312ba7f71eaca50522032a316cd8e07986bd0b3",
+        "mod.yaml": "a3764c22b4f7b3a4a9c8aaf5ef42565a95e2bdde32e3e5ebd714b027f03fe1ac",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     }
