@@ -12,8 +12,8 @@ const oldRun = { kiep: 2, banDo: 'fixture', seed: 'old', namBatDau: 1000, ketThu
 const item = 'item.kho_di_bao_bat_diet';
 // doi: hàm game đã sửa (khác dấu, game bỏ phần thay của mod); mat: hàm game không còn; loi: hàm còn trong bảng dấu nhưng thay bị lỗi;
 // moc: false là game không có điểm móc itemUseBlock; bang: false là không đọc được bảng dấu; tre: bảng dấu về sau pha ready; oMang: số ô người chơi đã đặt từ trước;
-// save: {meta, run} có sẵn lúc mở game.
-async function fixture({ gameVersion = '0.3.4b', legacy = false, doi = [], mat = [], loi = [], moc = true, bang = true, tre = false, oMang, save } = {}) {
+// status: mã HTTP của bảng dấu (dù thân trả về có vẻ hợp lệ); save: {meta, run} có sẵn lúc mở game.
+async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat = [], loi = [], moc = true, bang = true, status = 200, tre = false, oMang, save } = {}) {
   const items = new Map();
   const actions = {};
   const listeners = {};
@@ -97,7 +97,7 @@ async function fixture({ gameVersion = '0.3.4b', legacy = false, doi = [], mat =
   }, structuredClone, queueMicrotask, async fetch(url) {
     assert.equal(url, '/mod/patchable.json');
     if (!bang) throw new TypeError('Failed to fetch');
-    return { ok: true, json: async () => ({ v: gameVersion, files }) };
+    return { ok: status === 200, json: async () => ({ v: gameVersion, files }) };
   } };
   runInNewContext(source, w);
   const mod = w.window.tuTienMods[0];
@@ -236,11 +236,11 @@ test('Game sửa hoặc bỏ một hàm mod cần, hoặc không đọc được
   on.pick(item);
   const ben = structuredClone(on.meta), carried = structuredClone(on.next());
   carried.nhanVat.canhGioi = 1;
-  for (const options of [{doi: ['createRun']}, {doi: ['RelicCarrySelection', 'useItem']}, {mat: ['relicPool']}, {loi: ['endLife']}, {moc: false}, {bang: false}, {bang: false, tre: true}]) {
+  for (const options of [{doi: ['createRun']}, {doi: ['RelicCarrySelection', 'useItem']}, {mat: ['relicPool']}, {loi: ['endLife']}, {moc: false}, {bang: false}, {bang: false, tre: true}, {status: 503}]) {
     const name = JSON.stringify(options), f = await fixture({...options, oMang: 4, save: {meta: ben, run: carried}});
     assert(f.items.has(item), name + ': vẫn khai viên đan để game không xóa khỏi túi');
     assert.equal(f.toasts.length, 1, name);
-    assert.match(f.toasts[0], options.bang === false ? /tải lại trang.*Viên đan trong túi vẫn được giữ/ : /chờ bản mod mới.*Viên đan trong túi vẫn được giữ/, name);
+    assert.match(f.toasts[0], options.bang === false || options.status === 503 ? /tải lại trang.*Viên đan trong túi vẫn được giữ/ : /chờ bản mod mới.*Viên đan trong túi vẫn được giữ/, name);
     const run = f.game.state().run;
     if (options.moc !== false) assert.match(f.chan(item), /tạm nghỉ/, name);
     assert.equal(f.chan('item.khac'), undefined, name);
@@ -262,6 +262,20 @@ test('Game sửa hoặc bỏ một hàm mod cần, hoặc không đọc được
   for (const save of [undefined, {meta: ben, run: het}]) {
     assert.doesNotMatch((await fixture({doi: ['createRun'], save})).toasts[0], /đan/i, 'không có viên nào thì không nhắc');
   }
+});
+
+test('Mod tạm nghỉ không trả đan bằng hành động khôi phục', async () => {
+  const active = await fixture();
+  active.die();
+  active.pick(item);
+  const run = active.next();
+  delete run.nhanVat.tuiDo[item];
+  const paused = await fixture({doi:['createRun'], save:{meta:active.meta, run}});
+  assert.match(paused.chan(item), /tạm nghỉ/);
+  paused.game.game.modAction('kho_di_bao', 'tra_dan');
+  assert.equal(paused.game.state().run.nhanVat.tuiDo[item], undefined);
+  active.game.game.modAction('kho_di_bao', 'tra_dan');
+  assert.equal(run.nhanVat.tuiDo[item], 1);
 });
 
 test('Không phát nếu cùng API nhưng khác dòng, Nhập mã, Tuyệt Mệnh hoặc Bỏ chân linh', async () => {

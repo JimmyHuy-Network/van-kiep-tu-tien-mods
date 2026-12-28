@@ -22,7 +22,7 @@ async function mangDan(page) {
   await vaoBen.waitFor({state:'attached'});
   if (!await vaoBen.isEnabled()) await page.locator('.mo-dau-chan button', {hasText:'Bỏ qua'}).dispatchEvent('click');
   await vaoBen.click();
-  await ben.locator('.ben-bao-luc').getByRole('button', {name:tenDan, exact:true}).waitFor();
+  await ben.locator('.ben-bao-luc').getByRole('img', {name:tenDan, exact:true}).waitFor();
   await ben.getByRole('button', {name:'Rời bến', exact:true}).click();
   await page.locator('button.mo-dau-nut').filter({hasText:'Luân hồi'}).first().click();
   await page.waitForFunction(() => game.state.run?.kiep === 2 && !game.state.run.ketThuc, null, {timeout:40000});
