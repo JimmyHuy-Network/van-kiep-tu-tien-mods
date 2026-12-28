@@ -70,15 +70,15 @@
     },
     "chinh_boss_di_bao": {
       "ten": "Boss & Rơi Dị Bảo",
-      "version": "0.3.1",
-      "ngay": "2026-12-27",
-      "ghiChu": "Tùy chỉnh tỉ lệ rơi Dị Bảo thực 0–100% hoặc nhân tỉ lệ gốc.",
+      "version": "0.3.2",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5l.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.3.1.zip",
-      "tag": "chinh_boss_di_bao-v0.3.1",
+      "release": "Chinh-Boss-Di-Bao-0.3.2.zip",
+      "tag": "chinh_boss_di_bao-v0.3.2",
       "files": {
-        "main.js": "0c433936d7f200457ccfb3d068cdc888afee3979c6847b567413a2317afc72dd",
-        "mod.yaml": "7815ff0536010a49ec1c2350c961c51e53ec3b4f00edc83e184b6196d3d334d9"
+        "main.js": "01e73744509ed9d25bf47a6b4f787818b1faea8bdbb400bd2092cc084834468e",
+        "mod.yaml": "8acdf6e1897d8fee29c29b60e9c95897f8ec19b2c0e7c5bf59b588fdf7ef1dc0"
       }
     },
     "he_thong_ho_dao": {

@@ -57,7 +57,7 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     setTimeout(fn, ms) { if (ms === 800) fn(); }, navigator: {} });
   const mod = window.tuTienMods[0];
   assert.equal(mod.id, 'chinh_boss_di_bao');
-  assert.equal(mod.version, '0.3.1');
+  assert.equal(mod.version, '0.3.2');
   mod.boot(api, { patch });
   mod.ready(api, { ui: { addPanel() {} } });
   assert.equal(window.__CBD_DO().patch.length, Object.keys(liveHash).length);

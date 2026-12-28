@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.3.1';
+  const VER = '0.3.2';
   const TEN = 'Boss & Rơi Dị Bảo';
   let TT = null; let MOD = null;
   const LOI = [];
@@ -553,5 +553,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.3.1", "Boss & Rơi Dị Bảo");
+})("chinh_boss_di_bao", "0.3.2", "Boss & Rơi Dị Bảo");
 /*@HET CAP_NHAT*/
