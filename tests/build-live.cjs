@@ -4,9 +4,8 @@ const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const path = require('node:path');
 const {test} = require('node:test');
-const {execFile} = require('node:child_process');
-const {promisify} = require('node:util');
 const {browserFor, gameUrl} = require('./v8-support.cjs');
+const {routeGame} = require('./game-http.cjs');
 
 const V8 = 'ho_tro_tan_thu_tm_v8';
 const BUILD = 'ho_dao_build';
@@ -14,7 +13,6 @@ const targets = [V8, BUILD];
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const focusPersistence = process.env.BUILD_TEST_FOCUS_PERSISTENCE === '1';
 const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
-const optionalAssets = new Set(['image', 'font']);
 const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.5j';
 const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
@@ -32,32 +30,17 @@ async function activate(locator) {
   return locator.dispatchEvent('click');
 }
 
-function packageFor(id) {
+function packageFor(id, source = {}) {
   const manifest = readFileSync(path.join(__dirname, '../mods', id, 'mod.yaml'), 'utf8');
   const field = key => manifest.match(new RegExp('^' + key + ':\\s*([^\\r\\n]+)', 'm'))[1].trim();
   const name = field('name');
   const override = {[BUILD]:'BUILD_TEST_ZIP', [V8]:'V8_TEST_ZIP', tu_luu_save:'SAVE_TEST_ZIP'}[id];
-  const zip = process.env[override] ||
+  const zip = source.zip || process.env[override] ||
     path.join(__dirname, '../dist', id + '.zip');
   const buffer = readFileSync(zip);
-  console.log(id, field('version'), createHash('sha256').update(buffer).digest('hex'));
-  return {id, name, version:field('version'), buffer};
-}
-
-const curl = promisify(execFile);
-const assets = new Map();
-
-async function proxyAsset(url) {
-  const fetch = () => curl('curl', [
-    '--fail', '--silent', '--show-error', '--compressed', '--max-time', '30',
-    '--write-out', '\n%{content_type}', url,
-  ], {encoding:'buffer', maxBuffer:32 * 1024 * 1024});
-  const {stdout} = await fetch().catch(fetch);
-  const type = stdout.lastIndexOf(10);
-  return {
-    status:200, contentType:stdout.subarray(type + 1).toString(),
-    body:stdout.subarray(0, type),
-  };
+  const modVersion = source.version || field('version');
+  console.log(id, modVersion, createHash('sha256').update(buffer).digest('hex'));
+  return {id, name, version:modVersion, buffer};
 }
 
 async function fresh(t, mobile = false) {
@@ -66,27 +49,7 @@ async function fresh(t, mobile = false) {
     locale:'vi-VN', viewport:mobile ? {width:390,height:844} : {width:1280,height:900},
     isMobile:mobile, hasTouch:mobile, serviceWorkers:'block',
   });
-  // The proxy path uses the Cloud system CA. Current static assets still come
-  // from the official game over verified HTTPS.
-  await context.route('**/*', async route => {
-    const {href, origin, pathname} = new URL(route.request().url());
-    const resource = route.request().resourceType();
-    if (origin !== new URL(gameUrl).origin || resource === 'media' || /\.(?:mp3|ogg|m4a|wav|aac|flac)$/i.test(pathname)) return route.abort();
-    if (!useProxy) return route.continue();
-    if (route.request().method() !== 'GET' || optionalAssets.has(resource)) return route.abort();
-    const cacheable = pathname.startsWith('/assets/');
-    const saved = cacheable && assets.get(href);
-    const pending = saved || proxyAsset(href);
-    if (cacheable && !saved) assets.set(href, pending);
-    try { await route.fulfill(await pending); }
-    catch (error) {
-      assets.delete(href);
-      if (pathname === '/' || pathname.startsWith('/assets/')) {
-        console.error('Không tải được ' + pathname + ' qua HTTPS: ' + error.message);
-      }
-      await route.abort().catch(() => {});
-    }
-  });
+  await routeGame(context, {useProxy});
   const page = await context.newPage();
   page.setDefaultTimeout(25000);
   const pageErrors = [], invalidLocks = [];
@@ -120,16 +83,20 @@ async function openMods(page) {
   await install.waitFor();
 }
 
-async function upload(page, mod) {
+async function upload(page, mod, {replace = false} = {}) {
   await activate(button(page, 'Cài mod'));
   const chooser = page.waitForEvent('filechooser');
   await button(page, 'Chọn tệp .zip / .js').click();
   await (await chooser).setFiles({name:mod.id + '.zip', mimeType:'application/zip', buffer:mod.buffer});
-  const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
-  await confirm.waitFor();
-  await activate(button(page, 'Cài').last());
-  await confirm.waitFor({state:'hidden'});
-  await page.getByText(mod.name + mod.version, {exact:true}).first().waitFor();
+  if (!replace) {
+    const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
+    await confirm.waitFor();
+    await activate(button(page, 'Cài').last());
+    await confirm.waitFor({state:'hidden'});
+  }
+  const entry = page.getByText(mod.name + mod.version, {exact:true}).first();
+  await entry.waitFor();
+  if (replace) await page.locator('.mod-dong').filter({has:entry}).getByText('Chờ tải lại', {exact:true}).waitFor();
 }
 
 async function life(page) {
@@ -767,5 +734,52 @@ if (process.env.BUILD_TEST_FOCUS_HUNT === '1') {
     assert.deepEqual(pageErrors, []);
     assert.deepEqual(invalidLocks, []);
     console.log('Săn món · đúng một lần gọi game, quyền thuộc Build và đã được nhả', fixture, calls);
+  });
+}
+
+// Exercise an ordinary update through Mods with the original release-tag ZIP.
+const legacyZip = process.env.BUILD_TEST_LEGACY_V8_ZIP;
+if (legacyZip) {
+  test('Nâng cấp V8 8.12.12 qua Mods khi Build đã cài', testTimeout(240000), async t => {
+    const {page, pageErrors, invalidLocks} = await fresh(t);
+    const legacy = packageFor(V8, {zip:legacyZip, version:'8.12.12'});
+    const v8Candidate = packageFor(V8);
+    await boot(page, [legacy]);
+    await synthetic(page, [V8], {[V8]:{kmMauBo:{0:'phai:ma_huyet'}, watch:[watched]}});
+    const before = await state(page);
+    const beforeCfg = await preferences(page, V8);
+    await openMods(page);
+    await upload(page, packageFor(BUILD));
+    await activate(button(page, 'Tải lại').last());
+    await life(page);
+    await active(page, targets);
+    const panel = await standalone(page);
+    await panel.getByText('Cần cập nhật V8', {exact:true}).waitFor();
+    assert.equal(await panel.locator('[data-htt-km-run-best]').count(), 0);
+    assert.deepEqual(await state(page), before);
+    assert.deepEqual(await preferences(page, V8), beforeCfg);
+    await activate(button(panel, 'Đóng'));
+    console.log('Nâng cấp · Build chờ thay bản V8 cũ, cấu hình và kinh mạch giữ nguyên');
+
+    await openMods(page);
+    await upload(page, v8Candidate, {replace:true});
+    await activate(button(page, 'Tải lại').last());
+    await life(page);
+    await active(page, targets);
+    const owners = await page.evaluate(() => [...globalThis[Symbol.for('vktt.build-ownership.v1')].hosts.keys()].sort());
+    assert.deepEqual(owners, [...targets].sort());
+    await v8(page);
+    assert.equal(await page.locator('[data-htt-km-run-best]:visible').count(), 0);
+    await activate(button(page, 'Mở Hộ Đạo Build'));
+    const upgraded = await standalone(page);
+    await upgraded.locator('[data-htt-km-run-best]').waitFor();
+    await templateDirection(upgraded, 'kiem');
+    assert.deepEqual(await state(page), before);
+    assert.deepEqual(await preferences(page, V8), beforeCfg);
+    assert.deepEqual(await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('mod:ho_tro_tan_thu_tm_v8:cfg')).watch), [watched]);
+    assert.deepEqual(pageErrors, []);
+    assert.deepEqual(invalidLocks, []);
+    console.log('Nâng cấp · V8 giữ cấu hình và món canh, Build nhận quyền');
   });
 }

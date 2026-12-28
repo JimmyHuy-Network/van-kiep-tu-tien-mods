@@ -11,7 +11,7 @@ const each = Number(process.env.V8_DOT_PHA_N) || 80, worlds = [0.13, 0.42, 0.77]
 const names = ['Phàm Nhân lên Luyện Khí', 'Luyện Khí lên Trúc Cơ', 'Trúc Cơ lên Kết Đan', 'Kết Đan lên Nguyên Anh', 'Nguyên Anh lên Hóa Thần'];
 
 const games = new Map(), gameIn = world => { if (!games.has(world)) games.set(world, installedGame(undefined, {world})); return games.get(world); };
-before(async () => { console.log('ZIP', (await Promise.all(worlds.map(gameIn)))[0].sha); }, {timeout:120000});
+before(async () => { console.log('ZIP', (await gameIn(0.42)).sha); }, {timeout:120000});
 after(async () => { for (const game of games.values()) (await game).dispose(); });
 
 const run = (name, body, {world = 0.42, options, cfg, timeout = 120000} = {}) => test(name, {timeout}, async () => {
