@@ -3,9 +3,10 @@
   'use strict';
 
   const ID = 'ho_dao_build';
-  const VER = '0.1.0';
+  const VER = '0.1.1';
   const NAME = 'Hộ Đạo Build';
   const V8 = 'ho_tro_tan_thu_tm_v8';
+  const LAUNCH_SIZE = 44;
   // Điều phối trong một lần tải game. Mỗi mod giữ cấu hình của mình.
 function vkBuildOwnership(id) {
   const key = Symbol.for('vktt.build-ownership.v1');
@@ -132,7 +133,10 @@ function vkBuildOwnership(id) {
     const autoBadge = () => {
       const active = AUTO.on || AUTO.choTay || AUTO.choTrip;
       huntStatus.hidden = !active;
-      launch.textContent = active ? 'Build · đang săn món' : NAME;
+      launch.classList.toggle('dang-san', active);
+      launch.title = active ? NAME + ' · đang săn món' : NAME;
+      if (active) launch.setAttribute('aria-description', 'Đang săn món');
+      else launch.removeAttribute('aria-description');
     };
     const autoSync = autoBadge;
     const toast = (message) => {
@@ -4263,11 +4267,18 @@ function huyTiLeNhan(c) {
 }
 function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ? safe(() => EV_API.tiLeThat(c), null) : null) : huyTiLeNhan(c); }
 
-    const launch = el('button', null, 'Hộ Đạo Build');
+    const launch = el('button');
     launch.id = ID + '_open';
     launch.type = 'button';
-    launch.className = 'nut-phu';
-    launch.onclick = open;
+    launch.title = NAME;
+    launch.dataset.httSkip = '';
+    launch.setAttribute('aria-label', NAME);
+    launch.setAttribute('aria-controls', ID + '_panel');
+    launch.setAttribute('aria-haspopup', 'dialog');
+    launch.setAttribute('aria-expanded', 'false');
+    const launchIcon = el('span', null, '✦');
+    launchIcon.setAttribute('aria-hidden', 'true');
+    launch.append(launchIcon);
 
     const panel = el('dialog');
     panel.id = ID + '_panel';
@@ -4275,8 +4286,9 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     panel.setAttribute('aria-labelledby', ID + '_title');
     const title = el('h2', null, NAME);
     title.id = ID + '_title';
+    title.tabIndex = -1;
     const header = el('header');
-    header.append(title, btn('Đóng', close, 'nut-phu'));
+    header.append(title);
     const status = el('div', S.sub);
     status.setAttribute('role', 'status');
     status.hidden = true;
@@ -4289,15 +4301,31 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
       autoBadge();
     }, 'nut-phu'));
     panel.append(header, status, huntStatus, content);
-    panel.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') close();
-    });
     bindTips(panel);
 
     const style = el('style', null, `
       ${HUY_KM_CSS}
-      #ho_dao_build_open { position:fixed; z-index:990; right:max(12px, env(safe-area-inset-right));
-        bottom:calc(72px + env(safe-area-inset-bottom)); min-height:44px; padding:6px 12px; }
+      #ho_dao_build_open {
+        --safe-top:env(safe-area-inset-top, 0px); --safe-right:env(safe-area-inset-right, 0px);
+        --safe-bottom:env(safe-area-inset-bottom, 0px); --safe-left:env(safe-area-inset-left, 0px);
+        position:fixed; top:0; left:0; z-index:990; display:grid; place-items:center; margin:0;
+        box-sizing:border-box; width:${LAUNCH_SIZE}px; height:${LAUNCH_SIZE}px; padding:0; border:0;
+        border-radius:50%; background:transparent; cursor:grab; touch-action:none;
+        user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+      }
+      #ho_dao_build_open.dang-keo { cursor:grabbing; }
+      #ho_dao_build_open[aria-expanded=true] { z-index:1001; }
+      #ho_dao_build_open:focus-visible { outline:2px solid var(--muc,#302719); outline-offset:1px; }
+      #ho_dao_build_open > span {
+        display:grid; place-items:center; box-sizing:border-box; width:32px; height:32px; border-radius:50%;
+        border:1px solid #e5cc92; background:#3f503f; color:#fff2c9; font:20px/1 Georgia,serif;
+        box-shadow:0 0 0 1px #2e372c, 0 2px 5px #0006; pointer-events:none;
+      }
+      #ho_dao_build_open[aria-expanded=true] > span { background:#576946; }
+      #ho_dao_build_open.dang-san::after {
+        content:''; position:absolute; top:5px; right:5px; width:8px; height:8px;
+        border:1px solid #3f503f; border-radius:50%; background:#ffd47b; pointer-events:none;
+      }
       #ho_dao_build_panel { position:fixed; inset:12px 0 auto; margin:0 auto; z-index:1000; width:min(680px, calc(100% - 20px)); max-width:none; max-height:calc(100% - 24px);
         padding:0; border:1px solid var(--vien-hud,#ad9a75); border-radius:14px;
         background:var(--giay,#f7eedb); color:var(--muc,#302719); box-shadow:0 12px 42px #0005;
@@ -4326,6 +4354,7 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     `);
     document.head.append(style);
     document.body.append(launch, panel);
+    bindLauncher();
     BUILD_OWNER.setOpen(open);
     BUILD_OWNER.protect(() => available() ? safe(() => {
       const ctx = ctxNow();
@@ -4363,6 +4392,118 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     const template = lsGet('buildMau', null);
     if (template?.d && !mauHopLe(template.d) && !mauCuHon(template.d)) {
       mauDung(template.d, 'repo', template.t);
+    }
+
+    function bindLauncher() {
+      const viewport = window.visualViewport;
+      const key = 'launcher-position';
+      const clamp = (value, max) => Math.min(Math.max(0, value), max);
+      let saved = lsGet(key, null);
+      let drag = null;
+      let releasedAt = -Infinity;
+
+      function bounds() {
+        const style = getComputedStyle(launch);
+        const inset = (edge) => Math.max(12, parseFloat(style.getPropertyValue('--safe-' + edge)) || 0);
+        const left = inset('left');
+        const top = inset('top');
+        return {
+          x: (viewport?.offsetLeft ?? 0) + left,
+          y: (viewport?.offsetTop ?? 0) + top,
+          width: Math.max(0, (viewport?.width ?? window.innerWidth) - left - inset('right') - LAUNCH_SIZE),
+          height: Math.max(0, (viewport?.height ?? window.innerHeight) - top - inset('bottom') - LAUNCH_SIZE),
+        };
+      }
+
+      function paint(x, y) {
+        launch.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+      }
+
+      function place() {
+        const area = bounds();
+        if (drag?.moved) {
+          move(drag.clientX, drag.clientY, area);
+          return;
+        }
+        paint(area.x + clamp(saved?.x ?? 0, 1) * area.width,
+          area.y + (saved ? clamp(saved.y, 1) * area.height : Math.max(0, area.height - 62)));
+      }
+
+      function move(clientX, clientY, area) {
+        const x = clamp(clientX - drag.offsetX - area.x, area.width);
+        const y = clamp(clientY - drag.offsetY - area.y, area.height);
+        paint(area.x + x, area.y + y);
+        return { x: x / (area.width || 1), y: y / (area.height || 1) };
+      }
+
+      function track(event) {
+        drag.clientX = event.clientX;
+        drag.clientY = event.clientY;
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) >= 8) drag.moved = true;
+      }
+
+      function toggle() {
+        if (panel.open) close(); else open();
+      }
+
+      launch.addEventListener('pointerdown', (event) => {
+        if (drag || !event.isPrimary || event.button !== 0) return;
+        const rect = launch.getBoundingClientRect();
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY,
+          offsetX: event.clientX - rect.left, offsetY: event.clientY - rect.top, moved: false };
+        launch.setPointerCapture(event.pointerId);
+      });
+      launch.addEventListener('pointermove', (event) => {
+        if (event.pointerId !== drag?.id) return;
+        track(event);
+        if (!drag.moved) return;
+        launch.classList.add('dang-keo');
+        move(event.clientX, event.clientY, bounds());
+      });
+      function finish(event) {
+        if (event.pointerId !== drag?.id) return;
+        const released = event.type === 'pointerup';
+        if (released) track(event);
+        const moved = drag.moved;
+        if (released && moved) {
+          saved = move(event.clientX, event.clientY, bounds());
+          lsSet(key, saved);
+        }
+        drag = null;
+        launch.classList.remove('dang-keo');
+        if (moved) place();
+        try {
+          if (released && !moved) toggle();
+        } finally {
+          releasedAt = performance.now();
+        }
+      }
+      for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        launch.addEventListener(event, finish);
+      }
+      launch.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.stopPropagation();
+        if (event.repeat) {
+          event.preventDefault();
+          return;
+        }
+        releasedAt = -Infinity;
+      });
+      launch.addEventListener('click', (event) => {
+        event.stopPropagation();
+        // A compatibility click after a tap or drag can also have detail === 0 in WebKit.
+        if (event.detail || event.pointerType || event.sourceCapabilities?.firesTouchEvents ||
+            performance.now() - releasedAt < 500) return;
+        toggle();
+      });
+      window.addEventListener('resize', place);
+      window.addEventListener('orientationchange', place);
+      window.addEventListener('keydown', closeOnEscape, true);
+      viewport?.addEventListener('resize', place);
+      viewport?.addEventListener('scroll', place);
+      if (!Number.isFinite(saved?.x) || !Number.isFinite(saved?.y)) saved = null;
+      place();
     }
 
     function watchedBoards() {
@@ -4444,17 +4585,28 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     }
 
     function open() {
-      if (!panel.open) {
-        panel.show();
-        WIN.el = panel;
-      }
+      const opening = !panel.open;
+      if (opening) panel.show();
+      WIN.el = panel;
+      launch.setAttribute('aria-expanded', 'true');
       render();
+      if (opening) title.focus({ preventScroll: true });
+    }
+
+    function closeOnEscape(event) {
+      if (event.key !== 'Escape' || !panel.open) return;
+      const path = event.composedPath();
+      if (!path.includes(launch) && !path.includes(panel)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
     }
 
     function close() {
       hideTip();
       panel.close();
       WIN.el = null;
+      launch.setAttribute('aria-expanded', 'false');
       launch.focus({ preventScroll: true });
     }
   }
@@ -4624,5 +4776,5 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     Object.assign(R, api);
     return api;
   }
-})("ho_dao_build", "0.1.0", "Hộ Đạo Build");
+})("ho_dao_build", "0.1.1", "Hộ Đạo Build");
 /*@HET CAP_NHAT*/

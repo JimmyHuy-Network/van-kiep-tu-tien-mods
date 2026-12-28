@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "ngay": "2026-12-28",
-      "ghiChu": "Build mẫu, Build mục tiêu, canh và săn món, xem trước và xếp Kinh mạch độc lập.",
+      "ghiChu": "Thu gọn nút Hộ Đạo Build, kéo để đổi vị trí và chạm để mở hoặc thu bảng.",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.0.zip",
-      "tag": "ho_dao_build-v0.1.0",
+      "release": "Ho-Dao-Build-0.1.1.zip",
+      "tag": "ho_dao_build-v0.1.1",
       "files": {
-        "main.js": "9e81dee34a71af6b7259e3c4d783fe8438781aa42552e6e4383c2abcf65d5af7",
-        "mod.yaml": "62c84c6b1b84ee4d2092895e9c50e1eba9e3a64094db05b653e1700958141570"
+        "main.js": "39e09a73b87c88f3f3e6005fd1f9aefcae9db888e118bf1eb6dc4a6fb9644353",
+        "mod.yaml": "af49d253b70ec4fcd55621b4c477682181381ba3a74e838f449494f90fe4669d"
       }
     }
   }

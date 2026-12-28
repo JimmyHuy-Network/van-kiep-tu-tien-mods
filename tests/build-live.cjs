@@ -451,6 +451,92 @@ test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), asy
   assert.deepEqual(invalidLocks, []);
 });
 
+if (process.env.BUILD_TEST_FOCUS_LAUNCHER === '1') {
+  test('Nút nổi Build trên game chính thức cùng V8 và Checkpoint', testTimeout(150000), async t => {
+    const {page, pageErrors} = await fresh(t, true);
+    const checkpoint = 'tu_luu_save';
+    const packs = [packageFor(V8), packageFor(checkpoint), packageFor(BUILD)];
+    await boot(page, packs);
+    await synthetic(page, targets);
+    const versions = await page.evaluate(ids => Object.fromEntries(
+      window.tuTienMods.filter(mod => ids.includes(mod.id)).map(mod => [mod.id, mod.version]),
+    ), packs.map(mod => mod.id));
+    assert.deepEqual(versions, Object.fromEntries(packs.map(mod => [mod.id, mod.version])));
+
+    const launch = page.locator('#ho_dao_build_open');
+    const panel = page.getByRole('dialog', {name:'Hộ Đạo Build', exact:true});
+    const v8Button = button(page, 'Hỗ Trợ Tân Thủ');
+    const cpButton = button(page, 'Checkpoint');
+    const cpPanel = page.getByRole('dialog', {name:'Checkpoint', exact:true});
+    const v8Panel = page.locator('.htt-win');
+    // V8 có thể tự mở lúc vào kiếp thử lần đầu.
+    if (await v8Panel.isVisible()) await page.keyboard.press('f');
+    await v8Panel.waitFor({state:'hidden'});
+    const peers = async () => {
+      await v8Button.waitFor();
+      await cpButton.waitFor();
+      return [await v8Button.boundingBox(), await cpButton.boundingBox()];
+    };
+    const before = await launch.boundingBox();
+    const neighbors = await peers();
+    const separate = (a, b) => a.x + a.width <= b.x || b.x + b.width <= a.x ||
+      a.y + a.height <= b.y || b.y + b.height <= a.y;
+    assert(neighbors.every(box => separate(before, box)), JSON.stringify({before, neighbors}));
+    const baseline = await state(page);
+
+    await launch.tap();
+    await panel.waitFor();
+    assert.equal(await launch.getAttribute('aria-expanded'), 'true');
+    await panel.locator('[data-htt-km-run-best]').waitFor({state:'attached'});
+    assert.equal(await cpPanel.isVisible(), false);
+    assert.equal(await v8Panel.isVisible(), false);
+    await launch.tap();
+    await panel.waitFor({state:'hidden'});
+    assert.equal(await launch.getAttribute('aria-expanded'), 'false');
+
+    const cdp = await page.context().newCDPSession(page);
+    const center = box => ({x:Math.round(box.x + box.width / 2), y:Math.round(box.y + box.height / 2)});
+    for (const [type, touchPoints] of [
+      ['touchStart', [center(before)]], ['touchMove', [{x:92, y:695}]],
+      ['touchMove', [{x:165, y:590}]], ['touchEnd', []],
+    ]) await cdp.send('Input.dispatchTouchEvent', {type, touchPoints});
+    const moved = await launch.boundingBox();
+    assert(moved.x > before.x + 80);
+    assert.equal(await panel.isVisible(), false, 'Kéo không mở Build');
+    assert.deepEqual(await peers(), neighbors);
+    assert.deepEqual(await state(page), baseline);
+
+    await cpButton.tap();
+    await cpPanel.waitFor();
+    assert.equal(await panel.isVisible(), false);
+    await cpButton.tap();
+    await cpPanel.waitFor({state:'hidden'});
+    await v8Button.tap();
+    await v8Panel.waitFor();
+    assert.equal(await panel.isVisible(), false);
+    await page.keyboard.press('f');
+    await v8Panel.waitFor({state:'hidden'});
+
+    await reload(page, targets);
+    await launch.waitFor();
+    assert.deepEqual(center(await launch.boundingBox()), center(moved));
+    const landscape = {width:690, height:390};
+    await page.setViewportSize(landscape);
+    await page.waitForFunction(() => {
+      const r = document.querySelector('#ho_dao_build_open').getBoundingClientRect();
+      return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    });
+    await launch.tap();
+    await panel.waitFor();
+    await page.keyboard.press('Escape');
+    await panel.waitFor({state:'hidden'});
+    await page.setViewportSize({width:390, height:844});
+    assert.deepEqual(center(await launch.boundingBox()), center(moved));
+    assert.deepEqual(await state(page), baseline);
+    assert.deepEqual(pageErrors, []);
+  });
+}
+
 test('V8 độc lập vẫn hiện Tự xếp trên giao diện 390 × 844', testTimeout(180000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t, true);
   await boot(page, [packageFor(V8)]);
@@ -660,7 +746,8 @@ for (const first of [V8, BUILD]) {
     if (regression) {
       const persistedRoot = await standalone(page);
       await assertRemovedPlan(persistedRoot);
-      await activate(button(persistedRoot, 'Đóng'));
+      await page.keyboard.press('Escape');
+      await persistedRoot.waitFor({state:'hidden'});
       console.log('Cùng bật · F5 giữ món canh và không khôi phục kế hoạch đã xóa');
     }
     assert.equal((await preferences(page, BUILD)).directions[0], regression ? 'phai:kiem' : 'phai:ngu_thu');
@@ -672,7 +759,8 @@ for (const first of [V8, BUILD]) {
     if (remaining === BUILD) {
       const remainingRoot = await standalone(page);
       await assertRemovedPlan(remainingRoot);
-      await activate(button(remainingRoot, 'Đóng'));
+      await page.keyboard.press('Escape');
+      await remainingRoot.waitFor({state:'hidden'});
       assert.equal(await button(page, 'Hỗ Trợ Tân Thủ').count(), 0);
     } else {
       await v8(page);
@@ -812,7 +900,8 @@ if (legacyZip) {
     assert.equal(await panel.locator('[data-htt-km-run-best]').count(), 0);
     assert.deepEqual(await state(page), before);
     assert.deepEqual(await preferences(page, V8), beforeCfg);
-    await activate(button(panel, 'Đóng'));
+    await page.keyboard.press('Escape');
+    await panel.waitFor({state:'hidden'});
     console.log('Nâng cấp · Build chờ thay bản V8 cũ, cấu hình và kinh mạch giữ nguyên');
 
     await openMods(page);
