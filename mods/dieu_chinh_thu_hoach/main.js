@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const ID = 'dieu_chinh_thu_hoach';
-  const VER = '0.3.4';
+  const VER = '0.3.5';
   let TT = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
@@ -30,13 +30,25 @@
     const v2 = Math.min(1, v * k2); if (v2 === v) return false;
     try { o[k] = v2; } catch (_) { ROI.khoa++; return false; } if (o[k] !== v2) { ROI.khoa++; return false; }
     ROI.goc.push([o, k, v]); return true; }
-  function traRoi() { for (let i = ROI.goc.length - 1; i >= 0; i--) { const [o, k, v] = ROI.goc[i]; safe(() => { o[k] = v; }); } ROI.goc = []; ROI.hs = 1; ROI.enN = 0; ROI.khoa = 0; }
+  // Game ghi nhớ giá trị kỳ vọng của đồ rơi riêng trong ngân sách bảng thường.
+  function xoaNganSachRoi() {
+    if (ROI.goc.length) safe(() => C('combat/loot').fixedCache?.delete(ROI.ct));
+  }
+  function traRoi() {
+    for (let i = ROI.goc.length - 1; i >= 0; i--) {
+      const [o, k, v] = ROI.goc[i];
+      safe(() => { o[k] = v; });
+    }
+    xoaNganSachRoi();
+    ROI.goc = []; ROI.hs = 1; ROI.enN = 0; ROI.khoa = 0;
+  }
   function apRoi() {
     const ct = content(); const k = hs('roi');
     if (ROI.ct === ct && ROI.hs === k) return;
     traRoi(); ROI.ct = ct; if (!ct) return;
     if (k !== 1) safe(() => { for (const en of ct.enemies.values()) { let dung = false; for (const r of en.roi || []) { if (!r || typeof r !== 'object' || (r.add_item === undefined && r.roi_quy === undefined)) continue;
       if (r.if && typeof r.if === 'object' && ghiP(r.if, 'ngau_nhien', k)) dung = true; } if (dung) ROI.enN++; } });
+    xoaNganSachRoi();
     ROI.hs = k;
   }
 
@@ -49,19 +61,20 @@
   const PATCH = []; let MOD = null;
   const lan = (e, key, p) => { if (p >= 1) return true; if (p <= 0) return false; const r = safe(() => e.rngFor('tlr:' + key), null); return r && typeof r.chance === 'function' ? !!r.chance(p) : Math.random() < p; };
   const soLan = (e, key, k) => Math.floor(k) + (lan(e, key, k - Math.floor(k)) ? 1 : 0);   // ×2,5 → 2 hoặc 3 lần
-  // Dấu mã nguồn (hash) của từng hàm trong game 0.3.3, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn (hash) của từng hàm trong game 0.3.5o, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay của hàm đó (kèm thông báo) thay vì để mod chạy sai trên hàm lạ.
   const DAU = {
     'core/kernel/effects · addStones': '626905a1', 'core/progress/tong_mon · doiCongHien': 'aa65716c',
     'core/kernel/effects · addTuViAutoBreak': 'd7553339', 'core/character/character · addTuVi': '45d9994d',
     'core/combat/loot · drawLoot': '031cf63f', 'core/combat/loot · drawJackpot': '3925b813',
-    'core/combat/loot · dropBeastCore': 'dfa44a8e', 'core/combat/loot · tableDropChances': 'd12efb97',
+    'core/combat/loot · dropBeastCore': '75912938', 'core/combat/loot · tableDropChances': '26f27a2f',
+    'core/combat/loot · beastCoreChance': '30395288', 'core/world/hunt · huntDrops': 'dad832a2',
   };
   function thay(path, name, f) { try { const expect = DAU[path + ' · ' + name]; MOD.patch(path, name, f, expect ? { expect } : undefined); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
   function datPatch() {
     thay('core/kernel/effects', 'addStones', (goc) => function (e, n) { const k = hs('lt'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.lt += m - n; n = m; } return goc.call(this, e, n); });
     thay('core/progress/tong_mon', 'doiCongHien', (goc) => function (e, n) { const k = hs('ch'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.ch += m - n; n = m; } return goc.call(this, e, n); });
-    // Game 0.3.5m: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
+    // Game 0.3.5o: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
     // hàm này gọi addTuVi trực tiếp hoặc chia lượng cộng quanh các lần tự phá bình cảnh.
     // Nhân một lần trước khi chia; các lần addTuVi lồng bên trong giữ nguyên lượng game tính.
     let trongBQ = 0;
@@ -74,10 +87,64 @@
       const l = soLan(e, 'loot', k); const out = []; for (let j = 0; j < l; j++) { const x = goc.call(this, e, n, t, i, r, o, j ? a + ':tlr' + j : a); if (Array.isArray(x)) out.push(...x); } return out; });
     // drawJackpot(ctx, bảng, mốc địch, muc, scale, tally, khóa rng): scale (vị trí 5) nhân thẳng vào cơ hội rơi hiếm
     thay('core/combat/loot', 'drawJackpot', (goc) => function (e, n, t, i, r, o, a) { const k = hs('roi'); return goc.call(this, e, n, t, i, k === 1 ? r : r * k, o, a); });
-    thay('core/combat/loot', 'dropBeastCore', (goc) => function (e) { const k = hs('roi'); if (k === 1) return goc.apply(this, arguments); const l = soLan(e, 'core', k); let v; for (let j = 0; j < l; j++) v = goc.apply(this, arguments); return v; });
-    // Bảng tỉ lệ (các mod khác như Hộ Đạo đọc để hiện % rơi): cho khớp với số lần rút
-    thay('core/combat/loot', 'tableDropChances', (goc) => function () { const m = goc.apply(this, arguments); const k = hs('roi'); if (k === 1 || !(m instanceof Map)) return m;
-      const m2 = new Map(); for (const [id, p] of m) m2.set(id, k >= 1 ? 1 - Math.pow(1 - p, k) : p * k); return m2; });
+    // Yêu đan: hàm gốc tự xét loại quái, phẩm, số chắc chắn và hệ số trận.
+    // Chỉ tăng lượt xác suất lẻ của hàm gốc, giữ nguyên giới hạn số đan mỗi quái.
+    thay('core/combat/loot', 'dropBeastCore', (goc) => function (ctx, def, rank, factor) {
+      const k = hs('roi');
+      if (k === 1) return goc.apply(this, arguments);
+      if (k < 1) {
+        if (lan(ctx, 'core', k)) return goc.apply(this, arguments);
+        return;
+      }
+      const key = 'hunt:' + (ctx.enc?.slot ?? ctx.run.viTri);
+      const rngFor = ctx.rngFor;
+      try {
+        ctx.rngFor = function (name) {
+          const rng = rngFor.call(this, name);
+          if (name !== key) return rng;
+          ctx.rngFor = rngFor;
+          return { chance: (p) => rng.chance(Math.min(1, p * k)) };
+        };
+        return goc.call(this, ctx, def, rank, factor);
+      } finally {
+        ctx.rngFor = rngFor;
+      }
+    });
+
+    // Bảng gốc 0.3.5o đã trừ đồ riêng và giá trị kỳ vọng của yêu đan khỏi ngân sách.
+    // Đây là ước tính cho drawLoot. Với hệ số lẻ, lượt thêm chỉ xảy ra theo phần lẻ.
+    let contentGoc, contentBang, heSoBang;
+    thay('core/combat/loot', 'tableDropChances', (goc) => function (data, enemy, rank) {
+      // Giữ cache ngân sách chung với hàm phát đồ, cả khi Săn yêu dùng khóa cache riêng.
+      const m = data === contentBang && contentBang !== contentGoc
+        ? goc.call(this, contentGoc, enemy, rank)
+        : goc.apply(this, arguments);
+      const k = hs('roi');
+      if (k === 1 || !(m instanceof Map)) return m;
+      const n = Math.floor(k);
+      const them = k - n;
+      return new Map([...m].map(([id, p]) => [id, 1 - (1 - p) ** n * (1 - them * p)]));
+    });
+    // Danh sách Săn yêu lấy xác suất yêu đan từ hàm riêng.
+    thay('core/combat/loot', 'beastCoreChance', (goc) => function () {
+      const coHoi = goc.apply(this, arguments);
+      const k = hs('roi');
+      return k === 1 || !coHoi ? coHoi : { ...coHoi, chance: Math.min(1, coHoi.chance * k) };
+    });
+
+    // Game giữ bảng Săn yêu theo content. Đổi khóa cache khi hệ số đổi để
+    // game tính lại từ các nguồn gốc, kể cả khi tắt rồi bật lại cùng một hệ số.
+    thay('core/world/hunt', 'huntDrops', (goc) => function (ctx, enemyId) {
+      const k = hs('roi');
+      if (ctx.content !== contentGoc || k !== heSoBang) {
+        contentGoc = ctx.content;
+        heSoBang = k;
+        contentBang = k === 1 ? contentGoc : Object.create(contentGoc);
+      }
+      if (k === 1) return goc.apply(this, arguments);
+      safe(apRoi);
+      return goc.call(this, { ...ctx, content: contentBang }, enemyId);
+    });
   }
   const TD = { them: { lt: 0, ch: 0, tv: 0 } }; globalThis.__TLR_THEM = TD.them;   // 0.3.1: cho mod Hỗ Trợ Tân Thủ tách phần cộng thêm trong thống kê auto
 
@@ -118,7 +185,7 @@
     const c0 = card(null);
     const sw = el('label', 'display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;cursor:pointer'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!CFG.bat; cb.onchange = () => { CFG.bat = cb.checked; doi(host); };
     sw.append(cb, el('span', null, CFG.bat ? 'Đang bật' : 'Đang tắt: game chạy đúng luật gốc')); c0.append(sw);
-    c0.append(hang(host, 'roi', '🎁 Tỉ lệ rơi đồ', 'Đồ rơi sau trận: rút thêm lần theo hệ số (×2,5 = 2 hoặc 3 lần), cơ hội rơi hiếm và nội đan yêu thú cũng nhân. Rơi riêng của quái: nhân xác suất (tối đa 100%).'));
+    c0.append(hang(host, 'roi', '🎁 Tỉ lệ rơi đồ', 'Đồ rơi sau trận: rút thêm lần theo hệ số (×2,5 = 2 hoặc 3 lần), cơ hội rơi hiếm và lượt xác suất của yêu đan cũng nhân, giữ giới hạn số đan mỗi quái. Rơi riêng của quái: nhân xác suất (tối đa 100%).'));
     c0.append(hang(host, 'ch', '🏯 Cống hiến nhận được', 'Mỗi lần cống hiến tăng thì cộng thêm phần (hệ số − 1). Tiêu cống hiến không bị ảnh hưởng.'));
     c0.append(hang(host, 'lt', '💰 Linh thạch nhận được', 'Mỗi lần linh thạch tăng thì cộng thêm phần (hệ số − 1). Tiêu linh thạch không bị ảnh hưởng.'));
     c0.append(hang(host, 'tv', '📈 Tu vi nhận được', 'Nhân mọi khoản tu vi: bế quan, sự kiện, đan dược, song tu. Dòng nhật ký "Tu vi +N" của game vẫn ghi số gốc; thanh tu vi tăng theo số đã nhân. Vướng bình cảnh thì phần dư vào tích lũy ải như luật game.'));
@@ -316,5 +383,5 @@
     Object.assign(R, api);
     return api;
   }
-})("dieu_chinh_thu_hoach", "0.3.4", "Điều Chỉnh Thu Hoạch");
+})("dieu_chinh_thu_hoach", "0.3.5", "Điều Chỉnh Thu Hoạch");
 /*@HET CAP_NHAT*/

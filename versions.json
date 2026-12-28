@@ -5,15 +5,15 @@
   "mods": {
     "dieu_chinh_thu_hoach": {
       "ten": "Điều Chỉnh Thu Hoạch",
-      "version": "0.3.4",
+      "version": "0.3.5",
       "ngay": "2026-12-28",
-      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
+      "ghiChu": "Sửa rơi yêu đan và bảng tỉ lệ săn yêu cho game 0.3.5o, giữ giới hạn yêu đan theo hạng quái.",
       "zip": "dist/dieu_chinh_thu_hoach.zip",
-      "release": "Dieu-Chinh-Thu-Hoach-0.3.4.zip",
-      "tag": "dieu_chinh_thu_hoach-v0.3.4",
+      "release": "Dieu-Chinh-Thu-Hoach-0.3.5.zip",
+      "tag": "dieu_chinh_thu_hoach-v0.3.5",
       "files": {
-        "main.js": "23896dfdbbc232217f581b51613f58f7bcda6cb93587de644c5887f5d3252eac",
-        "mod.yaml": "04b8853986b95b8537e01afb957001a068fe81aa5cf2ab08af05902ebaa71eca"
+        "main.js": "578cbaff1823a8388ba2e2cc3088749b809fad3a6146b3d4fa2c30c19f248688",
+        "mod.yaml": "f311bce5d2c9d32e5599cff437ba3fcbb10a750d0e03d0c67b9c6f9f9013e44a"
       }
     },
     "ho_tro_tan_thu_tm": {

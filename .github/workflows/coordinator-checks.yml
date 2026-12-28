@@ -17,8 +17,10 @@ on:
       - 'tools/phat_hanh.py'
       - 'tools/mods.json'
       - 'mods/kho_di_bao/**'
+      - 'mods/dieu_chinh_thu_hoach/**'
       - 'mods/ho_tro_tan_thu_tm_v8/**'
       - 'shared/**'
+      - 'dist/dieu_chinh_thu_hoach.zip'
       - 'dist/kho_di_bao.zip'
       - 'dist/ho_tro_tan_thu_tm_v8.zip'
       - 'versions.json'
@@ -43,6 +45,6 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check:v8
       - run: npm run check:standalone
-      - run: python3 tools/phat_hanh.py --kiem --mod kho_di_bao --mod ho_dao_build --mod ho_tro_tan_thu_tm_v8
+      - run: python3 tools/phat_hanh.py --kiem --mod dieu_chinh_thu_hoach --mod kho_di_bao --mod ho_dao_build --mod ho_tro_tan_thu_tm_v8
       - run: npx playwright install --with-deps chromium
       - run: npm test
