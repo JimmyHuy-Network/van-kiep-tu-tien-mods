@@ -61,7 +61,7 @@
   function datPatch() {
     thay('core/kernel/effects', 'addStones', (goc) => function (e, n) { const k = hs('lt'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.lt += m - n; n = m; } return goc.call(this, e, n); });
     thay('core/progress/tong_mon', 'doiCongHien', (goc) => function (e, n) { const k = hs('ch'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.ch += m - n; n = m; } return goc.call(this, e, n); });
-    // Game 0.3.5l: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
+    // Game 0.3.5m: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
     // hàm này gọi addTuVi trực tiếp hoặc chia lượng cộng quanh các lần tự phá bình cảnh.
     // Nhân một lần trước khi chia; các lần addTuVi lồng bên trong giữ nguyên lượng game tính.
     let trongBQ = 0;
