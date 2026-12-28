@@ -21,12 +21,12 @@ test('Hộ Đạo Build khởi động qua ready với API game, không cần V8
     mod.ready({ state: () => ({ run: null }), game: {}, core: {} }, {});
     return window.tuTienMods.map(({ id, version }) => ({ id, version }));
   });
-  assert.deepEqual(registration, [{ id: 'ho_dao_build', version: '0.1.0' }]);
+  assert.deepEqual(registration, [{ id: 'ho_dao_build', version: '0.1.1' }]);
   await page.getByRole('button', { name: 'Hộ Đạo Build' }).click();
   const panel = page.getByRole('dialog', { name: 'Hộ Đạo Build' });
   await panel.getByText('Chưa có nhân vật').waitFor();
   assert.equal(await page.evaluate(() => localStorage.getItem('test:save')), 'untouched');
-  await panel.getByRole('button', { name: 'Đóng' }).click();
+  await page.keyboard.press('Escape');
   await panel.waitFor({ state: 'hidden' });
   assert.deepEqual(pageErrors, []);
 });

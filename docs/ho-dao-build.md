@@ -1,6 +1,8 @@
-# Hộ Đạo Build 0.1.0
+# Hộ Đạo Build
 
-Trong **Mods → Cài từ tệp**, chọn `Ho-Dao-Build-0.1.0.zip`, bật mod rồi tải lại game. Bấm **Hộ Đạo Build** ở cạnh phải để mở bảng. Chỉ số trước và sau nằm đầu bảng. Hai gói ứng viên nhắm game 0.3.5m. Gói V8 tích hợp mang số bản 8.12.13. Chọn bộ và hướng trước khi lập Build mục tiêu hoặc tính phương án xếp. Có thể xem trước, áp dụng, hủy và hoàn tác trong từng bộ.
+Trong **Mods → Cài từ tệp**, chọn gói ZIP Hộ Đạo Build, bật mod rồi tải lại game. Từ 0.1.1, chạm biểu tượng tròn **Hộ Đạo Build** ở cạnh trái để mở hoặc thu bảng. Kéo biểu tượng để đổi vị trí. Mod nhớ vị trí qua lần tải lại và điều chỉnh theo kích thước màn hình. Khi dùng bàn phím, đặt focus vào biểu tượng rồi nhấn Enter hoặc Space. Nhấn Escape trong bảng để thu bảng.
+
+Chỉ số trước và sau nằm đầu bảng. Chọn bộ và hướng trước khi lập Build mục tiêu hoặc tính phương án xếp. Có thể xem trước, áp dụng, hủy và hoàn tác trong từng bộ.
 
 Mod chạy độc lập. Nếu bật cùng V8 có hỗ trợ điều phối, Hộ Đạo Build quản lý Build và V8 vẫn chạy các phần khác. Mục Kinh mạch trong V8 chuyển sang bảng Hộ Đạo Build. Tắt Hộ Đạo Build rồi tải lại game để sử dụng lại Kinh mạch của V8. Hai bản lưu lựa chọn và lịch sử hoàn tác riêng. Hộ Đạo Build lưu danh sách canh và dấu xóa Build mục tiêu của mỗi bộ trong kiếp đang chơi. Hộ Đạo Build nhận biết bản V8 cũ đã nạp và yêu cầu cập nhật V8 hoặc tắt V8 trước khi sử dụng cùng. Khi chuyển mod, các khóa đã lưu trong game tiếp tục được coi là khóa có sẵn. Mod chỉ tự tháo các khóa do chính nó ghi nhận trong kiếp đó.
 
@@ -41,7 +43,7 @@ PR #105 tích hợp `main` tại `45e6f2a5e624d34eeeb79006326b5908c0e09063` và 
 - Ngự thú Nguyên Anh và Hóa Thần mặc định dùng mẫu đầy đủ và có thể chọn đồ dễ kiếm. Huyết tu ở hai cảnh giới này mặc định dùng đồ dễ kiếm. Huyết tu Kết Đan dùng mẫu dự phòng của hướng phù hợp.
 - Bảng Kinh mạch đặt kết quả trước/sau, Áp dụng và Hủy trong cùng luồng ở đầu bảng. Nguồn đồ và thông tin chi tiết nằm trong các khung thu gọn.
 
-## Gói ứng viên
+## Gói ứng viên trong PR #105
 
 | Gói | SHA-256 |
 |---|---|
