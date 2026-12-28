@@ -8,7 +8,8 @@ const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
 const mod = 'Kho Dị Bảo';
 const zip = resolve(process.env.KDB_TEST_ZIP || 'dist/kho_di_bao.zip');
-const version = '0.2.2';
+const { field } = require('./tuong-thich-fixture.cjs');
+const version = field('kho_di_bao', 'version');
 const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi', 'item.do_hon_linh'];
 const { openV8Panel, manifestField } = require('./v8-support.cjs');
 const item = 'item.kho_di_bao_bat_diet';
@@ -16,7 +17,7 @@ const pillName = 'Túc Kiếp Quy Nguyên Đan';
 const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
 const fields = Object.keys(initial);
 
-test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
+test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
   const proxy = process.env.PLAYWRIGHT_PROXY;
   const browser = await chromium.launch({
@@ -52,12 +53,13 @@ test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần',
     await page.getByText('Cấu hình', { exact: true }).last().dispatchEvent('click');
   }
   await mods.waitFor({ timeout: 30000 });
-  assert.match(await page.locator('body').innerText(), /0\.3\.4/);
+  const uiVersion = (await page.getByText(/Phiên bản [0-9]+\.[0-9]+\.[0-9]+/).last().innerText()).match(/Phiên bản (\S+)/)[1];
+  if (process.env.KDB_TEST_GAME_VERSION) assert.equal(uiVersion, process.env.KDB_TEST_GAME_VERSION);
   await mods.click();
   async function install(label, filename, ver) {
     await page.getByRole('button', { name: /Cài mod$/ }).click();
     await Promise.all([
-      page.waitForEvent('filechooser').then(c => c.setFiles({name:filename,mimeType:'application/zip',buffer:readFileSync('dist/'+filename)})),
+      page.waitForEvent('filechooser').then(c => c.setFiles({name:filename,mimeType:'application/zip',buffer:readFileSync(filename === 'kho_di_bao.zip' ? zip : 'dist/'+filename)})),
       button('Chọn tệp .zip / .js').click(),
     ]);
     await page.getByText('Cài '+label+'?',{exact:true}).waitFor();
@@ -69,6 +71,8 @@ test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần',
   await button('Tải lại').last().click();
   await page.waitForFunction(() => window.tuTien?.phase === 'ready',null,{timeout:120000});
   await page.waitForFunction((id) => tuTien.content.items.has(id), item);
+  assert.equal(await page.evaluate(() => tuTien.gameVersion), uiVersion);
+  console.log('GAME VERSION', uiVersion, await page.locator('script[type=module][src]').first().getAttribute('src'));
   await checkpoint('installed');
   const content = await page.evaluate((id) => ({
     item: tuTien.content.items.get(id),
@@ -82,6 +86,8 @@ test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần',
   assert.deepEqual(new Set(content.known), new Set(ids));
   await skip.or(button('Khởi đầu')).first().waitFor();
   if (await skip.isVisible()) await skip.dispatchEvent('click');
+  const terms = page.getByRole('checkbox', {name:/Tôi đồng ý với/});
+  if (await terms.isVisible()) await terms.check();
   await button('Khởi đầu').click();
   await page.waitForFunction(() => game.state.run?.kiep === 1);
   const original = await page.evaluate(() => game.exportSave());
@@ -131,8 +137,8 @@ test('Kho Dị Bảo 0.2.2 + V8: đan qua tự luân hồi, đúng một lần',
     const ben = await benOpen();
     const kho = ben.locator('[data-kdb-ben]');
     await kho.getByRole('combobox',{name:'Số ô mang bất diệt'}).selectOption('4');
-    const c = ben.locator('.ben-bao-luc').getByRole('button',{name:'Túc Kiếp Quy Nguyên Đan',exact:true});
-    assert.equal(await c.getAttribute('aria-pressed'),'true', 'đủ 4 ô thì cả nhóm theo hồn');
+    const c = ben.locator('.ben-bao-luc').getByRole('img',{name:pillName,exact:true});
+    assert.match(await c.getAttribute('class'), /\bdang-chon\b/, 'đủ 4 ô thì cả nhóm theo hồn');
     console.log('ARMED',await page.evaluate(()=>({raw:game.state.meta.modData.kho_di_bao.prior.stats,ordinary:tuTien.core['progress/relicCarry'].relicCarrySlots(game.state.meta),prior:game.state.meta.kiep})));
     return ben;
   }

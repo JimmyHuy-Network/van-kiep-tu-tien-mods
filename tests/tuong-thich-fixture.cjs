@@ -55,6 +55,8 @@ async function caiNhieuMod(ids, chuanBi) {
     const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = nut('Khởi đầu');
     await skip.or(start).first().waitFor();
     if (await skip.isVisible()) await skip.click();
+    const terms = page.getByRole('checkbox', {name:/Tôi đồng ý với/});
+    if (await terms.isVisible()) await terms.check();
     await start.click(); await inLife(page);
     await page.waitForTimeout(1500);
     if (chuanBi) await chuanBi(page);

@@ -5,15 +5,15 @@
   "mods": {
     "dieu_chinh_thu_hoach": {
       "ten": "Điều Chỉnh Thu Hoạch",
-      "version": "0.3.3",
-      "ngay": "2026-12-18",
-      "ghiChu": "Hợp game 0.3.3: đã đối chiếu lại drawLoot, drawJackpot, tableDropChances (game thêm dòng rơi phẩm hiếm, chữ ký không đổi) nên cảnh báo 'game đã sửa hàm' hết. Thêm dấu mã nguồn (expect): game lên bản mà hàm đổi thì tự bỏ phần thay hàm đó thay vì chạy sai.",
+      "version": "0.3.4",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
       "zip": "dist/dieu_chinh_thu_hoach.zip",
-      "release": "Dieu-Chinh-Thu-Hoach-0.3.3.zip",
-      "tag": "dieu_chinh_thu_hoach-v0.3.3",
+      "release": "Dieu-Chinh-Thu-Hoach-0.3.4.zip",
+      "tag": "dieu_chinh_thu_hoach-v0.3.4",
       "files": {
-        "main.js": "0e6c565fab35de1c3b2e18e8d7a693b67957872bb7c1fd0cd557fd7171baf630",
-        "mod.yaml": "092b161e1d4535b431af776262628e3d73de3818edebea93dbf2b54b2cc981c2"
+        "main.js": "23896dfdbbc232217f581b51613f58f7bcda6cb93587de644c5887f5d3252eac",
+        "mod.yaml": "04b8853986b95b8537e01afb957001a068fe81aa5cf2ab08af05902ebaa71eca"
       }
     },
     "ho_tro_tan_thu_tm": {
@@ -70,15 +70,15 @@
     },
     "chinh_boss_di_bao": {
       "ten": "Boss & Rơi Dị Bảo",
-      "version": "0.3.1",
-      "ngay": "2026-12-18",
-      "ghiChu": "Tùy chỉnh tỉ lệ rơi Dị Bảo thực 0–100% hoặc nhân tỉ lệ gốc.",
+      "version": "0.3.2",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.3.1.zip",
-      "tag": "chinh_boss_di_bao-v0.3.1",
+      "release": "Chinh-Boss-Di-Bao-0.3.2.zip",
+      "tag": "chinh_boss_di_bao-v0.3.2",
       "files": {
-        "main.js": "c70fe77a91d23c4dcefed1f20d5f8fe1e7a5edda27cfe53b29a320484da5f504",
-        "mod.yaml": "8dd416bb98fd40fdcc2c9603f2456e2d3da7a6bd47842835503fd347ba226f38"
+        "main.js": "b2ff66bdc43586304afc09082289ff102ec1b54864fa60566a43fbeed07ef7f1",
+        "mod.yaml": "a79c8f41256a60c83a27c2938eba36e8c357fafdda23cbdd03dbc1f2cb5ed5bd"
       }
     },
     "he_thong_ho_dao": {
@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.3",
-      "ngay": "2026-12-23",
-      "ghiChu": "Hỗ trợ game 0.3.4b và giữ Túc Kiếp Quy Nguyên Đan khi mod tạm ngừng do game đổi hàm.",
+      "version": "0.2.4",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.3.zip",
-      "tag": "kho_di_bao-v0.2.3",
+      "release": "Kho-Di-Bao-0.2.4.zip",
+      "tag": "kho_di_bao-v0.2.4",
       "files": {
-        "main.js": "75ec8ce2867a4094533ca2aa6729412f2229b12b1f86ea2690aaf089581b9b7d",
-        "mod.yaml": "1007b19de665420d7ee2a99d69e99329bef3dbf3c7bcda2e1281669ec2792e36",
+        "main.js": "a3d387f791c67fe090a088d543d0e957808e2d992a5f3233828ec5941ccf9aea",
+        "mod.yaml": "9141eb47b7e59cc6e3cb2a5ca966841dedd09ba929f7f75c9a7960f227c44386",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     },
