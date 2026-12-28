@@ -4,7 +4,7 @@ const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const path = require('node:path');
 const {test} = require('node:test');
-const {browserFor, gameUrl} = require('./v8-support.cjs');
+const {browserFor, gameUrl, manifestField} = require('./v8-support.cjs');
 const {routeGame} = require('./game-http.cjs');
 
 const V8 = 'ho_tro_tan_thu_tm_v8';
@@ -13,7 +13,7 @@ const targets = [V8, BUILD];
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const focusPersistence = process.env.BUILD_TEST_FOCUS_PERSISTENCE === '1';
 const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
-const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.5j';
+const version = process.env.BUILD_TEST_GAME_VERSION || manifestField('game_version');
 const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
 };
@@ -174,6 +174,13 @@ async function synthetic(page, ids, preferences = {}, extraStock = []) {
       };
       const seed = run.seed + '|' + run.namBatDau;
       cfg.kmMauKiep = JSON.stringify([seed, run.kiep]);
+      if (cfg.kmShops?.seed === '__SEED__') {
+        cfg.kmShops.seed = seed;
+        for (const shop of Object.values(cfg.kmShops.ds)) {
+          shop.slot = run.viTri;
+          shop.nam = Math.floor(run.nam);
+        }
+      }
       if (cfg.watchByLoadout?.life === '__LIFE__') cfg.watchByLoadout.life = cfg.kmMauKiep;
       cfg.kmBoAct = 0;
       cfg.kmMuc = 'chien';
@@ -283,7 +290,8 @@ async function manualBuild(page, root, mobile) {
   await activate(root.locator('[data-htt-km-run-best]'));
   const apply = button(root, '✓ Áp dụng').first();
   await apply.waitFor({timeout:90000});
-  const diff = root.locator('[data-htt-km-before-after]:visible').first();
+  const comparison = await fold(root, 'km_xem_bang');
+  const diff = comparison.locator('[data-htt-km-before-after]');
   assert.match(await diff.innerText(), /Chỉ số Trước → Sau/);
   assert.deepEqual(await state(page), before, 'Xem trước tốt nhất không đổi save');
   if (mobile) {
@@ -307,16 +315,21 @@ async function manualBuild(page, root, mobile) {
   const options = await fold(root, 'km_tc');
   for (const objective of ['Bế quan', 'Đột phá', 'Chiến đấu']) {
     await activate(button(options, objective).first());
-    assert.match(await options.innerText(), new RegExp('Mục tiêu: ' + objective));
+    const overview = root.locator('[data-htt-km-overview]');
+    assert.match(await overview.innerText(), new RegExp('Mục tiêu: ' + objective));
   }
   const boards = await fold(root, 'km_bo');
   await activate(button(boards, 'Đổi sang Bộ 2'));
   assert.equal((await state(page)).active, 1);
   await templateDirection(root, 'ngu_thu', 1);
-  assert.match(await root.locator('[data-khung="km_mau"]').innerText(), /Ngự thú/i);
-  assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Kết khế/i);
+  const samples = await fold(root, 'km_mau');
+  const requirements = await fold(samples, 'km_mau_dk');
+  const path = requirements.locator('[data-htt-build-path]');
+  assert.match(await samples.innerText(), /Ngự thú/i);
+  assert.match(await path.innerText(), /Kết khế/i);
   await templateDirection(root, 'ma_huyet', 1);
-  assert.match(await root.locator('[data-htt-build-path]:visible').first().innerText(), /Huyết tu/i);
+  await fold(samples, 'km_mau_dk');
+  assert.match(await path.innerText(), /Huyết tu/i);
   await activate(button(boards, 'Đổi sang Bộ 1'));
   assert.equal((await state(page)).active, 0);
   await templateDirection(root, 'kiem');
@@ -331,6 +344,7 @@ async function savedPlan(page, root) {
     });
   }, missing);
   const section = await fold(root, 'km_build');
+  await fold(section, 'km_build_mon');
   const list = section.locator('[data-htt-saved-plan="0"]');
   if (await list.count() !== 1) {
     const details = await page.evaluate(id => {
@@ -348,7 +362,9 @@ async function savedPlan(page, root) {
   await list.getByText(/Chỉ gồm dữ liệu đã biết/).waitFor();
   const before = await state(page);
   await activate(button(section, /Lập lại build mục tiêu/));
-  await root.getByRole('status').filter({hasText:/Đã lập build mục tiêu mới|Chưa lập được build mới/}).waitFor({timeout:45000});
+  const outcome = root.getByRole('status').filter({hasText:/Đã lập build mục tiêu mới|Chưa lập được build mới/});
+  await outcome.waitFor({timeout:45000});
+  assert.match(await outcome.innerText(), /Đã lập build mục tiêu mới/);
   assert.deepEqual(await state(page), before, 'Lập lại danh sách không áp kinh mạch hoặc mua món');
   await activate(section.locator(':scope > .htt-khung-dau'));
 }
@@ -411,6 +427,8 @@ test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), asy
   console.log('Build mobile · ZIP cài xong, đã vào kiếp thử');
   await synthetic(page, [BUILD], {[BUILD]:{
     kmMauBo:{0:'phai:kiem'}, kmChot:true,
+    kmDuDoan:false,
+    kmShops:{seed:'__SEED__', ds:{fixture:{ten:'Kệ thử', dv:'linh thạch', of:{[missing]:123}}}},
     kmBuild:{seed:'__SEED__', bo:0, cg:2, mt:'chien', mua:[missing]},
   }});
   await observeNative(page);
@@ -428,12 +446,36 @@ test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), asy
   assert.deepEqual(invalidLocks, []);
 });
 
-test('V8 độc lập vẫn hiện Tự xếp', testTimeout(180000), async t => {
-  const {page, pageErrors, invalidLocks} = await fresh(t);
+test('V8 độc lập vẫn hiện Tự xếp trên giao diện 390 × 844', testTimeout(180000), async t => {
+  const {page, pageErrors, invalidLocks} = await fresh(t, true);
   await boot(page, [packageFor(V8)]);
+  await synthetic(page, [V8], {[V8]:{kmMauBo:{0:'phai:kiem'}}});
+  await button(page, 'Hỗ Trợ Tân Thủ').tap();
   await v8(page);
   assert.equal(await page.locator('#ho_dao_build_open').count(), 0);
-  await page.locator('[data-htt-km-run-best]').waitFor();
+  const root = page.locator('.htt-win .htt-km');
+  const samples = root.locator('[data-khung="km_mau"] > .htt-khung-dau');
+  await samples.tap();
+  assert.equal(await samples.getAttribute('aria-expanded'), 'true');
+  await samples.tap();
+  assert.equal(await samples.getAttribute('aria-expanded'), 'false');
+
+  const before = await state(page);
+  await root.locator('[data-htt-km-run-best]').tap();
+  const apply = button(root, '✓ Áp dụng').first(), cancel = button(root, 'Hủy').first();
+  await apply.waitFor({timeout:90000});
+  const comparison = root.locator('[data-khung="km_xem_bang"]');
+  await comparison.locator(':scope > .htt-khung-dau').tap();
+  const preview = comparison.locator('[data-htt-km-before-after]');
+  assert.match(await preview.innerText(), /Chỉ số Trước → Sau/);
+  assert.deepEqual(await state(page), before);
+  await cancel.tap();
+  await apply.waitFor({state:'hidden'});
+  assert.deepEqual(await state(page), before);
+
+  await root.locator('[data-htt-km-run-best]').tap();
+  await apply.tap({timeout:90000});
+  assert((await state(page)).pieces.length > before.pieces.length);
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(invalidLocks, []);
 });
@@ -464,10 +506,12 @@ async function switchBoard(page, root, number) {
 
 async function readPlan(root, board) {
   const section = await fold(root, 'km_build');
-  return section.locator('[data-htt-saved-plan="' + board + '"]');
+  const items = await fold(section, 'km_build_mon');
+  return items.locator('[data-htt-saved-plan="' + board + '"]');
 }
 
 async function applyOnce(page, root) {
+  const before = await state(page);
   await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('mau');
   const arrange = button(root, 'Xếp theo mẫu');
   await activate(arrange);
@@ -481,7 +525,11 @@ async function applyOnce(page, root) {
   const placements = await page.evaluate(() => window.buildTestCalls.placements);
   assert(placements.length > 0, 'Một lần bấm phải thực sự áp kinh mạch');
   assert.equal(new Set(placements.map(p => JSON.stringify(p))).size, placements.length, 'Không lặp thao tác đặt cùng một mảnh');
-  await activate(button(root, '↶ Hoàn tác lần xếp trước'));
+  assert.notDeepEqual((await state(page)).pieces, before.pieces);
+  const undo = button(root, '↶ Hoàn tác lần xếp trước');
+  await activate(undo);
+  assert.deepEqual((await state(page)).pieces, before.pieces);
+  assert.equal(await undo.count(), 0, 'Đã dùng lần hoàn tác của bộ');
 }
 
 async function protectFromCleanup(page) {
@@ -556,8 +604,9 @@ async function removePlan(t, page, root) {
 }
 
 async function assertRemovedPlan(root) {
-  await fold(root, 'km_build');
-  assert.equal(await root.locator('[data-htt-saved-plan]').count(), 0, 'Không phục hồi build vừa xóa của Bộ 2');
+  const section = await fold(root, 'km_build');
+  if (await section.locator('[data-khung="km_build_mon"]').count()) await fold(section, 'km_build_mon');
+  assert.equal(await section.locator('[data-htt-saved-plan]').count(), 0, 'Không phục hồi build vừa xóa của Bộ 2');
   const watch = await fold(root, 'build_watch');
   await watch.getByText('Hồ Bì', {exact:true}).waitFor();
 }

@@ -424,6 +424,11 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       const d = await read(page), box = page.getByRole('dialog', {name:/^Xung kích/});
       await page.evaluate(() => __LAB.begin());
       await press(/^Đột phá/);
+      await box.waitFor();
+      const pillSection = box.getByRole('button', {name:/^Đan phụ trợ/});
+      if (dan.length && await pillSection.isVisible() && await pillSection.getAttribute('aria-expanded') === 'false') {
+        await pillSection.click();
+      }
       for (const p of dan) await box.getByText(d.dan.dung.find(o => o.id === p).ten).click();
       await box.getByRole('button', {name:/^Xung kích \(/}).click();
       if (await page.evaluate(() => __LAB.pressed())) for (const b of ['Bỏ chạy', /^Huyết độn/, 'Đốt thọ nguyên', 'Tiếp tục']) await press(b);

@@ -11,6 +11,18 @@ const {routeGame} = require('./game-http.cjs');
 
 const cfgKey = 'mod:' + modId + ':cfg';
 const sleep = ms => new Promise(done => setTimeout(done, ms));
+const navigationOptions = {waitUntil:'domcontentloaded', timeout:60000};
+const lifeIdentity = page => page.evaluate(() => {
+  const {seed, namBatDau, kiep} = game.state.run;
+  return JSON.stringify([seed, namBatDau, kiep]);
+});
+
+async function navigate(page, load) {
+  const response = await load(navigationOptions);
+  if (!response?.ok() || new URL(page.url()).origin !== new URL(gameUrl).origin) {
+    throw new Error('Không tải được game thử: HTTP ' + (response?.status() ?? 'không có phản hồi') + ' · ' + page.url());
+  }
+}
 
 async function openProfile(dir, {viewport = {width:1280, height:900}, ...options} = {}, browser = chromium) {
   const executablePath = browser === chromium && process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -40,6 +52,9 @@ async function startCampaign(page, setup = node => node.click()) {
   const skip = page.getByText('Bỏ qua', {exact:true}).first(), start = page.getByRole('button', {name:'Khởi đầu', exact:true});
   await skip.or(start).first().waitFor({timeout:60000});
   if (await skip.isVisible()) await setup(skip);
+  await start.waitFor();
+  const consent = page.getByRole('checkbox', {name:/Tôi đồng ý/});
+  if (await consent.isVisible()) await consent.check();
   await setup(start);
   await ready(page);
 }
@@ -56,15 +71,15 @@ async function installZip(page, buffer, cfg, world) {
     }
     Math.random = () => world;
   }, {key:cfgKey, cfg, world, origin:new URL(gameUrl).origin});
-  await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:30000});
+  await navigate(page, options => page.goto(gameUrl, options));
   const setup = cfg ? node => node.dispatchEvent('click') : node => node.click();
   await setup(page.getByRole('button', {name:'Vào game', exact:true}));
   await setup(page.getByText('Bỏ qua', {exact:true}).first());
   await page.getByText('Cấu hình', {exact:true}).last().dispatchEvent('click');
   const wanted = process.env.V8_TEST_GAME_VERSION || manifestField('game_version');
-  const gameText = await page.locator('body').innerText(), index = gameText.indexOf(wanted);
-  if (index === -1) throw new Error('CHƯA KIỂM CHỨNG: game không phải bản ' + wanted);
-  const gameVersion = gameText.slice(index).match(/^\d+\.\d+\.\d+[a-z]?/i)?.[0] || wanted;
+  const gameText = await page.locator('body').innerText();
+  const gameVersion = gameText.match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1];
+  if (gameVersion !== wanted) throw new Error('CHƯA KIỂM CHỨNG: game bản ' + (gameVersion ?? 'không rõ') + ', cần ' + wanted);
   await setup(page.getByRole('button', {name:/(?:^|\s)Mods(?:\s|$)/i}).first());
   await setup(page.getByRole('button', {name:/Cài mod$/}));
   const chooser = page.waitForEvent('filechooser');
@@ -83,15 +98,22 @@ async function installZip(page, buffer, cfg, world) {
 // Với character, cài ZIP trong từng hồ sơ rồi tạo kiếp ngay ở viewport của ca.
 async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, {browser = chromium, profile, character, world = Number(process.env.V8_TEST_WORLD || 0.42)} = {}) {
   const buffer = readFileSync(file), root = mkdtempSync(path.join(tmpdir(), 'v8-game-')), base = path.join(root, 'goc');
+  let savedLife, baseVersion;
   if (!character) {
-    const {context, page} = await openProfile(base, profile, browser);
     try {
-      await installZip(page, buffer, undefined, world);
-      await startCampaign(page);
-      await sleep(1500);
-      await page.evaluate(() => game.saveNow(game.state.run));
-      await sleep(500);
-    } finally { await context.close(); }
+      const {context, page} = await openProfile(base, profile, browser);
+      try {
+        baseVersion = await installZip(page, buffer, undefined, world);
+        await startCampaign(page);
+        await sleep(1500);
+        savedLife = await lifeIdentity(page);
+        await page.evaluate(() => game.saveNow(game.state.run));
+        await sleep(500);
+      } finally { await context.close(); }
+    } catch (error) {
+      rmSync(root, {recursive:true, force:true});
+      throw error;
+    }
   }
   let n = 0;
   return {
@@ -112,10 +134,12 @@ async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, {browser
           if (cfg) await opened.page.addInitScript(({key, cfg, origin}) => {
             if (location.origin === origin) localStorage.setItem(key, JSON.stringify({...JSON.parse(localStorage.getItem(key) || '{}'), ...cfg}));
           }, {key:cfgKey, cfg, origin:new URL(gameUrl).origin});
-          await opened.page.goto(gameUrl, {waitUntil:'domcontentloaded'});
+          await navigate(opened.page, options => opened.page.goto(gameUrl, options));
           await ready(opened.page);
+          // Trình duyệt đã nạp kiếp đã lưu trước khi ca thử thay đổi nhân vật.
+          if (await lifeIdentity(opened.page) !== savedLife) throw new Error('Hồ sơ sao chép không nạp đúng kiếp thử');
         }
-        return {...opened, close};
+        return {...opened, close, gameVersion:baseVersion};
       } catch (error) {
         await close();
         throw error;
@@ -124,7 +148,10 @@ async function installedGame(file = process.env.V8_TEST_ZIP || zipPath, {browser
   };
 }
 
-async function reload(page) { await page.reload({waitUntil:'domcontentloaded'}); await ready(page); }
+async function reload(page) {
+  await navigate(page, options => page.reload(options));
+  await ready(page);
+}
 
 // Dựng nhân vật rồi nạp lại trang. cfg được ghi trước khi mod đọc cấu hình.
 // bag: id trong túi. grid: id gắn vào Bộ 1. open:false giữ nguyên các ô chưa thông, open:'canh_gioi' chỉ thông các ô của cảnh giới đó như game.
