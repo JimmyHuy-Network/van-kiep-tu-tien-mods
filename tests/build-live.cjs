@@ -88,15 +88,20 @@ async function upload(page, mod, {replace = false} = {}) {
   const chooser = page.waitForEvent('filechooser');
   await button(page, 'Chọn tệp .zip / .js').click();
   await (await chooser).setFiles({name:mod.id + '.zip', mimeType:'application/zip', buffer:mod.buffer});
-  if (!replace) {
-    const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
-    await confirm.waitFor();
-    await activate(button(page, 'Cài').last());
-    await confirm.waitFor({state:'hidden'});
+  if (replace) {
+    // Mods giữ số bản đang nạp trên dòng hiện tại cho tới khi tải lại.
+    const pending = page.locator('.mod-tai-lai').getByText(/^Đã đổi 1 mod, tải lại để có hiệu lực\.$/);
+    const error = page.locator('.mod-loi-cai');
+    await pending.or(error).first().waitFor();
+    assert(!(await error.isVisible()), await error.allInnerTexts());
+    return;
   }
+  const confirm = page.getByText('Cài ' + mod.name + '?', {exact:true});
+  await confirm.waitFor();
+  await activate(button(page, 'Cài').last());
+  await confirm.waitFor({state:'hidden'});
   const entry = page.getByText(mod.name + mod.version, {exact:true}).first();
   await entry.waitFor();
-  if (replace) await page.locator('.mod-dong').filter({has:entry}).getByText('Chờ tải lại', {exact:true}).waitFor();
 }
 
 async function life(page) {
@@ -815,6 +820,8 @@ if (legacyZip) {
     await activate(button(page, 'Tải lại').last());
     await life(page);
     await active(page, targets);
+    const loadedVersion = await page.evaluate(id => window.tuTienMods.find(mod => mod.id === id)?.version, V8);
+    assert.equal(loadedVersion, v8Candidate.version, 'Bản thay thế phải thật sự được nạp sau tải lại');
     const owners = await page.evaluate(() => [...globalThis[Symbol.for('vktt.build-ownership.v1')].hosts.keys()].sort());
     assert.deepEqual(owners, [...targets].sort());
     await v8(page);

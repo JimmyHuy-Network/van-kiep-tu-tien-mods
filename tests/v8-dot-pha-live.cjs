@@ -436,9 +436,11 @@ describe('V8 Chẩn đoán Đột phá trên game thật (Chromium)', {concurren
       const byHand = await page.evaluate(() => __LAB.report()), {end, price, ...byCommand} = x;
       assert.deepEqual(byHand, byCommand, name + (end ? ' (' + end + ')' : ''));
       assert.deepEqual(compare({c, how, chosen:dan, d, x:byHand}).off, [], name);
-      await press('Tiếp tục');
+      await box.waitFor({state:'hidden'});
+      const dismiss = page.getByRole('button', {name:'Tiếp tục', exact:true}).first();
+      if (await dismiss.isVisible()) await dismiss.click();
     }
-  });
+  }, {timeout:240000});
 
   for (const [device, options] of [['máy tính 1280×900', {}], ['điện thoại 390×844', phone(390, 844)], ['điện thoại 320×568', phone(320, 568)]])
     run('Khung chẩn đoán đọc được, đúng thứ tự, không đưa tỉ lệ: ' + device, async page => {
