@@ -511,7 +511,7 @@ if (process.env.BUILD_TEST_FOCUS_LAUNCHER === '1') {
     assert.equal(await panel.isVisible(), false);
     await cpButton.tap();
     await cpPanel.waitFor({state:'hidden'});
-    await v8Button.tap();
+    await openV8Panel(page);
     await v8Panel.waitFor();
     assert.equal(await panel.isVisible(), false);
     await page.keyboard.press('f');
