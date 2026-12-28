@@ -72,13 +72,13 @@
       "ten": "Boss & Rơi Dị Bảo",
       "version": "0.3.2",
       "ngay": "2026-12-28",
-      "ghiChu": "Khôi phục tương thích với game 0.3.5l.",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
       "zip": "dist/chinh_boss_di_bao.zip",
       "release": "Chinh-Boss-Di-Bao-0.3.2.zip",
       "tag": "chinh_boss_di_bao-v0.3.2",
       "files": {
-        "main.js": "01e73744509ed9d25bf47a6b4f787818b1faea8bdbb400bd2092cc084834468e",
-        "mod.yaml": "8acdf6e1897d8fee29c29b60e9c95897f8ec19b2c0e7c5bf59b588fdf7ef1dc0"
+        "main.js": "b2ff66bdc43586304afc09082289ff102ec1b54864fa60566a43fbeed07ef7f1",
+        "mod.yaml": "a79c8f41256a60c83a27c2938eba36e8c357fafdda23cbdd03dbc1f2cb5ed5bd"
       }
     },
     "he_thong_ho_dao": {

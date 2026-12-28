@@ -44,10 +44,10 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     [abyss]: (floor) => floor < 40 ? 0 : Math.min(0.05, 0.015 + (floor - 40) / 800),
   };
   const window = {};
-  const api = { gameVersion: '0.3.5l', game: { env: { content: {
+  const api = { gameVersion: '0.3.5m', game: { env: { content: {
     enemies: new Map([['enemy.boss', { id: 'enemy.boss', roi: [{ roi_di_bao: 0.02 }] }]]), encounters: new Map(),
   } } } };
-  const liveHash = { [boss]: '4de2e061', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
+  const liveHash = { [boss]: 'ebb1642e', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
   const patch = (key, name, fn, opts) => {
     const id = key + ' · ' + name;
     assert.equal(opts.expect, liveHash[id]);
