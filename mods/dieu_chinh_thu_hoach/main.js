@@ -8,7 +8,7 @@
 (function () {
   'use strict';
   const ID = 'dieu_chinh_thu_hoach';
-  const VER = '0.3.3';
+  const VER = '0.3.4';
   let TT = null;
   const LOI = [];
   const LS = 'mod:' + ID + ':cfg';
@@ -316,5 +316,5 @@
     Object.assign(R, api);
     return api;
   }
-})("dieu_chinh_thu_hoach", "0.3.3", "Điều Chỉnh Thu Hoạch");
+})("dieu_chinh_thu_hoach", "0.3.4", "Điều Chỉnh Thu Hoạch");
 /*@HET CAP_NHAT*/
