@@ -322,7 +322,7 @@
             }
           }
           return run;
-        }, { expect: '8a2862f7' });
+        }, { expect: '2698da1b' });
         patch(EFFECTS, 'useItem', next => function (ctx, id) {
           if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
