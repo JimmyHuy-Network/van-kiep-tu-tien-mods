@@ -31,7 +31,7 @@ const host = new Set([
 ]);
 
 const entries = [
-  'huyKmView', 'kmTuDong', 'khoaBuild', 'huyBuildGiu',
+  'HUY_KM_CSS', 'huyKmView', 'kmTuDong', 'khoaBuild', 'huyBuildGiu',
   'bvQuet', 'huyKhoaNhan', 'vdBat', 'vdBuildQuet', 'boDongBo', 'mauTaiRepo',
   'mauHopLe', 'mauCuHon', 'mauDung', 'huyNguonToiNoi', 'huyNoiSan', 'srcMap', 'huyMoNguon',
   'huyTraNguon', 'bindTips', 'nodeHits', 'huyLoTrinhHuong',

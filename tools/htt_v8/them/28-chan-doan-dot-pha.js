@@ -115,6 +115,22 @@ function huyDpBatBuoc(ctx, dp, cho) {
   return { ds, xem, som };
 }
 
+/* So điều kiện trên từng cách xếp giả lập. Nút Đột phá chỉ xét lượt chơi thật nên không gọi từ đây. */
+function huyDpTomBuild(ctx, manh) {
+  const sim = structuredClone(ctx.run.nhanVat);
+  sim.kinhMach.manh = manh.map((m) => ({ ...m }));
+  const thu = { ...ctx, run: { ...ctx.run, nhanVat: sim } };
+  if (sim.canhGioi >= (C('kernel/realms').CANH_GIOI_MAX ?? 5)) return 'đã ở đỉnh nhân giới';
+  const dp = yen(() => fn('progress/dot_pha', 'chuanBiDotPha')(thu, { dan: [], thieuDot: 0 }), null);
+  const cho = yen(() => fn('progress/be_quan', 'chuanBiBeQuan')(thu, {}), null);
+  const ds = huyDpBatBuoc(thu, dp, cho).ds;
+  const thieu = ds.filter((x) => x.ok === false).map((x) => x.ten.toLowerCase());
+  if (thieu.length) return 'cần kiểm tra ' + thieu.join(', ');
+  if (dp?.chan) return dp.chan.replace(/[.!?]$/, '');
+  if (!dp || ds.some((x) => x.ok === null)) return 'chưa đọc đủ điều kiện';
+  return 'bảng tính không báo điều kiện chặn';
+}
+
 /* Yếu tố hỗ trợ: đang giúp hay đang cản, nặng tới đâu. Số lấy từ bảng của game, chỉ đổi ra chữ.
    dp ở đây là bảng game tính với vết thương lúc có kết quả, vì vết thương lành dần trong lúc xung kích. */
 function huyDpHoTro(ctx, dp, thuongSau) {

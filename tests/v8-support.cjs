@@ -33,4 +33,10 @@ async function openV8Panel(page) {
   await menu.waitFor({ timeout: 15000 });
 }
 
-module.exports = { openV8Panel, browserFor, gameUrl, manifestField, modId, scriptPath, zipPath };
+async function openV8Fold(page, key) {
+  const header = page.locator(`.htt-win [data-khung="${key}"] > .htt-khung-dau`).first();
+  await header.waitFor();
+  if (await header.getAttribute('aria-expanded') === 'false') await header.dispatchEvent('click');
+}
+
+module.exports = { openV8Panel, openV8Fold, browserFor, gameUrl, manifestField, modId, scriptPath, zipPath };

@@ -156,6 +156,7 @@
     bindTips(panel);
 
     const style = el('style', null, `
+      ${HUY_KM_CSS}
       #ho_dao_build_open { position:fixed; z-index:990; right:max(12px, env(safe-area-inset-right));
         bottom:calc(72px + env(safe-area-inset-bottom)); min-height:44px; padding:6px 12px; }
       #ho_dao_build_panel { position:fixed; inset:12px 0 auto; margin:0 auto; z-index:1000; width:min(680px, calc(100% - 20px)); max-width:none; max-height:calc(100% - 24px);
@@ -297,8 +298,6 @@
         }
         OPEN.f_km_bang ??= true;
         huyKmView(content, ctx, render);
-        const stats = content.querySelector('[data-khung="km_bang"]');
-        if (stats) content.prepend(stats);
         content.append(fold('build_guide', 'Cách vận hành theo hướng tu', '', (body) => {
           body.append(huyLoTrinhHuong(ctx));
         }), watchPanel(ctx));

@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { openV8Panel, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
+const { openV8Panel, openV8Fold, browserFor, gameUrl, manifestField, zipPath } = require('./v8-support.cjs');
 const { readFileSync } = require('node:fs');
 
 async function checkMobile(guide, label) {
@@ -171,8 +171,9 @@ test('V8: tự đồng bộ hướng tu qua ZIP trên game thật', { timeout: 1
     await route();
     await inspect('reentry','ngu_thu');
     await build();
-    if (!await button('So đồ có sẵn · chỉ xem').isVisible())
-      await page.getByText(/Build mục tiêu$/).first().dispatchEvent('click');
+    await openV8Fold(page, 'km_mau_dk');
+    await openV8Fold(page, 'km_build');
+    await openV8Fold(page, 'km_build_dk');
     const link=box=>page.locator(`[data-khung="${box}"]`).getByRole('button',{name:'Xem cách chơi trong Lộ trình',exact:true});
     await link('km_mau').dispatchEvent('click');
     await inspect('sample-link','phu');
