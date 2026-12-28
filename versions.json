@@ -5,15 +5,15 @@
   "mods": {
     "dieu_chinh_thu_hoach": {
       "ten": "Điều Chỉnh Thu Hoạch",
-      "version": "0.3.3",
-      "ngay": "2026-12-18",
-      "ghiChu": "Hợp game 0.3.3: đã đối chiếu lại drawLoot, drawJackpot, tableDropChances (game thêm dòng rơi phẩm hiếm, chữ ký không đổi) nên cảnh báo 'game đã sửa hàm' hết. Thêm dấu mã nguồn (expect): game lên bản mà hàm đổi thì tự bỏ phần thay hàm đó thay vì chạy sai.",
+      "version": "0.3.4",
+      "ngay": "2026-12-28",
+      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
       "zip": "dist/dieu_chinh_thu_hoach.zip",
-      "release": "Dieu-Chinh-Thu-Hoach-0.3.3.zip",
-      "tag": "dieu_chinh_thu_hoach-v0.3.3",
+      "release": "Dieu-Chinh-Thu-Hoach-0.3.4.zip",
+      "tag": "dieu_chinh_thu_hoach-v0.3.4",
       "files": {
-        "main.js": "0e6c565fab35de1c3b2e18e8d7a693b67957872bb7c1fd0cd557fd7171baf630",
-        "mod.yaml": "092b161e1d4535b431af776262628e3d73de3818edebea93dbf2b54b2cc981c2"
+        "main.js": "23896dfdbbc232217f581b51613f58f7bcda6cb93587de644c5887f5d3252eac",
+        "mod.yaml": "04b8853986b95b8537e01afb957001a068fe81aa5cf2ab08af05902ebaa71eca"
       }
     },
     "ho_tro_tan_thu_tm": {
