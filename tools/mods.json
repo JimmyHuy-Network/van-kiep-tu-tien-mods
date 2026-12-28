@@ -28,6 +28,9 @@
     },
     "kho_di_bao": {
       "zip": "Kho-Di-Bao"
+    },
+    "ho_dao_build": {
+      "zip": "Ho-Dao-Build"
     }
   }
 }

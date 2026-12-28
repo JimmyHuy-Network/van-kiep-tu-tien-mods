@@ -3,7 +3,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
-const {runInNewContext} = require('node:vm');
+const {runV8Block} = require('./v8-block.cjs');
 
 const read = name => readFileSync(join(__dirname,'../tools/htt_v8/them/',name),'utf8');
 function cut(name, from, to) {
@@ -15,7 +15,7 @@ const code = cut('29-huong-bo.js','function huyKhoaBo(','/* Phái tà chiếm nh
   cut('30-kinh-mach.js','function mauKiep(','/* tm4-1330');
 
 function load(CFG, run) {
-  return runInNewContext(code+'\nmauChonBo', {
+  return runV8Block(code+'\nmauChonBo', {
     CFG, runNow:()=>run, boAct:()=>0,
     seedKey:()=>String(run.seed)+'|'+String(run.namBatDau),
     saveCfg(){}

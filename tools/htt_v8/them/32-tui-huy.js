@@ -19,7 +19,7 @@ function huyTuiMuc(a, ctx) {
           const ds = duoc.map((o) => o.x.it.ten + ' ×' + Math.min(o.s.count, o.s.maxQty || o.s.count) + ' (~' + num((o.s.unitPrice || 0) * Math.min(o.s.count, o.s.maxQty || o.s.count)) + ' ' + dv + ')').join('\n');
           if (!(await hoiChac((nop ? 'Nộp ' : 'Bán ') + duoc.length + ' món ở ' + (sv.title || 'đây') + '?', ds + '\nKhông hoàn tác được. Món đang gắn kinh mạch, đã khóa, bản mệnh, đan dược không có trong danh sách.'))) return;
           let n = 0, thu = 0; const loi = [];
-          for (const o of duoc) { const v2 = safe(() => G().shopView(), null); const s2 = v2 && (v2.sells || []).find((y) => y.itemId === o.x.id); if (!s2 || s2.lockedReason || !(s2.count > 0)) { loi.push(o.x.it.ten + (s2 && s2.lockedReason ? ': ' + s2.lockedReason : '')); continue; }
+          for (const o of duoc) { const v2 = safe(() => G().shopView(), null); const s2 = v2 && (v2.sells || []).find((y) => y.itemId === o.x.id); const protectedItem = BUILD_OWNER.protectedIds().has(o.x.id); if (protectedItem || !s2 || s2.lockedReason || !(s2.count > 0)) { loi.push(o.x.it.ten + (protectedItem ? ': thuộc Build' : s2 && s2.lockedReason ? ': ' + s2.lockedReason : '')); continue; }
             const q = Math.min(s2.count, s2.maxQty || s2.count); const truoc = safe(() => ctxNow().run.nhanVat.tuiDo[o.x.id] || 0, 0);
             try { G().shopSell(o.x.id, q); } catch (e) { loi.push(o.x.it.ten + ': ' + (e && e.message || e)); continue; }
             const sau = safe(() => ctxNow().run.nhanVat.tuiDo[o.x.id] || 0, 0); if (sau < truoc) { n++; thu += (s2.unitPrice || 0) * (truoc - sau); } else loi.push(o.x.it.ten); }
@@ -36,13 +36,13 @@ function huyTuiMuc(a, ctx) {
 /* 8.3.5 (rà chồng chéo): ba nơi giữ món (đề xuất nộp/bán, bán nhanh / Tự Săn bán, bỏ chạy ném đồ) trước dùng ba danh sách khác nhau; giờ cùng gồm: bộ kinh mạch, build mục tiêu, build mẫu (theo "Tự khóa cả món build mẫu"),
    yêu thích, đơn tông đang cần, đan hồi khí huyết khi bật dùng đan trong trận. Giữ kể cả khi khóa tự động tắt hoặc chưa kịp khóa. */
 function huyGiuThem(ctx) { const nv = ctx.run.nhanVat; const o = new Map();
-  if (CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of safe(() => [...M.map.keys()], []) || []) if (!o.has(id)) o.set(id, 'thuộc build mẫu');
+  if (BUILD_OWNER.canBuild() && CFG.khoaMau !== false) for (const M of safe(() => mauMoiBo(ctx), []) || []) for (const id of safe(() => mauIdsGiu(M), []) || []) if (!o.has(id)) o.set(id, 'thuộc build mẫu');
   for (const id of nv.favoriteItems || nv.yeuThich || []) if (!o.has(id)) o.set(id, 'món yêu thích');
   const dh = safe(() => (ctx.run.tongMon && ctx.run.tongMon.slot ? fn('progress/tong_mon', 'sectOrder')(ctx) : null), null); if (dh && dh.id && !o.has(dh.id)) o.set(dh.id, 'đơn của tông đang cần');
   // Mảnh mà nhiệm vụ của mod Hệ Thống Hộ Đạo đã chốt: mất mảnh là nhiệm vụ đứng lại.
   const hd = ctx.run.modData?.he_thong_ho_dao?.task?.target?.id; if (hd && !o.has(hd)) o.set(hd, 'nhiệm vụ Hộ Đạo đang cần');
   return o; }
-function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch';
+function huyGiu(ctx, id) { const nv = ctx.run.nhanVat; if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch'; if (BUILD_OWNER.canBuild() ? safe(() => buildIdsGiu().includes(id), false) : BUILD_OWNER.protectedIds().has(id)) return 'thuộc build kinh mạch';
   const th = safe(() => huyGiuThem(ctx).get(id), '') || ''; if (th) return th;
   if (CFG.dan && CFG.dan.tranDung && safe(() => { const it = ctx.content.items.get(id); return !!it && danMauOf(it) > 0 && !danLyMau(ctx, it); }, false)) return 'đan hồi khí huyết (dùng trong trận)';
   return ''; }
@@ -59,7 +59,7 @@ HUY_KHOI.push(() => { setInterval(() => safe(() => { for (const nb of document.q
    KHÔNG mở khóa hộ: món đang khóa trong game, thuộc bộ kinh mạch, build mục tiêu, build mẫu thì không có nút bán (ghi lý do + chỗ gỡ). */
 function huyKhongBan(ctx, id) { const nv = ctx.run.nhanVat;
   if (safe(() => boMon(nv).has(id), false)) return 'thuộc bộ kinh mạch · gỡ khỏi bộ nếu muốn bán (mod không tự mở khóa)';
-  if (safe(() => buildIdsGiu().includes(id), false)) return 'thuộc build kinh mạch · bỏ khỏi build mục tiêu nếu muốn bán (mod không tự mở khóa)';
+  if (BUILD_OWNER.canBuild() ? safe(() => buildIdsGiu().includes(id), false) : BUILD_OWNER.protectedIds().has(id)) return 'thuộc build kinh mạch · bỏ khỏi build nếu muốn bán';
   if (CFG.khoaMau !== false && safe(() => huyGiuThem(ctx).get(id), '') === 'thuộc build mẫu') return 'thuộc build mẫu · tắt "Tự khóa cả món build mẫu" hoặc đổi build mẫu nếu muốn bán';
   if ((nv.lockedItems || []).includes(id)) return 'đang khóa trong game · mở khóa ở ô món rồi quay lại (mod không tự mở khóa)';
   return ''; }

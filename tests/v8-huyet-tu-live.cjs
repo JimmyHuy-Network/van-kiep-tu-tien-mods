@@ -4,12 +4,12 @@ const assert = require('node:assert/strict');
 const {after, before, describe, test} = require('node:test');
 const {readFileSync} = require('node:fs');
 const path = require('node:path');
-const {openV8Panel} = require('./v8-support.cjs');
+const {openV8Panel, openV8Fold} = require('./v8-support.cjs');
 const {installedGame, setCharacter, settle, sleep} = require('./v8-game-fixture.cjs');
 
 const data = JSON.parse(readFileSync(path.join(__dirname, '../data/build-mauV2.json'), 'utf8'));
 const template = data.tran.ma_huyet, item = id => 'item.' + id;
-const manual = {kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:true, kmMauBo:{0:'phai:ma_huyet'}};
+const manual = {kmTuDong:false, kmBuildTuDong:false, khoaBo:false, khoaBuild:false, mauRepo:false, choMa:true, kmMauLoai:{'ma_huyet:4':'day', 'ma_huyet:5':'day'}, kmMauBo:{0:'phai:ma_huyet'}};   // mẫu đầy đủ; đồ dễ kiếm có test riêng: v8-mau-de-kiem-live.cjs
 // Nhân vật Luyện Khí Đại viên mãn: Thiên linh căn Thủy, Huyền Vũ thể, 24 ô Thủy và 3 ô Vô sắc, bản tâm 3.
 const blood = {realm:1, body:'the_chat.huyen_vu', elements:['thuy'], open:'canh_gioi', color:'thuy', voSac:3, path:'ta', stats:{tam_ma:20, dao_tam:3}, cfg:manual};
 const worn = ['duong_huyet_quyet', 'am_sat_quyet', 'huyet_anh_chi', 'thu_huyet_tram'].map(item);
@@ -42,6 +42,7 @@ async function previewTemplate(page) {
   await mode.selectOption('mau');
   await settle(page);
   await press(page, 'Xếp theo mẫu');
+  await openV8Fold(page, 'km_xem_mon');
   await page.getByText(/^Món mẫu xếp Thông: /).first().waitFor();
 }
 // Chức năng của Huyết tu đọc thẳng từ dữ liệu món và lưới của game, không hỏi mod.
@@ -83,7 +84,9 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
 
   run('Thiếu món: ghi món thiếu, dùng món thay đang có, không đổi sang chế độ khác', async page => {
     await setCharacter(page, {...blood, grid:worn, bag:[item('huyen_am_sa_y')]});
-    const text = await openFold(page, 'km_mau'), rows = template[1].mon;
+    await openFold(page, 'km_mau');
+    await openV8Fold(page, 'km_mau_mon');
+    const text = await fold(page, 'km_mau_mon').innerText(), rows = template[1].mon;
     const need = rows.find(x => x[2] === 'chong' && x[3].includes(item('huyet_anh_chi')));
     const name = id => page.evaluate(id => game.env.content.items.get(id).ten, id);
     assert.match(text, new RegExp('Huyết Ảnh Chỉ.*dùng tạm thay ' + await name(need[0])));
@@ -107,6 +110,7 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
       });
       assert.equal(real.cap, 43);
       await openFold(page, 'km_mau');
+      await openV8Fold(page, 'km_mau_mon');
       await previewTemplate(page);
       const text = await page.locator('body').innerText();
       assert.match(text, new RegExp('Ma niệm ' + demon + ' trên trần khống ma 43'));

@@ -126,10 +126,10 @@ function huySauDoiHuong(ctx, bo, cu, moi) {
   MAU_C.k = '';
   DATA_VER++;
   saveCfg();
-  safe(khoaBuild);
   return build;
 }
 function huyDatHuong(bo, value) {
+  if (!BUILD_OWNER.canBuild()) return;
   const ctx = ctxNow();
   if (!ctx) return;
   safe(boDongBo);
@@ -146,6 +146,7 @@ function huyDatHuong(bo, value) {
 }
 /* Ở chế độ Tự nhận, hướng có thể đổi khi vào tông hoặc nhập tà đạo. */
 function huyTheoDoiHuong(ctx) {
+  if (!BUILD_OWNER.canBuild()) return;
   const bo = boAct(ctx.run.nhanVat), moi = huyHuongBo(ctx, bo).khoa, cu = kmMoc().huong;
   if (cu === moi) return;
   if (cu !== undefined) huySauDoiHuong(ctx, bo, cu, moi);
@@ -153,6 +154,7 @@ function huyTheoDoiHuong(ctx) {
 }
 
 function huyMoChonHuong(bo) {
+  if (!BUILD_OWNER.canBuild()) { WIN.close(); return BUILD_OWNER.openOwner(); }
   MAU_C.xem = bo;
   OPEN.f_km_mau = true;
   lsSet('open', OPEN);

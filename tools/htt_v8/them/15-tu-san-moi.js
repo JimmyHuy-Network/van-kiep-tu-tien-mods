@@ -16,7 +16,7 @@ document.addEventListener('click', (e) => { const b = e.target && e.target.close
 
 /* ── 🎯 Săn món ── */
 const MON_D = { k: '', ct: null, ds: null, dh: null, hiem: false };
-const monSan = () => { const m = CFG.san.mon; return m && m.id && m.seed === seedKey() ? m : null; };
+const monSan = () => { const m = CFG.san.mon; return BUILD_OWNER.canBuild() && m && m.id && m.seed === seedKey() ? m : null; };
 /* loài rơi món: rơi riêng (roi.add_item) hoặc xác suất rơi/trận ≥ 5%; không loài nào đạt thì lấy mọi loài có rơi và ghi "hiếm" */
 function monDich(ctx, id) {
   if (MON_D.k === id && MON_D.ct === ctx.content && MON_D.ds) return MON_D;
@@ -102,6 +102,8 @@ function huyNoiSan(ctx, id, body, srcs, interactive) {
 }
 
 function huySanMonChan(ctx, id) {
+  if (!BUILD_OWNER.canBuild()) return 'Mở Hộ Đạo Build để tự săn món.';
+  if (!BUILD_OWNER.canAuto()) return 'Mod khác đang chạy tự động. Hãy dừng lượt đó trước.';
   const r = ctx?.run;
   if (!r || r.ketThuc) return 'Chưa có kiếp đang chơi.';
   if (AUTO.on || AUTO.choTay || AUTO.choTrip) return 'Có lượt tự động đang chạy hoặc đang chờ. Dừng lượt đó trước.';
@@ -139,6 +141,7 @@ async function huyChaySanMon(id, sk) {
   } finally { HUY_SAN_MON_START = false; }
 }
 function huySanMonDungNeuDoiKiep() {
+  if (!BUILD_OWNER.canBuild()) return false;
   const target = CFG.san.mon;
   if (!target?.seed || target.seed === seedKey()) return false;
   CFG.san.mon = null;
@@ -149,6 +152,10 @@ function huySanMonDungNeuDoiKiep() {
 }
 /* Cùng nút cho Tìm đồ và Canh đồ. Chỉ chạy khi người chơi bấm rõ ràng. */
 function huyNutSanMon(id, body) {
+  if (!BUILD_OWNER.canBuild()) {
+    body.append(btn('Mở Hộ Đạo Build để tự săn món', () => { WIN.close(); BUILD_OWNER.openOwner(); }, 'nut-nho'));
+    return true;
+  }
   const hd = el('div', 'display:flex;gap:6px;align-items:center;flex-wrap:wrap');
   hd.append(el('span', S.sub + ';font-weight:700;flex:1 1 auto', '⚔️ Nơi săn (quái rơi món):'));
   const sk = seedKey();

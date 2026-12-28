@@ -15,6 +15,7 @@ let HUY_BUILD_LAN = 0;
 // Xóa build của bộ đang dùng, cả bản cất theo bộ. tay = người chơi bấm Xóa:
 // mod không tự lập lại cho tới khi có món mới, lên cảnh giới, đổi mục tiêu hoặc bấm Lập.
 function huyXoaBuild(tay = false) {
+  if (!BUILD_OWNER.canBuild()) return;
   const ctx = ctxNow(), nv = ctx?.run?.nhanVat;
   safe(boDongBo);
   if (nv && CFG.kmBuildBo) CFG.kmBuildBo[boAct(nv)] = null;
@@ -25,12 +26,20 @@ function huyXoaBuild(tay = false) {
   MUA.kq.clear();
   KM_TD.k = '';
   KM_TD.bk = tay && nv ? kmKhoaTuLap(ctx) : '';
-  CFG.kmBuildXoa = tay && nv ? kmKhoaTuLap(ctx) : null;
+  if (nv) huyBuildXoaDat(ctx, tay ? KM_TD.bk : null);
   DATA_VER++;
   saveCfg();
 }
+function huyBuildXoaDat(ctx, stamp) {
+  const board = CFG.kmBoRieng === false ? 'chung' : boAct(ctx.run.nhanVat);
+  (CFG.kmBuildXoaBo ||= {})[board] = stamp;
+  if (CFG.kmBuildXoa === kmKhoaTuLap(ctx)) delete CFG.kmBuildXoa;
+}
 function huyBuildDaXoa(ctx) {
-  return !!CFG.kmBuildXoa && !CFG.kmBuild && CFG.kmBuildXoa === kmKhoaTuLap(ctx);
+  if (!ctx?.run?.nhanVat || CFG.kmBuild) return false;
+  const board = CFG.kmBoRieng === false ? 'chung' : boAct(ctx.run.nhanVat);
+  const stamp = CFG.kmBuildXoaBo?.[board] ?? CFG.kmBuildXoa;
+  return !!stamp && stamp === kmKhoaTuLap(ctx);
 }
 
 function huyBuildDaLuu(ctx, report) {
@@ -108,7 +117,7 @@ function huyKmTruocSau(before, after, units, note, full) {
     rows.push({label: isTraining ? 'Tu luyện (kinh mạch)' : key, text, x, y});
   }
   const third = rows.some(r => r.text[1] !== r.text[2]);
-  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1fr) repeat(' + (third ? 3 : 2) + ',auto);gap:3px 10px;align-items:baseline');
+  const grid = el('div', 'display:grid;grid-template-columns:minmax(0,1.3fr) repeat(' + (third ? 3 : 2) + ',minmax(0,1fr));gap:3px 5px;align-items:baseline');
   const right = 'text-align:right;font-variant-numeric:tabular-nums';
   if (rows.length) grid.append(el('span', S.sub, ''), ...['Đang dùng', 'Vừa gắn', 'Đủ lực'].slice(0, third ? 3 : 2)
     .map(t => el('span', S.sub + ';text-align:right', t)));
@@ -159,10 +168,10 @@ function huyBangDaLuu(ctx, combo) {
     let source = 'Chưa xác minh nguồn hoặc giá. Mở tra nguồn để kiểm tra.';
     if (offer) {
       const unit = (offer.currency || sv.currency)==='cong_hien'?'CH':'linh thạch';
-      source = 'Kệ đang mở · '+(sv.title || 'tiệm hiện tại')+' · '+
+      source = '✓ Nguồn đã xác minh · Kệ đang mở · '+(sv.title || 'tiệm hiện tại')+' · '+
         (Number.isFinite(offer.unitPrice)?num(offer.unitPrice)+' '+unit:'chưa rõ giá');
     } else if (n) {
-      const label = n.loai==='tong'?'Kệ tông · ':n.loai==='dg'?'Đấu giá · ':'Dự đoán · ';
+      const label = n.loai==='tong'?'✓ Nguồn đã xác minh · Kệ tông · ':n.loai==='dg'?'Đấu giá · ':'Dự đoán · ';
       source = safe(()=>label+nguonTxt(n),source);
     }
     const info = !offer && n && n.loai !== 'tong' ? el('details', 'padding-left:8px') : d;
