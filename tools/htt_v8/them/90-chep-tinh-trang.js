@@ -1,7 +1,7 @@
 /* ===== 8.8.0 (Huy): 📋 Chép tình trạng nhân vật =====
    Huy muốn nhờ Claude (chat riêng, ngoài game) phân tích nhân vật để mạnh hơn. Mod không gọi mạng, không cần API key: bấm nút → mod gom tình trạng nhân vật thành một đoạn chữ gọn
    và chép vào clipboard, Huy dán vào chat. Chỉ ĐỌC, không đổi save, không đổi cấu hình.
-   Mục "SỐ LIỆU TÍNH BẰNG HÀM GAME" dùng chính hàm của game (tốc độ tu luyện, dự đoán đột phá, playerSheet, kinh mạch) và các bảng của mod (🧭 Hướng tu, 📘 Build mẫu)
+   Mục "SỐ LIỆU TÍNH BẰNG HÀM GAME" dùng chính hàm của game (tốc độ tu luyện, điều kiện đột phá, playerSheet, kinh mạch) và các bảng của mod (🧭 Hướng tu, 📘 Build mẫu)
    để người phân tích không phải đoán luật. Mỗi mục lỗi tự ghi "(không đọc được)" chứ không làm hỏng cả đoạn.
    Hai mức: Gọn (khoảng 3–5 nghìn ký tự, dán được mọi nơi) và Đầy đủ (thêm đồ trong túi, bộ kinh mạch khác, nhiều hướng/tông hơn).
    Chép: navigator.clipboard.writeText gọi NGAY trong lần bấm (Safari iOS chỉ cho khi còn trong thao tác bấm); không được thì thử execCommand('copy'); vẫn không được thì
@@ -34,7 +34,7 @@ function cpNhanVat(ctx, full) {
   if (nv.bloodline) L.push('Huyết mạch: ' + nv.bloodline);
   const need = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
   L.push('Cảnh giới: ' + realmName(nv.canhGioi, nv.tieuCanhGioi) + ' · tu vi ' + cpN(nv.tuVi, 0) + (need ? ' / ' + cpN(need, 0) + ' (' + Math.min(100, Math.floor((nv.tuVi / need) * 100)) + '%)' : '')
-    + (nv.tieuCanhGioi >= tmax ? ' · đang ở Đại viên mãn' : '') + (Number(nv.binhCanh) > 0 ? ' · KẸT BÌNH CẢNH ' + cpN(nv.binhCanh, 2) : ''));
+    + (nv.tieuCanhGioi >= tmax ? ' · đang ở Đại viên mãn' : '') + (huyKetBinh(nv) ? ' · KẸT BÌNH CẢNH, ' + huyTichBinh(nv) : ''));
   const cs = nv.chiSo || {}; const path = yen(() => fn('character/path', 'pathOf')(nv), null) || nv.path || 'chinh';
   const cap = yen(() => fn('character/path', 'controlCap')(nv), null);
   L.push('Đường: ' + (path === 'ta' ? 'TÀ tu' : 'chính đạo') + ' · tâm ma/ma niệm ' + cpN(cs.tam_ma, 1) + (typeof cap === 'number' ? ' (trần khống ma ' + cpN(cap, 0) + ')' : '') + ' · đạo tâm ' + cpN(cs.dao_tam, 1) + (Number(nv.karmaDemon) > 0 ? ' · nghiệp ma ' + cpN(nv.karmaDemon, 1) : '')
@@ -67,19 +67,12 @@ function cpTongViTri(ctx, full) {
 }
 
 function cpHamGame(ctx, full) {
-  const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const L = []; const g = G(); const R = C('kernel/realms'); const tmax = R.TIEU_MAX ?? 3;
+  const run = ctx.run; const nv = run.nhanVat; const ct = ctx.content; const L = []; const R = C('kernel/realms');
   const td = yen(() => Number(fn('character/character', 'tocDoTuLuyen')(nv, ct)), null);
   const need = yen(() => R.tuViCan(nv.canhGioi, nv.tieuCanhGioi), null);
   if (td) { L.push('Tốc độ tu luyện (hàm game): ×' + cpN(td, 2) + ' → khoảng ' + cpN(5 * td, 1) + ' tu vi/năm ở nơi hệ số 1 (nơi linh khí tốt, song tu… còn nhân thêm)'
     + (need && nv.tuVi < need ? ' · còn thiếu ' + cpN(need - nv.tuVi, 0) + ' tu vi ≈ ' + cpN((need - nv.tuVi) / (5 * td), 1) + ' năm tới bậc kế' : '')); }
-  const top = yen(() => dinhNG(nv), false);
-  if (top) L.push('Đột phá: đã ở đỉnh nhân giới, bản game hiện tại chưa có cảnh giới cao hơn.');
-  else { const nx = yen(() => R.CANH_GIOI[nv.canhGioi + 1], null);
-    if (nv.tieuCanhGioi >= tmax) { const dp = yen(() => g.chuanBiDotPha({ dan: [], thieuDot: 0 }), null); const dd = yen(() => duDoanDotPha(ctx, nv, dp), null);
-      L.push('Đột phá lên ' + (nx ? nx.ten : 'cảnh giới kế') + ' nếu xung kích ngay, CHƯA dùng đan (hàm game): ' + (dd ? 'thành ' + cpP(dd.thanh) + (dd.chet > 0 ? ' · chết ' + cpP(dd.chet) : '') + (dd.tau > 0 ? ' · tẩu hỏa ' + cpP(dd.tau) : '') : 'không tính được')
-        + (need && nv.tuVi < need ? ' · NHƯNG tu vi chưa đủ' : '')); }
-    else if (!nx) L.push('Đột phá: đã ở đại cảnh giới cao nhất của game (' + realmName(nv.canhGioi, 0).replace(/ Sơ kỳ$/, '') + '), không còn đột phá lên đại cảnh giới; chỉ tích tu vi để lên bậc nhỏ.');
-    else if (nx) L.push('Đột phá lên ' + nx.ten + ': tỉ lệ gốc ' + cpP(nx.tiLeDotPha) + ' (đan, đạo tâm, kinh mạch, chỗ bế quan cộng thêm); chỉ xung kích được khi tới Đại viên mãn.'); }
+  L.push(...(yen(() => huyDpChu(ctx), null) || ['Đột phá: (không đọc được)']));
   const sh = yen(() => fn('combat/sheet', 'playerSheet')(nv, ct), null);
   if (sh) L.push('Chiến đấu (hàm game, theo bộ kinh mạch đang dùng): pháp lực ' + cpN(sh.spellPower, 1) + ' · nhục thân ' + cpN(sh.bodyPower, 1) + ' · tốc độ ' + cpN(sh.speed, 1) + ' · linh lực tối đa ' + cpN(sh.spiritMax, 1) + ' (hồi ' + cpN(sh.spiritPerTurn, 1) + '/lượt) · hộ thể ' + (typeof sh.guard === 'number' ? cpP(sh.guard, 1) : '?') + ' · ' + ((sh.skills || []).length) + ' chiêu');
   // ma khí
