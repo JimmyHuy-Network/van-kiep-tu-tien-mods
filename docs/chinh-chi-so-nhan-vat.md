@@ -1,4 +1,4 @@
-# Chỉnh Chỉ Số Nhân Vật 0.1.0
+# Chỉnh Chỉ Số Nhân Vật 0.1.2
 
 1. Trong game, mở **Cấu hình → Mods → Cài mod**. Dùng **Chọn tệp .zip / .js** để cài ZIP, rồi tải lại game.
 2. Vào một kiếp đang chơi. Mở **Mods → Chỉnh Chỉ Số Nhân Vật → Mở Chỉnh Chỉ Số Nhân Vật**.
@@ -19,4 +19,4 @@ Cấu hình nằm trong trình duyệt, theo bản đồ, seed, số kiếp và 
 
 Một số điều kiện riêng, ví dụ ngưỡng linh ngộ khi đột phá, đọc số gốc trực tiếp. Các chỉ số đã tính lúc mở trận sẽ được tính lại ở trận mới. Game xếp mod vào nhóm thay đổi luật và khóa Tỉ thí khi mod đang được nạp. Muốn mở lại Tỉ thí, hãy tắt mod trong danh sách **Mods** rồi tải lại game.
 
-Mod không khóa theo số bản game. Dấu của hai hàm được thay (`openCtx`, `effectiveStat`) hiện khớp với game 0.3.4 và 0.3.4b. Khi game sửa một trong hai hàm này, chỉ số trở về số thật của game và bảng báo "Chưa xác nhận được hàm tính chỉ số trên bản game này". Mức chỉnh đã lưu vẫn còn, có bản mod hợp thì dùng tiếp.
+Mod kiểm tra dấu của hai hàm được thay (`openCtx`, `effectiveStat`). Dấu trong bản 0.1.2 khớp với game 0.3.6a. Khi một dấu thay đổi, game tính chỉ số theo mặc định và bảng báo "Chưa xác nhận được hàm tính chỉ số trên bản game này". Mức chỉnh đã lưu vẫn dùng được khi cài bản mod tương thích.

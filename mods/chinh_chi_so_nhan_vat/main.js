@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'chinh_chi_so_nhan_vat';
-  const VER = '0.1.1';
+  const VER = '0.1.2';
   const TITLE = 'Chỉnh Chỉ Số Nhân Vật';
   const STORAGE = 'mod:' + ID + ':v1:';
   const LIMIT = 1000;
@@ -61,18 +61,20 @@
   function registerPatches(mod) {
     // Game dùng bản sao của run khi xử lý hành động và đọc ngữ cảnh.
     // Chỉ đánh dấu đúng đối tượng nhân vật của ngữ cảnh đang chơi.
-    mod.patch('core/kernel/context', 'openCtx', next => function (env, run, meta) {
-      const result = next.apply(this, arguments);
+    mod.patch('core/kernel/context', 'openCtx', next => function (env, run, meta, trueRandom = false) {
+      // Luồng hành động có thể yêu cầu RNG thật. Game vẫn sở hữu ctx, finish và close.
+      const result = next.call(this, env, run, meta, trueRandom);
       const key = lifeKey(run);
       if (key && env === tt?.game?.env && result?.ctx?.run === run && key === activeLife()?.key) {
         contexts.set(run.nhanVat, key);
         contextLife = key;
       }
       return result;
-    }, { expect: '4957e8ae' });
+    }, { expect: '144ffb4d' });
 
     mod.patch('core/character/stats', 'effectiveStat', next => function (character, stat, content, meridian) {
-      const original = next.apply(this, arguments);
+      // Tính cả kinh mạch (kể cả bản đã tính sẵn) bằng hàm gốc trước khi cộng mức chỉnh.
+      const original = next.call(this, character, stat, content, meridian);
       if (!STATS.has(stat) || !Number.isFinite(original) || content !== tt?.game?.env?.content) return original;
       const life = activeLife();
       if (!life || life.key !== contextLife || (character !== life.run.nhanVat && contexts.get(character) !== life.key)) return original;
@@ -80,7 +82,7 @@
       const settings = config(life.key);
       const delta = settings.enabled && settings.delta[stat];
       return delta ? Math.max(Math.min(original, 0), original + delta) : original;
-    }, { expect: '81d976d7' });
+    }, { expect: '31f61336' });
   }
 
   function readStats(life) {
@@ -383,5 +385,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_chi_so_nhan_vat", "0.1.1", "Chỉnh Chỉ Số Nhân Vật");
+})("chinh_chi_so_nhan_vat", "0.1.2", "Chỉnh Chỉ Số Nhân Vật");
 /*@HET CAP_NHAT*/
