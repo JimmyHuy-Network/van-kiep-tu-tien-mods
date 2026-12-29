@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.4';
+  const VER = '0.2.5';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
@@ -227,7 +227,7 @@
         };
         patch(RELICS, 'allRelics', next => function (content) {
           return next.apply(this, arguments).filter(it => !BEN_ONLY.has(it.id));
-        }, { expect: '17a7180c' });
+        }, { expect: 'dd8c38e0' });
         patch(CARRY, 'relicCarrySlots', next => {
           nativeSlots = next;
           return function (meta) {
@@ -261,15 +261,21 @@
           if (p) delete p.selected;
           return result;
         }, { expect: '9e7909b4' });
-        patch(CARRY, 'migrateRelicCarry', next => function (meta) {
-          // Native migration archives Nghịch Thiên choices in Bảo lục.
-          // Never archive our transient selection, even on reload of the ferry.
+        patch(CARRY, 'migrateRelicCarry', next => function (meta, content) {
+          // Native migration archives both lists, then deletes the pending list.
+          // Keep the ferry selection, but never archive the transient pill.
           const chosen = meta.vatTheoKiep;
-          if (!chosen?.includes(BAT_DIET.id)) return next.apply(this, arguments);
-          meta.vatTheoKiep = chosen.filter(id => id !== BAT_DIET.id);
+          const pending = meta.pendingImmortalItems;
+          const hasChosen = chosen?.includes(BAT_DIET.id);
+          const hasPending = pending?.includes(BAT_DIET.id);
+          if (hasChosen) meta.vatTheoKiep = chosen.filter(id => id !== BAT_DIET.id);
+          if (hasPending) meta.pendingImmortalItems = pending.filter(id => id !== BAT_DIET.id);
           try { return next.apply(this, arguments); }
-          finally { meta.vatTheoKiep = chosen; }
-        }, { expect: '7a7e1b5e' });
+          finally {
+            if (hasChosen) meta.vatTheoKiep = chosen;
+            if (hasPending && meta.pendingImmortalItems !== undefined) meta.pendingImmortalItems = pending;
+          }
+        }, { expect: '4c2fbdca' });
         patch(CARRY, 'prepareRelicCarry', next => function () {
           // Native handles every ordinary item; grant this one only inside
           // the same-lineage guard below rather than from the generic list.
@@ -288,7 +294,7 @@
             data[ID] = { prior: { key, kiep: run.kiep, map: run.banDo, stats } };
           } else delete data[ID];
           return result;
-        }, { expect: '9035154e' });
+        }, { expect: '6a4dfcb8' });
         patch(UI, 'RelicCarrySelection', Native => {
           const Panel = mountVongXuyen(Native);
           return function (props) {
@@ -297,7 +303,7 @@
         }, { expect: 'ce24db4d' });
         patch(RELICS, 'heldRelics', next => function () {
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
-        }, { expect: '3d405b87' });
+        }, { expect: '31577060' });
         patch(CARRY, 'relicPool', next => function () {
           return next.apply(this, arguments).filter(id => !BEN_ONLY.has(id));
         }, { expect: 'ea00015c' });
@@ -322,29 +328,28 @@
             }
           }
           return run;
-        }, { expect: '2698da1b' });
+        }, { expect: 'b38a3cff' });
         patch(EFFECTS, 'useItem', next => function (ctx, id) {
           if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
           // Ordinary gameplay refusals must not disable this or other hooks.
           const refuse = (message) => { if (!ctx.readOnly) tt.ui.toast(message); return 'khong_tick'; };
-          if (ctx.readOnly || !ctx.run.nhanVat.tuiDo[id]) return refuse('Không có ' + PILL_NAME + ' có thể dùng.');
+          const nv = ctx.run.nhanVat;
+          const count = nv.tuiDo[id];
+          if (ctx.readOnly || !(count > 0)) return refuse('Không có ' + PILL_NAME + ' có thể dùng.');
           const reason = blockDose(ctx.run, ctx.meta);
           if (reason) return refuse(reason);
           const reasonNative = tt.core?.['kernel/effects']?.itemUseBlockReason?.(
             ctx.run.nhanVat, ctx.content.items.get(id), ctx.run.flags, ctx.content);
           if (reasonNative) return refuse(reasonNative);
           const p = dose(ctx.run, ctx.meta);
-          const nv = ctx.run.nhanVat;
           const base = copyStats(nv);
-          const n = nv.tuiDo[id];
           const result = next.apply(this, arguments);
-          if ((nv.tuiDo[id] ?? 0) !== n - 1) return result;
+          if ((nv.tuiDo[id] ?? 0) !== count - 1) return result;
           for (const k of Object.keys(STATS)) nv.chiSo[k] = Math.max(base[k], p.stats[k]);
-          delete nv.tuiDo[id];
           ctx.run.modData[ID] = { consumed: p.key };
           return result;
-        }, { expect: 'd0e0106a' });
+        }, { expect: '9e9b3e92' });
         check = changedFunctions().then(names => { changed = names; });
       },
       ready(game, mod) {
@@ -534,5 +539,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.4", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.5", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

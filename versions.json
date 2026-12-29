@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.4",
-      "ngay": "2026-12-28",
-      "ghiChu": "Khôi phục tương thích với game 0.3.5m.",
+      "version": "0.2.5",
+      "ngay": "2026-12-29",
+      "ghiChu": "Khôi phục mang và dùng Túc Kiếp Quy Nguyên Đan trên game 0.3.6a.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.4.zip",
-      "tag": "kho_di_bao-v0.2.4",
+      "release": "Kho-Di-Bao-0.2.5.zip",
+      "tag": "kho_di_bao-v0.2.5",
       "files": {
-        "main.js": "a3d387f791c67fe090a088d543d0e957808e2d992a5f3233828ec5941ccf9aea",
-        "mod.yaml": "9141eb47b7e59cc6e3cb2a5ca966841dedd09ba929f7f75c9a7960f227c44386",
+        "main.js": "eac9b9561c3cbebe2f62ebf7d5587e11c30e2cca2fd6cb5eda0f04ed2e8109aa",
+        "mod.yaml": "2f8e09859cd39cb437e41f66bf57542e2c94da1b4d7b3bc82dc72388befd3133",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     },
