@@ -148,7 +148,14 @@ test('Kéo Build bằng chuột lưu vị trí riêng qua reload và đổi chi�
     assert(await viewportBounds(launcher));
   }
   assert.equal(await persisted(), saved);
-  assert.deepEqual(center(await launcher.boundingBox()), center(dragged));
+  const restoredCenter = center(dragged);
+  // The smaller viewport's last position can already fit before the resize handler runs.
+  await page.waitForFunction(({ x, y }) => {
+    const box = document.querySelector('#ho_dao_build_open').getBoundingClientRect();
+    return Math.round(box.left + box.width / 2) === x &&
+      Math.round(box.top + box.height / 2) === y;
+  }, restoredCenter);
+  assert.deepEqual(center(await launcher.boundingBox()), restoredCenter);
   await launcher.click();
   await assertPanel(launcher, panel, true);
   await launcher.click();
