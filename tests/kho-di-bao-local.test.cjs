@@ -34,7 +34,11 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   add(carry + ':relicCarryGuides', () => ['guide']);
   add(carry + ':relicCarryChosen', (m,c) => (m.vatTheoKiep ?? []).filter(id=>map.get(carry + ':relicCarryCandidates')(m,c).includes(id)));
   add(carry + ':selectRelicCarry', (m,c,ids) => { m.vatTheoKiep = ids; });
-  add(carry + ':migrateRelicCarry', (m) => { m.archived = [...(m.vatTheoKiep ?? [])]; });
+  add(carry + ':migrateRelicCarry', (m) => {
+    m.archived = [...new Set([...(m.pendingImmortalItems ?? []), ...(m.vatTheoKiep ?? [])])];
+    delete m.pendingImmortalItems;
+    delete m.immortalCarryBonus;
+  });
   add(carry + ':prepareRelicCarry', (m,c) => map.get(carry + ':relicCarryCandidates')(m,c));
   add('hud/ui/ItemCard:ItemDrugInfo', () => undefined);
   add('core/progress/relics:allRelics', () => [{ id: item }, { id: 'vanilla' }]);
@@ -44,7 +48,7 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   const chan = id => hooks.itemUseBlock?.({ id, value: undefined }) || undefined;
   add('core/kernel/effects:useItem', (ctx, id) => {
     if (chan(id)) throw new Error(chan(id));
-    ctx.run.nhanVat.tuiDo[id]--;
+    if (--ctx.run.nhanVat.tuiDo[id] === 0) delete ctx.run.nhanVat.tuiDo[id];
   });
   add('core/kernel/run:createRun', (_, __, opts) => ({
     kiep: 3, seed: opts.seed ?? 'next', namBatDau: 1000,
@@ -151,9 +155,13 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
   assert.equal(f.slots(), 4);
   assert.deepEqual(f.chosen(), ['b',item]);
   assert(!f.prepare().includes(item));
+  f.meta.pendingImmortalItems = ['a', item];
+  f.meta.immortalCarryBonus = 2;
   f.migrate();
-  assert.deepEqual(f.meta.archived,['b']);
+  assert.deepEqual(f.meta.archived,['a','b']);
   assert.deepEqual(f.meta.vatTheoKiep,['b',item]);
+  assert.equal(f.meta.pendingImmortalItems, undefined);
+  assert.equal(f.meta.immortalCarryBonus, undefined);
   f.pick('b');
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'auto'}});
   assert.equal(f.slots(), 2);
@@ -187,6 +195,12 @@ test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luy�
   replay.nhanVat.chiSo.ngo_tinh=base.ngo_tinh;
   assert.equal(f.use(),'khong_tick','một kiếp chỉ uống một lần');
   assert.equal(replay.nhanVat.chiSo.ngo_tinh,base.ngo_tinh);
+  const withExtraPill = f.replay(beforeDrinking);
+  withExtraPill.nhanVat.tuiDo[item] = 2;
+  f.use();
+  assert.equal(withExtraPill.nhanVat.tuiDo[item], 1, 'một lần dùng chỉ tiêu một viên');
+  assert.equal(f.use(), 'khong_tick');
+  assert.equal(withExtraPill.nhanVat.tuiDo[item], 1, 'kiếp đã uống không mất viên còn lại');
 });
 
 test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không trả khi đã uống hoặc đang cất', async () => {
