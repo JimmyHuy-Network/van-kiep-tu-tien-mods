@@ -63,3 +63,7 @@ Trong phép đo 0.3.6b cùng 8 đối thủ, hai seed và ba hồ sơ, mẫu Tr�
 Trong hồ sơ tổng hợp Luyện Khí, game cho Âm Hồn Kết khế và ra sân. Nhật ký ghi Chân Nguyên Kích và Quyền cước của hồn gây sát thương. Trận thắng Oán Linh thu 1 oán hồn vào Dưỡng Hồn Mộc (1/15). Dùng Luyện oán hồn đưa kho về 0 và tăng 0,3 EXP cho Âm Hồn. Cùng đối thủ và seed, bỏ Dưỡng Hồn Mộc thì vẫn thắng và thu 0 oán hồn. Khi tâm pháp đặt hợp lệ nhưng chưa Thông, game từ chối Kết khế và đưa 0 hồn vào trận. Cờ trận bắt buộc cũng chặn đội.
 
 Xem trước thu phục nhận Oán Linh hợp lệ và từ chối địch trên cảnh giới, boss hoặc mục tiêu được đánh dấu cấm thu. Phép kiểm này xác nhận cửa điều kiện. Số ngự linh thực nhận qua đòn kết liễu được đo riêng trong các mẫu đối chứng ở trên.
+
+Phép kiểm gắn mảnh gốc cho cả sáu cảnh giới đã Thông lần lượt 1, 3, 3, 3, 3, 3 mảnh lõi. Cả sáu có Kết khế hồn. Từ Luyện Khí, bộ chiêu có Nhiếp Hồn Thuật. Sức chứa theo từng bộ kiểm lần lượt là 0, 15, 25, 40, 60, 80. Với cùng thể chất Âm Hồn, mức giảm ngự lực quan sát được là 30%, 40%, 60%, 50%, 50%, 50%. Dòng Trúc Cơ gồm 10 điểm phần trăm từ Tụ Hồn Bình. Đây là mức của các bộ lõi đã gắn trong phép kiểm, người chơi có thể mang tâm pháp thấp hơn hoặc dùng thể chất khác.
+
+Ở Trúc Cơ với Đạo tâm hiệu dụng 4, hàm game trả trần ma niệm 54. Gọi Âm Hồn Châm nạp 3 rồi Toái Hồn Đinh đốt 12 đưa ma niệm từ 25 lên 28 rồi về 16. Khi gắn thêm Lệ Quỷ Diện, Liễm tức tăng từ 0 lên 10 và trần vẫn là 54.
