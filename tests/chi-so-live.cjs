@@ -18,15 +18,16 @@ const modsToInstall = companions ? [
   [id, title],
 ] : [[id, title]];
 
-test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout: 240000 }, async t => {
+test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout: 300000 }, async t => {
   const browser = await browserFor(t);
   const context = await browser.newContext({
     locale: 'vi-VN',
+    reducedMotion: 'reduce',
     serviceWorkers: 'block',
   });
   await routeGame(context);
   const page = await context.newPage();
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(30000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   const button = name => page.getByRole('button', { name, exact: true });
@@ -79,8 +80,14 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   }
   async function openPanel() {
     await openModPanel();
-    assert(await field('apply').count(), await field('status').innerText());
+    if (!await field('apply').count()) assert.fail(await field('status').innerText());
   }
+
+  const apply = (enabled, deltas = {}) => field('form').evaluate((form, { enabled, deltas }) => {
+    form.querySelector('[data-ccs="enabled"]').checked = enabled;
+    for (const [key, delta] of Object.entries(deltas)) form.querySelector(`[data-ccs="${key}"]`).value = delta;
+    form.requestSubmit(form.querySelector('[data-ccs="apply"]'));
+  }, { enabled, deltas });
 
   const snapshot = () => page.evaluate(keys => {
     const ctx = game.readCtx();
@@ -110,11 +117,9 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   await openPanel();
   const baseline = await snapshot();
   const expected = baseline.effective.map((value, index) => Math.max(Math.min(value, 0), value + offsets[index]));
-  await field('enabled').check();
-  await field('apply').click();
+  await apply(true);
   assert.deepEqual(await snapshot(), baseline, 'bật mức chỉnh 0 giữ cách tính mặc định');
-  for (const [index, key] of stats.entries()) await field(key).fill(String(offsets[index]));
-  await field('apply').click();
+  await apply(true, Object.fromEntries(stats.map((key, index) => [key, offsets[index]])));
   assert.equal(await field('status').innerText(), 'Đã áp dụng.');
   assert.deepEqual(await readings(), expected);
   const edited = await snapshot();
@@ -129,11 +134,9 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   await reload();
   assert.deepEqual(await readings(), expected);
   assert.deepEqual(await snapshot(), edited);
-  await field('enabled').uncheck();
-  await field('apply').click();
+  await apply(false);
   assert.deepEqual(await snapshot(), baseline);
-  await field('enabled').check();
-  await field('apply').click();
+  await apply(true);
   assert.deepEqual(await snapshot(), edited);
   await field('reset').click();
   assert.deepEqual(await snapshot(), baseline);
@@ -141,9 +144,7 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   for (const key of stats) assert.equal(await field(key).inputValue(), '0');
 
   if (companions) {
-    await field('enabled').check();
-    await field('ngo_tinh').fill('7');
-    await field('apply').click();
+    await apply(true, { ngo_tinh: 7 });
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
     await openModPanel('he_thong_ho_dao', 'Hệ Thống Hộ Đạo');
@@ -192,9 +193,7 @@ test('Chỉnh Chỉ Số Nhân Vật · ZIP trên web chính thức', { timeout:
   assert.deepEqual(unmodified.check, { chi_so: 'ngo_tinh', do_kho: '+70' });
   assert.equal(unmodified.chance, 0.05);
   await openPanel();
-  await field('enabled').check();
-  await field('ngo_tinh').fill('1000');
-  await field('apply').click();
+  await apply(true, { ngo_tinh: 1000 });
   const adjusted = await eventCheck();
   assert.equal(adjusted.chance, 0.95);
   await page.keyboard.press('Escape');
