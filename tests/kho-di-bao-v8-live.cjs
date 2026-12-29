@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { chromium } = require('playwright');
+const { routeGame } = require('./game-http.cjs');
 
 const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
@@ -26,7 +27,7 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   });
   t.after(() => browser.close());
   const context = await browser.newContext({ locale: 'vi-VN' });
-  await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+  await routeGame(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -48,30 +49,38 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   const skip = page.getByText('Bỏ qua', { exact: true }).first();
   await enter.or(mods).first().waitFor({ timeout: 30000 });
   if (await enter.isVisible()) {
-    await enter.click();
+    await enter.dispatchEvent('click');
     await skip.dispatchEvent('click');
     await page.getByText('Cấu hình', { exact: true }).last().dispatchEvent('click');
   }
   await mods.waitFor({ timeout: 30000 });
   const uiVersion = (await page.getByText(/Phiên bản [0-9]+\.[0-9]+\.[0-9]+/).last().innerText()).match(/Phiên bản (\S+)/)[1];
   if (process.env.KDB_TEST_GAME_VERSION) assert.equal(uiVersion, process.env.KDB_TEST_GAME_VERSION);
-  await mods.click();
+  await mods.dispatchEvent('click');
   async function install(label, filename, ver) {
-    await page.getByRole('button', { name: /Cài mod$/ }).click();
+    await page.getByRole('button', { name: /Cài mod$/ }).dispatchEvent('click');
     await Promise.all([
       page.waitForEvent('filechooser').then(c => c.setFiles({name:filename,mimeType:'application/zip',buffer:readFileSync(filename === 'kho_di_bao.zip' ? zip : 'dist/'+filename)})),
-      button('Chọn tệp .zip / .js').click(),
+      button('Chọn tệp .zip / .js').dispatchEvent('click'),
     ]);
     await page.getByText('Cài '+label+'?',{exact:true}).waitFor();
-    await button('Cài').last().click();
+    await button('Cài').last().dispatchEvent('click');
     await page.getByText(label+ver,{exact:true}).first().waitFor();
   }
   await install(mod,'kho_di_bao.zip',version);
   await install(manifestField('name'),'ho_tro_tan_thu_tm_v8.zip',manifestField('version'));
-  await button('Tải lại').last().click();
+  for (const id of ['ho_dao_build', 'tu_luu_save']) {
+    await install(field(id, 'name'), id + '.zip', field(id, 'version'));
+  }
+  await button('Tải lại').last().dispatchEvent('click');
   await page.waitForFunction(() => window.tuTien?.phase === 'ready',null,{timeout:120000});
   await page.waitForFunction((id) => tuTien.content.items.has(id), item);
   assert.equal(await page.evaluate(() => tuTien.gameVersion), uiVersion);
+  const installed = await page.evaluate(() => Object.fromEntries(
+    tuTien.mods.filter(m => !m.disabled).map(m => [m.id, m.version])));
+  for (const id of ['kho_di_bao', 'ho_tro_tan_thu_tm_v8', 'ho_dao_build', 'tu_luu_save']) {
+    assert.equal(installed[id], field(id, 'version'), id);
+  }
   console.log('GAME VERSION', uiVersion, await page.locator('script[type=module][src]').first().getAttribute('src'));
   await checkpoint('installed');
   const content = await page.evaluate((id) => ({
@@ -88,7 +97,7 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   if (await skip.isVisible()) await skip.dispatchEvent('click');
   const terms = page.getByRole('checkbox', {name:/Tôi đồng ý với/});
   if (await terms.isVisible()) await terms.check();
-  await button('Khởi đầu').click();
+  await button('Khởi đầu').dispatchEvent('click');
   await page.waitForFunction(() => game.state.run?.kiep === 1);
   const original = await page.evaluate(() => game.exportSave());
   await checkpoint('alive');

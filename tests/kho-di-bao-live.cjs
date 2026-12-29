@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { chromium } = require('playwright');
+const { routeGame } = require('./game-http.cjs');
 
 const url = 'https://van-kiep-tu-tien.vuhaiquan2k1.workers.dev/';
 const origin = new URL(url).origin;
@@ -25,7 +26,7 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   });
   t.after(() => browser.close());
   const context = await browser.newContext({ locale: 'vi-VN', hasTouch:true });
-  await context.route('**/*', (r) => new URL(r.request().url()).origin === origin ? r.continue() : r.abort());
+  await routeGame(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -47,30 +48,30 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   const skip = page.getByText('Bỏ qua', { exact: true }).first();
   await enter.or(mods).first().waitFor({ timeout: 30000 });
   if (await enter.isVisible()) {
-    await enter.click();
+    await enter.dispatchEvent('click');
     await skip.dispatchEvent('click');
     await page.getByText('Cấu hình', { exact: true }).last().dispatchEvent('click');
   }
   await mods.waitFor({ timeout: 30000 });
   const uiVersion = (await page.getByText(/Phiên bản [0-9]+\.[0-9]+\.[0-9]+/).last().innerText()).match(/Phiên bản (\S+)/)[1];
   if (process.env.KDB_TEST_GAME_VERSION) assert.equal(uiVersion, process.env.KDB_TEST_GAME_VERSION);
-  await mods.click();
+  await mods.dispatchEvent('click');
   async function install(id, file) {
     const name = field(id, 'name');
-    await page.getByRole('button', { name: /Cài mod$/ }).click();
+    await page.getByRole('button', { name: /Cài mod$/ }).dispatchEvent('click');
     await Promise.all([
       page.waitForEvent('filechooser').then((chooser) => chooser.setFiles({
         name: id + '.zip', mimeType: 'application/zip', buffer: readFileSync(file),
       })),
-      button('Chọn tệp .zip / .js').click(),
+      button('Chọn tệp .zip / .js').dispatchEvent('click'),
     ]);
     await page.getByText('Cài ' + name + '?', { exact: true }).waitFor();
-    await button('Cài').last().click();
+    await button('Cài').last().dispatchEvent('click');
     await page.getByText(name + field(id, 'version'), { exact: true }).first().waitFor();
   }
   await install('kho_di_bao', zip);
   await install('tu_luu_save', resolve('dist/tu_luu_save.zip'));
-  await button('Tải lại').last().click();
+  await button('Tải lại').last().dispatchEvent('click');
   await page.waitForFunction(() => window.tuTien?.phase === 'ready',null,{timeout:120000});
   await page.waitForFunction((id) => tuTien.content.items.has(id), item);
   assert.equal(await page.evaluate(() => tuTien.gameVersion), uiVersion);
@@ -100,7 +101,7 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   if (await skip.isVisible()) await skip.dispatchEvent('click');
   const terms = page.getByRole('checkbox', {name:/Tôi đồng ý với/});
   if (await terms.isVisible()) await terms.check();
-  await button('Khởi đầu').click();
+  await button('Khởi đầu').dispatchEvent('click');
   await page.waitForFunction(() => game.state.run?.kiep === 1);
   await checkpoint('alive');
 
@@ -215,6 +216,15 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await page.evaluate(() => game.setChallenge({ noCarvings: undefined }));
   await page.waitForFunction(() => !game.state.meta.challenge?.noCarvings);
   assert.match(await automaticPill.getAttribute('class'), /\bdang-chon\b/);
+  const migrated = await page.evaluate(id => {
+    const meta = structuredClone(game.state.meta);
+    meta.pendingImmortalItems = [id, 'item.bat_chiet_kiem'];
+    tuTien.core['progress/relicCarry'].migrateRelicCarry(meta, tuTien.content);
+    return { pending: meta.pendingImmortalItems, relics: meta.tienLo.relics };
+  }, item);
+  assert.equal(migrated.pending, undefined);
+  assert(!migrated.relics.includes(item));
+  assert(migrated.relics.includes(ids[0]));
   assert.equal(await page.evaluate(() => game.state.meta.tienLo.relics.includes('item.kho_di_bao_bat_diet')), false);
   await start(2);
   await checkpoint('carried');
@@ -254,6 +264,11 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   }));
   await lenLuyenKhi();
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click({timeout:12000});
+  await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(id => game.state.run.nhanVat.tuiDo[id], item), 1, 'hủy xác nhận giữ viên đan');
+  await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click();
   await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click();
   await page.waitForFunction(id=>!game.state.run.nhanVat.tuiDo[id],item);

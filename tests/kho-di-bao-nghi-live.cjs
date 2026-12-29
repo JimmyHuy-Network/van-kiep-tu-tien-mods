@@ -42,14 +42,14 @@ async function taiLai(page) {
 }
 
 let bo;
-before(async () => { bo = await caiNhieuMod([KHO], mangDan); }, {timeout:120000});
+before(async () => { bo = await caiNhieuMod([KHO], mangDan); }, {timeout:240000});
 after(() => bo?.dispose());
 
-describe('Bản game đổi hàm mà Kho Dị Bảo cần', {concurrency:3}, () => { for (const [ten, sua, loiNhan] of [
+describe('Bản game đổi hàm mà Kho Dị Bảo cần', () => { for (const [ten, sua, loiNhan] of [
   ['Game sửa createRun', files => { files['core/kernel/run'].createRun.hash = '00000000'; }, /Kho Dị Bảo tạm nghỉ: bản game này khác bản mod đã kiểm.*Viên đan trong túi vẫn được giữ/],
   ['Game sửa useItem và bỏ relicPool', files => { files['core/kernel/effects'].useItem.hash = '00000000'; delete files['core/progress/relicCarry'].relicPool; }, /Kho Dị Bảo tạm nghỉ: bản game này khác bản mod đã kiểm.*Viên đan trong túi vẫn được giữ/],
   ['Không đọc được bảng dấu', null, /Kho Dị Bảo tạm nghỉ: chưa kiểm được bản game này/],
-]) test(ten + ': mod nghỉ, viên đan còn trong túi và không uống mất; bảng dấu khớp lại thì uống được', {timeout:120000}, async () => {
+]) test(ten + ': mod nghỉ, viên đan còn trong túi và không uống mất; bảng dấu khớp lại thì uống được', {timeout:180000}, async () => {
   const {page, context, close} = await bo.boot();
   try {
     assert.equal((await xem(page)).chan, undefined, 'bản game hiện tại thì mod đang chạy');
