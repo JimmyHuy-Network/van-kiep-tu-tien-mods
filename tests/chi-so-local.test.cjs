@@ -8,7 +8,7 @@ const filename = path.resolve(__dirname, '../mods/chinh_chi_so_nhan_vat/main.js'
 const script = fs.readFileSync(filename, 'utf8').split('/*@CAP_NHAT')[0];
 const key = 'mod:chinh_chi_so_nhan_vat:v1:["map",17,1,0]';
 
-function fixture({ skipContext = false, skipStat = false, version = '0.3.4b' } = {}) {
+function fixture({ skipContext = false, skipStat = false, version = '0.3.6a' } = {}) {
   const window = { addEventListener() {} };
   const storage = new Map([[key, JSON.stringify({
     enabled: true,
@@ -25,19 +25,29 @@ function fixture({ skipContext = false, skipStat = false, version = '0.3.4b' } =
     nhanVat: { chiSo: { ngo_tinh: 10, than_phap: 5, can_cot: 8, tam_ma: 2 } },
   };
   const state = { run };
-  const nextOpen = (env, run) => ({ ctx: { ...env, run } });
-  const nextStat = (character, stat) => character.chiSo[stat] + 3;
+  let opens = 0;
+  let statCalls = 0;
+  const finish = () => {};
+  const close = () => {};
+  function nextOpen(env, run, meta, trueRandom = false) {
+    opens++;
+    return { ctx: { ...env, run, meta, trueRandom }, finish, close };
+  }
+  function nextStat(character, stat, content, meridian) {
+    statCalls++;
+    return character.chiSo[stat] + (meridian?.biDong.chi_so[stat] ?? 3);
+  }
   let open = nextOpen;
   let stat = nextStat;
   const mod = {
     patch(module, name, wrap, options) {
       if (module === 'core/kernel/context' && name === 'openCtx') {
-        assert.equal(options.expect, '4957e8ae');
+        assert.equal(options.expect, '144ffb4d');
         if (!skipContext) open = wrap(open);
       } else {
         assert.equal(module, 'core/character/stats');
         assert.equal(name, 'effectiveStat');
-        assert.equal(options.expect, '81d976d7');
+        assert.equal(options.expect, '31f61336');
         if (!skipStat) stat = wrap(stat);
       }
     },
@@ -64,7 +74,9 @@ function fixture({ skipContext = false, skipStat = false, version = '0.3.4b' } =
   return {
     run, state, env,
     context: (run, source = env) => open(source, run).ctx,
-    effective: (character, key) => stat(character, key, env.content),
+    open, finish, close,
+    calls: () => ({ opens, statCalls }),
+    effective: (character, key, meridian) => stat(character, key, env.content, meridian),
   };
 }
 
@@ -89,6 +101,24 @@ test('modifier follows only the active player and official context clone', () =>
   state.run = { ...structuredClone(run), kiep: 2 };
   assert.equal(effective(context(state.run).run.nhanVat, 'ngo_tinh'), 15);
   assert.equal(effective(clone.run.nhanVat, 'ngo_tinh'), 13);
+});
+
+test('0.3.6a keeps the native context lifecycle, true RNG option and supplied meridian bonus', () => {
+  const { run, env, open, finish, close, calls, effective } = fixture();
+  const preview = structuredClone(run);
+  const meta = {};
+  const before = calls();
+  const result = open(env, preview, meta, true);
+  assert.equal(result.ctx.trueRandom, true);
+  assert.equal(result.ctx.run, preview);
+  assert.equal(result.ctx.meta, meta);
+  assert.equal(result.finish, finish);
+  assert.equal(result.close, close);
+  const meridian = { biDong: { chi_so: { ngo_tinh: 19 } } };
+  assert.equal(effective(preview.nhanVat, 'ngo_tinh', meridian), 36);
+  assert.deepEqual(calls(), { opens: before.opens + 1, statCalls: before.statCalls + 1 });
+  assert.deepEqual(preview, run);
+  assert.deepEqual(meridian, { biDong: { chi_so: { ngo_tinh: 19 } } });
 });
 
 test('a patch the game skipped leaves all stats native; a new version number alone does not', () => {

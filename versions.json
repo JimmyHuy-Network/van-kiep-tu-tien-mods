@@ -96,15 +96,15 @@
     },
     "chinh_chi_so_nhan_vat": {
       "ten": "Chỉnh Chỉ Số Nhân Vật",
-      "version": "0.1.1",
-      "ngay": "2026-12-23",
-      "ghiChu": "Hỗ trợ game 0.3.4b và kiểm tra mã hàm game trước khi áp dụng chỉnh sửa.",
+      "version": "0.1.2",
+      "ngay": "2026-12-29",
+      "ghiChu": "Khôi phục chỉnh năm chỉ số hiệu lực trên game 0.3.6a.",
       "zip": "dist/chinh_chi_so_nhan_vat.zip",
-      "release": "Chinh-Chi-So-Nhan-Vat-0.1.1.zip",
-      "tag": "chinh_chi_so_nhan_vat-v0.1.1",
+      "release": "Chinh-Chi-So-Nhan-Vat-0.1.2.zip",
+      "tag": "chinh_chi_so_nhan_vat-v0.1.2",
       "files": {
-        "main.js": "d65476dced0641600a9474ccc3a29263f5b1bfd5bf5ce69f20e164a6201734c0",
-        "mod.yaml": "81dc645f92c0192678340599ab450c5dbdd30fc0bfff1a92e35cf9bd0da978b2"
+        "main.js": "56015bb78f7d261210aa7562ef45a2f29b6d4a04bd018731115f53f18eb69c5d",
+        "mod.yaml": "ac38bbd21862fbcae7bcdf1ffc13aac6c4460d94365fdf79d6ebc3acf658ffab"
       }
     },
     "kho_di_bao": {
