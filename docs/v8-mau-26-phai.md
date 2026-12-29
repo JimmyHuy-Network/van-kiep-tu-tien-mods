@@ -372,6 +372,8 @@ Món đứng trước quan trọng hơn. "Khó kiếm" là món không tiệm th
 
 ### Quỷ tu
 
+Các hàng dưới đây là mẫu lịch sử của game 0.3.4 với Quỷ tu đánh một mình. Xem [Luyện hồn trong game 0.3.6c](build-quy-tu.md) để tìm mẫu hiện hành và điều kiện cho hồn ra trận.
+
 - **Phàm Nhân:** Dưỡng Hồn Quyết, Thứ Huyết Trâm, Quỷ Ảnh Bộ, Thú Miên Quyết. Khó kiếm: Thú Miên Quyết.
 - **Luyện Khí:** Luyện Hồn Quyết, Hàn Phách Chú, Quỷ Ảnh Bộ, Âm Hồn Châm, Cầm Long Thủ, Nhiếp Hồn Thuật.
 - **Trúc Cơ:** Dưỡng Hồn Quyết, Lôi Ngục Quyết, Quỷ Ảnh Bộ, Thú Vương Đồng Hoàn, Địa Hỏa Ôn Lô Kinh, Thanh Sương Kiếm, Khốc Tang Bổng, Chiêu Hồn Linh. Khó kiếm: Thú Vương Đồng Hoàn (dùng tạm Dưỡng Hồn Mộc).

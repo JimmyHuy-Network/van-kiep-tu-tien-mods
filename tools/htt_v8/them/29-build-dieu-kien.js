@@ -14,6 +14,7 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
   const key = id === 'ma_huyet' ? 'huyet' : id;
   const rule = key==='ngu_trung' ? HUY_KHE.trung : Object.hasOwn(HUY_KHE,key) && HUY_KHE[key];
   const unknown = text => ({known:false,ok:null,ids:[],owned:[],active:[],requirements:[],missing:[],text,external:[]});
+  if (key === 'quy') { try { return huyKiemQuy(ctx, nv, km); } catch { return unknown('Chưa kiểm được vòng Luyện hồn bằng hàm game.'); } }
   if (key === 'huyet') { try { return huyKiemHuyet(ctx, nv, km); } catch { return unknown('Chưa kiểm được vòng Huyết tu bằng hàm game.'); } }
   if (Object.hasOwn(HUY_VONG,key)) { try { return huyKiemVong(ctx,key,nv,km,unknown); } catch { return unknown('Chưa kiểm được vòng chiêu bằng hàm game.'); } }
   if (key === 'linh_thu') {

@@ -22,10 +22,10 @@ const ITEMS = new Map(Object.entries({
   khe_quy:{loai:'tam_phap', thu:'hon'}, tam_phap:{loai:'tam_phap'},
 }).map(([id, x]) => [id, {id, loai:x.loai || 'phap_khi', cg:x.cg || 0, ngu_linh:x.thu ? {loai:x.thu} : undefined}]));
 
-function load({cfg = {}, cells = {}, bag = {}, placed = [], realm = 4} = {}) {
+function load({cfg = {}, cells = {}, quyCells, bag = {}, placed = [], realm = 4} = {}) {
   const nv = {canhGioi:realm, tuiDo:bag, kinhMach:{manh:placed.map(item => ({item}))}};
   const api = runInNewContext(read('29-mau-da-thu.js') + '\n({huyMauO,huyMauLoai,huyMauTran,huyMauTranChon,huyMauTranKhoa,huyMauTranNang,huyLenhTran})', {
-    CFG:cfg, BUILD_MAU:{tran:{ngu_thu:cells}}, HUY_HUYET_NHOM:{}, HUY_KHE:{},
+    CFG:cfg, BUILD_MAU:{tran:{ngu_thu:cells}, tranQuy:quyCells}, HUY_HUYET_NHOM:{}, HUY_KHE:{},
     C:() => ({loaiManh:i => i.loai, canhGioiDungManh:i => i.cg}), boAct:() => 0, boDs:() => [],
   });
   return {...api, ctx:{run:{nhanVat:nv}, content:{items:ITEMS}}, p:{k:'ngu_thu'}};
@@ -44,6 +44,15 @@ test('Chưa chọn thì theo mặc định của từng ô, đã chọn thì the
   const m = load({cells});
   assert.equal(m.huyMauTran(m.p, 'bequan', 3), null, 'chỉ mục tiêu Chiến đấu có mẫu đã thử trận');
   assert.equal(m.huyMauTran({k:'ngu_thu', combo:{}}, 'chien', 3), null);
+});
+
+test('Hóa Thần Quỷ tu ưu tiên trụ qua chuỗi và lưu lựa chọn mẫu riêng', () => {
+  const quy = {k:'quy'}, cells = {5:{mon:[['chieu','atk']], tru:{mon:[['khien','def']]}}};
+  const defaults = load({quyCells:cells});
+  assert.equal(defaults.huyMauTran(quy,'chien',5).mon[0][0], 'khien');
+  const changed = load({quyCells:cells, cfg:{kmMauLoai:{'quy:5':'day'}}});
+  assert.equal(changed.huyMauTran(quy,'chien',5).mon[0][0], 'chieu');
+  assert.equal(changed.huyMauTran(quy,'bequan',5), null);
 });
 
 test('Đang có món khó kiếm hợp chỗ thì dùng món đó trước, không bắt tìm thêm món dễ kiếm', () => {

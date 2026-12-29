@@ -51,7 +51,10 @@ function huyDkBox(ctx, path, plan, target) {
   box.setAttribute('data-htt-build-path', '');
   const state = plan ? huyDkTheoPlan(ctx, path, plan) : huyBuildDieuKien(ctx, path);
   const groups = huyDkNhom(state);
-  if (groups.some(group => !group.active?.length))
+  if (path === 'quy' && state) {
+    box.append(el('div', S.txt, state.text));
+    for (const text of state.external || []) box.append(el('div', S.sub, text));
+  } else if (groups.some(group => !group.active?.length))
     box.append(el('div', S.txt, groups.some(group => group.thay) ? state.text : 'Thiếu mảnh bắt buộc đang Thông.'));
   else if (state?.ready === false)
     box.append(el('div', S.txt, 'Còn thiếu điều kiện vận hành ngoài kinh mạch.'));
@@ -63,7 +66,7 @@ function huyDkBox(ctx, path, plan, target) {
   for (const group of groups) {
     const detail = el('details', '');
     const active = new Set(group.active || []);
-    detail.open = active.size === 0;
+    detail.open = path !== 'quy' && active.size === 0;
     detail.append(el('summary', '', (group.thay ? '' : 'Bắt buộc · ') + group.label + (active.size ? ' · đã Thông' : ' · chưa Thông')));
     const options = (group.ids || []).map(id => ({
       id, active: active.has(id), owned: (nv.tuiDo?.[id] || 0) > 0 || (plan || nv.kinhMach.manh || []).some(q => q.item === id),
