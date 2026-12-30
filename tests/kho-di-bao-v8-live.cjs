@@ -15,8 +15,7 @@ const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi
 const { openV8Panel, manifestField } = require('./v8-support.cjs');
 const item = 'item.kho_di_bao_bat_diet';
 const pillName = 'Túc Kiếp Quy Nguyên Đan';
-const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
-const fields = Object.keys(initial);
+const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37, dao_tam: 76.25 };
 
 test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { timeout: 420_000 }, async (t) => {
   const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
@@ -26,8 +25,8 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
     ...(proxy ? { proxy: { server: proxy } } : {}),
   });
   t.after(() => browser.close());
-  const context = await browser.newContext({ locale: 'vi-VN' });
-  await routeGame(context);
+  const context = await browser.newContext({ locale: 'vi-VN', serviceWorkers: 'block' });
+  await routeGame(context, { useProxy: process.env.KDB_TEST_SYSTEM_CA === '1' });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -105,7 +104,7 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   // Only the disposable fixture is edited; Game.act still performs the real life-end transition.
   const die = async (stats, giveIds = true) => {
     await page.evaluate(({ stats, giveIds, ids }) => game.dev((ctx) => {
-      Object.assign(ctx.run.nhanVat.chiSo, { ...stats, dao_tam: 333 });
+      Object.assign(ctx.run.nhanVat.chiSo, stats);
       if (giveIds) {
         const lore = ctx.meta.tienLo ??= { thanhTuu: [], cachChet: {} };
         lore.relics = [...new Set([...(lore.relics ?? []), ...ids])];
@@ -186,6 +185,7 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   assert.equal(direct.kiep,2);
   assert.equal(direct.pill,1);
   assert(direct.stats.than_thuc<41,'không tự cộng khi sinh');
+  assert(direct.stats.dao_tam < initial.dao_tam);
   const rerolled=await roll();
   console.log('AUTO_REROLL',rerolled);
   assert.equal(rerolled.kiep,2);
@@ -194,7 +194,11 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   await page.evaluate(id=>game.useItem(id),item);
   assert.equal((await read()).pill,1,'Phàm Nhân không mất viên');
   assert.match(await page.evaluate(id=>tuTien.core['kernel/effects'].itemUseBlockReason(game.state.run.nhanVat,tuTien.content.items.get(id),game.state.run.flags,tuTien.content),item), /Luyện Khí/);
-  await page.evaluate(()=>game.dev(ctx=>{ctx.run.nhanVat.canhGioi=1;ctx.run.nhanVat.chiSo.khi_van=35;}));
+  await page.evaluate(()=>game.dev(ctx=>{
+    ctx.run.nhanVat.canhGioi=1;
+    ctx.run.nhanVat.chiSo.khi_van=35;
+    ctx.run.nhanVat.chiSo.dao_tam=10.5;
+  }));
   const oldPill = await page.evaluate(()=>game.exportSave());
   await page.evaluate(id=>game.useItem(id),item);
   const drank=await read();
@@ -205,9 +209,21 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   assert.equal(drank.stats.khi_van,35);
   assert.equal(drank.stats.than_phap,92);
   assert.equal(drank.stats.can_cot,37);
+  assert.equal(drank.stats.dao_tam,initial.dao_tam);
   await page.reload();
   await page.waitForFunction(()=>window.game?.state.run?.modData?.kho_di_bao?.consumed);
   assert.equal((await read()).stats.than_thuc,41);
+  assert.equal((await read()).stats.dao_tam,initial.dao_tam);
+  for (let n = 0; n < 2; n++) {
+    const afterDrinking = await roll();
+    assert.equal(afterDrinking.kiep, 2);
+    assert.equal(afterDrinking.pill, 0);
+    assert.equal(afterDrinking.grant.consumed, drank.grant.consumed);
+    assert(afterDrinking.stats.dao_tam < initial.dao_tam, 'roll cùng kiếp không hồi lại Đạo tâm đã uống');
+    console.log('AUTO REROLL AFTER DRINK', {
+      life: afterDrinking.kiep, pill: afterDrinking.pill, daoTam: afterDrinking.stats.dao_tam,
+    });
+  }
   await page.evaluate(s=>game.importSave(s),oldPill);
   assert.equal((await read()).pill,1,'save trước lúc uống còn viên đan, chỉ số cũng ở mức cũ');
   assert((await read()).stats.than_thuc<41);

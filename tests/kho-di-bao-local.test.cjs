@@ -7,7 +7,7 @@ const path = 'mods/kho_di_bao/main.js';
 const source = readFileSync(path, 'utf8').split('/*@CAP_NHAT')[0];
 const fields = ['than_thuc', 'ngo_tinh', 'khi_van', 'than_phap', 'can_cot'];
 const base = Object.fromEntries(fields.map((key, i) => [key, 30 + i]));
-const old = { ...base, khi_van: 1, ngo_tinh: 70, dao_tam: 900 };
+const old = { ...base, khi_van: 1, ngo_tinh: 70, dao_tam: 900.125 };
 const oldRun = { kiep: 2, banDo: 'fixture', seed: 'old', namBatDau: 1000, ketThuc: { lyDo: 'het_tho' }, nhanVat: { chiSo: old } };
 const item = 'item.kho_di_bao_bat_diet';
 const time = 'core/kernel/time';
@@ -172,7 +172,7 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   };
   const find = text => view().find(e => e.props?.['aria-label'] === text);
   const die = () => map.get('core/kernel/run:endLife')(meta, run);
-  return { game, meta, map, items, buffs, die, find, listeners, actions, after, toasts,
+  return { game, meta, map, items, buffs, die, view, find, listeners, actions, after, toasts,
     chan,
     lifespan: () => maxLifespan(run.nhanVat),
     timeSteps: runTime,
@@ -211,6 +211,7 @@ test('Bất Diệt không thêm vào Bảo lục gốc, cap 0 / theo game / nhi�
   assert.equal(moTa('vanilla').props.it.id, 'vanilla', 'món khác để game tự vẽ');
   assert.equal(f.slots(), 2);
   assert.equal(f.die(), 'native');
+  assert.match(f.view().find(e => Object.hasOwn(e.props ?? {}, 'data-kdb-preview')).children[0], /Đạo tâm\D+900[.,]125/);
   f.find('Số ô mang bất diệt').props.onChange({target:{value:'0'}});
   assert.equal(f.slots(), 0);
   assert.equal(f.blocked(), false);
@@ -251,8 +252,10 @@ test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luy�
   assert.equal(before.nhanVat.tuiDo[item],undefined);
   assert.equal(before.nhanVat.chiSo.ngo_tinh,70);
   assert.equal(before.nhanVat.chiSo.khi_van,base.khi_van);
-  assert.equal(before.nhanVat.chiSo.dao_tam,13);
-  assert.equal(f.next({seed:'after-drink'}).nhanVat.tuiDo[item],undefined);
+  assert.equal(before.nhanVat.chiSo.dao_tam,old.dao_tam);
+  const reroll = f.next({seed:'after-drink'});
+  assert.equal(reroll.nhanVat.tuiDo[item],undefined);
+  assert.equal(reroll.nhanVat.chiSo.dao_tam,13);
   assert.equal(f.next({seed:'after-drink-2'}).nhanVat.tuiDo[item],undefined,'roll nhiều lượt sau khi uống cũng không cấp lại');
   const replay = f.replay(beforeDrinking);
   f.use();
@@ -268,6 +271,46 @@ test('Một viên qua roll, không tăng lúc sinh, dùng một lần từ Luy�
   assert.equal(withExtraPill.nhanVat.tuiDo[item], 1, 'một lần dùng chỉ tiêu một viên');
   assert.equal(f.use(), 'khong_tick');
   assert.equal(withExtraPill.nhanVat.tuiDo[item], 1, 'kiếp đã uống không mất viên còn lại');
+});
+
+test('Đạo tâm bằng hoặc cao hơn giữ nguyên, Đạo tâm gốc bằng 0 vẫn có dữ liệu', async () => {
+  for (const [previous, current] of [[old.dao_tam, old.dao_tam], [old.dao_tam, 1200.25], [0, 0]]) {
+    const f = await fixture({ save: { run: {
+      ...oldRun, nhanVat: { chiSo: { ...old, dao_tam: previous } },
+    } } });
+    f.die();
+    assert.equal(f.meta.modData.kho_di_bao.prior.stats.dao_tam, previous);
+    f.pick(item);
+    const run = f.next();
+    run.nhanVat.canhGioi = 1;
+    run.nhanVat.chiSo.dao_tam = current;
+    f.use();
+    assert.equal(run.nhanVat.chiSo.dao_tam, current);
+    assert.equal(run.nhanVat.tuiDo[item], undefined);
+    assert.match(f.toasts.at(-1), /Đạo tâm/);
+    assert.doesNotMatch(f.toasts.at(-1), /không có dữ liệu/i);
+  }
+});
+
+test('Snapshot cũ hoặc Đạo tâm gốc lỗi vẫn phục hồi năm chỉ số đã lưu', async () => {
+  for (const invalid of [undefined, '900.125', NaN, Infinity, -1]) {
+    const f = await fixture();
+    f.die();
+    const p = f.meta.modData.kho_di_bao.prior;
+    p.stats.dao_tam = invalid;
+    if (invalid === undefined) delete p.stats.dao_tam;
+    f.meta.chuyenKiepTruoc.dao_tam = 999;
+    assert.match(f.view().find(e => Object.hasOwn(e.props ?? {}, 'data-kdb-preview')).children[0],
+      /Đạo tâm.*không có dữ liệu gốc/i);
+    f.pick(item);
+    const run = f.next();
+    run.nhanVat.canhGioi = 1;
+    f.use();
+    for (const key of fields) assert.equal(run.nhanVat.chiSo[key], Math.max(base[key], old[key]), key);
+    assert.equal(run.nhanVat.chiSo.dao_tam, 13);
+    assert.equal(run.nhanVat.tuiDo[item], undefined);
+    assert.match(f.toasts.at(-1), /Đạo tâm.*không có dữ liệu gốc/i);
+  }
 });
 
 test('Tắt rồi bật lại mod: trả đúng viên game đã bỏ, không trả khi đã uống hoặc đang cất', async () => {
@@ -307,7 +350,8 @@ test('Game đổi số bản mà các hàm mod cần còn nguyên thì mod vẫn
     assert.equal(f.chan(item), undefined);
     f.use();
     assert.equal(run.nhanVat.chiSo.ngo_tinh, 70);
-    assert.deepEqual(f.toasts, []);
+    assert.match(f.toasts.at(-1), /Đạo tâm/);
+    assert(!f.toasts.some(message => /tạm nghỉ/.test(message)));
   }
 });
 

@@ -1,12 +1,13 @@
 id: kho_di_bao
 name: Kho Dị Bảo
-version: 0.2.6
+version: 0.2.7
 api_version: 1
-game_version: 0.3.6d
+game_version: 0.3.6e
 author: Huy
 description: |
   Kho vật phẩm do mod thêm, khởi đầu với Túc Kiếp Quy Nguyên Đan (Nghịch Thiên) tại Bến Vong Xuyên.
-  Chọn để nhận một viên Túc Kiếp Quy Nguyên Đan trong túi kiếp sau. Uống từ Luyện Khí để nâng các chỉ số gốc thấp hơn lên mức kiếp trước.
+  Chọn để nhận một viên Túc Kiếp Quy Nguyên Đan trong túi kiếp sau. Uống từ Luyện Khí để nâng các chỉ số gốc gồm Thần thức, Ngộ tính, Khí vận, Thân pháp, Căn cốt và Đạo tâm lên mức của kiếp liền trước nếu hiện thấp hơn.
+  Kiếp trước thiếu dữ liệu Đạo tâm gốc thì viên đan vẫn phục hồi năm chỉ số còn lại.
   Có thể mở Thọ mệnh trường sinh cho người mang Trường Sinh thể.
 options:
   - key: tho_menh_truong_sinh
