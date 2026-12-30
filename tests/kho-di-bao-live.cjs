@@ -14,7 +14,7 @@ const version = field('kho_di_bao', 'version');
 const ids = ['item.bat_chiet_kiem', 'item.cam_lo_tinh_binh', 'item.can_khon_gioi', 'item.do_hon_linh'];
 const item = 'item.kho_di_bao_bat_diet';
 const pillName = 'Túc Kiếp Quy Nguyên Đan';
-const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37 };
+const initial = { than_thuc: 41, ngo_tinh: 59, khi_van: 0, than_phap: 92, can_cot: 37, dao_tam: 76.25 };
 const fields = Object.keys(initial);
 
 test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và ô mang theo gốc', { timeout: 420_000 }, async (t) => {
@@ -25,8 +25,9 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
     ...(proxy ? { proxy: { server: proxy } } : {}),
   });
   t.after(() => browser.close());
-  const context = await browser.newContext({ locale: 'vi-VN', hasTouch:true });
-  await routeGame(context);
+  const useProxy = process.env.KDB_TEST_SYSTEM_CA === '1';
+  const context = await browser.newContext({ locale: 'vi-VN', hasTouch:true, serviceWorkers: 'block' });
+  await routeGame(context, { useProxy });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -105,10 +106,37 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await page.waitForFunction(() => game.state.run?.kiep === 1);
   await checkpoint('alive');
 
+  // Equip a native piece with passive Đạo tâm and verify the game applies the bonus.
+  const equipDaoTam = async () => {
+    return page.evaluate(() => {
+      const id = 'item.ngu_am_tam_quyet';
+      const stat = tuTien.core['character/stats'].effectiveStat;
+      const km = tuTien.core['character/kinh_mach'];
+      const effective = () => stat(game.state.run.nhanVat, 'dao_tam', tuTien.content);
+      const before = effective();
+      game.dev(ctx => {
+        const nv = ctx.run.nhanVat;
+        nv.tuiDo[id] = 1;
+        nv.kinhMach.daLinhNgo = [...new Set([...(nv.kinhMach.daLinhNgo ?? []), id])];
+        nv.kinhMach.manh = [];
+        for (const p of km.validPlacements(nv, ctx.content, id, [0, 1, 2, 3])) {
+          nv.kinhMach.manh.push(p);
+          if (stat(nv, 'dao_tam', ctx.content) > nv.chiSo.dao_tam) break;
+          nv.kinhMach.manh.pop();
+        }
+      });
+      return { before, after: effective(), base: game.state.run.nhanVat.chiSo.dao_tam };
+    });
+  };
+
   // Only the disposable fixture is edited; Game.act still performs the real life-end transition.
   const die = async (stats, giveIds = true) => {
+    await page.evaluate(value => game.dev(ctx => { ctx.run.nhanVat.chiSo.dao_tam = value; }), stats.dao_tam);
+    const equipped = await equipDaoTam();
+    assert.equal(equipped.base, stats.dao_tam);
+    assert(equipped.after > equipped.base, 'kiếp trước có Đạo tâm cộng từ kinh mạch');
     await page.evaluate(({ stats, giveIds, ids }) => game.dev((ctx) => {
-      Object.assign(ctx.run.nhanVat.chiSo, { ...stats, dao_tam: 333 });
+      Object.assign(ctx.run.nhanVat.chiSo, stats);
       if (giveIds) {
         const lore = ctx.meta.tienLo ??= { thanhTuu: [], cachChet: {} };
         lore.relics = [...new Set([...(lore.relics ?? []), ...ids])];
@@ -118,6 +146,8 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
       ctx.run.tran = undefined;
     }), { stats, giveIds, ids });
     await page.waitForFunction(() => game.state.run?.ketThuc && game.state.meta.modData?.kho_di_bao?.prior);
+    assert.equal(await page.evaluate(() => game.state.meta.modData.kho_di_bao.prior.stats.dao_tam), stats.dao_tam);
+    console.log('PRIOR DAO TAM', equipped);
   };
   const benOpen = async () => {
     const ben = page.getByRole('dialog', { name: 'Bến Vong Xuyên', exact: true });
@@ -152,6 +182,7 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await kho.waitFor();
   assert.equal(await kho.getByRole('checkbox').count(),0);
   assert.match(await kho.innerText(), /Thần thức 41/);
+  assert.match(await kho.innerText(), /Đạo tâm\D+76[.,]25/);
   const select = kho.getByRole('combobox', { name: 'Số ô mang bất diệt' });
   const carry = ben.locator('.ben-bao-luc').getByRole('button', { name: pillName, exact: true });
   const icon = async (cell) => {
@@ -234,7 +265,7 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   assert(state2.nv.chiSo.than_thuc<41);
   for (const id of ids) assert.equal(state2.nv.tuiDo[id],1,id);
   await page.locator('.mo-dau.chuyen').waitFor({state:'hidden',timeout:20000});
-  await page.evaluate(() => game.saveNow(game.state.run));
+  await page.evaluate(() => game.saveAllNow());
   await page.reload();
   await page.waitForFunction(id => window.game?.state.run?.nhanVat?.tuiDo?.[id] === 1, item);
   const launcher = button('Checkpoint');
@@ -254,15 +285,21 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   if(process.env.KDB_TILE_SCREENSHOTS) await cells.nth(ix).screenshot({path:process.env.KDB_TILE_SCREENSHOTS+'/inventory-pill.png'});
   await cells.nth(ix).click();
   await page.locator('[data-kdb-pill-hint]').filter({hasText:/Dùng từ Luyện Khí/}).first().waitFor({timeout:10000});
+  assert.match(await page.locator('[data-kdb-pill-hint]').first().innerText(), /Đạo tâm/);
   await page.getByText(/Lấy một sợi tàn ấn chân linh/).first().waitFor({timeout:10000});
   const gate=await page.evaluate(id=>tuTien.core['kernel/effects'].itemUseBlockReason(game.state.run.nhanVat,tuTien.content.items.get(id),game.state.run.flags,tuTien.content),item);
   assert.match(gate,/Luyện Khí/);
   assert.equal(await page.evaluate(id=>game.state.run.nhanVat.tuiDo[id],item),1);
-  const lenLuyenKhi = () => page.evaluate(() => game.dev(ctx => {
+  const lenLuyenKhi = (daoTam = 76.125) => page.evaluate(value => game.dev(ctx => {
     ctx.run.nhanVat.canhGioi = 1;
     ctx.run.nhanVat.chiSo.khi_van = 35;
-  }));
+    ctx.run.nhanVat.chiSo.dao_tam = value;
+  }), daoTam);
   await lenLuyenKhi();
+  const buffed = await equipDaoTam();
+  assert(buffed.base < initial.dao_tam && buffed.after > initial.dao_tam,
+    'Đạo tâm gốc hiện tại thấp hơn kiếp trước dù tổng chỉ số cao hơn');
+  const armed = await page.evaluate(() => game.exportSave());
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click({timeout:12000});
   await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor();
   await page.keyboard.press('Escape');
@@ -272,9 +309,11 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await page.getByText('Dùng Túc Kiếp Quy Nguyên Đan?',{exact:true}).waitFor();
   await page.getByRole('button',{name:'Dùng',exact:true}).filter({visible:true}).last().click();
   await page.waitForFunction(id=>!game.state.run.nhanVat.tuiDo[id],item);
+  await page.getByText(/Đạo tâm gốc tăng từ 76[.,]125 lên 76[.,]25/).first().waitFor();
   const final=await page.evaluate(()=>game.state.run.nhanVat.chiSo);
   for (const f of fields.filter(k=>k!=='khi_van')) assert.equal(final[f],initial[f]);
   assert.equal(final.khi_van,35);
+  console.log('DAO TAM WITH PASSIVE BONUS', { ...buffed, restored: final.dao_tam });
   await page.reload();
   await page.waitForFunction(()=>window.game?.state.run?.modData?.kho_di_bao?.consumed);
   const statsAndPill = () => page.evaluate(id => ({
@@ -298,5 +337,22 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
   await page.waitForFunction(() => window.game?.state.run?.modData?.kho_di_bao?.consumed);
   assert.deepEqual(await statsAndPill(), {stats:final, pill:0});
   console.log('PILL COUNTS', {rebirth:1, reload:1, used:0, repeatedUse:0, restoredCheckpoint:1, usedAfterRestoreAndReload:0});
+
+  for (const [scenario, current] of [['higher', 93.625], ['equal', initial.dao_tam], ['old snapshot', 13.375]]) {
+    await page.evaluate(s => game.importSave(s), armed);
+    await page.waitForFunction(id => game.state.run?.nhanVat?.tuiDo?.[id] === 1, item);
+    await lenLuyenKhi(current);
+    if (scenario === 'old snapshot') {
+      await page.evaluate(() => game.dev(ctx => { delete ctx.meta.modData.kho_di_bao.prior.stats.dao_tam; }));
+      assert.equal(await page.evaluate(() => game.state.meta.modData.kho_di_bao.prior.stats.dao_tam), undefined);
+    }
+    await page.evaluate(id => game.useItem(id), item);
+    await page.waitForFunction(id => !game.state.run.nhanVat.tuiDo[id], item);
+    const result = await statsAndPill();
+    assert.deepEqual(result, { stats: { ...final, dao_tam: current }, pill: 0 }, scenario);
+    const notice = scenario === 'old snapshot' ? /Đạo tâm không có dữ liệu gốc/ : /Giữ Đạo tâm gốc ở mức/;
+    await page.getByText(notice).first().waitFor();
+    console.log('DAO TAM', { scenario, before: current, after: result.stats.dao_tam });
+  }
   assert.deepEqual(errors,[]);
 });

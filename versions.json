@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "ngay": "2026-12-30",
-      "ghiChu": "Thêm tùy chọn Thọ mệnh trường sinh cho Trường Sinh thể trên game 0.3.6d.",
+      "ghiChu": "Túc Kiếp Quy Nguyên Đan giữ Đạo tâm gốc của kiếp trước. Save cũ thiếu Đạo tâm vẫn dùng được năm chỉ số đã lưu.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.6.zip",
-      "tag": "kho_di_bao-v0.2.6",
+      "release": "Kho-Di-Bao-0.2.7.zip",
+      "tag": "kho_di_bao-v0.2.7",
       "files": {
-        "main.js": "e9a9f8092f729bb881c0965b99149f0f12f18ee706f9a44f79a518d9e3c1b26f",
-        "mod.yaml": "878d46e2ede68e14d4bdd23c1288d33776eec60a45cdbc106290cb4cc226f6a0",
+        "main.js": "c46240cd3ca78219b3c8e49efa1e454be64f063c490738e89f3c4867ad26a174",
+        "mod.yaml": "70aee469021aa58be2ae7b010f5a8e73f622062ac24ddf1a2d00b5bbb4caf371",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     },

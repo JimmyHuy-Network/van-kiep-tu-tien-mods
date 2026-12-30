@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.6';
+  const VER = '0.2.7';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
@@ -17,7 +17,7 @@
   const LIFE_OPTION = 'tho_menh_truong_sinh';
   const LIFE_LABEL = 'Thọ mệnh trường sinh';
   const PILL_NAME = 'Túc Kiếp Quy Nguyên Đan';
-  const PILL_HINT = 'Dùng từ Luyện Khí. Nâng Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt lên mức gốc của kiếp liền trước nếu hiện thấp hơn. Không hạ chỉ số cao hơn. Tiêu hao một viên.';
+  const PILL_HINT = 'Dùng từ Luyện Khí. Nâng các chỉ số gốc gồm Thần thức, Ngộ tính, Khí vận, Thân pháp, Căn cốt và Đạo tâm lên mức của kiếp liền trước nếu hiện thấp hơn. Đạo tâm cần có dữ liệu gốc đã lưu. Tiêu hao một viên.';
   const STATS = {
     than_thuc: 'Thần thức',
     ngo_tinh: 'Ngộ tính',
@@ -39,14 +39,21 @@
         dung: [{ kho_di_bao_uong: true }],
         pham_cap: 8,
         tag: ['nghich_thien', 'chi_khai_bao'],
-        goi_y: 'Theo hồn phách qua Bến Vong Xuyên; dùng từ Luyện Khí.',
-        mo_ta: 'Lấy một sợi tàn ấn chân linh của kiếp trước làm dẫn, phong vào đan thai. Qua Vong Xuyên, thân cũ đã tan mà căn cơ vẫn còn dấu. Chỉ khi linh khí nhập thể mới luyện hóa được đan lực.',
+        goi_y: 'Theo hồn phách qua Bến Vong Xuyên. Dùng từ Luyện Khí.',
+        mo_ta: 'Lấy một sợi tàn ấn chân linh của kiếp trước làm dẫn, phong vào đan thai. Qua Vong Xuyên, thân cũ đã tan mà căn cơ và Đạo tâm vẫn còn dấu. Chỉ khi linh khí nhập thể mới luyện hóa được đan lực.',
       }),
     }),
   });
   const BAT_DIET = KHO.bat_diet.content;
   const BEN_ONLY = new Set(Object.values(KHO).filter(m => m.vongXuyenOnly).map(m => m.content.id));
   const finite = (n) => typeof n === 'number' && Number.isFinite(n);
+  // Đọc chỉ số gốc, không đọc effectiveStat có cộng kinh mạch. Game cho phép số lẻ,
+  // có sàn 0 và không có trần. Snapshot cũ có thể thiếu trường này.
+  const daoTamGoc = (chiSo) => {
+    const value = chiSo?.dao_tam;
+    return finite(value) && value >= 0 ? value : undefined;
+  };
+  const daoTamThieu = 'Đạo tâm không có dữ liệu gốc của kiếp trước.';
   const copyStats = (nv) => {
     const stats = {};
     for (const k of Object.keys(STATS)) {
@@ -242,11 +249,13 @@
       const blocked = noCarvings(meta);
       const soO = Math.max(0, totalSlots(meta) ?? 0);
       const guides = carryApi().relicCarryGuides(meta, tt.content);
+      const daoTam = daoTamGoc(p?.stats);
       const hint = blocked ? 'Đan không mang được khi bật Bỏ chân linh đã khắc.' :
         p && drunk(st.run, p.key) ? 'Đã dùng ' + PILL_NAME + ' của kiếp này.' :
         !p ? 'Chưa có chỉ số gốc kiếp trước. Kết thúc một kiếp khi mod đã bật để dùng.' :
         soO === 0 ? 'Không còn ô mang thường. Món tự theo hồn vẫn không chiếm ô.' :
-        Object.entries(STATS).map(([k, label]) => label + ' ' + p.stats[k]).join(' · ');
+        [...Object.entries(STATS).map(([k, label]) => label + ' ' + p.stats[k]),
+          daoTam === undefined ? daoTamThieu : 'Đạo tâm ' + daoTam].join(' · ');
       const slotOptions = [h('option', { key: 'auto', value: 'auto' }, 'Theo game'),
         ...Array.from({ length: 21 }, (_, n) => h('option', { key: n, value: String(n) }, n + ' ô'))];
       const nativeOrGuides = soO > 0 ? h(Native, { ...props, key: rev + ':' + blocked }) :
@@ -371,6 +380,8 @@
         patch(RUN, 'endLife', next => function (meta, run, content) {
           const key = runKey(run);
           const stats = copyStats(run?.nhanVat);
+          const daoTam = daoTamGoc(run?.nhanVat?.chiSo);
+          if (stats && daoTam !== undefined) stats.dao_tam = daoTam;
           const result = next.apply(this, arguments);
           if (!enabled || !run?.ketThuc) return result;
           if (meta.vatTheoKiep?.includes(BAT_DIET.id)) {
@@ -431,10 +442,24 @@
           if (reasonNative) return refuse(reasonNative);
           const p = dose(ctx.run, ctx.meta);
           const base = copyStats(nv);
+          const daoTam = nv.chiSo.dao_tam;
+          const daoTamTruoc = daoTamGoc(p.stats);
           const result = next.apply(this, arguments);
           if ((nv.tuiDo[id] ?? 0) !== count - 1) return result;
           for (const k of Object.keys(STATS)) nv.chiSo[k] = Math.max(base[k], p.stats[k]);
           ctx.run.modData[ID] = { consumed: p.key };
+          let notice = daoTamThieu;
+          if (daoTamTruoc !== undefined) {
+            if (!finite(daoTam)) {
+              notice = 'Không đọc được Đạo tâm gốc của kiếp này.';
+            } else if (daoTam < daoTamTruoc) {
+              nv.chiSo.dao_tam = daoTamTruoc;
+              notice = 'Đạo tâm gốc tăng từ ' + daoTam + ' lên ' + daoTamTruoc + '.';
+            } else {
+              notice = 'Giữ Đạo tâm gốc ở mức ' + daoTam + '.';
+            }
+          }
+          tt.ui.toast('Đã dùng ' + PILL_NAME + '. ' + notice);
           return result;
         }, { expect: '9e9b3e92' });
         const lifePatches = [];
@@ -632,5 +657,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.6", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.7", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/

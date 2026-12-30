@@ -10,10 +10,12 @@ Tắt tùy chọn và tải lại để trở về luật gốc. Nếu tuổi đ
 
 ## Mang và dùng Túc Kiếp Quy Nguyên Đan
 
-1. Kết thúc một kiếp đang bật mod để game ghi nhận năm chỉ số gốc của kiếp đó.
+1. Kết thúc một kiếp đang bật mod để game ghi nhận sáu chỉ số gốc của kiếp đó, gồm cả Đạo tâm.
 2. Vào **Bến Vong Xuyên → Kiếp tới → Mang vào kiếp tới**, chọn ô **Túc Kiếp Quy Nguyên Đan** như bảo vật khác. Món này chiếm một ô thường. Khi đủ ô, toàn bộ món đủ điều kiện được mang theo theo luật gốc; khi thiếu, chọn món mới ở lưới sẽ thay lựa chọn cũ nếu đã đầy.
 3. Vào kiếp mới bằng Luân hồi gốc hoặc tính năng roll của V8. Bạn nhận một viên **Túc Kiếp Quy Nguyên Đan** (Nghịch Thiên) trong túi, không tự tăng chỉ số. Nếu dùng V8 để roll lại ngay đầu kiếp, hãy làm trước khi uống.
-4. Từ **Luyện Khí**, vào **Túi đồ**, chọn viên rồi **Dùng**. Mỗi chỉ số gốc trong Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt chỉ tăng nếu nó thấp hơn số của kiếp trước. Không cộng dồn, không tính trang bị hay hiệu ứng tạm.
+4. Từ **Luyện Khí**, vào **Túi đồ**, chọn viên rồi **Dùng**. Với Thần thức, Ngộ tính, Khí vận, Thân pháp, Căn cốt và Đạo tâm, đan lấy số gốc cao hơn giữa kiếp hiện tại và kiếp liền trước. Đạo tâm giữ phần thập phân và tuân theo giới hạn của game. Trang bị và hiệu ứng tạm không ảnh hưởng đến số ghi lại hoặc số dùng để so sánh.
+
+Bản ghi cũ thiếu Đạo tâm vẫn dùng được cho năm chỉ số gốc đã lưu. Bến Vong Xuyên và thông báo khi uống sẽ báo thiếu dữ liệu Đạo tâm gốc. Cập nhật mod giữa một kiếp đã dùng đan không cấp thêm lượt uống.
 
 Phàm Nhân không dùng được và không mất viên. Lượt roll V8 thay một kiếp sau khi đã uống không cấp lại viên và không chuyển chỉ số đã uống sang seed mới, dù roll thêm nhiều lượt. Mỗi kiếp uống một lần.
 
@@ -40,5 +42,5 @@ Gói 0.2.2 phát hành ngày 2026-12-22 chỉ chạy khi số bản game đúng 
 
 Thêm định nghĩa vào danh mục `KHO` trong `mods/kho_di_bao/main.js` bằng ID `item.kho_di_bao_` và bổ sung cơ chế riêng nếu cần. Món tách khỏi Bảo lục gốc dùng `vongXuyenOnly: true`. Với Nghịch Thiên, đặt `pham_cap: 8` và `goi_y`; tránh tag `di_bao` nếu không muốn đưa vào nhóm rơi gốc. Không có bản sao các vật phẩm gốc được tạo bởi mod.
 
-Bản 0.2.6 dùng dấu hàm đã kiểm trên game 0.3.6d. Khi game chuyển dị bảo sang Bảo lục, mod lọc viên đan khỏi cả danh sách đã chọn lẫn danh sách đồ chờ chuyển. Mod ghi năm chỉ số gốc khi kết thúc kiếp. Tạo kiếp chỉ ghi biên nhận lên nhân vật trả về cho đúng dòng luân hồi, kể cả khi V8 thử seed trên bản sao. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
+Khi game chuyển dị bảo sang Bảo lục, mod lọc viên đan khỏi cả danh sách đã chọn lẫn danh sách đồ chờ chuyển. Mod ghi các chỉ số gốc khi kết thúc kiếp. Tạo kiếp chỉ ghi biên nhận lên nhân vật trả về cho đúng dòng luân hồi, kể cả khi V8 thử seed trên bản sao. Điều kiện uống được kiểm cả trong giao diện lẫn đường dùng vật phẩm gốc.
 
