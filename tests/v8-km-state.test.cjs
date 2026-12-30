@@ -68,7 +68,7 @@ function state() {
     block('const kmMoc = (bo)', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
     '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
-    huyMaMuc:() => 'can',
+    huyMaMoc:() => [],
     runNow:()=>({nhanVat:nv}), saveCfg:()=>{env.saves++;}, huyChoMa:()=>false,
     huyHuongBo:() => ({khoa:'phu|'}), C:()=>({laManh:it=>it?.km}),
   });

@@ -3238,7 +3238,12 @@ function mauHeSo(T, meta) { if (!T) return { f: 1, fc: 1, ly: '' }; const hs = (
     if (co.includes('k') && T.dt.kiem_uy_luc) { fc *= 1 + T.dt.kiem_uy_luc; ly.push('kiếm +' + Math.round(T.dt.kiem_uy_luc * 100) + '%'); }
     if (co.includes('b') && T.dt.the_uy_luc) { fc *= 1 + T.dt.the_uy_luc; ly.push('thể tu +' + Math.round(T.dt.the_uy_luc * 100) + '%'); }
     return { f, fc, ly: ly.join(', ') }; }
-function mauChon(T, ung, it, tongKhac, MA, muc) { const SL = MAU_SL[muc] || MAU_SL.chien; const core = Array.isArray(ung) ? [] : (ung && ung.core || []); const diBao = Array.isArray(ung) ? [] : (ung && ung.diBao || []); const alternatives = Array.isArray(ung) ? ung : (ung && ung.alternatives || []); const coreIds = new Set([...core, ...diBao].map((x) => x[0])); const diBaoIds = new Set(diBao.map((x) => x[0])); const L = [...core, ...diBao, ...alternatives].filter(([id]) => !tongKhac(id) && it[id]); const out = []; const da = new Set(); let bo = 0;
+function mauChon(T, ung, it, tongKhac, MA, muc) { const SL = MAU_SL[muc] || MAU_SL.chien; const core = Array.isArray(ung) ? [] : (ung && ung.core || []); const diBao = Array.isArray(ung) ? [] : (ung && ung.diBao || []); const alternatives = Array.isArray(ung) ? ung : (ung && ung.alternatives || []); const coreIds = new Set([...core, ...diBao].map((x) => x[0])); const diBaoIds = new Set(diBao.map((x) => x[0])); const seen = new Set(); const L = [...core, ...diBao, ...alternatives].filter(([id, vai]) => {
+    const key = id + '|' + vai;
+    if (seen.has(key) || tongKhac(id) || !it[id]) return false;
+    seen.add(key);
+    return true;
+  }); const out = []; const da = new Set(); let bo = 0;
     const lay = (vai, n, diem) => { const c = L.filter((x) => x[1] === vai).map(([id]) => { const hs = mauHeSo(T, it[id]); return { id, d: diem(it[id], hs), ly: hs.ly, loi: coreIds.has(id), db: diBaoIds.has(id) }; }).filter((x) => x.d > 0).sort((a2, b2) => Number(b2.loi) - Number(a2.loi) || b2.d - a2.d);
       for (const x of c) { if (out.filter((y) => y.vai === vai).length >= n) break; if (da.has(x.id)) continue; da.add(x.id); out.push({ id: x.id, vai, ly: x.ly, loi: x.loi, db: diBaoIds.has(x.id) }); } };
     if (SL.dp) lay('dp', SL.dp, (m, hs) => (m[5] || 0) * hs.f);   /* tm4-1430: mục tiêu Đột phá */
@@ -3841,7 +3846,8 @@ function kmMay(ctx, opt = {}) {
       const lead = ch?.phapKhiChinh?.id || ch?.chuLuc?.id;
       const dungHuong = lead && huong.biet ? Number(huong.diem(lead) > 0) : 0;
       return km && (!theoKinhLo || ch) && Number.isFinite(diem)
-        ? { hang: (needed.length ? rank(km) : 0) * 2 + dungHuong, diem }
+        ? { hang: (needed.length ? rank(km) : 0) * 2 + (maCombat ? 0 : dungHuong),
+          diem: diem * (maCombat && dungHuong ? 1.04 : 1) }
         : { hang: -1, diem: -Infinity };
     };
     /* Sai số làm tròn không được tính là cải thiện, nếu không tự xếp sẽ đổi qua lại giữa hai cách ngang nhau. */
