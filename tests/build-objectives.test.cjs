@@ -14,6 +14,9 @@ test('Mục tiêu Ma niệm chấm theo lượt còn trụ, mức Ma hóa và r�
   const overflow = {...stable, end:177, level:990, risk:3, above:6, enhanced:6};
   assert(score('tang', stable) > score('tang', burn));
   assert(score('tang', stable) > score('tang', overflow));
+  const rising = {...stable, start:90, end:110, level:600, above:0, enhanced:0};
+  assert(score('tang', rising) > score('tang', {...rising, end:55, level:560}),
+    'Tăng ưu tiên tiến tới ngưỡng, tránh vòng chiêu đốt cạn khi bắt đầu dưới ngưỡng');
   assert(score('giam', burn) > score('giam', stable));
   assert(score('giam', {...burn, blocked:5}) < score('giam', burn));
   assert(score('can', stable) > score('can', overflow));

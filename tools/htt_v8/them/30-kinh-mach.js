@@ -1165,7 +1165,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   function maTrang(ctx, sapTa) { const nv = ctx.run.nhanVat; const ct = ctx.content; const path = safe(() => fn('character/path', 'pathOf')(nv), null) || nv.path || 'chinh';
     const M = Math.max(0, Number(nv.chiSo && nv.chiSo.tam_ma) || 0);
     const cap = safe(() => fn('character/path', 'controlCap')(nv, ct), null) ?? (30 + 10 * (nv.canhGioi || 0) + (Number(nv.chiSo && nv.chiSo.dao_tam) || 0));
-    return { ta: path === 'ta', sapTa: !!sapTa, M, cap: Math.max(1, Number(cap) || 1) }; }
+    return { ta: path === 'ta', sapTa: !!sapTa, M, cap: Math.max(1, Number(cap) || 1), threshold: C('balance/path').DEMONIZE_AT }; }
   function uyMa(T, km) { const L = (km && km.chieu) || []; let N = 0, D = 0; for (const c of L) { N += Number(c.nap) || 0; D += Number(c.dot) || 0; }
     if (!T) return { uy: L.reduce((x, c) => x + (c.uyLuc || 0), 0), N, D, a: 1, mn: 0, mat: 0 };
     if (!T.ta) { let uy = 0; for (const c of L) uy += (c.nap || c.dot || c.maHoa) ? (T.sapTa ? (c.uyLuc || 0) : 0) : (c.uyLuc || 0); return { uy, N, D, a: T.sapTa ? 1 : 0, mn: 0, mat: 0, chinh: true }; }

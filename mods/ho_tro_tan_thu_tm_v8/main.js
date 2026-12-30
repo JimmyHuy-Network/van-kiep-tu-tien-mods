@@ -6590,9 +6590,13 @@ function huyMaDiem(mode, r) {
   const risk = (r.risk / r.rounds + (r.endRisk || 0)) / 2;
   const blocked = r.blocked / r.rounds;
   if (mode === 'tang') {
-    const progress = Math.min(1, avg / (r.cap * r.threshold));
+    const target = r.cap * r.threshold;
+    const progress = Math.min(1, avg / target);
     const enhanced = Math.min(1, (r.useful ?? r.enhanced) / r.rounds);
-    return 1 + .10 * progress + .12 * r.above / r.rounds + .10 * enhanced - .48 * risk - .06 * blocked;
+    const missing = Math.max(0, Math.min(1, 1 - r.end / target));
+    const falling = Math.max(0, (Math.min(r.start, target) - r.end) / target);
+    return 1 + .10 * progress + .15 * r.above / r.rounds + .10 * enhanced -
+      .16 * missing - .30 * falling - .48 * risk - .06 * blocked;
   }
   if (mode === 'giam') {
     const scale = Math.max(r.cap, r.start);
@@ -6645,14 +6649,14 @@ function huyMaDiemMau(MA, r) {
   return 1 + .12 * Math.max(-1, Math.min(drift, target + .04)) - .3 * r.mat;
 }
 
-// Thứ tự thử, độc lập điểm cuối. Luân phiên món nạp và đốt bằng mức ưu tiên theo ma niệm hiện tại.
+// Ưu tiên thử chiêu nạp khi chưa đủ ngưỡng và chiêu đốt khi đủ. Điểm toàn lưới mới quyết định.
 function huyMaUuTienMon(it, mode, state) {
   const moves = [it?.chieu, ...(Array.isArray(it?.chieus) ? it.chieus : [])];
-  const needCharge = mode === 'tang' && state.M < state.cap;
+  const needCharge = mode === 'tang' && state.M < state.cap * (state.threshold || 1);
   return moves.reduce((best, c) => {
     if (!c) return best;
     const burn = c.dot || 0, charge = c.nap || 0;
-    const weight = needCharge ? charge + burn / 2 : burn + (mode === 'tang' ? charge / 4 : 0);
+    const weight = needCharge ? charge * 3 + burn / 4 : burn + (mode === 'tang' ? charge / 4 : 0);
     return Math.max(best, weight + (c.ma_hoa ? 2 : 0));
   }, 0);
 }
@@ -8750,7 +8754,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   function maTrang(ctx, sapTa) { const nv = ctx.run.nhanVat; const ct = ctx.content; const path = safe(() => fn('character/path', 'pathOf')(nv), null) || nv.path || 'chinh';
     const M = Math.max(0, Number(nv.chiSo && nv.chiSo.tam_ma) || 0);
     const cap = safe(() => fn('character/path', 'controlCap')(nv, ct), null) ?? (30 + 10 * (nv.canhGioi || 0) + (Number(nv.chiSo && nv.chiSo.dao_tam) || 0));
-    return { ta: path === 'ta', sapTa: !!sapTa, M, cap: Math.max(1, Number(cap) || 1) }; }
+    return { ta: path === 'ta', sapTa: !!sapTa, M, cap: Math.max(1, Number(cap) || 1), threshold: C('balance/path').DEMONIZE_AT }; }
   function uyMa(T, km) { const L = (km && km.chieu) || []; let N = 0, D = 0; for (const c of L) { N += Number(c.nap) || 0; D += Number(c.dot) || 0; }
     if (!T) return { uy: L.reduce((x, c) => x + (c.uyLuc || 0), 0), N, D, a: 1, mn: 0, mat: 0 };
     if (!T.ta) { let uy = 0; for (const c of L) uy += (c.nap || c.dot || c.maHoa) ? (T.sapTa ? (c.uyLuc || 0) : 0) : (c.uyLuc || 0); return { uy, N, D, a: T.sapTa ? 1 : 0, mn: 0, mat: 0, chinh: true }; }
