@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 
 const ids = names => names.map(name => 'item.' + name);
 const lock = 'item.thiet_kiem';
+const shopItem = 'item.kim_suong_luyen_khi_kinh';
 const stock = ids([
   'thiet_kiem', 'huyet_anh_chi', 'huyet_diem_ma_trao', 'cau_hon_toa', 'huyet_trao_cong',
   'am_cot_kiem', 'huyet_hoa_cham', 'thuc_huyet_liem', 'huyet_dang_tien',
@@ -10,12 +11,12 @@ const stock = ids([
   'bao_phac_quyet', 'tang_khi_quyet', 'tang_khi_ngoc_boi', 'tran_ban_liem_tuc',
 ]);
 const clean = {
-  kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false,
+  kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, khoaMau:false, khoaTuDong:false,
   mauRepo:false, mauTuChat:false, kmKieu:'nhanh', kmMuc:'chien', kmMauBo:{0:'phai:ma_huyet',1:'phai:ma_huyet'},
 };
 
 async function seedCharacter(page, mods) {
-  await page.evaluate(async ({mods, lock, stock, clean}) => {
+  await page.evaluate(async ({mods, lock, stock, clean, shopItem}) => {
     const K = tuTien.core['character/meridians'] || tuTien.core['character/kinh_mach'];
     const calc = K.computeMeridianEffects || K.tinhKinhMach;
     const create = K.createMeridians || K.taoKinhMach;
@@ -47,11 +48,16 @@ async function seedCharacter(page, mods) {
     for (const id of mods) {
       const key = 'mod:' + id + ':cfg';
       const cfg = {...JSON.parse(localStorage.getItem(key) || '{}'), ...clean};
+      cfg.daChao = window.tuTienMods.find(mod => mod.id === id)?.version;
       cfg.kmMauKiep = JSON.stringify([run.seed + '|' + run.namBatDau, run.kiep]);
+      cfg.kmDuDoan = false;
+      cfg.kmShops = {seed:run.seed + '|' + run.namBatDau, ds:{
+        fixture:{ten:'Kệ thử Liễm tức', dv:'linh thạch', of:{[shopItem]:123}, slot:run.viTri, nam:Math.floor(run.nam)},
+      }};
       localStorage.setItem(key, JSON.stringify(cfg));
     }
     await game.saveNow(run);
-  }, {mods, lock, stock, clean});
+  }, {mods, lock, stock, clean, shopItem});
 }
 
 async function exposure(page) {
@@ -114,13 +120,11 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
     return page.locator('.htt-win .htt-km');
   }
 
-  async function maMode(root, value, label) {
+  async function maMode(root, label) {
     await fold(root, 'km_tc');
     const control = root.locator('[data-htt-ma-mode]:visible').first();
     await control.waitFor();
-    const select = control.locator('select').or(root.locator('select[data-htt-ma-mode]:visible').first());
-    if (await select.count()) await select.first().selectOption(value);
-    else await activate(button(root, label).first());
+    await activate(button(control, label));
   }
 
   async function objective(root, text) {
@@ -136,10 +140,11 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
     }, id);
   }
 
-  async function arrange(page, root) {
+  async function arrange(page, root, byTemplate = false) {
     const before = await state(page);
     await root.getByRole('combobox', {name:'Chế độ Tự xếp', exact:true}).selectOption('tot');
-    await activate(root.locator('[data-htt-km-run-best]'));
+    const run = byTemplate ? button(root, 'Xếp theo mẫu') : root.locator('[data-htt-km-run-best]');
+    await activate(run);
     const apply = button(root, '✓ Áp dụng').first();
     await apply.waitFor({timeout:30000}).catch(async error => {
       const status = await root.getByRole('status').allInnerTexts();
@@ -163,7 +168,7 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
 
       const reports = [];
       for (const [value,label] of [['tang','Tăng'],['giam','Giảm'],['can','Cân bằng']]) {
-        await maMode(root, value, label);
+        await maMode(root, label);
         assert.equal((await config(page, owner)).mode?.[0] || 'can', value);
         if (mods.length > 1) continue;
         const apply = await arrange(page, root);
@@ -186,9 +191,9 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
         }))));
       }
 
-      await maMode(root, 'tang', 'Tăng');
+      await maMode(root, 'Tăng');
       await objective(root, 'Du hành · Liễm tức');
-      const apply = await arrange(page, root);
+      const apply = await arrange(page, root, mods.length > 1);
       const comparison = await fold(root, 'km_xem_bang');
       assert.match(await comparison.innerText(), /Liễm tức/);
       const travelPreview = root.locator('[data-htt-liem-tuc]:visible');
@@ -205,7 +210,7 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
       console.log('Native exposure', JSON.stringify({starting,travel}));
 
       await switchBoard(page, root, 2);
-      await maMode(root, 'giam', 'Giảm');
+      await maMode(root, 'Giảm');
       for (const text of ['Đột phá', 'Bế quan']) await objective(root, text);
       await page.evaluate(() => game.saveNow(game.state.run));
       await reload(page, mods);
@@ -217,6 +222,17 @@ module.exports = ({test, testTimeout, targets, V8, BUILD, fresh, boot, packageFo
       assert.equal((await config(page, owner)).objective, 'dulich');
       assert.deepEqual(await exposure(page), travel);
       if (mods.length > 1) {
+        // Kệ thử dùng nguồn đã lưu, phần kinh mạch và cách tính đều do game thật cung cấp.
+        const snapshot = await state(page);
+        const target = await fold(root, 'km_build');
+        await activate(button(target, /Lập(?: lại)? build mục tiêu$/).first());
+        const outcome = root.getByRole('status').filter({hasText:/Đã lập build mục tiêu mới|Chưa lập được build mới/});
+        await outcome.waitFor({timeout:45000});
+        assert.match(await outcome.innerText(), /Đã lập build mục tiêu mới/);
+        const plan = await page.evaluate(id => JSON.parse(localStorage.getItem('mod:' + id + ':cfg')).kmBuild, owner);
+        assert.equal(plan.mt, 'dulich');
+        assert(plan.mua.includes(shopItem), JSON.stringify(plan));
+        assert.deepEqual(await state(page), snapshot);
         await v8(page);
         assert.equal(await page.locator('.htt-win [data-htt-km-run-best]:visible').count(), 0);
         assert.equal((await config(page, V8)).mode?.[0] || 'can', 'can');

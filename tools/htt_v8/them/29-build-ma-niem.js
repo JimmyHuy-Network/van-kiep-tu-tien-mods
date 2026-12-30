@@ -121,3 +121,15 @@ function huyMaDiemMau(MA, r) {
   const target = (T.cap * threshold - T.M) / T.cap;
   return 1 + .12 * Math.max(-1, Math.min(drift, target + .04)) - .3 * r.mat;
 }
+
+// Thứ tự thử, độc lập điểm cuối. Luân phiên món nạp và đốt bằng mức ưu tiên theo ma niệm hiện tại.
+function huyMaUuTienMon(it, mode, state) {
+  const moves = [it?.chieu, ...(Array.isArray(it?.chieus) ? it.chieus : [])];
+  const needCharge = mode === 'tang' && state.M < state.cap;
+  return moves.reduce((best, c) => {
+    if (!c) return best;
+    const burn = c.dot || 0, charge = c.nap || 0;
+    const weight = needCharge ? charge + burn / 2 : burn + (mode === 'tang' ? charge / 4 : 0);
+    return Math.max(best, weight + (c.ma_hoa ? 2 : 0));
+  }, 0);
+}

@@ -1443,7 +1443,8 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         seedPlan = (await initial?.giai(tranh, () => {}, 450))?.plan;
       }
       const result = await huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin:isTemplate ? [] : pin, fixed,
-        templateIds:opt.templateIds, nhanh:kieu === 'nhanh', tranh, baoTien, ms, thao:thaoMax(), hat:opt.hat, hopHuong:mt === 'dulich' ? id => ct.items.get(id)?.bi_dong?.an_tuc || 0 : huong.diem, seedPlan});
+        templateIds:opt.templateIds, nhanh:kieu === 'nhanh', tranh, baoTien, ms, thao:thaoMax(), hat:opt.hat, hopHuong:mt === 'dulich' ? id => ct.items.get(id)?.bi_dong?.an_tuc || 0 : huong.diem, seedPlan,
+        uuTienMa:maCombat && MA_T?.ta && maMode !== 'can' ? id => huyMaUuTienMon(ct.items.get(id), maMode, MA_T) : null});
       return result || (isTemplate ? null : {plan:nv.kinhMach.manh, sau:moc, giu:true, duLuot:false, moi:new Set(), boNghich:new Set()});
     };
     const nvMoc = structuredClone(nv); nvMoc.kinhMach.mastery = {}; const moc = tinh(nvMoc); const maGan = [...new Set((nv.kinhMach.manh || []).filter((p) => camMa(p.item)).map((p) => p.item))];
