@@ -32,25 +32,33 @@ function huyChuyenDuongCu() {
 
 /* Phái tà chiếm nhiều ô kinh mạch nhất, theo hàm của game (core/character/path.gridPathInfo). Game 0.3.4 không còn cho biết phái của người chơi:
    styleOf chỉ trả 'ma' cho mọi tà tu và 'tan_tu' cho mọi người chính đạo. */
-const HUY_TA = { k: '', phai: null };
-function huyPhaiTaTrenLuoi(ctx) {
+function huyPhaiTaTrenLuoi(ctx, bo) {
   const nv = ctx.run.nhanVat;
-  const k = (nv.kinhMach?.manh || []).map(p => [p.item, p.x, p.y, p.xoay || 0].join()).join('|');
-  if (HUY_TA.k !== k || !k) {
-    HUY_TA.phai = safe(() => fn('character/path', 'gridPathInfo')(C('character/kinh_mach').tinhKinhMach(nv, ctx.content)).school, null) || null;
-    HUY_TA.k = k;
-  }
-  return HUY_TA.phai;
+  return safe(() => {
+    const act = boAct(nv);
+    const other = CFG.kmBoRieng !== false && Number.isInteger(bo) && bo !== act ? boDs(nv)[bo] : null;
+    const player = other ? { ...nv, kinhMach: { ...nv.kinhMach, manh: other.pieces || other.manh || [] } } : nv;
+    const km = C('character/kinh_mach').tinhKinhMach(player, ctx.content);
+    const school = fn('character/path', 'gridPathInfo')(km).school;
+    // Game gọi chung nhánh Huyết là "ma". Nhận ra Huyết hải hoặc vòng
+    // chiêu tiêu huyết nguyên và Huyết bạo kể cả khi tâm pháp đã bị tháo.
+    const blood = school === 'ma' && km.chieu.some(c => c.sows) &&
+      (C('character/schoolPassive').bloodFocus?.(km.schoolPassive) > 0 ||
+        (km.chieu.some(c => c.essenceCost) && km.chieu.some(c => c.consume?.status === 'bleed' && c.consume.hpPct)));
+    return blood ? 'ma_huyet' : school || null;
+  }, null);
 }
 /* Tự nhận: phái của tông. Tà tu ở tông không theo tà đạo, hoặc chưa vào tông, thì theo phái tà đang chiếm nhiều ô nhất.
    Phái của tông và phái trên lưới ghép thành một combo có sẵn thì dùng combo đó. */
-function huyHuongTuNhan(ctx) {
+function huyHuongTuNhan(ctx, bo) {
   const coMau = k => !!BUILD_MAU.mau[k], laTa = k => ctx.content.schools?.get('school.' + k)?.duong === 'ta';
   const tong = safe(() => rrTm(ctx.run).phai, null) || '';
   const theoTong = { k: tong, tu: 'theo phái của tông', combo: null };
   if ((ctx.run.nhanVat.path || 'chinh') !== 'ta') return tong ? theoTong : null;
-  const luoi = huyPhaiTaTrenLuoi(ctx) || 'ma';
+  const luoi = huyPhaiTaTrenLuoi(ctx, bo) || 'ma';
   if (!laTa(tong)) return { k: luoi, tu: 'theo phái tà nhiều nhất trong kinh mạch', combo: null };
+  if (tong === 'ma' && luoi === 'ma_huyet')
+    return { k: luoi, tu: 'theo cơ chế Huyết tu đang Thông trong kinh mạch', combo: null };
   const combo = Object.values(BUILD_MAU.combos || {}).find(c => c.huong && ((c.phai === luoi && c.huong === tong) || (c.huong === luoi && c.phai === tong)));
   if (combo) return { k: luoi, tu: 'theo phái trong kinh mạch và phái của tông', combo };
   return coMau(tong) || !coMau(luoi) ? theoTong : { k: luoi, tu: 'theo phái tà nhiều nhất trong kinh mạch', combo: null };
@@ -61,11 +69,11 @@ function mauPhai(ctx, bo) {
   if (chon.startsWith('phai:')) return { k: chon.slice(5), tu: 'bạn chọn', combo: null };
   const combo = chon.startsWith('combo:') ? BUILD_MAU.combos?.[chon.slice(6)] : null;
   if (combo?.phai === '*') {
-    const nen = huyHuongTuNhan(ctx)?.k;
+    const nen = huyHuongTuNhan(ctx, bo)?.k;
     return { k: nen || '*', tu: 'bạn chọn' + (nen ? ', món còn lại theo ' + huyTenHuong(ctx, nen) : ''), combo };
   }
   if (combo) return { k: combo.phai, tu: 'bạn chọn', combo };
-  const tuNhan = huyHuongTuNhan(ctx);
+  const tuNhan = huyHuongTuNhan(ctx, bo);
   return chon.startsWith('combo:') && tuNhan ? { ...tuNhan, tu: tuNhan.tu + '; combo đã chọn không có trong dữ liệu mẫu này' } : tuNhan;
 }
 
@@ -187,7 +195,7 @@ function huyChonHuong(ctx, bo, again) {
     }
     if (opts.length) sel.append(g);
   };
-  const tuNhan = safe(() => huyHuongTuNhan(ctx), null);
+  const tuNhan = safe(() => huyHuongTuNhan(ctx, bo), null);
   nhom('Tự động', [['auto', 'Tự nhận' + (tuNhan ? ' · ' + (tuNhan.combo?.ten || huyTenHuong(ctx, tuNhan.k)) : '')]]);
   const phai = [...new Set([...Object.keys(BUILD_MAU.mau), ...huyDkThemPhai(ctx)])];
   nhom('Phái', phai.map(k => ['phai:' + k, huyTenHuong(ctx, k) + (BUILD_MAU.mau[k] ? '' : ' · chưa có món mẫu')]));

@@ -7,12 +7,14 @@ const {runInNewContext} = require('node:vm');
 const source = readFileSync(join(__dirname, '../tools/htt_v8/them/29-build-luoi.js'), 'utf8');
 const key = p => [p.item,p.x,p.y,p.xoay].join('|');
 const solve = runInNewContext(source + '\nhuyGiaiLuoiChien', {
-  structuredClone, performance, setTimeout, kmKhoaManh:key,
+  // Check choices within the solver's evaluation limit, independent of CI load.
+  structuredClone, performance:{now:() => 0}, setTimeout, kmKhoaManh:key,
+  safe:(fn, fallback) => { try { return fn(); } catch { return fallback; } },
   kmLuoi:plan => plan.map(key).sort().join(',')
 });
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
-function fixture(old, {allowed, power, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
+function fixture(old, {allowed, power, rank = () => 0, cores, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
   const items = new Map(['phap','kiem','yeu','ho','ngoai'].map(id => [id, {id}]));
   const nv = {tuiDo:Object.fromEntries([...items.keys()].map(id => [id, 1])), kinhMach:{manh:old}};
   const K = {
@@ -27,9 +29,10 @@ function fixture(old, {allowed, power, locked = [], templateIds, pin = [], tranh
     diemNghich:manh.some(p => p.item === 'ngoai') ? 1 : 0,
     power:power(manh),
   });
-  return solve({nv, ct:{items}, K, tinh, diemChon:km => ({hang:0, diem:km.power}),
-    honHan:(a, b) => a.diem > b.diem, camMa:() => false, pin, fixed:locked, templateIds,
-    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0, seedPlan});
+  return solve({nv, ct:{items}, K, tinh, diemChon:km => ({hang:rank(km), diem:km.power}),
+    honHan:(a,b) => a.hang > b.hang || a.hang === b.hang && a.diem > b.diem,
+    camMa:() => false, pin, fixed:locked, templateIds,
+    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0, seedPlan, loi:cores});
 }
 const layout = result => Array.from(result.plan, key).sort();
 
@@ -80,6 +83,16 @@ test('So lưới xuất phát qua luật đặt gốc và giữ vị trí mảnh
   assert.deepEqual(layout(await fixture(old, {...common,seedPlan:legal})),layout({plan:legal}));
 });
 
+test('Tâm pháp không vừa vẫn giữ lưới hợp lệ và khóa tay', async () => {
+  const locked = pos('ho',0), old = [locked,pos('kiem',1)];
+  const result = await fixture(old, {
+    allowed:{ho:[0],phap:[0],kiem:[1]}, locked:[locked], cores:new Set(['phap']),
+    rank:km => Number(km.manh.some(p => p.item === 'phap' && p.thong)),
+    power:plan => Number(plan.some(p => p.item === 'kiem')),
+  });
+  assert.deepEqual(layout(result),layout({plan:old}));
+});
+
 test('Chấm vòng dài: ưu tiên hồi linh lực và có thể bỏ pháp khí yếu tiêu hao', () => {
   const zero = () => 0;
   const move = (id, uy, phi, hoi = 0) => ({id, ten:id, dang:'cong', uy, phi, hoi});
@@ -118,4 +131,55 @@ test('Chấm vòng dài: ưu tiên hồi linh lực và có thể bỏ pháp kh�
   const first = score({...fragile,moves:[{...main, first:true}]}, {manh:pieces});
   assert.equal(slow.diem,0,'Không cộng sát thương sau khi ngã trước lượt đầu');
   assert(first.diem > 0,'Cờ ra tay trước của game cho nhân vật lượt đánh trước khi nhận đòn');
+});
+
+test('Vòng Huyết Hải gieo, thu và tiêu Huyết nguyên, nổ Huyết chủng giữa các lượt', () => {
+  const zero = () => 0;
+  const basic = {id:'basic', ten:'Quyền', uy:1, phi:0, hoi:0};
+  const seed = {id:'seed', ten:'Gieo', dang:'cong', uy:20, phi:1, hoi:0, sows:true};
+  const spend = {id:'spend', ten:'Tế', dang:'cong', uy:5, phi:1, hoi:0, essenceCost:4};
+  const burst = {id:'burst', ten:'Nổ', dang:'cong', uy:2, phi:1, hoi:0, consume:{status:'bleed',hpPct:0.02}};
+  const roots = (move, foe) => move.consume && foe.bloodSeed >= 5 ? foe.bloodSeed : 0;
+  const native = {
+    'combat/setup':{createPlayerSide:nv => ({
+      khiHuyet:600,khiHuyetToiDa:600,spellPower:2,toc:2,hoThe:0,phanPhe:1,hoi:{},
+      linhLuc:12,linhLucToiDa:12,linhLucMoiLuot:12,chieu:nv.moves,
+      bloodFocus:nv.focus,bloodEssence:0,momentum:{},
+    })},
+    'combat/damage':{scoreCombatSkill:(_, a, b, move) => move.uy + 10 * roots(move,b),
+      computeDamage:(_, a, b, uy) => uy,punch:() => basic,skillHeal:zero,skillShield:zero,
+      shieldRoom:zero,applyEffect:zero,startStatusTurn:zero},
+    'combat/turn':{backlashChance:zero},
+    'combat/demonBattle':{demonBlock:zero,previewDemonSkill:(_, move) => move,demonCast:() => null,loseControlChance:zero},
+    'combat/blood':{essenceOf:unit => unit.bloodEssence,
+      aiEssenceOk:(unit, move) => unit.bloodEssence >= (move.essenceCost || 0),
+      payEssence:(_, unit, move) => { unit.bloodEssence -= move.essenceCost || 0; return 1; },
+      bloodBurst:(_, a, b, ratio, amount) => b.khiHuyetToiDa * ratio * amount},
+    'combat/bloodSeed':{bloodFocusOf:unit => unit.bloodFocus,
+      plantSeed:(unit, move, foe) => {
+        if (move.sows) foe.bloodSeed = Math.min(5,(foe.bloodSeed || 0) + unit.bloodFocus);
+      },
+      drinkSeeds:(_, unit, [foe]) => { unit.bloodEssence = Math.min(30,unit.bloodEssence + (foe.bloodSeed || 0)); }},
+    'combat/hooks':{consumeFactor:() => 1,consumeStacks:(move, foe) => {
+      const amount = roots(move,foe);
+      if (amount) foe.bloodSeed = 0;
+      return amount;
+    }},
+    'combat/weapon':{swordNeed:() => 4,addSwordMomentum:zero},
+  };
+  const source = readFileSync(join(__dirname, '../tools/htt_v8/them/29-build-kinh-lo.js'), 'utf8');
+  const model = runInNewContext(source + '\nhuyChienKinhLo', {C:key => native[key] || {},safe:fn => fn()});
+  const hero = {kinhMach:{manh:[]},moves:[seed,spend,burst],focus:1};
+  const initial = structuredClone(hero);
+  const score = model({run:{nhanVat:hero},content:{}});
+  const layout = {manh:[]};
+  const active = score(hero,layout);
+  const inactive = score({...hero,focus:0},layout);
+  assert(active.huyet.gieo >= 5);
+  assert(active.huyet.thu > 0 && active.huyet.tieu > 0);
+  assert(active.huyet.no > 0 && active.huyet.satThuongNo > 0);
+  assert(active.diem > inactive.diem);
+  assert.deepEqual({...inactive.huyet},{gieo:0,thu:0,tieu:0,no:0,satThuongNo:0,chiTieu:0});
+  assert.deepEqual(score(hero,layout).huyet,active.huyet,'Các lượt thử lưới không dùng chung Huyết chủng');
+  assert.deepEqual(hero,initial);
 });

@@ -29,12 +29,15 @@ function solver(score, {bag, grid}) {
   };
   const need = new Set(Object.keys(score).filter(id => id.startsWith('need')));
   const on = k => (k?.manh || []).map(p => p.item).filter(id => need.has(id));
-  const kmMay = runV8Block(block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
+  const conditions = read('29-build-hien-thi.js');
+  const eligible = block('function huyDkDuocDung(', '/* Mảnh lõi', conditions) +
+    block('function huyDkNhom(', 'function huyDkGhim(', conditions);
+  const kmMay = runV8Block(eligible + block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
     structuredClone, performance, setTimeout, CFG:{kmNghichCD:'can'}, C:()=>K, safe, num:String,
     mauHuong:() => ({muc:'chien'}), huyMaMuc:() => 'can', huyMaDung:() => false, huyChienKinhLo:() => null,
     huyHuongBo:() => ({k:'phu', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyChoMa:()=>false, laDoMa:()=>false, uyMa:()=>({uy:0}), thaoMax:()=>2,
     toHop:function* () {}, itemName:(_, id) => id,
-    huyBuildDieuKien:()=>({ids:[...need]}), huyDkNhom:r => r ? [{ids:r.ids}] : [],
+    huyBuildDieuKien:()=>({ids:[...need]}),
     huyDkHang:(k, groups) => groups.filter(g => on(k).some(id => g.has(id))).length,
     huyDkGiuManh:()=>true, huyDkTheoPlan:()=>null,
   });

@@ -29,7 +29,7 @@ function huyKiemQuy(ctx, nv, km) {
   for (const [nhom, all] of Object.entries(huyQuyMon(ctx, K))) {
     const ids = all.filter(id => (K.canhGioiDungManh(ct.items.get(id)) ?? 0) <= nv.canhGioi);
     if (!ids.length) continue;
-    requirements.push({nhom, thay:true, label:HUY_QUY_NHOM[nhom][0], ids,
+    requirements.push({nhom, thay:true, loi:nhom === 'khe' || nhom === 'chua', label:HUY_QUY_NHOM[nhom][0], ids,
       active:ids.filter(id => thong.has(id)), owned:ids.filter(id => actual.tuiDo?.[id] > 0 || pieces.has(id))});
   }
   const missing = requirements.filter(r => !r.active.length);
@@ -74,7 +74,8 @@ function huyKiemQuy(ctx, nv, km) {
     external.push('Hỗ trợ hồn · ' + values.join(' · ') + '.');
   }
   if (byRole('bat')?.active.length) {
-    const unit = safe(() => C('combat/setup').taoBenTa(nv, ct), null);
+    const setup = C('combat/setup');
+    const unit = safe(() => (setup.createPlayerSide || setup.taoBenTa)(nv, ct), null);
     const casts = unit?.chieu?.filter(c => c.bat === 'hon');
     if (casts && !casts.length) external.push('Mảnh thu phục đã Thông nhưng chưa thấy chiêu nhiếp hồn trong bộ chiêu chiến đấu.');
     if (casts?.length) {

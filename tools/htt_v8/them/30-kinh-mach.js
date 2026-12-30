@@ -1219,9 +1219,18 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const diemThat = diem; const MAUk = mt !== 'dulich' && CFG.kmBamMau && CFG.kmMau !== false && !opt.that ? safe(() => mauCua(ctx), null) : null; const hsMau = Math.min(1, Number(CFG.kmBamMauHs) || 0.15);
     const soMau = (km) => MAUk ? new Set((km && km.manh || []).map(huyMaManh).filter((id) => id && mauUuTien(MAUk, id))).size : 0;
     const diemB = MAUk ? (km) => { const d = diemThat(km); return km ? d + Math.abs(d) * hsMau * (toanLuoi ? Number(soMau(km) > 0) : soMau(km)) : d; } : diemThat;
-    const conditions = mt === 'chien' ? huyBuildDieuKien(ctx, huong.k, nv, tinh(nv)) : null;
-    const needed = huyDkNhom(conditions).map(group => new Set(group.ids || [])).filter(ids => ids.size);
-    const rank = km => huyDkHang(km, needed);
+    const choMaNay = huyChoMa(ctx, board);
+    const camMa = id => !choMaNay && laDoMa(ct, id);
+    const rules = mt === 'chien' ? huyBuildDieuKien(ctx, huong.k, nv, tinh(nv)) : null;
+    const conditions = rules && !choMaNay ? huyDkDuocDung(rules, camMa) : rules;
+    const groups = huyDkNhom(conditions);
+    const needed = groups.filter(group => !group.loi).map(group => new Set(group.ids || [])).filter(ids => ids.size);
+    const cores = groups.filter(group => group.loi).map(group => ({ ...group, ids:new Set(group.ids) }));
+    const coreItems = new Set(cores.flatMap(group => [...group.ids]));
+    const rank = km => needed.length ? huyDkHang(km, needed) : 0;
+    const coreRank = km => km ? cores.filter(group => huyDkHang(km, [group.ids]) &&
+      (group.loi === true || group.loi(km))).length : 0;
+    const directionRank = !maCombat || mauChonBo(board).startsWith('phai:');
     /* So số nhóm bắt buộc đang Thông trước, cùng hạng mới so điểm. Bản cũ nén điểm bằng atan nên ở điểm 1000 mọi cải thiện dưới ~3 điểm bị bỏ qua, điểm càng cao bỏ càng nhiều. */
     const diemChon = km => {
       const diem = diemB(km);
@@ -1229,14 +1238,13 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       const lead = ch?.phapKhiChinh?.id || ch?.chuLuc?.id;
       const dungHuong = lead && huong.biet ? Number(huong.diem(lead) > 0) : 0;
       return km && (!theoKinhLo || ch) && Number.isFinite(diem)
-        ? { hang: (needed.length ? rank(km) : 0) * 2 + (maCombat ? 0 : dungHuong),
-          diem: diem * (maCombat && dungHuong ? 1.04 : 1) }
+        ? { hang: (coreRank(km) * (needed.length + 1) + rank(km)) * 2 + (directionRank ? dungHuong : 0),
+          diem: diem * (!directionRank && dungHuong ? 1.04 : 1) }
         : { hang: -1, diem: -Infinity };
     };
     /* Sai số làm tròn không được tính là cải thiện, nếu không tự xếp sẽ đổi qua lại giữa hai cách ngang nhau. */
     const honHan = (a, b) => a.hang !== b.hang ? a.hang > b.hang :
       a.diem !== b.diem && (b.diem === -Infinity || a.diem - b.diem > 1e-9 * Math.max(1, Math.abs(a.diem), Math.abs(b.diem)));
-    const choMaNay = huyChoMa(ctx, board); const camMa = (id) => !choMaNay && laDoMa(ct, id);   /* ở tông ma đạo thì được dùng */
     const buildPlan = () => { const B = CFG.kmBuild; if (CFG.kmTuDongBamBuild === false || !B || B.seed !== seedKey() || (!CFG.kmChot && B.cg !== (nv.canhGioi || 0)) || !Array.isArray(B.plan) || (B.maMode || 'can') !== maMode || (mt === 'dulich' || B.mt === 'dulich') && B.mt !== mt) return [];
       const co = new Set([...Object.keys(nv.tuiDo || {}).filter((id) => nv.tuiDo[id] > 0), ...(nv.kinhMach.manh || []).map((q) => q.item)]); const da = new Set();
       return B.plan.filter((q) => { if (!q || !q.item || q.item === nv.natal?.item || !co.has(q.item) || camMa(q.item) || da.has(q.item)) return false; da.add(q.item); return true; }).map((q) => ({ ...q })); };
@@ -1444,7 +1452,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       }
       const result = await huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin:isTemplate ? [] : pin, fixed,
         templateIds:opt.templateIds, nhanh:kieu === 'nhanh', tranh, baoTien, ms, thao:thaoMax(), hat:opt.hat, hopHuong:mt === 'dulich' ? id => ct.items.get(id)?.bi_dong?.an_tuc || 0 : huong.diem, seedPlan,
-        uuTienMa:maCombat && MA_T?.ta && maMode !== 'can' ? id => huyMaUuTienMon(ct.items.get(id), maMode, MA_T) : null});
+        loi:coreItems, uuTienMa:maCombat && MA_T?.ta && maMode !== 'can' ? id => huyMaUuTienMon(ct.items.get(id), maMode, MA_T) : null});
       return result || (isTemplate ? null : {plan:nv.kinhMach.manh, sau:moc, giu:true, duLuot:false, moi:new Set(), boNghich:new Set()});
     };
     const nvMoc = structuredClone(nv); nvMoc.kinhMach.mastery = {}; const moc = tinh(nvMoc); const maGan = [...new Set((nv.kinhMach.manh || []).filter((p) => camMa(p.item)).map((p) => p.item))];
@@ -1456,10 +1464,12 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
         const tot2 = toanLuoi || maGan.length || honHan(diemChon(B.sau), diemChon(moc)) ? B : { plan: [], sau: moc, moi: new Set(), boNghich: new Set(), giu: true };
         const nB = tot2.sau?.diemNghich || 0; const nA = A.sau?.diemNghich || 0;
         const rawA = diemB(A.sau), rawB = diemB(B.sau), raw2 = diemB(tot2.sau);
-        if (needed.length && rank(A.sau) !== rank(tot2.sau) && !pin.length && cheNghich !== 'tranh')
-          R = rank(A.sau) > rank(tot2.sau) ? A : tot2;
+        if (groups.length && !pin.length && cheNghich !== 'tranh' &&
+            (coreRank(A.sau) !== coreRank(tot2.sau) || rank(A.sau) !== rank(tot2.sau)))
+          R = coreRank(A.sau) > coreRank(tot2.sau) || coreRank(A.sau) === coreRank(tot2.sau) && rank(A.sau) > rank(tot2.sau) ? A : tot2;
         else if (pin.length && !nB) R = B;
-        else if (pin.length && !nA && rawA >= rawB - Math.abs(rawB) * 0.15 && rank(A.sau) >= rank(B.sau)) R = A;
+        else if (pin.length && !nA && rawA >= rawB - Math.abs(rawB) * 0.15 &&
+            coreRank(A.sau) >= coreRank(B.sau) && rank(A.sau) >= rank(B.sau)) R = A;
         else if (pin.length) { R = B; giuNghich = { n: nB, mat: chenh(A.sau, B.sau) }; }
         else if (!nB) R = tot2.giu ? tot2 : (honHan(diemChon(tot2.sau), diemChon(A.sau)) ? tot2 : A);
         else if (!nA && rawA >= raw2 - Math.abs(raw2) * 0.15) R = A;
@@ -1468,13 +1478,14 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       const hetNghich = tranhR && (moc?.diemNghich || 0) > 0 && (R.sau?.diemNghich || 0) === 0 && R.plan.length > 0;
       const bamBuild = pin.length > 0 && pin.some((q) => R.plan.some((p) => p.item === q.item)) && kmLuoi(R.plan) !== kmLuoi(nv.kinhMach.manh);   /* so theo món và vị trí, không theo thứ tự trong mảng */
       const sauChon = diemChon(R.sau), mocChon = diemChon(moc);
-      const viable = sauChon.hang >= mocChon.hang && sauChon.hang >= 0 &&
-        (!needed.length || R.giu || huyDkGiuManh(conditions, huyDkTheoPlan(ctx, huong.k, R.plan)));
-      const newScore = diemB(R.sau), gainCore = viable && rank(R.sau) > rank(moc);
-      const tot = viable && !R.giu && (gainCore || bamBuild || maGan.length > 0 || honHan(sauChon, mocChon) ||
+      const boMa = maGan.filter(id => !R.plan.some(p => p.item === id));
+      const viable = (boMa.length || sauChon.hang >= mocChon.hang) && sauChon.hang >= 0 &&
+        (!groups.length || R.giu || huyDkGiuManh(conditions, huyDkTheoPlan(ctx, huong.k, R.plan)));
+      const newScore = diemB(R.sau), gainCore = viable && (coreRank(R.sau) > coreRank(moc) || rank(R.sau) > rank(moc));
+      const tot = viable && !R.giu && (gainCore || bamBuild || boMa.length > 0 || honHan(sauChon, mocChon) ||
         (hetNghich && (cheNghich === 'tranh' || newScore >= dM - Math.abs(dM) * 0.15)));
       if (!viable) R = { ...R, plan: nv.kinhMach.manh, sau: moc, d: diemB(moc), giu: true };
-      return { R: { ...R, d: diemB(R.sau) }, gainCore, giuNghich, tranhR, hetNghich, tot, duLuot: duLuot && R.duLuot !== false, bamBuild, boMa: maGan.filter((id) => !R.plan.some((p) => p.item === id)) }; };
+      return { R: { ...R, d: diemB(R.sau) }, gainCore, giuNghich, tranhR, hetNghich, tot, duLuot: duLuot && R.duLuot !== false, bamBuild, boMa: viable ? boMa : [] }; };
     const khacDuong = (id) => { if (!huong.biet || huong.diem(id)) return null; const tg = safe(() => ct.items.get(id)?.tag, []) || []; const p = [...(ct.schools?.values() || [])].find((x) => x.id !== 'school.' + huong.k && ((x.loc && x.loc.tag) || []).some((t) => tg.includes(t))); return p ? (p.ten || p.id) : null; };
     return { K, ct, nv, act0, mt, maMode, toanLuoi, kieu, cheNghich, tinh, cs, DV, honHan: (a, b) => honHan(diemChon(a), diemChon(b)), diem: diemB, diemThat, soMau, bamMau: !!MAUk, giai, moc, maGan, camMa, chon, buildPlan, khacDuong, tenDuong: huong.ten, combat:theoKinhLo ? combat : null };
   }
@@ -1609,9 +1620,10 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
   }
   function kmApDung(plan, { phucHoi = false } = {}) { if (!BUILD_OWNER.canBuild() || !BUILD_OWNER.canAuto()) return 'Build hoặc tự săn đang do mod khác điều khiển.'; const K = C('character/kinh_mach'); const ctx = ctxNow(); const b2 = safe(() => K.banViec(ctx), null); if (b2) return b2;
     const path = ctx ? huyDuongCuaBo(ctx) : null;
-    const current = ctx && !phucHoi && mauHuong(ctx.run.nhanVat, boAct(ctx.run.nhanVat)).muc !== 'dulich' ? huyBuildDieuKien(ctx, path) : null;
+    const rules = ctx && !phucHoi && mauHuong(ctx.run.nhanVat, boAct(ctx.run.nhanVat)).muc === 'chien' ? huyBuildDieuKien(ctx, path) : null;
+    const current = rules && !huyChoMa(ctx) ? huyDkDuocDung(rules, id => laDoMa(ctx.content, id)) : rules;
     const pinned = new Set(huyDkGhim(current));
-    if (pinned.size && !huyDkGiuManh(current, huyDkTheoPlan(ctx, path, plan)))
+    if (huyDkNhom(current).some(g => g.active?.length) && !huyDkGiuManh(current, huyDkTheoPlan(ctx, path, plan)))
       return 'Giữ cách đang gắn vì cách mới sẽ làm mất mảnh bắt buộc đang Thông.';
     const g = G(); const ct = safe(() => ctxNow().content, null); const nvS = () => TT.game.state.run.nhanVat; const st = () => nvS().kinhMach.manh;
     const loiGame = () => safe(() => TT.game.state.error, null); const LOG = [];

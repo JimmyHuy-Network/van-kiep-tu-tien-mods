@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.16",
+      "version": "8.12.17",
       "ngay": "2026-12-30",
-      "ghiChu": "Thêm chế độ Ma niệm theo bộ kinh mạch và mục tiêu Du hành · Liễm tức.",
+      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.16.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.16",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.17.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.17",
       "files": {
-        "main.js": "67925b7335e8ed6a814daee777fbe64e803a7b8efb999d60f62624faadd92063",
-        "mod.yaml": "ffc54e8db061280e597498850d3badd8e7a4cb55c78c6bcb20ccd636912668d6"
+        "main.js": "c19d15d1ee2d1ae7e87ee239a1f52b360fe28cf40b74cc96b23700860a219167",
+        "mod.yaml": "5867fad3fa2c6a80096a3b76f9f8f8fff776998b83f2fb427ab4cf96087f2f1a"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "ngay": "2026-12-30",
-      "ghiChu": "Thêm chế độ Ma niệm theo bộ kinh mạch và mục tiêu Du hành · Liễm tức.",
+      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.4.zip",
-      "tag": "ho_dao_build-v0.1.4",
+      "release": "Ho-Dao-Build-0.1.5.zip",
+      "tag": "ho_dao_build-v0.1.5",
       "files": {
-        "main.js": "0bd572babc45fe5b5a03affbe39e6bd35eba07ed03d2a6cd5e5912054b3ea597",
-        "mod.yaml": "b1678a2e73228505e6660672626103c09f67ae4f0d931e526afcecacf9545159"
+        "main.js": "713554a4543356bcfd1950475f9dfb347ed11882a42c54a2ba6ddcfc9452554c",
+        "mod.yaml": "3c02d2a3593de8b688aedeb4582b0f6400bf0f108f55e908644fc094617f6cb8"
       }
     }
   }
