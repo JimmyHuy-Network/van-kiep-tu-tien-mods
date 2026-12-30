@@ -1,13 +1,19 @@
 id: kho_di_bao
 name: Kho Dị Bảo
-version: 0.2.5
+version: 0.2.6
 api_version: 1
-game_version: 0.3.6a
+game_version: 0.3.6d
 author: Huy
 description: |
   Kho vật phẩm do mod thêm, khởi đầu với Túc Kiếp Quy Nguyên Đan (Nghịch Thiên) tại Bến Vong Xuyên.
   Chọn để nhận một viên Túc Kiếp Quy Nguyên Đan trong túi kiếp sau. Uống từ Luyện Khí để nâng các chỉ số gốc thấp hơn lên mức kiếp trước.
+  Có thể mở Thọ mệnh trường sinh cho người mang Trường Sinh thể.
 options:
+  - key: tho_menh_truong_sinh
+    label: Thọ mệnh trường sinh
+    hint: Trường Sinh thể thoát tọa hóa do tuổi tác. Tuổi đời và hao tổn thọ nguyên vẫn tính như thường. Khi tắt, hãy lưu ý nếu tuổi đã chạm hoặc vượt thọ nguyên tối đa.
+    type: bool
+    default: false
   - key: kiem_ban_moi
     label: Kiểm bản mới từ GitHub
     hint: Hiện thông báo khi có phiên bản mới. Chỉ cài khi bấm Cập nhật.

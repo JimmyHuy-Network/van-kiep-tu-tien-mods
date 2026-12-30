@@ -10,10 +10,19 @@ const base = Object.fromEntries(fields.map((key, i) => [key, 30 + i]));
 const old = { ...base, khi_van: 1, ngo_tinh: 70, dao_tam: 900 };
 const oldRun = { kiep: 2, banDo: 'fixture', seed: 'old', namBatDau: 1000, ketThuc: { lyDo: 'het_tho' }, nhanVat: { chiSo: old } };
 const item = 'item.kho_di_bao_bat_diet';
+const time = 'core/kernel/time';
+const context = 'core/kernel/context';
+const character = 'core/character/character';
+const lifeOption = 'tho_menh_truong_sinh';
+const longLife = 'the_chat.truong_sinh';
+const lifeFixture = (theChat = longLife) => ({
+  ...oldRun, ketThuc: undefined, nam: 1000,
+  nhanVat: { ...oldRun.nhanVat, theChat, tuoi: 99, thoNguyenThem: 4, lifespanLost: 4 },
+});
 // doi: hàm game đã sửa (khác dấu, game bỏ phần thay của mod); mat: hàm game không còn; loi: hàm còn trong bảng dấu nhưng thay bị lỗi;
 // moc: false là game không có điểm móc itemUseBlock; bang: false là không đọc được bảng dấu; tre: bảng dấu về sau pha ready; oMang: số ô người chơi đã đặt từ trước;
 // status: mã HTTP của bảng dấu (dù thân trả về có vẻ hợp lệ); save: {meta, run} có sẵn lúc mở game.
-async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat = [], loi = [], moc = true, bang = true, status = 200, tre = false, oMang, save } = {}) {
+async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat = [], loi = [], moc = true, bang = true, status = 200, tre = false, oMang, save, truongSinh } = {}) {
   const items = new Map();
   const actions = {};
   const listeners = {};
@@ -27,6 +36,50 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   let run = structuredClone(save ? save.run : oldRun);
   if (legacy) run.modData = {kho_di_bao:{applied:JSON.stringify([2, "old", "fixture", 1000])}};
   const add = (k, v) => map.set(k, v);
+  const maxLifespan = nv => map.get(character + ':maxLifespan')(nv);
+  const endRun = (ctx, lyDo) => map.get(time + ':endRun')(ctx, lyDo);
+  add(character + ':maxLifespan', nv => 100 + nv.thoNguyenThem - nv.lifespanLost);
+  add(time + ':endRun', (ctx, lyDo) => { ctx.run.ketThuc ??= { lyDo }; });
+  const ageNaturally = (ctx, years) => {
+    const nv = ctx.run.nhanVat;
+    nv.tuoi += years;
+    if (nv.tuoi >= maxLifespan(nv)) {
+      nv.tuoi = maxLifespan(nv);
+      endRun(ctx, 'het_tho');
+    }
+  };
+  add(time + ':passSpan', function* (ctx, years) {
+    ctx.run.nam += years;
+    ageNaturally(ctx, years);
+    if (ctx.run.ketThuc) return;
+    ctx.afterAging?.();
+    yield 'tick';
+  });
+  add(time + ':passTimeSteps', function* (ctx, years) {
+    if (ctx.run.ketThuc || years <= 0) return 0;
+    if (ctx.run.realmTrip) {
+      if (!ctx.pocketAging) return 0;
+      ageNaturally(ctx, years);
+      return years;
+    }
+    yield* map.get(time + ':passSpan')(ctx, years);
+    return years;
+  });
+  add(context + ':openCtx', (env, r, m) => ({ ctx: { ...env, run: r, meta: m }, finish() {}, close() {} }));
+  function* runTime(years, extra, beforeTime) {
+    const session = map.get(context + ':openCtx')({}, run, meta);
+    Object.assign(session.ctx, extra);
+    try {
+      beforeTime?.(session.ctx);
+      let passed;
+      const passTimeSteps = map.get(time + ':passTimeSteps');
+      for (const span of [years].flat()) passed = yield* passTimeSteps(session.ctx, span);
+      session.finish();
+      return passed;
+    } finally {
+      session.close();
+    }
+  }
   const carry = 'core/progress/relicCarry';
   add(carry + ':relicCarrySlots', () => 2);
   add(carry + ':needsRelicCarrySelection', () => true);
@@ -62,6 +115,7 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
     React: { createElement(type, props, ...children) { return { type, props, children }; },
       useState(v) { return [v, () => {}]; }, useEffect() {}, Fragment: 'fragment' },
     core: { 'progress/challenge': { challengeOf: (m) => m.challenge },
+      'character/character': { maxLifespan },
       'progress/relicCarry': Object.fromEntries(['relicCarryGuides','relicCarryCandidates','relicCarryChosen'].map(name=>[name,(...args)=>map.get(carry+':'+name)(...args)])) },
     content: { items }, ui: { toast(text) { toasts.push(text); } },
     on(name, f) { listeners[name] = f; }, subscribe(f) { after.push(f); return () => {}; },
@@ -78,6 +132,7 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   };
   game.game.env.content=game.content;
   const modApi = {
+    options: truongSinh === undefined ? {} : { [lifeOption]: truongSinh },
     patch(path, name, factory, options) {
       const key = path + ':' + name;
       if (mat.includes(name)) throw new Error('không có ' + key);
@@ -119,6 +174,18 @@ async function fixture({ gameVersion = '0.3.5i', legacy = false, doi = [], mat =
   const die = () => map.get('core/kernel/run:endLife')(meta, run);
   return { game, meta, map, items, buffs, die, find, listeners, actions, after, toasts,
     chan,
+    lifespan: () => maxLifespan(run.nhanVat),
+    timeSteps: runTime,
+    resolveCombat(result) {
+      return [...runTime(result.durationYears ?? 1, {}, ctx => {
+        if (result.thoNguyenMat) ctx.run.nhanVat.lifespanLost += result.thoNguyenMat;
+      })];
+    },
+    endRun: reason => endRun({ run }, reason),
+    burnLifespan(years) {
+      run.nhanVat.lifespanLost += years;
+      if (run.nhanVat.tuoi >= maxLifespan(run.nhanVat)) endRun({ run }, 'het_tho');
+    },
     pick: (...ids) => map.get(carry+':selectRelicCarry')(meta,game.content,ids),
     choices: () => map.get(carry+':relicCarryCandidates')(meta,game.content),
     chosen: () => map.get(carry+':relicCarryChosen')(meta,game.content),
@@ -241,6 +308,132 @@ test('Game đổi số bản mà các hàm mod cần còn nguyên thì mod vẫn
     f.use();
     assert.equal(run.nhanVat.chiSo.ngo_tinh, 70);
     assert.deepEqual(f.toasts, []);
+  }
+});
+
+test('Thọ mệnh trường sinh chỉ áp dụng khi bật cho đúng thể chất', async () => {
+  for (const [truongSinh, theChat] of [[undefined, longLife], [false, longLife], [true, 'the_chat.hau_tho']]) {
+    const f = await fixture({ truongSinh, save: { run: lifeFixture(theChat) } });
+    assert.deepEqual([...f.timeSteps(3)], []);
+    assert.equal(f.game.state().run.nhanVat.tuoi, 100);
+    assert.equal(f.game.state().run.ketThuc.lyDo, 'het_tho');
+  }
+  const f = await fixture({ truongSinh: true, save: { run: lifeFixture() } });
+  const steps = f.timeSteps(3, { afterAging: () => assert.equal(f.lifespan(), 100) });
+  assert.deepEqual({ ...steps.next() }, { value: 'tick', done: false });
+  assert.equal(f.lifespan(), 100, 'thọ nguyên thật trong lúc tạm dừng generator');
+  assert.deepEqual({ ...steps.next() }, { value: 3, done: true });
+  const run = f.game.state().run;
+  assert.equal(run.nam, 1003);
+  assert.equal(run.nhanVat.tuoi, 102);
+  assert.equal(run.ketThuc, undefined);
+  assert.equal(run.nhanVat.thoNguyenThem, 4);
+  assert.equal(run.nhanVat.lifespanLost, 4);
+});
+
+test('Tháp Thời Lậu tăng tuổi thật và lưu lại được qua tải lại', async () => {
+  const f = await fixture({ truongSinh: true, save: { run: { ...lifeFixture(), realmTrip: {} } } });
+  const initial = f.game.state().run;
+  assert.equal(f.timeSteps(3).next().value, 0, 'bí cảnh thường không làm già');
+  assert.equal(initial.nhanVat.tuoi, 99);
+  assert.deepEqual({ ...f.timeSteps(3, { pocketAging: true }).next() }, { value: 3, done: true });
+  assert.equal(initial.nam, 1000);
+  assert.equal(initial.nhanVat.tuoi, 102);
+  assert.equal(initial.ketThuc, undefined);
+  const run = JSON.parse(JSON.stringify(initial));
+  assert.deepEqual(run.nhanVat, { ...lifeFixture().nhanVat, tuoi: 102 });
+  const resumed = await fixture({ truongSinh: true, save: { run } });
+  assert.equal(resumed.lifespan(), 100);
+  [...resumed.timeSteps(1, { pocketAging: true })];
+  assert.equal(resumed.game.state().run.nhanVat.tuoi, 103);
+  assert.equal(resumed.game.state().run.ketThuc, undefined);
+
+  const disabled = await fixture({ truongSinh: false, save: { run } });
+  assert.equal(disabled.toasts.length, 1, 'nhắc khi tắt tùy chọn với tuổi đã vượt thọ nguyên');
+  assert.equal(disabled.game.state().run.nhanVat.tuoi, 102, 'tải lại chưa xử tử hay đổi tuổi');
+  [...disabled.timeSteps(1, { pocketAging: true })];
+  assert.equal(disabled.game.state().run.ketThuc.lyDo, 'het_tho');
+  assert.equal(disabled.game.state().run.nhanVat.tuoi, 100);
+});
+
+test('Thọ mệnh trường sinh giữ nguyên tiêu hao và các nguyên nhân chết khác', async () => {
+  const f = await fixture({ truongSinh: true, save: { run: lifeFixture() } });
+  const r = f.game.state().run;
+  f.replay({ ...r, nhanVat: { ...r.nhanVat, tuoi: 90 } });
+  f.burnLifespan(3);
+  assert.equal(f.lifespan(), 97);
+  assert.equal(f.game.state().run.nhanVat.lifespanLost, 7);
+  assert.equal(f.game.state().run.ketThuc, undefined);
+  for (const reason of ['tu_tran', 'dot_pha', 'tu_vong']) {
+    f.replay(r);
+    [...f.timeSteps(3)];
+    f.endRun(reason);
+    assert.equal(f.game.state().run.ketThuc.lyDo, reason);
+  }
+  const testBurn = f.replay(r);
+  f.burnLifespan(2);
+  assert.equal(testBurn.nhanVat.lifespanLost, 6);
+  assert.equal(f.lifespan(), 98);
+  assert.equal(testBurn.ketThuc.lyDo, 'het_tho');
+});
+
+test('Thọ mệnh trường sinh giữ nguy cơ cạn thọ do tiêu hao trong trận', async () => {
+  const initial = lifeFixture();
+  const f = await fixture({ truongSinh: true, save: { run: initial } });
+  const natural = f.game.state().run;
+  assert.deepEqual(f.resolveCombat({ durationYears: 2 }), ['tick']);
+  assert.equal(natural.nhanVat.tuoi, 101);
+  assert.equal(natural.nhanVat.lifespanLost, 4);
+  assert.equal(natural.ketThuc, undefined);
+
+  const lethal = f.replay({ ...initial, nhanVat: { ...initial.nhanVat, tuoi: 98 } });
+  assert.deepEqual(f.resolveCombat({ durationYears: 1, thoNguyenMat: 1 }), []);
+  assert.equal(lethal.nhanVat.lifespanLost, 5);
+  assert.equal(f.lifespan(), 99);
+  assert.equal(lethal.nhanVat.tuoi, 99);
+  assert.equal(lethal.ketThuc.lyDo, 'het_tho');
+
+  const timeAlone = f.replay({ ...initial, nhanVat: { ...initial.nhanVat, tuoi: 98 } });
+  assert.deepEqual(f.resolveCombat({ durationYears: 2, thoNguyenMat: 1 }), ['tick']);
+  assert.equal(timeAlone.nhanVat.tuoi, 100);
+  assert.equal(timeAlone.nhanVat.lifespanLost, 5);
+  assert.equal(timeAlone.ketThuc, undefined, 'thời gian đủ chạm thọ nguyên trước khi trừ chi phí');
+
+  const survived = f.replay({ ...initial, nhanVat: { ...initial.nhanVat, tuoi: 95 } });
+  assert.deepEqual(f.resolveCombat({ durationYears: 1, thoNguyenMat: 1 }), ['tick']);
+  assert.equal(survived.nhanVat.tuoi, 96);
+  assert.equal(f.lifespan(), 99);
+  [...f.timeSteps(4)];
+  assert.equal(survived.nhanVat.tuoi, 100, 'tiêu hao cũ không tắt bảo vệ ở hành động sau');
+  assert.equal(survived.ketThuc, undefined);
+});
+
+test('Thọ nguyên đốt trước khi xung kích vẫn có thể dẫn tới cạn thọ trong cùng hành động', async () => {
+  const initial = lifeFixture();
+  const f = await fixture({ truongSinh: true, save: { run: initial } });
+  const run = f.replay({ ...initial, nhanVat: { ...initial.nhanVat, tuoi: 96 } });
+  const burnBeforeBreakthrough = ctx => { ctx.run.nhanVat.lifespanLost += 2; };
+  assert.deepEqual([...f.timeSteps(2, {}, burnBeforeBreakthrough)], []);
+  assert.equal(run.nhanVat.lifespanLost, 6);
+  assert.equal(run.nhanVat.tuoi, 98);
+  assert.equal(run.ketThuc.lyDo, 'het_tho');
+
+  const natural = f.replay({ ...initial, nhanVat: { ...initial.nhanVat, tuoi: 96 } });
+  assert.deepEqual([...f.timeSteps([4, 1], {}, burnBeforeBreakthrough)], ['tick', 'tick']);
+  assert.equal(natural.nhanVat.lifespanLost, 6);
+  assert.equal(natural.nhanVat.tuoi, 101);
+  assert.equal(natural.ketThuc, undefined, 'khoản trừ cũ không chặn bảo vệ ở nhịp sau của cùng hành động');
+});
+
+test('Sai một dấu trường sinh thì ngừng bảo vệ nhưng vẫn dùng được luồng đan', async () => {
+  const incompatible = ['passSpan', 'passTimeSteps', 'maxLifespan', 'openCtx'].map(name => ({ doi: [name] }));
+  for (const options of [...incompatible, { mat: ['maxLifespan'] }, { loi: ['passSpan'] }]) {
+    const f = await fixture({ ...options, truongSinh: true, save: { run: lifeFixture() } });
+    [...f.timeSteps(3)];
+    assert.equal(f.game.state().run.ketThuc.lyDo, 'het_tho', JSON.stringify(options));
+    f.die();
+    f.pick(item);
+    assert.equal(f.next().nhanVat.tuiDo[item], 1, JSON.stringify(options));
   }
 });
 

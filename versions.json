@@ -109,15 +109,15 @@
     },
     "kho_di_bao": {
       "ten": "Kho Dị Bảo",
-      "version": "0.2.5",
-      "ngay": "2026-12-29",
-      "ghiChu": "Khôi phục mang và dùng Túc Kiếp Quy Nguyên Đan trên game 0.3.6a.",
+      "version": "0.2.6",
+      "ngay": "2026-12-30",
+      "ghiChu": "Thêm tùy chọn Thọ mệnh trường sinh cho Trường Sinh thể trên game 0.3.6d.",
       "zip": "dist/kho_di_bao.zip",
-      "release": "Kho-Di-Bao-0.2.5.zip",
-      "tag": "kho_di_bao-v0.2.5",
+      "release": "Kho-Di-Bao-0.2.6.zip",
+      "tag": "kho_di_bao-v0.2.6",
       "files": {
-        "main.js": "eac9b9561c3cbebe2f62ebf7d5587e11c30e2cca2fd6cb5eda0f04ed2e8109aa",
-        "mod.yaml": "2f8e09859cd39cb437e41f66bf57542e2c94da1b4d7b3bc82dc72388befd3133",
+        "main.js": "e9a9f8092f729bb881c0965b99149f0f12f18ee706f9a44f79a518d9e3c1b26f",
+        "mod.yaml": "878d46e2ede68e14d4bdd23c1288d33776eec60a45cdbc106290cb4cc226f6a0",
         "tuc-kiep-quy-nguyen.svg": "75ae7e5b8bff8c8a6fb00235aaa552ed399ba32abe00ce223afd1ca494274a2f"
       }
     },

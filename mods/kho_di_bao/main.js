@@ -2,14 +2,20 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.5';
+  const VER = '0.2.6';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
   const RUN = 'core/kernel/run';
   const RELICS = 'core/progress/relics';
   const EFFECTS = 'core/kernel/effects';
+  const TIME = 'core/kernel/time';
+  const CONTEXT = 'core/kernel/context';
+  const CHARACTER = 'core/character/character';
   const UI = 'hud/screens/RelicCarrySelection';
+  const LONG_LIFE = 'the_chat.truong_sinh';
+  const LIFE_OPTION = 'tho_menh_truong_sinh';
+  const LIFE_LABEL = 'Thọ mệnh trường sinh';
   const PILL_NAME = 'Túc Kiếp Quy Nguyên Đan';
   const PILL_HINT = 'Dùng từ Luyện Khí. Nâng Thần thức, Ngộ tính, Khí vận, Thân pháp và Căn cốt lên mức gốc của kiếp liền trước nếu hiện thấp hơn. Không hạ chỉ số cao hơn. Tiêu hao một viên.';
   const STATS = {
@@ -71,16 +77,97 @@
   const patched = [];
   let changed; // tên các hàm đã khác dấu; null là không đọc được bảng dấu của game
   let check;
+  let startLongLife;
 
-  // Game tự bỏ riêng từng hàm khác dấu. Chọn ở bến, cấp viên và uống đi liền nhau, thiếu một khâu là mất đan,
-  // nên chỉ cần một hàm khác dấu thì cả mod nghỉ.
-  async function changedFunctions() {
+  // Mỗi cơ chế tự so đủ dấu của các hàm cần dùng. Chọn ở bến, cấp viên và uống
+  // đi liền nhau nên chuỗi đan phải nghỉ nếu thiếu một khâu.
+  async function fingerprints() {
     try {
       const res = await fetch('/mod/patchable.json', { cache: 'no-cache' });
       if (!res.ok) return null;
       const { files } = await res.json();
-      return patched.filter(p => !p.ok || files[p.path]?.[p.name]?.hash !== p.expect).map(p => p.name);
+      return files ?? null;
     } catch { return null; }
+  }
+
+  function changedFunctions(files, patches) {
+    return files && patches.filter(p => !p.ok || files[p.path]?.[p.name]?.hash !== p.expect).map(p => p.name);
+  }
+
+  function registerLongLife(game, mod, patch, requested, lifePatches) {
+    let active = false;
+    let ageCheck;
+    const lossAtStart = new WeakMap();
+    const maxLifespan = player => game.core['character/character'].maxLifespan(player);
+
+    // Hai bước thời gian đã kiểm dấu: lần đọc thọ nguyên đầu tiên là phép so tuổi
+    // ngay sau khi tăng tuổi. Chỉ bỏ qua lần đọc đó, kể cả khi bước thời gian còn
+    // chạy nhiều nhịp. Hiệu ứng thiêu đốt và mọi phép tính khác vẫn dùng thọ nguyên thật.
+    const ageSteps = (next, applies) => function (ctx, years) {
+      const steps = next.apply(this, arguments);
+      const run = ctx.run;
+      const player = run.nhanVat;
+      if (!active || run.ketThuc || player.theChat !== LONG_LIFE ||
+        !lossAtStart.has(ctx) || !applies(ctx, years)) return steps;
+      let first = true;
+      return {
+        [Symbol.iterator]() { return this; },
+        next(...args) {
+          if (!first) return steps.next(...args);
+          first = false;
+          const previous = ageCheck;
+          ageCheck = { ctx, player, ageBefore: player.tuoi };
+          try { return steps.next(...args); }
+          finally { ageCheck = previous; }
+        },
+        return(value) { return steps.return(value); },
+        throw(error) { return steps.throw(error); },
+      };
+    };
+
+    if (requested) {
+      patch(CONTEXT, 'openCtx', next => function (env, run) {
+        const session = next.apply(this, arguments);
+        if (active) lossAtStart.set(session.ctx, run.nhanVat.lifespanLost ?? 0);
+        return session;
+      }, { expect: '144ffb4d' }, lifePatches);
+      patch(CHARACTER, 'maxLifespan', next => function (player) {
+        if (!ageCheck || ageCheck.player !== player) return next.apply(this, arguments);
+        const { ctx, ageBefore } = ageCheck;
+        ageCheck = undefined;
+        const max = next.apply(this, arguments);
+        if (!finite(max) || !finite(player.tuoi) || player.tuoi < max) return max;
+        // Giao chiến và một số hành động trừ thọ trước khi cho thời gian trôi.
+        // Giữ phép so gốc nếu khoản trừ trong chính hành động này làm cạn thọ.
+        const totalLost = player.lifespanLost ?? 0;
+        const lost = totalLost - lossAtStart.get(ctx);
+        if (lost > 0) {
+          if (ageBefore >= max || player.tuoi < max + lost) return max;
+          lossAtStart.set(ctx, totalLost);
+        }
+        // Giá trị hữu hạn này chỉ đi vào phép so tọa hóa, không ghi vào nhân vật.
+        return Number.MAX_VALUE;
+      }, { expect: '3fe6fa4c' }, lifePatches);
+      patch(TIME, 'passSpan', next => ageSteps(next, () => true), { expect: 'fd884696' }, lifePatches);
+      patch(TIME, 'passTimeSteps', next => ageSteps(next, (ctx, years) =>
+        years > 0 && ctx.run.realmTrip && ctx.pocketAging), { expect: 'b3785896' }, lifePatches);
+    }
+
+    return files => {
+      const changedLife = changedFunctions(files, lifePatches);
+      active = requested && changedLife?.length === 0;
+      if (requested && !active) {
+        mod.log(LIFE_LABEL + ' tạm nghỉ: ' + (changedLife ? 'khác dấu ở ' + changedLife.join(', ') :
+          'không đọc được /mod/patchable.json') + '.');
+        game.ui.toast(LIFE_LABEL + ' tạm nghỉ vì chưa xác nhận tương thích với bản game này.');
+      }
+      const run = game.state().run;
+      if (active || !run || run.ketThuc || run.nhanVat.theChat !== LONG_LIFE) return;
+      if (typeof game.core?.['character/character']?.maxLifespan === 'function' &&
+        run.nhanVat.tuoi >= maxLifespan(run.nhanVat)) {
+        game.ui.toast('Tuổi đã chạm hoặc vượt thọ nguyên tối đa. Khi thời gian trôi tiếp, nhân vật có thể tọa hóa theo thiên mệnh.');
+      }
+    };
   }
 
   function noCarvings(meta, content = tt?.content) {
@@ -219,9 +306,9 @@
               : h(Native, props);
           });
         } catch (e) { mod.log('Không hiện được cách dùng viên đan: ' + e.message); }
-        const patch = (path, name, factory, { expect }) => {
+        const patch = (path, name, factory, { expect }, group = patched) => {
           const p = { path, name, expect, ok: false };
-          patched.push(p);
+          group.push(p);
           try { mod.patch(path, name, factory, { expect }); p.ok = true; }
           catch (e) { mod.log('Không thay được ' + name + ': ' + e.message); }
         };
@@ -328,7 +415,7 @@
             }
           }
           return run;
-        }, { expect: 'b38a3cff' });
+        }, { expect: '0c970c3c' });
         patch(EFFECTS, 'useItem', next => function (ctx, id) {
           if (id !== BAT_DIET.id) return next.apply(this, arguments);
           // A throw inside mod.patch counts as a broken mod to the engine.
@@ -350,10 +437,16 @@
           ctx.run.modData[ID] = { consumed: p.key };
           return result;
         }, { expect: '9e9b3e92' });
-        check = changedFunctions().then(names => { changed = names; });
+        const lifePatches = [];
+        const enableLongLife = registerLongLife(game, mod, patch, mod.options?.[LIFE_OPTION] === true, lifePatches);
+        check = fingerprints().then(files => {
+          changed = changedFunctions(files, patched);
+          startLongLife = () => enableLongLife(files);
+        });
       },
       ready(game, mod) {
         const start = () => {
+          startLongLife();
           enabled = changed?.length === 0 && game.content.items.has(BAT_DIET.id);
           if (enabled) return returnPill();
           mod.log('Tạm nghỉ: ' + (!changed ? 'không đọc được /mod/patchable.json' :
@@ -539,5 +632,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.5", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.6", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/
