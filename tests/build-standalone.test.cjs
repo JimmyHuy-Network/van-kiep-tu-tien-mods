@@ -21,7 +21,7 @@ test('Hộ Đạo Build khởi động qua ready với API game, không cần V8
     mod.ready({ state: () => ({ run: null }), game: {}, core: {} }, {});
     return window.tuTienMods.map(({ id, version }) => ({ id, version }));
   });
-  assert.deepEqual(registration, [{ id: 'ho_dao_build', version: '0.1.2' }]);
+  assert.deepEqual(registration, [{ id: 'ho_dao_build', version: '0.1.3' }]);
   await page.getByRole('button', { name: 'Hộ Đạo Build' }).click();
   const panel = page.getByRole('dialog', { name: 'Hộ Đạo Build' });
   await panel.getByText('Chưa có nhân vật').waitFor();

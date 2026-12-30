@@ -1,0 +1,160 @@
+/* Tìm lưới chiến đấu trên bản sao. Chấp nhận lưới theo điểm toàn bộ, kể cả khi một bước trung gian yếu hơn. */
+async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, fixed, templateIds,
+  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan}) {
+  const sim = structuredClone(nv), grid = sim.kinhMach;
+  const old = grid.manh;
+  const locked = new Set(fixed.map(p => p.item));
+  const required = new Set(pin.map(p => p.item));
+  const rot = [0, 1, 2, 3];
+  const boNghich = new Set(), moi = new Set(), tried = new Set();
+  const learned = new Set(grid.daLinhNgo || []);
+  for (const p of old) sim.tuiDo[p.item] = Math.max(1, sim.tuiDo[p.item] || 0);
+  grid.mastery = {};
+  grid.manh = [];
+  const allowed = id => {
+    const it = ct.items.get(id);
+    return it && sim.tuiDo[id] > 0 && id !== nv.natal?.item && K.laManh(it) &&
+      (!camMa(id) || locked.has(id)) && !K.itemPlaceError(sim, it, id, -1);
+  };
+  const ids = [...new Set(templateIds || Object.keys(sim.tuiDo))].filter(allowed);
+  const pool = [...new Set([...required, ...ids])].filter(allowed);
+  // Tâm pháp tạo đường dẫn. Phẩm giúp sắp thứ tự thử khi hết thời gian, không cộng vào điểm.
+  const priority = (a, b) => {
+    const x = ct.items.get(a), y = ct.items.get(b);
+    return Number(required.has(b)) - Number(required.has(a)) ||
+      Number(K.loaiManh(y) === 'tam_phap') - Number(K.loaiManh(x) === 'tam_phap') ||
+      hopHuong(b) - hopHuong(a) || (y.pham_cap || 0) - (x.pham_cap || 0);
+  };
+  pool.sort(priority);
+  for (const id of pool) if (!learned.has(id) && K.namLinhNgo(ct.items.get(id)) > 0) moi.add(id);
+  for (const p of fixed) {
+    if (!old.some(q => kmKhoaManh(q) === kmKhoaManh(p)) || !allowed(p.item) ||
+        !K.validPlacements(sim, ct, p.item, rot).some(q => kmKhoaManh(q) === kmKhoaManh(p))) return null;
+    grid.manh.push(p);
+  }
+  const start = performance.now();
+  let slice = start, compute = 0, last = start, evaluations = 0;
+  const limit = nhanh ? 1200 : 2800;
+  const time = Math.min(ms, nhanh ? 550 : 1350);
+  const elapsed = () => compute + performance.now() - slice;
+  const expired = () => performance.now() - start >= time * 3 || elapsed() >= time || evaluations >= limit;
+  const pause = async () => {
+    const now = performance.now();
+    if (now - slice < 12) return;
+    compute += now - slice;
+    if (now - last > 250) {
+      last = now;
+      baoTien('thử kinh lộ · ' + evaluations + ' cách');
+    }
+    await new Promise(resolve => setTimeout(resolve, 0));
+    slice = performance.now();
+  };
+  const evaluate = id => {
+    evaluations++;
+    const sau = tinh(sim);
+    if (!sau || sau.manh.length !== grid.manh.length || sau.manh.some(p => !p.thong)) return null;
+    if (tranh && sau.diemNghich > 0) {
+      if (id) boNghich.add(id);
+      return null;
+    }
+    const d = diemChon(sau);
+    if (d.hang < 0) return null;
+    return {plan:grid.manh.slice(), sau, d, pin:grid.manh.filter(p => required.has(p.item)).length};
+  };
+  // Tự xếp bám build mục tiêu giữ món đã ghim. Mẫu thông thường và xếp tốt nhất đều so toàn lưới.
+  const better = (a, b) => a && (!b || (a.pin === b.pin ? honHan(a.d, b.d) : a.pin > b.pin));
+  const fixedPlan = grid.manh.slice();
+  let best = evaluate();
+  const consider = candidate => { if (better(candidate, best)) best = candidate; };
+  function reconnect(plan) {
+    grid.manh = plan.slice();
+    while (grid.manh.length) {
+      const km = tinh(sim);
+      if (!km || km.manh.some((p, i) => !p.thong && locked.has(grid.manh[i].item))) break;
+      const connected = grid.manh.filter((_, i) => km.manh[i]?.thong);
+      if (connected.length === grid.manh.length) break;
+      grid.manh = connected;
+    }
+    return grid.manh.slice();
+  }
+  const available = new Set(pool);
+  const base = reconnect(old.filter(p => locked.has(p.item) || available.has(p.item)));
+  consider(evaluate());
+  if (seedPlan?.every(p => available.has(p.item) || locked.has(p.item)) &&
+      fixed.every(p => seedPlan.some(q => kmKhoaManh(q) === kmKhoaManh(p)))) {
+    reconnect(seedPlan);
+    consider(evaluate());
+  }
+  async function place(plan, id) {
+    grid.manh = plan;
+    const candidates = K.validPlacements(sim, ct, id, rot);
+    tried.add(id);
+    let top = null;
+    for (const q of candidates) {
+      if (expired()) break;
+      await pause();
+      grid.manh = [...plan, q];
+      const result = evaluate(id);
+      consider(result);
+      if (better(result, top)) top = result;
+    }
+    return top;
+  }
+  async function fill(plan, queue, bridges = 0, stop = expired) {
+    grid.manh = plan;
+    let current = evaluate(), hold = current;
+    for (const id of queue) {
+      if (stop()) break;
+      await pause();
+      if (plan.some(q => q.item === id)) continue;
+      const candidate = await place(plan, id);
+      if (better(candidate, current) || candidate && bridges > 0 && K.loaiManh(ct.items.get(id)) === 'tam_phap') {
+        if (!better(candidate, current)) bridges--;
+        current = candidate;
+        plan = candidate.plan;
+        if (better(candidate, hold)) hold = candidate;
+        consider(candidate);
+      }
+    }
+    return hold?.plan || plan;
+  }
+
+  await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && elapsed() >= time * 0.52);
+  if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => expired() || elapsed() >= time * 0.72);
+  // Thử lại cùng món ở vị trí khác và thử tháo các mảnh kề nhau để đổi cả đường dẫn.
+  // Thử các mảnh đang cản hoặc làm cầu trước. Giữ phương án tốt nhất của cả lần chạy.
+  let seed = hat || 7;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  const rounds = nhanh ? 1 : 3;
+  for (let round = 0; round < rounds && best && !expired(); round++) {
+    const before = best;
+    for (const piece of before.plan) {
+      if (expired()) break;
+      await pause();
+      if (locked.has(piece.item)) continue;
+      const rest = before.plan.filter(p => p !== piece);
+      const moved = await place(rest, piece.item);
+      if (moved && kmLuoi(moved.plan) !== kmLuoi(before.plan)) consider(moved);
+      const left = reconnect(rest);
+      consider(evaluate());
+      if (nhanh) continue;
+      const nearby = before.plan.filter(p => p !== piece && !locked.has(p.item))
+        .sort((a, b) => Math.hypot(a.x - piece.x, a.y - piece.y) - Math.hypot(b.x - piece.x, b.y - piece.y));
+      if (thao > 1 && nearby.length) {
+        const removed = new Set([piece, ...nearby.slice(round % nearby.length, round % nearby.length + thao - 1)]);
+        const open = reconnect(before.plan.filter(p => !removed.has(p)));
+        const missing = before.plan.filter(p => !open.includes(p)).map(p => p.item);
+        const alternatives = pool.filter(id => !before.plan.some(p => p.item === id))
+          .map(id => [id, random()]).sort((a, b) => a[1] - b[1]).slice(0, 5).map(([id]) => id);
+        await fill(open, [...new Set([...alternatives.slice(0, 2), ...missing.sort(priority), ...alternatives])], 1);
+      } else await fill(left, [piece.item, ...pool.slice(0, 5)]);
+    }
+    if (best === before && round > 0) break;
+  }
+  if (!expired() && best) await fill(best.plan, pool.filter(id => !tried.has(id)));
+  // Nếu khóa làm mọi lưới thử bị nghịch, giữ nguyên lưới ban đầu để không xê dịch khóa.
+  if (!best) return null;
+  for (const p of best.plan) boNghich.delete(p.item);
+  return {plan:best.plan, sau:best.sau, moi, boNghich,
+    duLuot:pool.every(id => tried.has(id) || best.plan.some(p => p.item === id))};
+}

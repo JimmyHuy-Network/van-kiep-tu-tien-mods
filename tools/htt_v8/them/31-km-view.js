@@ -50,8 +50,8 @@ function huyKmView(a, ctx, again) {
         const x = safe(() => mauPanel(ctx, again), null); b.append(x || huyBao('loi', 'Không dựng được bảng build mẫu.'));
         b.append(fold('km_mau_tc', '⚙ Tùy chọn build mẫu', 'Bám sát mẫu ' + (CFG.kmBamMau ? 'bật' : 'tắt') + ' · theo tư chất ' + (CFG.mauTuChat !== false ? 'bật' : 'tắt'), (b2) => {
           b2.append(batTat('Build mẫu theo tư chất (linh căn, thể chất)', () => CFG.mauTuChat !== false, (v) => { CFG.mauTuChat = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): trong các món đáng chọn của phái, mod chọn lại 2 tâm pháp, 3 chiêu, 1 hộ thân hợp nhất với màu ô kinh mạch đã thông (do linh căn và thể chất quyết định) và với thể chất (cộng uy theo hệ, kiếm cốt, thiết cốt…). Tắt: dùng mẫu chung của phái.'));
-          b2.append(batTat('Dùng build mẫu theo phái', () => CFG.kmMau !== false, (v) => { CFG.kmMau = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): lấy build mẫu của phái (từ wiki cộng đồng 0.3.2) cho cảnh giới hiện tại và kế tiếp làm định hướng. Món mẫu mua được ở tiệm tới được sẽ được xét trước khi lập build mục tiêu và có dấu 📘 ở cửa hàng; mục "📘 Build mẫu" liệt kê món mục tiêu kể cả ở bảo khố tông. Tùy chọn này không tự cộng điểm; muốn ưu tiên món mẫu khi tính build / xếp đồ thì bật riêng “Bám sát build mẫu”. Tắt: bỏ build mẫu khỏi gợi ý và tính điểm.', () => again()), batTat('Tự cập nhật build mẫu từ repo', () => CFG.mauRepo !== false, (v) => { CFG.mauRepo = v; if (v) safe(() => mauTaiRepo(true)); }, 'Bật (mặc định): mod tải build mẫu mới nhất từ repo GitHub của mod (mỗi 6 giờ, hoặc bấm Tải lại ở mục Build mẫu), nên sửa build mẫu không cần cài bản mod mới. Tải không được hoặc tệp hỏng thì dùng bản đã lưu lần trước, không có nữa thì dùng bản nhúng trong mod. Tắt: chỉ dùng bản đang có.'), batTat('Bám sát build mẫu', () => !!CFG.kmBamMau, (v) => { CFG.kmBamMau = v; if (v && CFG.kmMau === false) CFG.kmMau = true; MAU_C.k = ''; huyXoaBuild(); }, 'Tắt (mặc định): build mục tiêu và Tự xếp chỉ chấm theo sức thật; build mẫu chỉ dùng làm định hướng / gợi ý. Bật: mỗi món mẫu đang có trong cách xếp được cộng thêm điểm theo “Mức bám build mẫu” khi chọn build mục tiêu và khi Tự xếp. Vì vậy có thể chọn cách xếp yếu hơn về sức thật để khớp mẫu; số % hiển thị vẫn là sức thật, có thể thấp hơn hoặc âm. Cần bật “Dùng build mẫu theo phái”. Bật / tắt sẽ xoá build mục tiêu để lập lại.', () => again()));
-          if (CFG.kmBamMau) b2.append(hang('Mức bám build mẫu', 'Mỗi món build mẫu đang gắn được cộng bấy nhiêu % điểm khi chọn. Cao = bám chặt hơn, chấp nhận yếu hơn nhiều hơn.', (() => { const sl = el('select', 'padding:4px 8px'); for (const [v, t] of [[0.05, 'Nhẹ · 5%/món'], [0.15, 'Vừa · 15%/món'], [0.4, 'Chặt · 40%/món']]) { const o = el('option', null, t); o.value = String(v); if (Math.abs((CFG.kmBamMauHs || 0.15) - v) < 1e-9) o.selected = true; sl.append(o); } sl.onchange = () => { CFG.kmBamMauHs = Number(sl.value) || 0.15; huyXoaBuild(); again(); }; return sl; })()));
+          b2.append(batTat('Dùng build mẫu theo phái', () => CFG.kmMau !== false, (v) => { CFG.kmMau = v; MAU_C.k = ''; MUA.combo = null; KM_TD.bk = ''; }, 'Bật (mặc định): lấy build mẫu của phái (từ wiki cộng đồng 0.3.2) cho cảnh giới hiện tại và kế tiếp làm định hướng. Món mẫu mua được ở tiệm tới được sẽ được xét trước khi lập build mục tiêu và có dấu 📘 ở cửa hàng; mục "📘 Build mẫu" liệt kê món mục tiêu kể cả ở bảo khố tông. Tùy chọn này không tự cộng điểm; muốn ưu tiên món mẫu khi tính build / xếp đồ thì bật riêng “Bám sát build mẫu”. Tắt: bỏ build mẫu khỏi gợi ý và tính điểm.', () => again()), batTat('Tự cập nhật build mẫu từ repo', () => CFG.mauRepo !== false, (v) => { CFG.mauRepo = v; if (v) safe(() => mauTaiRepo(true)); }, 'Bật (mặc định): mod tải build mẫu mới nhất từ repo GitHub của mod (mỗi 6 giờ, hoặc bấm Tải lại ở mục Build mẫu), nên sửa build mẫu không cần cài bản mod mới. Tải không được hoặc tệp hỏng thì dùng bản đã lưu lần trước, không có nữa thì dùng bản nhúng trong mod. Tắt: chỉ dùng bản đang có.'), batTat('Bám sát build mẫu', () => !!CFG.kmBamMau, (v) => { CFG.kmBamMau = v; if (v && CFG.kmMau === false) CFG.kmMau = true; MAU_C.k = ''; huyXoaBuild(); }, 'Tắt (mặc định): mẫu dùng để định hướng và gợi ý. Bật: khi lập build mục tiêu hoặc Tự xếp, mod ưu tiên phương án có món mẫu. Với Chiến đấu, ưu tiên áp dụng một lần cho cả lưới. Bật hoặc tắt sẽ lập lại build mục tiêu.', () => again()));
+          if (CFG.kmBamMau) b2.append(hang('Mức bám build mẫu', 'Chiến đấu cộng mức ưu tiên một lần nếu cách xếp có món mẫu. Bế quan và Đột phá tính theo số món mẫu. Điểm hiển thị không gồm ưu tiên này.', (() => { const sl = el('select', 'padding:4px 8px'); for (const [v, t] of [[0.05, 'Nhẹ · 5%'], [0.15, 'Vừa · 15%'], [0.4, 'Chặt · 40%']]) { const o = el('option', null, t); o.value = String(v); if (Math.abs((CFG.kmBamMauHs || 0.15) - v) < 1e-9) o.selected = true; sl.append(o); } sl.onchange = () => { CFG.kmBamMauHs = Number(sl.value) || 0.15; huyXoaBuild(); again(); }; return sl; })()));
         })); });
       if (KM_LOI) view.append(huyBao('loi', 'Xếp kinh mạch chưa xong: ' + KM_LOI));
       /* tm4-1115 (Huy): hướng tu riêng từng bộ + đổi bộ + đếm món trong bộ */
@@ -131,7 +131,8 @@ function huyKmView(a, ctx, again) {
           fold('km_build_bang', 'So sánh chỉ số build mục tiêu', 'Mô phỏng khi có đủ món', (b) => {
             const cmp = huyKmSoBuildDaLuu(ctx, shownCombo);
             b.append(huyKmTruocSau(cmp?.before, cmp?.now, cmp?.units,
-              'Giả định đã có đủ món của build. ' + huyKmGhiChuSo(cmp), cmp?.full));
+              'Giả định đã có đủ món của build. ' + huyKmGhiChuSo(cmp), cmp?.full),
+              ...huyKmKinhLoDong(ctx, cmp).map(text => el('div', S.sub, text)));
           }),
         ] : []),
         fold('km_build_tc', 'Tùy chọn build mục tiêu', null, (b) => b.append(
@@ -222,7 +223,7 @@ function huyKmView(a, ctx, again) {
         const { plan, sau, moi, boNghich } = R; const tranhR = C0.tranhR;
         const hetNghich = C0.hetNghich;
         const tot = C0.tot;
-        if (!tot && R.giu && !giuNghich) { out.replaceChildren(veBang(null)); runBtn.disabled = false; say.textContent = '✓ Cách đang xếp đã tốt nhất · kinh mạch đã kín ' + oKin(moc || {}) + ' ô.'; return; }
+        if (!tot && R.giu && !giuNghich) { out.replaceChildren(veBang(null)); runBtn.disabled = false; say.textContent = '✓ Chưa tìm được cách xếp tốt hơn.'; return; }
         if (!tot && giuNghich) { out.replaceChildren(veBang(null)); runBtn.disabled = false; tom.append(el('div', S.card + ';border-left:5px solid #c58a1a;display:grid;gap:4px'));
           tom.firstChild.append(el('div', 'font-weight:700;' + F(14), '✓ Cách đang xếp vẫn tốt nhất'), el('div', S.txt + ';color:#8a5a00', '⚠ Đang có ' + giuNghich.n + ' điểm nghịch: mỗi lượt đánh ' + Math.round(Math.min(0.4, 0.04 * giuNghich.n) * 100) + '% bị phản phệ (lượt đó không sinh linh lực, mất 5% khí huyết). Bỏ nghịch thì mất ' + giuNghich.mat + ', nên Mèo giữ nguyên. Muốn bỏ hẳn: ⚙ Cách xếp → Luôn tránh.'));
           say.textContent = ''; return; }
@@ -230,7 +231,7 @@ function huyKmView(a, ctx, again) {
         ds.sort((x, y) => ((y[1] > 0) - (x[1] > 0)) || (Math.abs(y[1]) / (Math.abs(A0[y[0]]) + 1) - Math.abs(x[1]) / (Math.abs(A0[x[0]]) + 1)));   // tăng trước, giảm sau
         const oThem = oKin(sau || {}) - oKin(moc || {});
         KQ = { bo: TEN_BO[act0] || 'Bộ ' + (act0 + 1), ds: ds.slice(0, 3).map(([k, d]) => k.toLowerCase() + ' ' + (d > 0 ? '+' : '') + num(d, 1) + (DV[k] || '')), nghich: tranhR ? boNghich.size : 0, het: hetNghich };
-        say.textContent = tot ? '' : 'Cách đang xếp đã tốt nhất theo mục tiêu này, không cần đổi.';
+        say.textContent = tot ? '' : 'Chưa tìm được cách xếp tốt hơn theo mục tiêu này.';
         out.replaceChildren(veBang(tot ? B0 : null));
         if (!tot) return;
         const the = el('div', S.card + ';border-left:4px solid ' + MUC.xanh); tom.append(the);
@@ -238,7 +239,8 @@ function huyKmView(a, ctx, again) {
         const tieuDe = el('strong', '', 'Xem trước · ' + plan.length + ' mảnh');
         tieuDe.setAttribute('data-htt-km-preview-title', '');
         the.append(tieuDe,
-          el('div', S.sub, '✨ ' + (KQ.ds.join(' · ') || 'giữ chỉ số') + (KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (hetNghich ? ' · hết nghịch' : '') + (oThem > 0 ? ' · kín thêm ' + oThem + ' ô' : '')));
+          el('div', S.sub, '✨ ' + (KQ.ds.join(' · ') || 'giữ chỉ số') + (KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (hetNghich ? ' · hết nghịch' : '') + (!M.combat && oThem > 0 ? ' · kín thêm ' + oThem + ' ô' : '')));
+        if (M.combat) the.append(...huyKmKinhLoDong(ctx, so).map(text => el('div', S.sub, text)));
         if (mt === 'dotpha') {
           const truoc = huyDpTomBuild(ctx, nv.kinhMach.manh), sau = huyDpTomBuild(ctx, plan);
           chiTiet.append(el('div', S.sub, 'Điều kiện đột phá · trước: ' + truoc + ' · sau khi xếp: ' + sau + '.'));

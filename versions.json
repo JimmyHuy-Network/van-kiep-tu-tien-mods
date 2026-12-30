@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.14",
-      "ngay": "2026-12-29",
-      "ghiChu": "Hoàn thiện hướng Chiến đấu Quỷ tu (Luyện hồn).",
+      "version": "8.12.15",
+      "ngay": "2026-12-30",
+      "ghiChu": "Xếp Chiến đấu theo kinh lộ, vòng chiêu và linh lực",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.14.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.14",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.15.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.15",
       "files": {
-        "main.js": "fbe63e33fef178068d10a97e2ab664be65516477bf1cf75f5d1617ad9ebfde27",
-        "mod.yaml": "4dc9d3843ce729c259635d4c11fccbcf9b7a95c41f2569fef1515b426c93c010"
+        "main.js": "c5c43fd45a679d69822964c0211165491d2d6e99b246c4d5136b0e5ac427a864",
+        "mod.yaml": "102389b7f8811c895ab5d28e6ccb55957b337f19e02212a6903d6fffa50358f0"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.2",
-      "ngay": "2026-12-29",
-      "ghiChu": "Hoàn thiện hướng Chiến đấu Quỷ tu (Luyện hồn).",
+      "version": "0.1.3",
+      "ngay": "2026-12-30",
+      "ghiChu": "Xếp Chiến đấu theo kinh lộ, vòng chiêu và linh lực",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.2.zip",
-      "tag": "ho_dao_build-v0.1.2",
+      "release": "Ho-Dao-Build-0.1.3.zip",
+      "tag": "ho_dao_build-v0.1.3",
       "files": {
-        "main.js": "6c8ffc411bb915e9b0fc685903979034b830d2e3db886edb8601672da5cbfac1",
-        "mod.yaml": "bcfee7517cc6f9bbfa4d8a91f308e3a2695dc8c925963abdef7e15e078f51cf8"
+        "main.js": "ddd5959e27818f55171c4e0ce6c45c262393f5aba33d4f5defb42e1999a0e2fd",
+        "mod.yaml": "cc7a5bef14bb69ac64b45baed50d93a4f5afc1a67109087337c1461465b5b162"
       }
     }
   }
