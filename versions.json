@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.15",
+      "version": "8.12.16",
       "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu theo kinh lộ, vòng chiêu và linh lực",
+      "ghiChu": "Thêm chế độ Ma niệm theo bộ kinh mạch và mục tiêu Du hành · Liễm tức.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.15.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.15",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.16.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.16",
       "files": {
-        "main.js": "ae817ffd24e7d32f8996226f6003e0fb0798a1cdba45d97a952516136b32bfdb",
-        "mod.yaml": "102389b7f8811c895ab5d28e6ccb55957b337f19e02212a6903d6fffa50358f0"
+        "main.js": "67925b7335e8ed6a814daee777fbe64e803a7b8efb999d60f62624faadd92063",
+        "mod.yaml": "ffc54e8db061280e597498850d3badd8e7a4cb55c78c6bcb20ccd636912668d6"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu theo kinh lộ, vòng chiêu và linh lực",
+      "ghiChu": "Thêm chế độ Ma niệm theo bộ kinh mạch và mục tiêu Du hành · Liễm tức.",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.3.zip",
-      "tag": "ho_dao_build-v0.1.3",
+      "release": "Ho-Dao-Build-0.1.4.zip",
+      "tag": "ho_dao_build-v0.1.4",
       "files": {
-        "main.js": "73f9c010f41850a8ae8c9851faa4f9c02e4de64d4b9a8567fbc09f9120abf275",
-        "mod.yaml": "cc7a5bef14bb69ac64b45baed50d93a4f5afc1a67109087337c1461465b5b162"
+        "main.js": "0bd572babc45fe5b5a03affbe39e6bd35eba07ed03d2a6cd5e5912054b3ea597",
+        "mod.yaml": "b1678a2e73228505e6660672626103c09f67ae4f0d931e526afcecacf9545159"
       }
     }
   }

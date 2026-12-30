@@ -29,7 +29,7 @@ function huyKmView(a, ctx, again) {
       bq.append(el('div', 'font-weight:700;' + F(14), '🧘 Bế quan'));
       const b2 = slots[1] ? safe(() => L.previewLoadout(nv, ct, 1), null) : null; let mo = '';
       if (slots.length < 2) mo = 'Chưa có bộ 2: mở thêm ở bảng Kinh mạch của game (mod không tự mở).';
-      else if (act0 === 1) mo = 'Đang dùng bộ bế quan ✓. Bấm để mở Bế quan.';
+      else if (act0 === 1) mo = 'Đang dùng Bộ 2 · ' + MT_TEN[boHuong(1).muc] + '. Bấm để mở Bế quan.';
       else if (!b2 || !b2.ok || !(b2.pieces || []).length) mo = 'Bộ 2 chưa xếp mảnh: chọn Mục tiêu Bế quan bên dưới → Tính → Áp (khi đang ở bộ 2).';
       else { const n2 = structuredClone(nv); n2.kinhMach.manh = b2.pieces.map((p) => ({ ...p })); const k2 = tinh(n2) || {}; const bd = k2.biDong || {};
         mo = 'Đổi sang Bộ 2 (đột phá +' + num((bd.dot_pha || 0) * 100, 1) + '%, kháng tâm ma +' + num((bd.khang_tam_ma || 0) * 100, 1) + '%, linh lực ' + num(k2.linhLuc || 0, 1) + ') rồi mở Bế quan.'; }
@@ -59,7 +59,7 @@ function huyKmView(a, ctx, again) {
       { const BM = boMon(nv); const soMon = (i) => [...BM.values()].filter((l) => l.includes(i + 1)).length;
         fBo = fold('km_bo', '🗂 Bộ kinh mạch', slots.length + '/3 bộ đã mở · ' + BM.size + ' món', (b) => {
           if (ID === 'ho_dao_build') b.append(batTat('Cho phép mod tự đổi khóa món', () => CFG.khoaTuDong === true, (v) => { CFG.khoaTuDong = v; saveCfg(); safe(khoaBuild); }, 'Chỉ bật khi muốn Hộ Đạo Build tự khóa đồ theo các tùy chọn bên dưới. Tắt sẽ trả lại những khóa do chính mod này đặt.'));
-          b.append(batTat('Hướng tu riêng cho từng bộ', () => CFG.kmBoRieng !== false, (v) => { const cu = huyHuongBo(ctx, act0).khoa; if (!v) (CFG.kmMauBo ||= {}).chung ??= mauChonBo(act0); CFG.kmBoRieng = v; CFG.kmBoAct = null; const moi = huyHuongBo(ctx, act0).khoa; if (cu !== moi) huySauDoiHuong(ctx, act0, cu, moi); else safe(() => { KM_TD.k = ''; KM_TD.bk = ''; }); }, 'Bật (mặc định): mỗi bộ kinh mạch của game có Mục tiêu (Chiến đấu / Bế quan / Đột phá), hướng tu và build mục tiêu riêng. Mod nhận ra bộ đang dùng (kể cả khi bạn đổi bộ ở bảng của game) và Tự xếp, lập build, gợi ý mua đều theo hướng của bộ đó; chỉ bộ đang dùng được tự xếp. Tắt: một hướng chung cho mọi bộ như bản cũ.', () => again()));
+          b.append(batTat('Hướng tu riêng cho từng bộ', () => CFG.kmBoRieng !== false, (v) => { const cu = huyHuongBo(ctx, act0).khoa; if (!v) (CFG.kmMauBo ||= {}).chung ??= mauChonBo(act0); CFG.kmBoRieng = v; CFG.kmBoAct = null; const moi = huyHuongBo(ctx, act0).khoa; if (cu !== moi) huySauDoiHuong(ctx, act0, cu, moi); else safe(() => { KM_TD.k = ''; KM_TD.bk = ''; }); }, 'Bật (mặc định): mỗi bộ kinh mạch của game có Mục tiêu (Chiến đấu / Bế quan / Đột phá / Du hành), hướng tu và build mục tiêu riêng. Mod nhận ra bộ đang dùng (kể cả khi bạn đổi bộ ở bảng của game) và Tự xếp, lập build, gợi ý mua đều theo hướng của bộ đó; chỉ bộ đang dùng được tự xếp. Tắt: một hướng chung cho mọi bộ như bản cũ.', () => again()));
           b.append(batTat('Tự khóa món trong các bộ', () => CFG.khoaBo !== false, (v) => { CFG.khoaBo = v; safe(khoaBuild); }, 'Bật (mặc định): món nằm trong bất kỳ bộ kinh mạch nào được khóa bằng khóa của game để không bán / nộp / ném nhầm (kể cả Nộp nhanh của game). Món rời khỏi mọi bộ thì mod mở khóa, nhưng chỉ món do mod khóa; món bạn tự khóa giữ nguyên. Bạn tự mở khóa một món thì mod không khóa lại. Đề xuất nộp / bán của mod luôn bỏ qua món trong bộ, dù bật hay tắt.', () => again()));
           /* tm4-1215 (Huy): luôn hiện đủ 3 bộ; bộ chưa mở (game: kinhMach.loadouts.length) vẫn chọn trước được hướng tu, bộ mở kế tiếp có nút mở bằng linh thạch (TT.game.unlockLoadoutSlot) */
           const soBo = Number(safe(() => L.MERIDIAN_LOADOUT_SLOTS, 0)) || 3; const daMo = Math.max(1, slots.length); const giaMo = safe(() => L.nextLoadoutCost(nv), null);
@@ -67,7 +67,7 @@ function huyKmView(a, ctx, again) {
             const c = el('div', S.card + ';display:grid;gap:4px' + (dang ? ';border-left:5px solid ' + MUC.xanh : '') + (khoa ? ';opacity:.85;border-style:dashed' : ''));
             c.append(el('div', 'font-weight:700;' + F(13), 'Bộ ' + (i + 1) + (dang ? ' · đang dùng ✓' : khoa ? ' · 🔒 chưa mở khóa' : ' · đã mở') + (khoa ? '' : ' · ' + soMon(i) + ' món')));
             if (khoa) c.append(el('div', S.sub, 'Chọn trước mục tiêu và hướng tu: mở khóa xong mod dùng ngay.'));
-            if (dang) c.append(el('div', S.sub, 'Mục tiêu ' + MT_TEN[h.muc] + ' · đổi ở ⚙ Cách xếp.')); else c.append(hang('Mục tiêu', null, chonNut([['chien', 'Chiến đấu'], ['bequan', 'Bế quan'], ['dotpha', 'Đột phá']], (v) => boHuong(i).muc === v, (v) => { boDatMuc(i, v); again(); })));
+            if (dang) c.append(el('div', S.sub, 'Mục tiêu ' + MT_TEN[h.muc] + ' · đổi ở ⚙ Cách xếp.')); else c.append(hang('Mục tiêu', null, chonNut(Object.entries(MT_TEN), (v) => boHuong(i).muc === v, (v) => { boDatMuc(i, v); again(); })));
             c.append(huyDongHuong(ctx, i));
             if (khoa && i === daMo) { const lt = (nv.linhThach || 0); c.append(row(btn('🔓 Mở khóa Bộ ' + (i + 1) + (typeof giaMo === 'number' ? ' · ' + num(giaMo) + ' linh thạch' : ''), () => { if (!huyChoSuaBuild()) return; if (ban) { toast(ban + ': mở sau.'); return; } if (typeof giaMo === 'number' && lt < giaMo) { toast('Không đủ linh thạch (cần ' + num(giaMo) + ', có ' + num(lt) + ').'); return; } if (!window.confirm('Mở khóa Bộ ' + (i + 1) + (typeof giaMo === 'number' ? ' tốn ' + num(giaMo) + ' linh thạch' : '') + '?')) return; const r = safe(() => G().unlockLoadoutSlot(), 'x'); const n2 = (safe(() => L.loadoutsOf(runNow().nhanVat), []) || []).length; act('mở bộ ' + (i + 1)); toast(n2 > i ? 'Đã mở Bộ ' + (i + 1) + ' · ' + MT_TEN[boHuong(i).muc] + '.' : 'Chưa mở được' + (typeof r === 'string' ? ': ' + r : safe(() => TT.game.state.error, '') ? ': ' + TT.game.state.error : '') + '.'); CTX_RUN = null; DATA_VER++; again(); }, 'nut-nho'))); }
             else if (khoa) c.append(el('div', S.sub, 'Mở Bộ ' + (daMo + 1) + ' trước rồi mới mở được bộ này.'));
@@ -79,18 +79,20 @@ function huyKmView(a, ctx, again) {
       const cs = (km) => { const b = km.biDong || {}; return { 'Linh lực': km.linhLuc || 0, 'Tốc độ': b.toc_do || 0, 'Khí huyết': (b.khi_huyet || 0) * 100, 'Hộ thể': (b.ho_the || 0) * 100, 'Đột phá': (b.dot_pha || 0) * 100, 'Kháng tâm ma': (b.khang_tam_ma || 0) * 100, 'Liễm tức': b.an_tuc || 0, 'Uy lực chiêu': uyMa(MA_T, km).uy, 'Điểm nghịch': km.diemNghich || 0 }; };
       const DV = { 'Khí huyết': '%', 'Hộ thể': '%', 'Đột phá': '%', 'Kháng tâm ma': '%' };
       // ── mục tiêu, cách tính ──
-      const MT = { chien: 'Chiến đấu', bequan: 'Bế quan', dotpha: 'Đột phá' };   // 4.3: tách Đột phá khỏi Bế quan
+      const MT = MT_TEN;   // 4.3: tách Đột phá khỏi Bế quan
       const mt = MT[CFG.kmMuc] ? CFG.kmMuc : (act0 === 1 ? 'bequan' : 'chien');
       const MA_T = safe(() => maTrang(ctx, huongNay.ta), null); const kieu = CFG.kmKieu || 'ky';
       // Nghịch (đúng code game): mỗi lượt đánh có min(40%, 4% × điểm nghịch) bị phản phệ: lượt đó không sinh linh lực, mất 5% khí huyết.
       const cheNghich = CFG.kmNghich === false ? 'cho' : (CFG.kmNghichCD || 'can');   // can: tự cân nhắc (mặc định) · tranh: luôn tránh · cho: như game
-      const KHOA_MT = mt === 'dotpha' ? ['Đột phá', 'Kháng tâm ma', 'Linh lực'] : mt === 'bequan' ? ['Tốc độ', 'Linh lực', 'Uy lực chiêu'] : ['Uy lực chiêu', 'Linh lực', 'Tốc độ', 'Khí huyết', 'Hộ thể'];
+      const KHOA_MT = mt === 'dulich' ? ['Liễm tức', 'Linh lực', 'Khí huyết'] : mt === 'dotpha' ? ['Đột phá', 'Kháng tâm ma', 'Linh lực'] : mt === 'bequan' ? ['Tốc độ', 'Linh lực', 'Uy lực chiêu'] : ['Uy lực chiêu', 'Linh lực', 'Tốc độ', 'Khí huyết', 'Hộ thể'];
       const chenh = (a2, b2) => { const A1 = cs(a2 || {}), B1 = cs(b2 || {}); let k0 = null, r0 = 0; for (const k of Object.keys(B1).filter((x) => KHOA_MT.includes(x))) { const r = (B1[k] - (A1[k] || 0)) / (Math.abs(B1[k]) + 1); if (r > r0) { r0 = r; k0 = k; } } return k0 ? k0.toLowerCase() + ' ' + num(B1[k0] - (A1[k0] || 0), 1) + (DV[k0] || '') + ' (~' + Math.round(r0 * 100) + '%)' : 'nhiều sức'; };
+      const maControl = huyChonMaMode(ctx, act0, again);
       const KM_OUT = el('div', 'display:grid;gap:6px'); /* 4.4.3 */
       const fCach = fold('km_tc', '⚙ Cách xếp', (kieu === 'ky' ? 'Kỹ' : 'Nhanh') + ' · tự xếp ' + (CFG.kmTuDong ? 'bật' : 'tắt'), (body) => body.append(
-        hang(CFG.kmBoRieng !== false ? 'Mục tiêu (Bộ ' + (act0 + 1) + ' đang dùng)' : 'Mục tiêu', 'Chiến đấu: linh lực, uy lực chiêu, khí huyết, hộ thể (đúng cách game tự đặt mảnh), ưu tiên món hợp hướng tu của bộ. Bế quan: dồn tốc độ tu luyện trước, ô còn lại lấp món chiến đấu. Đột phá: dồn đột phá, kháng tâm ma, an tức, có tỉ lệ đột phá trước → sau tính bằng hàm game. Mặc định theo bộ đang dùng.' + (CFG.kmBoRieng !== false ? ' Đổi ở đây chỉ đổi cho bộ đang dùng; bộ khác chỉnh ở mục 🗂 Bộ kinh mạch.' : ''),
-          chonNut([['chien', 'Chiến đấu'], ['bequan', 'Bế quan'], ['dotpha', 'Đột phá']], (v) => mt === v, (v) => { CFG.kmMuc = v; saveCfg(); again(); })),
+        hang(CFG.kmBoRieng !== false ? 'Mục tiêu (Bộ ' + (act0 + 1) + ' đang dùng)' : 'Mục tiêu', 'Chiến đấu: linh lực, uy lực chiêu, khí huyết, hộ thể (đúng cách game tự đặt mảnh), ưu tiên món hợp hướng tu của bộ. Bế quan: dồn tốc độ tu luyện trước, ô còn lại lấp món chiến đấu. Đột phá: dồn đột phá và kháng tâm ma. Du hành: ưu tiên Liễm tức, linh lực và tự vệ. Mặc định theo bộ đang dùng.' + (CFG.kmBoRieng !== false ? ' Đổi ở đây chỉ đổi cho bộ đang dùng; bộ khác chỉnh ở mục 🗂 Bộ kinh mạch.' : ''),
+          chonNut(Object.entries(MT_TEN), (v) => mt === v, (v) => { boDatMuc(act0, v); again(); })),
         huyDongHuong(ctx, act0),
+        ...(maControl ? [maControl] : []),
         hang('Cách tính', 'Nhanh: xếp tham lam từng mảnh, nhanh nhưng dễ bỏ lỡ cách phối hợp tốt. Kỹ: thử thay mảnh và tháo nhiều mảnh hơn nên thường tìm được cách tốt hơn; bộ giải có giới hạn thời gian và không bảo đảm tìm ra tối ưu tuyệt đối. Cả hai xét sức của toàn bộ cách xếp hợp lệ theo mục tiêu, không chọn phẩm cấp cao nhất một cách riêng lẻ.', chonNut([['nhanh', 'Nhanh'], ['ky', 'Kỹ']], (v) => kieu === v, (v) => { CFG.kmKieu = v; saveCfg(); again(); })),
         hang('Món nghịch', 'Nghịch (theo code game): mỗi lượt đánh có 4% × điểm nghịch (tối đa 40%) bị phản phệ: lượt đó không sinh linh lực, mất 5% khí huyết. Tự cân nhắc (mặc định): bỏ nghịch nếu chỉ mất ít sức (≤ 15%), còn không thì giữ và nói rõ cái giá. Luôn tránh: không bao giờ đặt món gây nghịch. Cho phép: xếp như game.',
           chonNut([['can', 'Tự cân nhắc'], ['tranh', 'Luôn tránh'], ['cho', 'Cho phép']], (v) => cheNghich === v, (v) => { CFG.kmNghich = v !== 'cho'; CFG.kmNghichCD = v === 'cho' ? 'can' : v; saveCfg(); again(); })),
@@ -98,7 +100,6 @@ function huyKmView(a, ctx, again) {
 
         el('div', S.sub, '☯ Đồ ma đạo: ' + ((CFG.choMa || huyHuongTaDuocDung(ctx)) && !huyChoMa(ctx) ? 'tạm không gắn (Tự Tông Vụ / Cơ Duyên bị chặn vì ma khí ở tông chính đạo; bấm chạy Tự Săn thì dùng lại)' : tongLaMa(ctx) ? 'được dùng (đang ở tông ma đạo)' : huyHuongTaDuocDung(ctx) ? 'được dùng vì bộ này theo hướng tà' + (rrTm(ctx.run).co ? '. Tông của bạn không phải ma đạo: xem nguy cơ lộ ma khí trước khi về tông' : '') : CFG.choMa ? 'được dùng' : 'không gắn')),
         batTat('Dùng đồ ma đạo (ma khí)', () => !!CFG.choMa, (v) => { CFG.choMa = v; KM_TD.k = ''; saveCfg(); }, 'Mặc định: Tắt. ' + MA_TIP),
-        ...(() => { const r = safe(() => uyMa(MA_T, K.tinhKinhMach(nv, ct)), null); const t = r && (r.N || r.D || MA_T && MA_T.ta) ? maTxt(r) : ''; return t ? [el('div', S.sub, '🩸 ' + t + '. Điểm build tà đã tính các hệ số này.')] : []; })(),
         nhom('Tự động', 
         batTat('Tự xếp khi có cách tốt hơn', () => !!CFG.kmTuDong, (v) => { CFG.kmTuDong = v; KM_TD.k = ''; }, 'Bật (mặc định): mỗi khi túi có mảnh mới, lên cảnh giới hoặc đổi tùy chọn ở đây, mod tự tính (cách Nhanh / Kỹ, mục tiêu, món nghịch như trên) và tự áp mọi cải thiện theo điểm của mục tiêu đã chọn, kể cả cải thiện nhỏ; tính như mọi món đã đủ lực (món mới gắn cần thời gian lĩnh ngộ). Chỉ chạy lúc rảnh (không trận, không sự kiện, không bí cảnh). Có báo ở Tin và nút Hoàn tác. Tắt tùy chọn này không tắt riêng chức năng Tự lập lại build khi có đồ mới.'),
         batTat('Tự xếp tự động bám theo build mục tiêu', () => CFG.kmTuDongBamBuild !== false, (v) => { CFG.kmTuDongBamBuild = v; KM_TD.k = ''; }, 'BẬT (mặc định): khi tự xếp tự động chạy, mod giữ các món thuộc build mục tiêu mà bạn đang có. Chỉ thêm món ngoài build vào ô còn trống; món ngoài build không thay món build đã giữ chỉ vì có chỉ số cao hơn. Luật đặt mảnh trong game và lựa chọn Món nghịch vẫn được tôn trọng. TẮT: bỏ ghim build mục tiêu, mod so các tổ hợp đồ đang có theo chỉ số của mục tiêu đã chọn. Nếu “Bám sát build mẫu” còn bật thì điểm ưu tiên mẫu vẫn được tính. Build mục tiêu, gợi ý mua và khóa món vẫn được giữ. Tùy chọn này không ảnh hưởng nút ✨ Tự xếp tốt nhất.'),
@@ -130,6 +131,9 @@ function huyKmView(a, ctx, again) {
           fold('km_build_mon', 'Món mục tiêu và nguồn kiếm', null, (b) => b.append(huyBangDaLuu(ctx, shownCombo))),
           fold('km_build_bang', 'So sánh chỉ số build mục tiêu', 'Mô phỏng khi có đủ món', (b) => {
             const cmp = huyKmSoBuildDaLuu(ctx, shownCombo);
+            const model = kmMay(ctx);
+            const goal = cmp && huyXemMucTieu(ctx, model, shownCombo.plan.plan, cmp);
+            if (goal) b.append(goal);
             b.append(huyKmTruocSau(cmp?.before, cmp?.now, cmp?.units,
               'Giả định đã có đủ món của build. ' + huyKmGhiChuSo(cmp), cmp?.full),
               ...huyKmKinhLoDong(ctx, cmp).map(text => el('div', S.sub, text)));
@@ -200,7 +204,10 @@ function huyKmView(a, ctx, again) {
       if (KM_GIU.k && KM_GIU.k === kmKhoa && KM_GIU.tom) { tom.replaceChildren(...KM_GIU.tom.childNodes); out.replaceChildren(...KM_GIU.out.childNodes); KQ = KM_GIU.KQ; KM_GIU.tom = tom; KM_GIU.out = out; }
       else { KM_GIU.k = ''; out.append(veBang(null)); }
       // Giải: chạy thuật toán (Nhanh / Kỹ) trên bản sao. tranhX = true: không đặt món làm phát sinh điểm nghịch.
-      const M = kmMay(ctx); const giai = M.giai;   /* tm3: bộ giải chung với Tự xếp kinh mạch tự động */
+      const M = kmMay(ctx);
+      const goalNow = huyXemMucTieu(ctx, M);
+      if (goalNow) tongQuan.append(goalNow);
+      const giai = M.giai;   /* tm3: bộ giải chung với Tự xếp kinh mạch tự động */
       let tiepTuc = false;
       const runBtn = btn('✨ Tự xếp tốt nhất', async () => {
         CTX_RUN = null;
@@ -240,6 +247,8 @@ function huyKmView(a, ctx, again) {
         tieuDe.setAttribute('data-htt-km-preview-title', '');
         the.append(tieuDe,
           el('div', S.sub, '✨ ' + (KQ.ds.join(' · ') || 'giữ chỉ số') + (KQ.nghich ? ' · loại ' + KQ.nghich + ' món nghịch' : '') + (hetNghich ? ' · hết nghịch' : '') + (!M.combat && oThem > 0 ? ' · kín thêm ' + oThem + ' ô' : '')));
+        const goal = huyXemMucTieu(ctx, M, plan, so);
+        if (goal) the.append(goal);
         if (M.combat) the.append(...huyKmKinhLoDong(ctx, so).map(text => el('div', S.sub, text)));
         if (mt === 'dotpha') {
           const truoc = huyDpTomBuild(ctx, nv.kinhMach.manh), sau = huyDpTomBuild(ctx, plan);
@@ -312,7 +321,7 @@ function huyKmView(a, ctx, again) {
       const xepBox = el('div'); xepBox.setAttribute('data-htt-km-actions', '');
       const modeWrap = el('div'); modeWrap.className = 'htt-km-flow';
       let templatePanel = null;
-      const coMau = !!mauHien && mauHien.gd === nv.canhGioi && mauIdsXep(mauHien).length > 0;
+      const coMau = !!mauHien && mauHien.gd === nv.canhGioi && mauCoUngVien(mauHien);
       const mauNhanh = btn('Xếp theo mẫu', () => {
         modes.value = 'mau';
         modes.onchange();
@@ -368,7 +377,7 @@ function huyKmView(a, ctx, again) {
       }, 'nut-phu')));
       // Chỉ hiện khi có ma khí để che: đang là tà tu, hướng tà hoặc lưới có món tà.
       const lo = safe(() => huyMaKhi(ctx), null);
-      const fDi = lo && (lo.ma > 0 || huongNay.ta) ? fold('km_di', '🌑 Đi đường: che ma khí', lo.lo ? 'Còn lộ ' + num(lo.lo) + ' điểm ma khí' : 'Đã che kín', (b) => b.append(huyDiDuongBox(ctx, act0, apDung))) : null;
+      const fDi = mt !== 'dulich' && lo && (lo.ma > 0 || huongNay.ta) ? fold('km_di', '🌑 Đi đường: che ma khí', lo.lo ? 'Còn lộ ' + num(lo.lo) + ' điểm ma khí' : 'Đã che kín', (b) => b.append(huyDiDuongBox(ctx, act0, apDung))) : null;
       if (ID === 'ho_dao_build') view.insertBefore(fBang, xepBox);
       view.append(fBo, fCach, fMau, fBuild, ...(ID === 'ho_dao_build' ? [] : [fBang]), fBq);
       if (ID === 'ho_dao_build' && M) {
@@ -475,3 +484,30 @@ function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-
     if (d.textContent !== t) d.textContent = t; giu.add(d); }
   for (const e of cu) if (!giu.has(e)) e.remove(); }
 BUILD_OWNER.every('lock-label', 700, () => safe(huyKhoaNhan));
+
+function huyXemMucTieu(ctx, model, plan = null, so = null) {
+  const box = el('div', 'display:grid;gap:3px');
+  if (model.mt === 'dulich') {
+    box.setAttribute('data-htt-liem-tuc', '');
+    box.append(...huyLiemXem(ctx, plan).map(line => el('div', S.sub, line)));
+    const K = model.K, nv = ctx.run.nhanVat;
+    if (!plan && ![...Object.keys(nv.tuiDo || {}).filter(id => nv.tuiDo[id] > 0),
+      ...nv.kinhMach.manh.map(p => p.item)].some(id => {
+      const it = ctx.content.items.get(id);
+      return it?.bi_dong?.an_tuc > 0 && K.laManh(it) && !model.camMa(id) &&
+        (K.canhGioiDungManh(it) ?? 0) <= nv.canhGioi;
+    })) box.append(el('div', S.sub, 'Chưa có món Liễm tức dùng được ở cảnh giới này.'));
+    return box;
+  }
+  if (model.mt !== 'chien' || !huyMaDung(ctx, model.act0)) return null;
+  box.setAttribute('data-htt-ma-preview', '');
+  const current = so?.combatBefore?.ma ?? model.combat?.(model.tinh(ctx.run.nhanVat))?.ma;
+  const mode = HUY_MA_MODE[model.maMode];
+  box.append(el('div', S.sub, 'Ma niệm · ' + mode + ' · đang dùng · ' + huyMaDoan(current)));
+  if (plan) {
+    const now = huyMaDoan(so?.combatNow?.ma), full = huyMaDoan(so?.combatFull?.ma);
+    box.append(el('div', S.sub, 'Vừa gắn · ' + now));
+    if (full !== now) box.append(el('div', S.sub, 'Đủ lực · ' + full));
+  }
+  return box;
+}

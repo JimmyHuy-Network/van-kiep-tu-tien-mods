@@ -8,7 +8,7 @@ function huyBuildHopLe(b, run, sk, board) {
 
 // Dấu để biết một lần tính build còn dùng được hay không.
 function huyBuildDau(nv) {
-  return nv ? JSON.stringify([mauKiep(), boAct(nv), CFG.kmMuc, mauChonBo(boAct(nv)), HUY_BUILD_LAN]) : '';
+  return nv ? JSON.stringify([mauKiep(), boAct(nv), CFG.kmMuc, huyMaMode(boAct(nv)), mauChonBo(boAct(nv)), HUY_BUILD_LAN]) : '';
 }
 let HUY_BUILD_LAN = 0;
 
@@ -148,7 +148,7 @@ function huyKmTruocSau(before, after, units, note, full) {
 
 function huyKmSoBuildDaLuu(ctx, combo) {
   const nv = ctx.run.nhanVat, plan = combo?.plan;
-  if (!plan || plan.cg !== nv.canhGioi || plan.mt !== CFG.kmMuc || !Array.isArray(plan.plan) || !plan.plan.length)
+  if (!plan || plan.cg !== nv.canhGioi || plan.mt !== CFG.kmMuc || (plan.maMode || 'can') !== huyMaMuc(ctx, boAct(nv), plan.mt) || !Array.isArray(plan.plan) || !plan.plan.length)
     return null;
   if (plan.plan.some(p => !ctx.content.items.get(p.item))) return null;
   return safe(() => {
@@ -167,8 +167,8 @@ function huyBangDaLuu(ctx, combo) {
   box.append(el('div','font-weight:600','🎯 Chi tiết kế hoạch · Bộ '+(combo.board+1)+' · '+
     (missing.length ? 'còn thiếu '+missing.length+' món' : 'đã có đủ món')));
   const nv = ctx.run.nhanVat;
-  if (combo.plan.cg!==nv.canhGioi || combo.plan.mt!==CFG.kmMuc)
-    box.append(el('div',S.sub,'Kế hoạch đã lưu khác cảnh giới hoặc mục tiêu hiện tại. Kiểm tra lại trước khi mua.'));
+  if (combo.plan.cg!==nv.canhGioi || combo.plan.mt!==CFG.kmMuc || (combo.plan.maMode || 'can') !== huyMaMuc(ctx, combo.board, combo.plan.mt))
+    box.append(el('div',S.sub,'Kế hoạch đã lưu khác cảnh giới hoặc cách xếp hiện tại. Kiểm tra lại trước khi mua.'));
   let step = 0;
   for (const x of missing) {
     const d = el('div','margin:3px 0 3px 6px;line-height:1.4');

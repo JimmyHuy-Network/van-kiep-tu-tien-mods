@@ -248,9 +248,9 @@ async function standalone(page) {
 
 async function openV8Panel(page) {
   const menu = button(page, 'Tu hành');
-  if (await menu.isVisible()) return;
-  await button(page, 'Hỗ Trợ Tân Thủ').waitFor();
-  await page.keyboard.press('f');
+  const launcher = button(page, 'Hỗ Trợ Tân Thủ');
+  await menu.or(launcher).first().waitFor();
+  if (!await menu.isVisible()) await launcher.click({force:true});
   await menu.waitFor();
 }
 
@@ -926,5 +926,12 @@ if (legacyZip) {
     assert.deepEqual(pageErrors, []);
     assert.deepEqual(invalidLocks, []);
     console.log('Nâng cấp · V8 giữ cấu hình và món canh, Build nhận quyền');
+  });
+}
+
+if (process.env.BUILD_TEST_OBJECTIVES === '1') {
+  require('./build-objectives-fixture.cjs')({
+    test, testTimeout, targets, V8, BUILD, fresh, boot, packageFor, reload, v8, standalone,
+    fold, button, activate, switchBoard, state,
   });
 }

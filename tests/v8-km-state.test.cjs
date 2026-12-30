@@ -31,6 +31,7 @@ function solver(score, {bag, grid}) {
   const on = k => (k?.manh || []).map(p => p.item).filter(id => need.has(id));
   const kmMay = runV8Block(block('const kmKhoaManh =', '// Xem trước độc lập') + block('function kmMay(', '/* Gắn đúng plan bằng') + '\nkmMay', {
     structuredClone, performance, setTimeout, CFG:{kmNghichCD:'can'}, C:()=>K, safe, num:String,
+    mauHuong:() => ({muc:'chien'}), huyMaMuc:() => 'can', huyMaDung:() => false, huyChienKinhLo:() => null,
     huyHuongBo:() => ({k:'phu', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item, huyChoMa:()=>false, laDoMa:()=>false, uyMa:()=>({uy:0}), thaoMax:()=>2,
     toHop:function* () {}, itemName:(_, id) => id,
     huyBuildDieuKien:()=>({ids:[...need]}), huyDkNhom:r => r ? [{ids:r.ids}] : [],
@@ -67,6 +68,7 @@ function state() {
     block('const kmMoc = (bo)', '/* tm3 (Huy): món kinh mạch (túi') + block('const kmMonCo =', 'function kmTuDong(ctx)') +
     '\n({nvKhoaTay, KM_TD, kmGhiMocTuDong, kmDangGiuTay, kmKhoaTuXep, kmDauXem, kmGhiHoanTac, kmBanHoanTac})', {
     CFG:env.CFG, safe, seedKey:()=>'s', mauKiep:()=>env.life, boAct:v=>v.kinhMach.activeLoadout,
+    huyMaMoc:() => [],
     runNow:()=>({nhanVat:nv}), saveCfg:()=>{env.saves++;}, huyChoMa:()=>false,
     huyHuongBo:() => ({khoa:'phu|'}), C:()=>({laManh:it=>it?.km}),
   });
@@ -178,7 +180,7 @@ test('Tự lập build ngầm: đổi bộ, xóa hoặc thay build giữa chừn
       giai:async () => { during({CFG, move:() => { mark = 'bộ2'; }}); return {plan:[pos('x', 0)]}; }};
     const {muaCombo} = runV8Block(block('function huyBuildDaXoa(', 'function huyBuildDaLuu(', saved) +
       block('const gopMon =', 'async function muaChay(') + '\n({muaCombo})', {
-      CFG, structuredClone, performance, setTimeout, MUA:{kq:new Map()}, AUTO:{}, MUA_MT:{}, kmMay:()=>M,
+      CFG, structuredClone, performance, setTimeout, MUA:{kq:new Map()}, AUTO:{}, MT_TEN:{}, kmMay:()=>M,
       huyBuildDau:()=>mark, runNow:()=>({nhanVat:nv}), boAct:()=>0, muaKhoa:()=>'m', seedKey:()=>'s', safe,
       C:()=>({laManh:()=>true, canhGioiDungManh:()=>0, itemPlaceError:()=>null}), mauCua:()=>null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
       huyBuildDieuKien:()=>null, huyDkNhom:()=>[], huyDkGiuManh:()=>true, huyDkTheoPlan:()=>null, saveCfg(){}, nguonMon:()=>null,

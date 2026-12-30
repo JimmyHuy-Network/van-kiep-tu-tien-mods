@@ -1,6 +1,6 @@
 /* Tìm lưới chiến đấu trên bản sao. Chấp nhận lưới theo điểm toàn bộ, kể cả khi một bước trung gian yếu hơn. */
 async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, fixed, templateIds,
-  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan}) {
+  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, uuTienMa}) {
   const sim = structuredClone(nv), grid = sim.kinhMach;
   const old = grid.manh;
   const locked = new Set(fixed.map(p => p.item));
@@ -96,10 +96,12 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
       consider(candidate);
     }
   }
-  async function place(plan, id) {
+  async function place(plan, id, samples) {
     grid.manh = plan;
-    const candidates = K.validPlacements(sim, ct, id, rot);
-    tried.add(id);
+    const all = K.validPlacements(sim, ct, id, rot);
+    const candidates = samples && all.length > samples ? Array.from({length:samples},
+      (_, i) => all[Math.floor(i * all.length / samples)]) : all;
+    if (candidates === all) tried.add(id);
     let top = null;
     for (const q of candidates) {
       if (expired()) break;
@@ -111,14 +113,14 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
     }
     return top;
   }
-  async function fill(plan, queue, bridges = 0, stop = expired) {
+  async function fill(plan, queue, bridges = 0, stop = expired, samples = 0) {
     grid.manh = plan;
     let current = evaluate(), hold = current;
     for (const id of queue) {
       if (stop()) break;
       await pause();
       if (plan.some(q => q.item === id)) continue;
-      const candidate = await place(plan, id);
+      const candidate = await place(plan, id, samples);
       if (better(candidate, current) || candidate && bridges > 0 && K.loaiManh(ct.items.get(id)) === 'tam_phap') {
         if (!better(candidate, current)) bridges--;
         current = candidate;
@@ -131,6 +133,15 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
 
   const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  if (uuTienMa) {
+    // Thử đủ loại chiêu nạp/đốt và một tâm pháp dẫn đường trước khi duyệt mọi thế đặt.
+    // Các phương án này vẫn phải thắng bằng điểm lưới và giữ mảnh khóa như mọi lượt thử.
+    const bridge = pool.find(id => K.loaiManh(ct.items.get(id)) === 'tam_phap');
+    const tactics = pool.map(id => [id, uuTienMa(id)]).filter(([, value]) => value > 0)
+      .sort(([, a], [, b]) => b - a).slice(0, 6).map(([id]) => id);
+    const scout = [...new Set([...(bridge ? [bridge] : []), ...tactics])];
+    await fill(best?.plan || base, scout, 1, () => phase(0.4), 12);
+  }
   await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && phase(0.52));
   if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => phase(0.72));
   // Thử lại cùng món ở vị trí khác và thử tháo các mảnh kề nhau để đổi cả đường dẫn.
