@@ -1,6 +1,6 @@
 /* Tìm lưới chiến đấu trên bản sao. Chấp nhận lưới theo điểm toàn bộ, kể cả khi một bước trung gian yếu hơn. */
 async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, fixed, templateIds,
-  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, uuTienMa}) {
+  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, loi = new Set(), uuTienMa}) {
   const sim = structuredClone(nv), grid = sim.kinhMach;
   const old = grid.manh;
   const locked = new Set(fixed.map(p => p.item));
@@ -22,6 +22,7 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   const priority = (a, b) => {
     const x = ct.items.get(a), y = ct.items.get(b);
     return Number(required.has(b)) - Number(required.has(a)) ||
+      Number(loi.has(b)) - Number(loi.has(a)) ||
       Number(K.loaiManh(y) === 'tam_phap') - Number(K.loaiManh(x) === 'tam_phap') ||
       hopHuong(b) - hopHuong(a) || (y.pham_cap || 0) - (x.pham_cap || 0);
   };
@@ -133,6 +134,34 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
 
   const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  const coreCandidates = pool.filter(id => loi.has(id) && !base.some(p => p.item === id));
+  const template = coreCandidates.length && safe(() => K.templateOf(ct, sim), null);
+  if (template && typeof K.pieceCells === 'function') {
+    // Thử vị trí mảnh lõi kể cả khi lưới cũ đã chật. Chỉ bỏ mảnh nằm
+    // trên ô cần dùng, nối lại và thử lấp các chỗ trống trước khi so.
+    const cells = p => K.pieceCells(template, p, ct.items.get(p.item)) || [];
+    const coreStop = () => phase(uuTienMa ? 0.28 : 0.42);
+    const occupied = new Map(base.flatMap(p => cells(p).map(cell => [cell, p])));
+    for (const id of coreCandidates.slice(0, 6)) {
+      if (coreStop()) break;
+      grid.manh = fixedPlan;
+      const choices = K.validPlacements(sim, ct, id, rot)
+        .map(p => ({ p, removed: new Set(cells(p).map(cell => occupied.get(cell)).filter(Boolean)) }))
+        .filter(({removed}) => ![...removed].some(p => required.has(p.item)))
+        .sort((a, b) => a.removed.size - b.removed.size);
+      let top = null;
+      for (const {p, removed} of choices.slice(0, nhanh ? 12 : 30)) {
+        if (coreStop()) break;
+        await pause();
+        grid.manh = reconnect([...base.filter(q => !removed.has(q)), p]);
+        if (!grid.manh.includes(p)) continue;
+        const candidate = evaluate(id);
+        consider(candidate);
+        if (better(candidate, top)) top = candidate;
+      }
+      if (top) await fill(top.plan, pool, 1, coreStop, 10);
+    }
+  }
   if (uuTienMa) {
     // Thử đủ loại chiêu nạp/đốt và một tâm pháp dẫn đường trước khi duyệt mọi thế đặt.
     // Các phương án này vẫn phải thắng bằng điểm lưới và giữ mảnh khóa như mọi lượt thử.

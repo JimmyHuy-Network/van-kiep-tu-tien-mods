@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'ho_dao_build';
-  const VER = '0.1.4';
+  const VER = '0.1.5';
   const NAME = 'Hộ Đạo Build';
   const V8 = 'ho_tro_tan_thu_tm_v8';
   const LAUNCH_SIZE = 44;

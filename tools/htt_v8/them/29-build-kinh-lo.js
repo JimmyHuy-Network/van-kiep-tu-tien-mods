@@ -5,10 +5,13 @@ function huyChienKinhLo(ctx, mode = null) {
   const setup = C('combat/setup'), damage = C('combat/damage');
   const turn = C('combat/turn'), demon = C('combat/demonBattle');
   const blood = C('combat/blood'), weapon = C('combat/weapon');
+  const seeds = C('combat/bloodSeed'), hooks = C('combat/hooks');
+  const controlRatio = C('balance/combat')?.CONTROL_DAMAGE_RATIO ?? 0.5;
   const balance = mode ? C('balance/path') : {};
   const familiar = C('combat/familiar'), orders = C('combat/familiarBattle');
   const create = setup.createPlayerSide || setup.taoBenTa;
   const devilCast = demon.__modPrivate?.demonCast || demon.demonCast;
+  const devilAfter = demon.__modPrivate?.demonAfter || demon.demonAfter;
   const combat = [create, damage.scoreCombatSkill, damage.computeDamage, damage.punch,
     damage.skillHeal, damage.skillShield, damage.shieldRoom, turn.backlashChance, demon.demonBlock,
     demon.previewDemonSkill, devilCast, demon.loseControlChance, blood.aiEssenceOk,
@@ -17,15 +20,17 @@ function huyChienKinhLo(ctx, mode = null) {
 
   const actual = ctx.run.nhanVat;
   const blank = { ...actual, kinhMach: { ...actual.kinhMach, manh: [] } };
-  const foe = safe(() => ({
+  const target = safe(() => ({
     ...create(blank, ct), ma: 'd0', he: ['vo_sac'], hoThe: 0, evil: false,
     perks: [], chieu: [], yDinh: 'chieu', yDinhMucTieu: 'ta'
   }), null);
-  if (!(foe?.khiHuyetToiDa > 0 && foe.spellPower > 0)) return null;
+  if (!(target?.khiHuyetToiDa > 0 && target.spellPower > 0)) return null;
 
   const rounds = 16;
-  const nominal = foe.spellPower;
-  const opponentHit = { ...damage.punch(foe), uy: nominal };
+  const opponentHit = { ...damage.punch(target), uy: target.spellPower };
+  const bloodNative = [seeds.bloodFocusOf, seeds.plantSeed, seeds.drinkSeeds, hooks.consumeStacks,
+    hooks.consumeFactor, blood.essenceOf, blood.bloodBurst, damage.applyEffect, damage.startStatusTurn]
+    .every(f => typeof f === 'function');
   const byId = p => typeof p?.item === 'string' ? p.item : p?.item?.id;
   const routeOf = (km, id, ten) => {
     const m = (km.manh || []).find(p => p?.thong && byId(p) === id);
@@ -54,13 +59,17 @@ function huyChienKinhLo(ctx, mode = null) {
   const evaluate = (nv, km) => {
     const player = nv;
     const ta = create(player, ct);
+    const foe = { ...target, khiHuyet:target.khiHuyetToiDa, statuses: [] };
     const ma = mode ? huyMaDauTran(demon, balance, ta) : null;
+    const huyet = bloodNative && (seeds.bloodFocusOf(ta) > 0 ||
+      ta.chieu.some(m => m.consume?.status === 'bleed' || m.essenceCost))
+      ? { gieo: 0, thu: 0, tieu: 0, no: 0, satThuongNo: 0, chiTieu: 0 } : null;
     const spiritMax = ta.linhLucToiDa;
     const regen = ta.linhLucMoiLuot;
     const currentHp = ta.khiHuyet;
     if (![spiritMax, regen, ta.khiHuyet, ta.khiHuyetToiDa].every(Number.isFinite)) return null;
     const state = {
-      ta, dich: [foe], dongMinh: [], hiep: 1, nhatKy: [], req: {}, mucTieu: 'd0',
+      ta, dich: [foe], dongMinh: [], hiep: 1, nhatKy: [], req: {}, rng: 1831565813, mucTieu: 'd0',
       diTruoc: ta.toc >= foe.toc ? 'ta' : 'dich', daGiaoChien: true, luot: 'ta'
     };
     const squad = (player.petSlot || player.familiarSlots?.some(Boolean)) &&
@@ -97,7 +106,7 @@ function huyChienKinhLo(ctx, mode = null) {
         ? damage.scoreCombatSkill(state, ta, foe, move) : 0;
       const shield = move.dang === 'thu' ? damage.skillShield(state, ta, ta, move, 1, true) : 0;
       const heal = move.dang === 'hoi_phuc' ? damage.skillHeal(state, ta, ta, move, 1, true) : 0;
-      const dynamic = move.weapon || move.pack || move.evil || move.bonusIf;
+      const dynamic = move.weapon || move.pack || move.evil || move.bonusIf || move.consume;
       return { move, control, utility, shield, heal, dynamic };
     });
     const heals = casts.filter(c => c.heal > 0 && !c.move.lenh).sort((a, b) => b.heal - a.heal);
@@ -121,7 +130,12 @@ function huyChienKinhLo(ctx, mode = null) {
       ta.linhLuc = Math.max(0, Math.round((ta.linhLuc - move.phi) * 10) / 10);
       ta.hoi[move.id] = state.hiep + move.hoi + 1;
       ta.khiHuyet = virtualHp;
-      blood.payEssence(state, ta, move);
+      const essenceBefore = huyet && blood.essenceOf(ta);
+      const power = blood.payEssence(state, ta, move) || 1;
+      if (huyet && alive && move.essenceCost) {
+        huyet.tieu += essenceBefore - blood.essenceOf(ta);
+        huyet.chiTieu++;
+      }
       virtualHp = ta.khiHuyet;
       const evil = move.evil ? devilCast(state, move) : null;
       const cast = evil?.skill || move;
@@ -139,16 +153,45 @@ function huyChienKinhLo(ctx, mode = null) {
         }
       }
       if (offensive) {
+        const targetHp = foe.khiHuyet;
         const withPack = cast.pack && orders.skillWithPack ? orders.skillWithPack(state, cast) : cast;
         const value = choice.dynamic ? damage.scoreCombatSkill(state, ta, foe, withPack) : choice.utility;
         offense += value;
         if (alive) strongest.set(move, (strongest.get(move) || 0) + value);
         if (move.weapon === 'kiem' && weapon.addSwordMomentum(ta, 1) >= weapon.swordNeed(ta)) ta.momentum.kiem = 0;
+        let dealt = value;
+        if (huyet) {
+          const boosted = { ...withPack, uy: withPack.uy * power * hooks.consumeFactor(withPack, foe) };
+          const hit = control ? { ...boosted, uy:boosted.uy * controlRatio } : boosted;
+          dealt = Math.min(targetHp, nativeDamage(state, ta, foe, hit));
+          foe.khiHuyet -= dealt;
+          const bleed = withPack.consume?.status === 'bleed' && hooks.consumeStacks(withPack, foe);
+          if (bleed && withPack.consume.hpPct && foe.khiHuyet > 0) {
+            // scoreCombatSkill đã chấm nổ trên tầng hiện có. Dùng lượng nổ thật để tính hút máu.
+            const burst = blood.bloodBurst(state, ta, foe, withPack.consume.hpPct, bleed, targetHp, dealt);
+            if (alive && burst) {
+              huyet.no++;
+              huyet.satThuongNo += burst;
+            }
+          }
+          dealt = targetHp - foe.khiHuyet;
+          const planted = foe.bloodSeed || 0;
+          seeds.plantSeed(ta, withPack, foe);
+          if (alive) huyet.gieo += (foe.bloodSeed || 0) - planted;
+          for (const effect of withPack.effects || []) {
+            if (effect.kind === 'bleed' && foe.khiHuyet > 0) damage.applyEffect(state, ta, foe, boosted, effect, 1, false);
+          }
+        }
         if (evil?.leech) {
-          const heal = value * evil.leech * (ta.healFactor ?? 1);
-          const used = Math.min(ta.khiHuyetToiDa - virtualHp, heal);
-          virtualHp += used;
-          blood.leechToEssence?.(state, ta, heal - used);
+          if (huyet && typeof devilAfter === 'function') {
+            if (foe.khiHuyet > 0) devilAfter(state, evil, new Map([[foe, targetHp]]));
+          } else {
+            const heal = dealt * evil.leech * (ta.healFactor ?? 1);
+            const used = Math.min(ta.khiHuyetToiDa - virtualHp, heal);
+            ta.khiHuyet += used;
+            blood.leechToEssence?.(state, ta, heal - used);
+          }
+          virtualHp = ta.khiHuyet;
         }
         if (control && state.hiep >= controlUntil && damage.controlChance) {
           controlChance = damage.controlChance(ta, foe, cast, foe.nguong || 1);
@@ -156,16 +199,40 @@ function huyChienKinhLo(ctx, mode = null) {
           controlThrough = state.hiep + length - Number(first);
           controlUntil = state.hiep + length + 1;
         }
+        if (huyet) renewTarget();
       }
+      return power;
     };
 
+    // Mục tiêu chuẩn tiếp tục nhận đòn để so chiêu trong cùng 16 lượt.
+    const renewTarget = () => {
+      if (foe.khiHuyet <= 0) {
+        foe.statuses = [];
+        foe.bloodSeed = 0;
+        foe.nga = false;
+        state.ketThuc = undefined;
+      }
+      foe.khiHuyet = foe.khiHuyetToiDa;
+    };
+    const receive = round => {
+      if (huyet && foe.statuses.length) {
+        damage.startStatusTurn(state, foe);
+        renewTarget();
+      }
+      receiveHit(round);
+    };
     for (let round = 1; round <= rounds; round++) {
       state.hiep = round;
       if (wardUntil < round) ward = 0;
-      if (!first) receiveHit(round);
+      if (!first) receive(round);
       virtualHp = Math.max(1, virtualHp - backlashHp);
       ta.khiHuyet = virtualHp;
       ta.linhLuc = Math.min(spiritMax, Math.round((ta.linhLuc + regen * (1 - backlash)) * 10) / 10);
+      if (huyet) {
+        const before = blood.essenceOf(ta);
+        seeds.drinkSeeds(state, ta, state.dich);
+        if (alive) huyet.thu += blood.essenceOf(ta) - before;
+      }
       const sane = 1 - demon.loseControlChance(ta.demon);
       if (ma && alive) {
         ma.rounds++;
@@ -175,16 +242,16 @@ function huyChienKinhLo(ctx, mode = null) {
       offense += attack + teamDamage + (demonTeam ? demonTeam * (demon.demonFactor(ta.demon) - 1) : 0);
       const recovery = virtualHp < ta.khiHuyetToiDa * 0.45 && heals.find(c => ready(state, c.move));
       if (recovery) {
-        const heal = Math.min(ta.khiHuyetToiDa - virtualHp, recovery.heal);
-        use(recovery, false);
-        virtualHp = Math.min(ta.khiHuyetToiDa, virtualHp + heal);
+        const power = use(recovery, false);
+        virtualHp = Math.min(ta.khiHuyetToiDa, virtualHp + recovery.heal * power);
+        ta.khiHuyet = virtualHp;
       }
       const guard = ward < incoming && shields.find(c => c.shield > ward && ready(state, c.move));
       if (guard) {
         ta.hoThuan = ward;
         const room = damage.shieldRoom(state, ta);
-        use(guard, false);
-        ward += Math.min(room, guard.shield);
+        const power = use(guard, false);
+        ward += Math.min(room, guard.shield * power);
         wardUntil = round + (guard.move.shieldTurns || 1) - Number(first);
       }
       const joint = teamDamage && casts.find(c => c.move.lenh === 'hop_kich' && ready(state, c.move));
@@ -212,7 +279,8 @@ function huyChienKinhLo(ctx, mode = null) {
           if (ma?.ta && m.dot && m.phi <= ta.linhLuc && demon.demonBlock(state, m)) noDemon = true;
           if (!ready(state, m)) continue;
           const preview = m.evil ? demon.previewDemonSkill(state, m) : m;
-          const value = c.utility * (m.uy ? preview.uy / m.uy : 1);
+          const value = huyet && c.dynamic ? damage.scoreCombatSkill(state, ta, foe, preview) :
+            c.utility * (m.uy ? preview.uy / m.uy : 1);
           if (value > bestValue) { best = c; bestValue = value; }
         }
         if (!best) break;
@@ -231,7 +299,7 @@ function huyChienKinhLo(ctx, mode = null) {
         }
       }
       if (noSpirit) dry++;
-      if (first) receiveHit(round);
+      if (first) receive(round);
     }
 
     const totalAttack = offense / rounds;
@@ -249,7 +317,7 @@ function huyChienKinhLo(ctx, mode = null) {
       }
     }
     if (!Number.isFinite(diem)) return null;
-    return { diem, ma, diemMucTieu: ma ? diem * huyMaDiem(mode, ma) : diem, satThuong: totalAttack, linhLucToiDa: spiritMax, hoiLinhLuc: regen,
+    return { diem, ma, huyet, diemMucTieu: ma ? diem * huyMaDiem(mode, ma) : diem, satThuong: totalAttack, linhLucToiDa: spiritMax, hoiLinhLuc: regen,
       linhLucCon: ta.linhLuc, luotCan: dry, khiHuyet: currentHp, hoThe: ta.hoThe, chuLuc, phapKhiChinh,
       dongDoi: team.length, soLuot: rounds };
   };

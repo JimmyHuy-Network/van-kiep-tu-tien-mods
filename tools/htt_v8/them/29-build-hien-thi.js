@@ -4,11 +4,18 @@ function huyDkTheoPlan(ctx, path, plan) {
   const mock = { ...nv, kinhMach: { ...nv.kinhMach, manh: plan } };
   return huyBuildDieuKien(ctx, path, mock);
 }
-/* Nhóm thay được (vòng Huyết tu): đổi sang món khác cùng chức năng vẫn tính là còn. Nhóm còn lại (tâm pháp mở Kết khế) phải giữ đúng món đang Thông. */
+function huyDkDuocDung(rule, cam) {
+  const allowed = ids => (ids || []).filter(id => !cam(id));
+  return { requirements:huyDkNhom(rule).map(group => ({
+    ...group, ids:allowed(group.ids), active:allowed(group.active)
+  })).filter(group => group.ids.length) };
+}
+/* Mảnh lõi có thể đổi sang món cùng chức năng nếu cơ chế vẫn chạy trên lưới mới. */
 function huyDkGiuManh(current, next) {
   return huyDkGhim(current).every(id => next?.active?.includes(id)) &&
-    huyDkNhom(current).filter(group => group.thay && group.active?.length)
-      .every(group => (next?.requirements || []).some(other => other.nhom === group.nhom && other.active?.length));
+    huyDkNhom(current).filter(group => group.thay && group.hoatDong !== false && group.active?.length)
+      .every(group => (next?.requirements || []).some(other => other.nhom === group.nhom &&
+        other.hoatDong !== false && other.active?.length));
 }
 function huyDkNguonChac(ctx, id, shop) {
   const sv = shop || safe(() => G().shopView(), null);

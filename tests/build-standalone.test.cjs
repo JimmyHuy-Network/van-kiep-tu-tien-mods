@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 const { browserFor } = require('./v8-support.cjs');
@@ -21,7 +22,9 @@ test('Hộ Đạo Build khởi động qua ready với API game, không cần V8
     mod.ready({ state: () => ({ run: null }), game: {}, core: {} }, {});
     return window.tuTienMods.map(({ id, version }) => ({ id, version }));
   });
-  assert.deepEqual(registration, [{ id: 'ho_dao_build', version: '0.1.4' }]);
+  const manifest = readFileSync(path.join(__dirname, '../mods/ho_dao_build/mod.yaml'), 'utf8');
+  const version = manifest.match(/^version: (\S+)$/m)[1];
+  assert.deepEqual(registration, [{ id: 'ho_dao_build', version }]);
   await page.getByRole('button', { name: 'Hộ Đạo Build' }).click();
   const panel = page.getByRole('dialog', { name: 'Hộ Đạo Build' });
   await panel.getByText('Chưa có nhân vật').waitFor();

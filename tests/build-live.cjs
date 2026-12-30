@@ -152,18 +152,18 @@ async function reload(page, ids) {
 
 async function synthetic(page, ids, preferences = {}, extraStock = []) {
   await page.evaluate(async ({locked, stock, ids, defaults, preferences}) => {
-    const [names, get] = __tuTienPatch['core/character/kinh_mach'];
+    const [names, get] = __tuTienPatch['core/character/meridians'];
     const fns = get(), K = Object.fromEntries(names.split(',').map((name, i) => [name, fns[i]]));
     const run = game.state.run, nv = run.nhanVat, content = game.env.content;
     Object.assign(nv, {canhGioi:2, tieuCanhGioi:3, theChat:'the_chat.kiem_cot', linhCan:{pham:'thien', he:['kim']}});
-    const km = nv.kinhMach = K.taoKinhMach(content.theChat.get(nv.theChat), nv.linhCan,
+    const km = nv.kinhMach = K.createMeridians(content.theChat.get(nv.theChat), nv.linhCan,
       {int:() => 42, pick:a => a[0], shuffle:a => a}, content.linhCan.get('linh_can.thien'));
     km.trangThai.fill('thong');
     nv.tuiDo = Object.fromEntries(stock.map(id => [id, 1]));
     km.daLinhNgo = stock;
     const first = [...K.validPlacements(nv, content, locked, [0,1,2,3])].find(position => {
       km.manh = [position];
-      return K.tinhKinhMach(nv, content).manh.some(piece => piece.thong);
+      return K.computeMeridianEffects(nv, content).manh.some(piece => piece.thong);
     });
     if (!first) throw Error('Không dựng được mảnh thử');
     km.loadouts = [{pieces:[first],used:true}, {pieces:[],used:true}];

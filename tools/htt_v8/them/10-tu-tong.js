@@ -13,9 +13,14 @@ const maRui = (ctx, slot) => { const g = G(); if (g && typeof g.exposureRisk ===
   const f = fn('world/exposure', 'detectChance'); if (f) { const v = safe(() => f(ctx, slot), null); if (typeof v === 'number') return v; } return null; };
 const maTrenNguoi = (ctx) => { const nv = ctx.run.nhanVat; const ids = new Set((nv.kinhMach?.manh || []).map((p) => p.item)); return [...ids].filter((id) => !!maSchool(safe(() => ctx.content.items.get(id), null))); };
 /* tông đang ở là ma đạo: theo world/faction.sectInfo(ctx, slot).evil của game; không đọc được thì đoán theo tên */
-const tongLaMa = (ctx) => safe(() => { const tm = ctx.run.tongMon; if (!tm || !tm.slot) return false; const f = fn('world/faction', 'sectInfo'); const si = f ? safe(() => f(ctx, tm.slot), null) : null;
-  if (si && typeof si.evil === 'boolean') return si.evil; if (si && si.place && si.place.chinh_ma) return si.place.chinh_ma === 'ma';
-  const tv = safe(() => G().tongMonView(), null); const ten = String((tv && tv.ten) || tm.ten || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase() + ' ';
+const tongLaMa = (ctx) => safe(() => { const tm = ctx.run.tongMon;
+  const slot = tm?.slot || (typeof ctx.run.flags?.mon_phai === 'string' ? ctx.run.flags.mon_phai : null);
+  if (!slot) return false;
+  const f = fn('world/faction', 'sectInfo'), si = f ? safe(() => f(ctx, slot), null) : null;
+  if (typeof si?.evil === 'boolean') return si.evil;
+  const place = si?.place || safe(() => ctx.world.info(slot).diaDanh, null);
+  if (place?.chinh_ma) return ['ma', 'ta'].includes(place.chinh_ma);
+  const tv = safe(() => G().tongMonView(), null); const ten = String(tv?.ten || tm?.ten || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase() + ' ';
   return /huyet|ma |quy|sat |u minh|doc |thi |hop hoan|am /.test(ten); }, false);
 /* tới sơn môn có nguy cơ bị trục xuất: tỉ lệ thật của game (>0 là chặn); không đọc được tỉ lệ thì chặn khi đang gắn đồ ma ở tông chính đạo (-1 = chưa rõ) */
 const maChanSonMon = (ctx, slot) => { const p = maRui(ctx, slot); let kq; if (p !== null) kq = p > 0 ? p : 0; else if (tongLaMa(ctx)) kq = 0; else kq = maTrenNguoi(ctx).length ? -1 : 0;

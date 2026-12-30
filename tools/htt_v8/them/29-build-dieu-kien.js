@@ -16,6 +16,12 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
   const unknown = text => ({known:false,ok:null,ids:[],owned:[],active:[],requirements:[],missing:[],text,external:[]});
   if (key === 'quy') { try { return huyKiemQuy(ctx, nv, km); } catch { return unknown('Chưa kiểm được vòng Luyện hồn bằng hàm game.'); } }
   if (key === 'huyet') { try { return huyKiemHuyet(ctx, nv, km); } catch { return unknown('Chưa kiểm được vòng Huyết tu bằng hàm game.'); } }
+  if (key === 'am' || key === 'kiem') {
+    try {
+      const role = huyKiemLoiVuKhi(ctx, key, nv, km);
+      if (role) return role;
+    } catch { /* giữ phép chấm chiêu trực tiếp nếu game chưa công bố cơ chế */ }
+  }
   if (Object.hasOwn(HUY_VONG,key)) { try { return huyKiemVong(ctx,key,nv,km,unknown); } catch { return unknown('Chưa kiểm được vòng chiêu bằng hàm game.'); } }
   if (key === 'linh_thu') {
     const report = { ...unknown('Linh thú có ô riêng, không cần tâm pháp mở Kết khế.'), known:true, ok:true };
@@ -58,7 +64,7 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
     if (!Array.isArray(result?.manh)) return unknown('Chưa kiểm được các mảnh đã thông.');
     const active = [...new Set(result.manh.filter(m=>m?.thong).map(m=>m.item?.id || m.item).filter(id=>ids.includes(id)))];
     const ok = active.length>0;
-    const req = {label,ids,active,owned};
+    const req = {nhom:'khe',label,ids,active,owned,loi:true,thay:true};
     const text = label + (ok ? ' · đã thông' : owned.length ? ' · đã có, cần gắn và thông ít nhất một mảnh' : ' · cần kiếm và thông một trong các mảnh');
     const external = [];
     let ready = ok ? null : false;
@@ -88,6 +94,39 @@ function huyBuildDieuKien(ctx, phai, nv = ctx?.run?.nhanVat, km = null) {
     }
     return {known:true,ok,ready,ids,owned,active,requirements:[req],missing:ok?[]:[req],text,external};
   } catch { return unknown('Không đọc được điều kiện Kết khế từ game.'); }
+}
+
+const HUY_VU_KHI_CACHE = new WeakMap();
+function huyKiemLoiVuKhi(ctx, key, nv, km) {
+  const ct = ctx.content, K = C('character/kinh_mach'), passive = C('character/schoolPassive');
+  if (typeof passive.addSchoolPassive !== 'function') return null;
+  let groups = HUY_VU_KHI_CACHE.get(ct.items);
+  if (!groups || groups.size !== ct.items.size) {
+    groups = { size: ct.items.size, am: [], kiem: [] };
+    for (const item of ct.items.values()) {
+      if (!K.laManh(item)) continue;
+      if (item.vu_khi === 'kiem' && ['cong', 'khong_che'].includes(item.chieu?.dang)) groups.kiem.push(item.id);
+      if (!passive.schoolKeysOf(item).includes('music')) continue;
+      const effects = {};
+      passive.addSchoolPassive(effects, item, K.loaiManh(item) === 'tam_phap');
+      if (effects.weaponStyles?.includes('music')) groups.am.push(item.id);
+    }
+    HUY_VU_KHI_CACHE.set(ct.items, groups);
+  }
+  const ids = groups[key].filter(id => (K.canhGioiDungManh(ct.items.get(id)) ?? 0) <= nv.canhGioi);
+  if (!ids.length) return null;
+  const result = km || K.tinhKinhMach(nv, ct), placed = new Set(nv.kinhMach.manh.map(huyMaManh));
+  const actual = ctx.run.nhanVat, from = new Set(actual.kinhMach.manh.map(huyMaManh));
+  const active = result.manh.filter(p => p?.thong).map(huyMaManh).filter(id => ids.includes(id));
+  const owned = ids.filter(id => from.has(id) || actual.tuiDo?.[id] > 0 || placed.has(id));
+  const label = key === 'am' ? 'Tâm pháp mở Dư âm' : 'Chiêu kiếm tích Kiếm thế';
+  const loi = kq => key === 'am'
+    ? passive.weaponStyleOf(kq.schoolPassive) === 'music' && kq.chieu.some(c => c.music && c.phi <= kq.linhLucToiDa)
+    : kq.chieu.some(c => c.weapon === 'kiem' && c.phi <= kq.linhLucToiDa);
+  const req = { nhom:key, loi, hoatDong:loi(result), thay:true, label, ids, active, owned };
+  const ok = active.length > 0;
+  return { known:true, ok, ids, active, owned, requirements:[req], missing:ok ? [] : [req],
+    external:[], text:label + (ok ? ' · đã Thông' : ' · cần một mảnh phù hợp đang Thông') };
 }
 
 // Các vòng chiêu cụ thể, không phải yêu cầu chung để nhập phái.
@@ -146,7 +185,8 @@ function huyKiemVong(ctx, key, nv, km, unknown) {
         external.push(c.ten+' · cần '+need+' đang dựng'+(kind && !boards.some(i=>i.tran_phap.kieu===kind)?' · chưa thấy bàn cùng loại':''));
       }
     } else if (ok && !km) {
-      const unit = C('combat/setup').taoBenTa(nv,ct);
+      const setup = C('combat/setup');
+      const unit = (setup.createPlayerSide || setup.taoBenTa)(nv,ct);
       const edict = C('combat/edict');
       const casts = unit.chieu.filter(c=>c.edict);
       if (casts.length) {
