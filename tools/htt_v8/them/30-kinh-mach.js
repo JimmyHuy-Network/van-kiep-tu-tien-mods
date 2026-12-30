@@ -1144,7 +1144,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const act0 = safe(() => Lo.activeLoadout(nv), 0) || 0;
     const mt = ['chien', 'bequan', 'dotpha'].includes(CFG.kmMuc) ? CFG.kmMuc : (act0 === 1 ? 'bequan' : 'chien');
     const huong = huyHuongBo(ctx, opt.pathBoard ?? act0);   /* hướng đã chọn ở Build mẫu của bộ, không suy lại theo tông hay theo game */
-    const estimator = mt === 'chien' && !opt.diDuong && !opt.huyetSeed && typeof huyChienKinhLo === 'function'
+    const estimator = mt === 'chien' && !opt.diDuong && !opt.routeSeed && typeof huyChienKinhLo === 'function'
       ? huyChienKinhLo(ctx, huong) : null;
     const inputs = new WeakMap(), scores = new WeakMap();
     const tinh = n0 => {
@@ -1337,8 +1337,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
       const ung = [...new Set([...Object.keys(sim.tuiDo).filter((id) => (sim.tuiDo[id] || 0) > 0 && safe(() => K.laManh(ct.items.get(id)), false)), ...daDat])]
         .filter((id) => id !== nv.natal?.item && !camMa(id))   /* tm3 (Huy): không gắn đồ ma đạo */
         .sort((x, y) => { const X = ct.items.get(x), Y = ct.items.get(y); return ((Y.loai === 'cong_phap') - (X.loai === 'cong_phap')) || ((Y.pham_cap || 0) - (X.pham_cap || 0)); });
+      const seedLocks = new Set((opt.routeSeed || []).map(p => p.item));
+      let seedEvaluations = 0;
+      const seedBudget = opt.routeSeed ? 750 : Infinity;
       let best = diemChon(tinh(sim)); const ROT = [0, 1, 2, 3]; let i = 0, vong = 0, duLuot = false; const conLai = new Set(ung); const pinIds = new Set(pin.map((q) => q.item));
-      const tryPiece = (id) => { let top = null; for (const p of safe(() => K.validPlacements(sim, ct, id, ROT), []) || []) { sim.kinhMach.manh.push(p); const km = tinh(sim); sim.kinhMach.manh.pop();
+      const tryPiece = (id) => { let top = null; for (const p of safe(() => K.validPlacements(sim, ct, id, ROT), []) || []) { if (opt.routeSeed && (seedEvaluations++ >= seedBudget || hetHan())) break; sim.kinhMach.manh.push(p); const km = tinh(sim); sim.kinhMach.manh.pop();
         const m0 = km && km.manh[km.manh.length - 1]; if (!(m0 && m0.thong)) continue;   // như game: mảnh mới phải thông
         if (tranhX && (km.diemNghich || 0) > 0) { boNghich.add(id); continue; }
         const s0 = diemChon(km); if (s0.hang >= 0 && (!top || honHan(s0, top.s))) top = { p, s: s0 }; } return top; };
@@ -1353,11 +1356,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
                     for (const p of cand) { sim.kinhMach.manh.push(p); const km = tinh(sim); const m0 = km && km.manh[km.manh.length - 1]; if (m0 && m0.thong && !(tranhX && (km.diemNghich || 0) > 0)) { sim._giuBuild.add(q.item); conLai.delete(q.item); tien = true; break; } sim.kinhMach.manh.pop(); }
                     if (sim._giuBuild.has(q.item)) choDat.splice(j--, 1); } } }
               if (tranhX) { let km0 = tinh(sim); let lan = 0; while (km0 && (km0.diemNghich || 0) > 0 && sim.kinhMach.manh.length && lan++ < 30) {   // tháo đúng món gây nghịch
-                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
+                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { if (seedLocks.has(sim.kinhMach.manh[k].item) || sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
                 if (tot < 0) break; boNghich.add(sim.kinhMach.manh[tot].item); sim.kinhMach.manh.splice(tot, 1); km0 = tinh(sim); } }
               best = diemChon(tinh(sim)); for (const p of sim.kinhMach.manh) conLai.delete(p.item); vong = 0; return nhuong(); }
-            if (vong >= VONG || hetHan()) return xong();   // tối đa ~2 giây tính toán, chia lát ≤ 50 ms để màn hình không đơ
-            const het = () => performance.now() - t0 > 50 || hetHan();
+            if (vong >= VONG || seedEvaluations >= seedBudget || hetHan()) return xong();   // tối đa ~2 giây tính toán, chia lát ≤ 50 ms để màn hình không đơ
+            const het = () => performance.now() - t0 > 50 || seedEvaluations >= seedBudget || hetHan();
             /* tm4-1115 (Huy: "Luôn tránh nghịch" để trống nhiều ô): trước chỉ thử 30 món phẩm cao nhất mỗi lượt; khi tránh nghịch, phần lớn món đó bị loại nên ô trống mãi dù túi còn món phẩm thấp hơn hợp ô.
                Giờ thử lần lượt MỌI món còn lại theo phẩm (mỗi đợt 30, tới khi hết giờ), món đã thử trong lượt không thử lại. */
             const dot30 = () => [...conLai].filter((id) => !sim._thu.has(id)).sort((x, y) => ((pinIds.has(y) - pinIds.has(x)) || (ct.items.get(y)?.pham_cap || 0) - (ct.items.get(x)?.pham_cap || 0))).slice(0, 30);
@@ -1365,13 +1368,13 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
             if (sim._st === 1) { while (true) { while (sim._ds.length) { if (het()) break; const id = sim._ds.shift(); if (!conLai.has(id)) continue; sim._thu.add(id); const top = tryPiece(id); /* món build bị hoãn vì chưa nối được ở lượt ghim phải được đặt ngay khi có thể nối; không xét nó như món tùy chọn theo điểm */ if (top && (pinIds.has(id) || honHan(top.s, best))) { sim.kinhMach.manh.push(top.p); if (pinIds.has(id)) sim._giuBuild.add(id); best = top.s; conLai.delete(id); sim._doi = true; } }
                 if (sim._ds.length || het()) break; sim._ds = dot30(); if (!sim._ds.length) break; }
               if (sim._ds.length || (het() && !hetHan() && dot30().length)) break; duLuot ||= !dot30().length; sim._st = 2; sim._k = sim.kinhMach.manh.length - 1; }
-            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemChon(tinh(sim)); let tot = null;
+            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (seedLocks.has(sim.kinhMach.manh[k].item) || sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemChon(tinh(sim)); let tot = null;
                 const ids = [bo.item, ...[...conLai].filter((id) => pinIds.has(id)), ...[...conLai].filter((id) => !pinIds.has(id)).slice(0, 14)]; for (const id of new Set(ids)) { const top = tryPiece(id); if (top && pinIds.has(id)) { tot = { ...top, id }; break; } if (top && (!tot || honHan(top.s, tot.s))) tot = { ...top, id }; }
                 if (tot && (pinIds.has(tot.id) || honHan(tot.s, best)) && tot.id !== bo.item) { sim.kinhMach.manh.push(tot.p); if (pinIds.has(tot.id)) sim._giuBuild.add(tot.id); best = tot.s; conLai.delete(tot.id); conLai.add(bo.item); sim._doi = true; }
                 else if (honHan(goc, best)) { best = goc; conLai.add(bo.item); sim._doi = true; }
                 else sim.kinhMach.manh.splice(k, 0, bo); }
               if (sim._k >= 0 && !hetHan()) break; }
-            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, ids = L0.map((p, k) => ({ p, k })).filter((x) => !sim._giuBuild.has(x.p.item)).map((x) => x.k); const gp = ids.map((k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); return { k, con: diemChon(tinh(sim)) }; }); sim.kinhMach.manh = L0; sim._tt = gp.sort((a, b) => (b.con.hang - a.con.hang) || (b.con.diem - a.con.diem) || 0).map((x) => x.k); } sim._g = toHop(sim._tt.length, 2, thaoMax()); }   /* món góp ít xét trước; món build được ghim */
+            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, ids = L0.map((p, k) => ({ p, k })).filter((x) => !seedLocks.has(x.p.item) && !sim._giuBuild.has(x.p.item)).map((x) => x.k); const gp = ids.map((k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); return { k, con: diemChon(tinh(sim)) }; }); sim.kinhMach.manh = L0; sim._tt = gp.sort((a, b) => (b.con.hang - a.con.hang) || (b.con.diem - a.con.diem) || 0).map((x) => x.k); } sim._g = toHop(sim._tt.length, 2, thaoMax()); }   /* món góp ít xét trước; món build được ghim */
             /* tm3 (Huy: tháo nhiều món cùng lúc): cách Kỹ thêm pha tháo 2 món một lúc rồi lấp lại tham lam (2 món đó + mảnh còn lại phẩm cao), nhận nếu tổng tăng.
                Cách cũ chỉ đổi từng món một nên kẹt khi phải bỏ 2 món nhỏ mới đặt được 1 món lớn. */
             if (sim._st === 3) { const L = sim.kinhMach.manh; let nhan = false, conTH = true;
@@ -1388,11 +1391,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     const giai = !theoKinhLo ? giaiCu : async (tranh = cheNghich === 'tranh', baoTien = () => {}, ms = 2000, pin = []) => {
       const isTemplate = Array.isArray(opt.templateIds), locks = isTemplate ? null : safe(nvKhoaTay, new Set());
       const fixed = isTemplate ? pin : nv.kinhMach.manh.filter(p => locks.has(p.item));
-      // Ma Huyết cần cân bằng nhiều tâm pháp và nguồn huyết nguyên. Thử thêm một
-      // điểm xuất phát giàu tài nguyên bằng bộ xếp đã có, rồi chấm lại cùng các lưới khác.
+      // Thử thêm lưới xuất phát từ cách xếp cũ cho hai hướng cần so sức trụ.
+      // Giữ mảnh khóa và dùng cùng cách chấm kinh lộ với các ứng viên khác.
       let seedPlan = null;
-      if (!isTemplate && huong.k === 'ma_huyet' && !pin.length && ms >= 650) {
-        const initial = kmMay(ctx, {...opt, huyetSeed:true});
+      if (!isTemplate && ['kiem', 'ma_huyet'].includes(huong.k) && !pin.length && ms >= 650) {
+        const initial = kmMay(ctx, {...opt, routeSeed:fixed});
         seedPlan = (await initial?.giai(tranh, () => {}, 450))?.plan;
       }
       const result = await huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin:isTemplate ? [] : pin, fixed,

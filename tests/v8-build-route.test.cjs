@@ -12,7 +12,7 @@ const solve = runInNewContext(source + '\nhuyGiaiLuoiChien', {
 });
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
-function fixture(old, {allowed, power, locked = [], templateIds, pin = [], tranh = false} = {}) {
+function fixture(old, {allowed, power, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
   const items = new Map(['phap','kiem','yeu','ho','ngoai'].map(id => [id, {id}]));
   const nv = {tuiDo:Object.fromEntries([...items.keys()].map(id => [id, 1])), kinhMach:{manh:old}};
   const K = {
@@ -29,7 +29,7 @@ function fixture(old, {allowed, power, locked = [], templateIds, pin = [], tranh
   });
   return solve({nv, ct:{items}, K, tinh, diemChon:km => ({hang:0, diem:km.power}),
     honHan:(a, b) => a.diem > b.diem, camMa:() => false, pin, fixed:locked, templateIds,
-    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0});
+    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0, seedPlan});
 }
 const layout = result => Array.from(result.plan, key).sort();
 
@@ -60,6 +60,26 @@ test('Bám build mục tiêu vẫn giữ món ghim và khóa tay', async () => {
   assert.deepEqual(layout(result), layout({plan:[fixed,saved]}));
 });
 
+test('So lưới xuất phát qua luật đặt gốc và giữ vị trí mảnh khóa', async () => {
+  const fixed = pos('ho',0), old = [fixed];
+  const common = {
+    allowed:{ho:[0,1], phap:[1], kiem:[1,2]}, locked:[fixed],
+    power:plan => {
+      assert.equal(new Set(plan.map(p => p.x)).size,plan.length);
+      assert(!plan.some(p => p.item === 'ho' && p.x !== fixed.x));
+      return plan.length === 3 ? 100 : 0;
+    },
+  };
+  const legal = [fixed,pos('phap',1),pos('kiem',2)];
+  for (const seedPlan of [
+    [fixed,pos('phap',1),pos('kiem',1)],
+    [pos('ho',1),pos('phap',1),pos('kiem',2)],
+  ]) {
+    assert.deepEqual(layout(await fixture(old, {...common,seedPlan})),layout({plan:legal}));
+  }
+  assert.deepEqual(layout(await fixture(old, {...common,seedPlan:legal})),layout({plan:legal}));
+});
+
 test('Chấm vòng dài: ưu tiên hồi linh lực và có thể bỏ pháp khí yếu tiêu hao', () => {
   const zero = () => 0;
   const move = (id, uy, phi, hoi = 0) => ({id, ten:id, dang:'cong', uy, phi, hoi});
@@ -71,7 +91,7 @@ test('Chấm vòng dài: ưu tiên hồi linh lực và có thể bỏ pháp kh�
   }];
   const native = {
     'combat/setup':{createPlayerSide:nv => ({
-      khiHuyet:600, khiHuyetToiDa:600, spellPower:20, toc:2, hoThe:0, phanPhe:1, hoi:{},
+      khiHuyet:nv.hp ?? 600, khiHuyetToiDa:600, spellPower:20, toc:nv.speed ?? 2, hoThe:0, phanPhe:1, hoi:{},
       linhLuc:8, linhLucToiDa:8, linhLucMoiLuot:nv.regen, chieu:nv.moves, momentum:{},
     })},
     'combat/damage':{scoreCombatSkill:(_, a, b, m) => m.uy, computeDamage:(_, a, b, uy) => uy,
@@ -93,4 +113,9 @@ test('Chấm vòng dài: ưu tiên hồi linh lực và có thể bỏ pháp kh�
   assert(poor.luotCan > 0);
   assert.equal(normal.phapKhiChinh.heSo,1.1);
   assert.deepEqual(Array.from(normal.phapKhiChinh.duong),['phap']);
+  const fragile = {...profile,hp:10,speed:1};
+  const slow = score({...fragile,moves:[main]}, {manh:pieces});
+  const first = score({...fragile,moves:[{...main, first:true}]}, {manh:pieces});
+  assert.equal(slow.diem,0,'Không cộng sát thương sau khi ngã trước lượt đầu');
+  assert(first.diem > 0,'Cờ ra tay trước của game cho nhân vật lượt đánh trước khi nhận đòn');
 });

@@ -66,6 +66,9 @@ function huyChienKinhLo(ctx) {
     const roster = squad?.roster?.filter(f => f.state === 'field') || [];
     state.familiars = roster;
     state.dongMinh = roster.map((f, i) => ({ ...f.unit, ma: 'm' + i }));
+    const first = state.diTruoc === 'ta' ||
+      [ta, ...state.dongMinh].some(unit => unit.chieu.some(move => move.first));
+    state.diTruoc = first ? 'ta' : 'dich';
     const team = state.dongMinh.map(unit => {
       const q = damage.punch(unit);
       // Một nhịp hỗ trợ mỗi lượt. Lấy chiêu công mạnh nhất mà con đủ lực dùng.
@@ -95,16 +98,26 @@ function huyChienKinhLo(ctx) {
     });
     const heals = casts.filter(c => c.heal > 0 && !c.move.lenh).sort((a, b) => b.heal - a.heal);
     const shields = casts.filter(c => c.shield > 0 && !c.move.lenh).sort((a, b) => b.shield - a.shield);
-    let offense = 0, prevention = 0, bloodCost = 0, dry = 0, controlUntil = 0;
+    let offense = 0, diem = 0, dry = 0, controlUntil = 0;
+    let alive = true, controlChance = 0, controlThrough = 0;
     let virtualHp = ta.khiHuyet, ward = 0, wardUntil = 0;
+    const receiveHit = round => {
+      const hit = incoming * (round <= controlThrough ? 1 - controlChance : 1);
+      const blocked = Math.min(hit, ward);
+      ward -= blocked;
+      virtualHp -= hit - blocked;
+      if (virtualHp <= 0) {
+        alive = false;
+        // Vẫn chạy lịch dùng chiêu để báo linh lực và sát thương trong đủ 16 lượt.
+        virtualHp = 1;
+      }
+    };
     const use = (choice, offensive) => {
       const { move, control } = choice;
       ta.linhLuc = Math.max(0, Math.round((ta.linhLuc - move.phi) * 10) / 10);
       ta.hoi[move.id] = state.hiep + move.hoi + 1;
       ta.khiHuyet = virtualHp;
-      const hp = ta.khiHuyet;
       blood.payEssence(state, ta, move);
-      bloodCost += hp - ta.khiHuyet;
       virtualHp = ta.khiHuyet;
       const evil = move.evil ? devilCast(state, move) : null;
       const cast = evil?.skill || move;
@@ -112,19 +125,18 @@ function huyChienKinhLo(ctx) {
         const withPack = cast.pack && orders.skillWithPack ? orders.skillWithPack(state, cast) : cast;
         const value = choice.dynamic ? damage.scoreCombatSkill(state, ta, foe, withPack) : choice.utility;
         offense += value;
-        strongest.set(move, (strongest.get(move) || 0) + value);
+        if (alive) strongest.set(move, (strongest.get(move) || 0) + value);
         if (move.weapon === 'kiem' && weapon.addSwordMomentum(ta, 1) >= weapon.swordNeed(ta)) ta.momentum.kiem = 0;
         if (evil?.leech) {
           const heal = value * evil.leech * (ta.healFactor ?? 1);
           const used = Math.min(ta.khiHuyetToiDa - virtualHp, heal);
           virtualHp += used;
-          prevention += used;
           blood.leechToEssence?.(state, ta, heal - used);
         }
         if (control && state.hiep >= controlUntil && damage.controlChance) {
-          const chance = damage.controlChance(ta, foe, cast, foe.nguong || 1);
+          controlChance = damage.controlChance(ta, foe, cast, foe.nguong || 1);
           const length = Math.max(1, cast.controlTurns || 1);
-          prevention += incoming * chance * length;
+          controlThrough = state.hiep + length - Number(first);
           controlUntil = state.hiep + length + 1;
         }
       }
@@ -132,18 +144,19 @@ function huyChienKinhLo(ctx) {
 
     for (let round = 1; round <= rounds; round++) {
       state.hiep = round;
+      if (wardUntil < round) ward = 0;
+      if (!first) receiveHit(round);
+      virtualHp = Math.max(1, virtualHp - backlashHp);
       ta.khiHuyet = virtualHp;
       ta.linhLuc = Math.min(spiritMax, Math.round((ta.linhLuc + regen * (1 - backlash)) * 10) / 10);
-      if (wardUntil < round) ward = 0;
       const sane = 1 - demon.loseControlChance(ta.demon);
-      offense += (attack + teamDamage) * sane;
       const start = offense;
+      offense += attack + teamDamage;
       const recovery = virtualHp < ta.khiHuyetToiDa * 0.45 && heals.find(c => ready(state, c.move));
       if (recovery) {
         const heal = Math.min(ta.khiHuyetToiDa - virtualHp, recovery.heal);
         use(recovery, false);
         virtualHp = Math.min(ta.khiHuyetToiDa, virtualHp + heal);
-        prevention += heal;
       }
       const guard = ward < incoming && shields.find(c => c.shield > ward && ready(state, c.move));
       if (guard) {
@@ -151,7 +164,7 @@ function huyChienKinhLo(ctx) {
         const room = damage.shieldRoom(state, ta);
         use(guard, false);
         ward += Math.min(room, guard.shield);
-        wardUntil = round + Math.max(0, (guard.move.shieldTurns || 1) - 1);
+        wardUntil = round + (guard.move.shieldTurns || 1) - Number(first);
       }
       const joint = teamDamage && casts.find(c => c.move.lenh === 'hop_kich' && ready(state, c.move));
       if (joint) {
@@ -185,19 +198,12 @@ function huyChienKinhLo(ctx) {
         if (best.control) canControl = false;
       }
       offense = start + (offense - start) * sane;
+      if (alive) diem += offense - start;
       if (noSpirit) dry++;
-      const blocked = Math.min(incoming, ward);
-      prevention += blocked;
-      ward -= blocked;
-      virtualHp = Math.max(1, virtualHp - incoming + blocked - backlashHp);
+      if (first) receiveHit(round);
     }
 
     const totalAttack = offense / rounds;
-    const residual = Math.max(incoming * 0.15, incoming - prevention / rounds + bloodCost / rounds + backlashHp);
-    const sustain = currentHp / residual;
-    // Sát thương/lượt × số lượt trụ ước tính. Hạn chế ước lượng phòng thủ
-    // cực đoan trước một mục tiêu giả định và tăng nhẹ lợi thế ra tay trước.
-    const diem = totalAttack * Math.min(rounds * 2, sustain + (state.diTruoc === 'ta' ? 1 : 0));
     let chuLuc = null, phapKhiChinh = null, damageLead = 0, damageWeapon = 0;
     for (const [move, total] of strongest) {
       if (total <= damageLead && total <= damageWeapon) continue;

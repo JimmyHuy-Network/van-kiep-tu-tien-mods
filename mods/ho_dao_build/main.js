@@ -1559,6 +1559,9 @@ function huyChienKinhLo(ctx) {
     const roster = squad?.roster?.filter(f => f.state === 'field') || [];
     state.familiars = roster;
     state.dongMinh = roster.map((f, i) => ({ ...f.unit, ma: 'm' + i }));
+    const first = state.diTruoc === 'ta' ||
+      [ta, ...state.dongMinh].some(unit => unit.chieu.some(move => move.first));
+    state.diTruoc = first ? 'ta' : 'dich';
     const team = state.dongMinh.map(unit => {
       const q = damage.punch(unit);
       // Một nhịp hỗ trợ mỗi lượt. Lấy chiêu công mạnh nhất mà con đủ lực dùng.
@@ -1588,16 +1591,26 @@ function huyChienKinhLo(ctx) {
     });
     const heals = casts.filter(c => c.heal > 0 && !c.move.lenh).sort((a, b) => b.heal - a.heal);
     const shields = casts.filter(c => c.shield > 0 && !c.move.lenh).sort((a, b) => b.shield - a.shield);
-    let offense = 0, prevention = 0, bloodCost = 0, dry = 0, controlUntil = 0;
+    let offense = 0, diem = 0, dry = 0, controlUntil = 0;
+    let alive = true, controlChance = 0, controlThrough = 0;
     let virtualHp = ta.khiHuyet, ward = 0, wardUntil = 0;
+    const receiveHit = round => {
+      const hit = incoming * (round <= controlThrough ? 1 - controlChance : 1);
+      const blocked = Math.min(hit, ward);
+      ward -= blocked;
+      virtualHp -= hit - blocked;
+      if (virtualHp <= 0) {
+        alive = false;
+        // Vẫn chạy lịch dùng chiêu để báo linh lực và sát thương trong đủ 16 lượt.
+        virtualHp = 1;
+      }
+    };
     const use = (choice, offensive) => {
       const { move, control } = choice;
       ta.linhLuc = Math.max(0, Math.round((ta.linhLuc - move.phi) * 10) / 10);
       ta.hoi[move.id] = state.hiep + move.hoi + 1;
       ta.khiHuyet = virtualHp;
-      const hp = ta.khiHuyet;
       blood.payEssence(state, ta, move);
-      bloodCost += hp - ta.khiHuyet;
       virtualHp = ta.khiHuyet;
       const evil = move.evil ? devilCast(state, move) : null;
       const cast = evil?.skill || move;
@@ -1605,19 +1618,18 @@ function huyChienKinhLo(ctx) {
         const withPack = cast.pack && orders.skillWithPack ? orders.skillWithPack(state, cast) : cast;
         const value = choice.dynamic ? damage.scoreCombatSkill(state, ta, foe, withPack) : choice.utility;
         offense += value;
-        strongest.set(move, (strongest.get(move) || 0) + value);
+        if (alive) strongest.set(move, (strongest.get(move) || 0) + value);
         if (move.weapon === 'kiem' && weapon.addSwordMomentum(ta, 1) >= weapon.swordNeed(ta)) ta.momentum.kiem = 0;
         if (evil?.leech) {
           const heal = value * evil.leech * (ta.healFactor ?? 1);
           const used = Math.min(ta.khiHuyetToiDa - virtualHp, heal);
           virtualHp += used;
-          prevention += used;
           blood.leechToEssence?.(state, ta, heal - used);
         }
         if (control && state.hiep >= controlUntil && damage.controlChance) {
-          const chance = damage.controlChance(ta, foe, cast, foe.nguong || 1);
+          controlChance = damage.controlChance(ta, foe, cast, foe.nguong || 1);
           const length = Math.max(1, cast.controlTurns || 1);
-          prevention += incoming * chance * length;
+          controlThrough = state.hiep + length - Number(first);
           controlUntil = state.hiep + length + 1;
         }
       }
@@ -1625,18 +1637,19 @@ function huyChienKinhLo(ctx) {
 
     for (let round = 1; round <= rounds; round++) {
       state.hiep = round;
+      if (wardUntil < round) ward = 0;
+      if (!first) receiveHit(round);
+      virtualHp = Math.max(1, virtualHp - backlashHp);
       ta.khiHuyet = virtualHp;
       ta.linhLuc = Math.min(spiritMax, Math.round((ta.linhLuc + regen * (1 - backlash)) * 10) / 10);
-      if (wardUntil < round) ward = 0;
       const sane = 1 - demon.loseControlChance(ta.demon);
-      offense += (attack + teamDamage) * sane;
       const start = offense;
+      offense += attack + teamDamage;
       const recovery = virtualHp < ta.khiHuyetToiDa * 0.45 && heals.find(c => ready(state, c.move));
       if (recovery) {
         const heal = Math.min(ta.khiHuyetToiDa - virtualHp, recovery.heal);
         use(recovery, false);
         virtualHp = Math.min(ta.khiHuyetToiDa, virtualHp + heal);
-        prevention += heal;
       }
       const guard = ward < incoming && shields.find(c => c.shield > ward && ready(state, c.move));
       if (guard) {
@@ -1644,7 +1657,7 @@ function huyChienKinhLo(ctx) {
         const room = damage.shieldRoom(state, ta);
         use(guard, false);
         ward += Math.min(room, guard.shield);
-        wardUntil = round + Math.max(0, (guard.move.shieldTurns || 1) - 1);
+        wardUntil = round + (guard.move.shieldTurns || 1) - Number(first);
       }
       const joint = teamDamage && casts.find(c => c.move.lenh === 'hop_kich' && ready(state, c.move));
       if (joint) {
@@ -1678,19 +1691,12 @@ function huyChienKinhLo(ctx) {
         if (best.control) canControl = false;
       }
       offense = start + (offense - start) * sane;
+      if (alive) diem += offense - start;
       if (noSpirit) dry++;
-      const blocked = Math.min(incoming, ward);
-      prevention += blocked;
-      ward -= blocked;
-      virtualHp = Math.max(1, virtualHp - incoming + blocked - backlashHp);
+      if (first) receiveHit(round);
     }
 
     const totalAttack = offense / rounds;
-    const residual = Math.max(incoming * 0.15, incoming - prevention / rounds + bloodCost / rounds + backlashHp);
-    const sustain = currentHp / residual;
-    // Sát thương/lượt × số lượt trụ ước tính. Hạn chế ước lượng phòng thủ
-    // cực đoan trước một mục tiêu giả định và tăng nhẹ lợi thế ra tay trước.
-    const diem = totalAttack * Math.min(rounds * 2, sustain + (state.diTruoc === 'ta' ? 1 : 0));
     let chuLuc = null, phapKhiChinh = null, damageLead = 0, damageWeapon = 0;
     for (const [move, total] of strongest) {
       if (total <= damageLead && total <= damageWeapon) continue;
@@ -1746,10 +1752,11 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
   const start = performance.now();
   let slice = start, compute = 0, last = start, evaluations = 0;
-  const limit = nhanh ? 1200 : 2800;
+  let usableSeed = false;
+  const limit = () => usableSeed ? (nhanh ? 420 : 960) : (nhanh ? 1200 : 2800);
   const time = Math.min(ms, nhanh ? 550 : 1350);
   const elapsed = () => compute + performance.now() - slice;
-  const expired = () => performance.now() - start >= time * 3 || elapsed() >= time || evaluations >= limit;
+  const expired = () => performance.now() - start >= time * 3 || elapsed() >= time || evaluations >= limit();
   const pause = async () => {
     const now = performance.now();
     if (now - slice < 12) return;
@@ -1792,10 +1799,20 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   const available = new Set(pool);
   const base = reconnect(old.filter(p => locked.has(p.item) || available.has(p.item)));
   consider(evaluate());
-  if (seedPlan?.every(p => available.has(p.item) || locked.has(p.item)) &&
-      fixed.every(p => seedPlan.some(q => kmKhoaManh(q) === kmKhoaManh(p)))) {
-    reconnect(seedPlan);
-    consider(evaluate());
+  if (seedPlan && fixed.every(p => seedPlan.some(q => kmKhoaManh(q) === kmKhoaManh(p)))) {
+    grid.manh = fixedPlan.slice();
+    for (const p of seedPlan) {
+      if (locked.has(p.item)) continue;
+      if (!available.has(p.item) || !allowed(p.item) ||
+          !K.validPlacements(sim, ct, p.item, rot).some(q => kmKhoaManh(q) === kmKhoaManh(p))) break;
+      grid.manh.push(p);
+    }
+    if (grid.manh.length === seedPlan.length) {
+      grid.manh = seedPlan.slice();
+      const candidate = evaluate();
+      usableSeed = !!candidate && kmLuoi(candidate.plan) !== kmLuoi(base);
+      consider(candidate);
+    }
   }
   async function place(plan, id) {
     grid.manh = plan;
@@ -1831,8 +1848,9 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
     return hold?.plan || plan;
   }
 
-  await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && elapsed() >= time * 0.52);
-  if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => expired() || elapsed() >= time * 0.72);
+  const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && phase(0.52));
+  if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => phase(0.72));
   // Thử lại cùng món ở vị trí khác và thử tháo các mảnh kề nhau để đổi cả đường dẫn.
   // Thử các mảnh đang cản hoặc làm cầu trước. Giữ phương án tốt nhất của cả lần chạy.
   let seed = hat || 7;
@@ -3517,7 +3535,7 @@ function kmMay(ctx, opt = {}) {
     const act0 = safe(() => Lo.activeLoadout(nv), 0) || 0;
     const mt = ['chien', 'bequan', 'dotpha'].includes(CFG.kmMuc) ? CFG.kmMuc : (act0 === 1 ? 'bequan' : 'chien');
     const huong = huyHuongBo(ctx, opt.pathBoard ?? act0);   /* hướng đã chọn ở Build mẫu của bộ, không suy lại theo tông hay theo game */
-    const estimator = mt === 'chien' && !opt.diDuong && !opt.huyetSeed && typeof huyChienKinhLo === 'function'
+    const estimator = mt === 'chien' && !opt.diDuong && !opt.routeSeed && typeof huyChienKinhLo === 'function'
       ? huyChienKinhLo(ctx, huong) : null;
     const inputs = new WeakMap(), scores = new WeakMap();
     const tinh = n0 => {
@@ -3710,8 +3728,11 @@ function kmMay(ctx, opt = {}) {
       const ung = [...new Set([...Object.keys(sim.tuiDo).filter((id) => (sim.tuiDo[id] || 0) > 0 && safe(() => K.laManh(ct.items.get(id)), false)), ...daDat])]
         .filter((id) => id !== nv.natal?.item && !camMa(id))   /* tm3 (Huy): không gắn đồ ma đạo */
         .sort((x, y) => { const X = ct.items.get(x), Y = ct.items.get(y); return ((Y.loai === 'cong_phap') - (X.loai === 'cong_phap')) || ((Y.pham_cap || 0) - (X.pham_cap || 0)); });
+      const seedLocks = new Set((opt.routeSeed || []).map(p => p.item));
+      let seedEvaluations = 0;
+      const seedBudget = opt.routeSeed ? 750 : Infinity;
       let best = diemChon(tinh(sim)); const ROT = [0, 1, 2, 3]; let i = 0, vong = 0, duLuot = false; const conLai = new Set(ung); const pinIds = new Set(pin.map((q) => q.item));
-      const tryPiece = (id) => { let top = null; for (const p of safe(() => K.validPlacements(sim, ct, id, ROT), []) || []) { sim.kinhMach.manh.push(p); const km = tinh(sim); sim.kinhMach.manh.pop();
+      const tryPiece = (id) => { let top = null; for (const p of safe(() => K.validPlacements(sim, ct, id, ROT), []) || []) { if (opt.routeSeed && (seedEvaluations++ >= seedBudget || hetHan())) break; sim.kinhMach.manh.push(p); const km = tinh(sim); sim.kinhMach.manh.pop();
         const m0 = km && km.manh[km.manh.length - 1]; if (!(m0 && m0.thong)) continue;   // như game: mảnh mới phải thông
         if (tranhX && (km.diemNghich || 0) > 0) { boNghich.add(id); continue; }
         const s0 = diemChon(km); if (s0.hang >= 0 && (!top || honHan(s0, top.s))) top = { p, s: s0 }; } return top; };
@@ -3726,11 +3747,11 @@ function kmMay(ctx, opt = {}) {
                     for (const p of cand) { sim.kinhMach.manh.push(p); const km = tinh(sim); const m0 = km && km.manh[km.manh.length - 1]; if (m0 && m0.thong && !(tranhX && (km.diemNghich || 0) > 0)) { sim._giuBuild.add(q.item); conLai.delete(q.item); tien = true; break; } sim.kinhMach.manh.pop(); }
                     if (sim._giuBuild.has(q.item)) choDat.splice(j--, 1); } } }
               if (tranhX) { let km0 = tinh(sim); let lan = 0; while (km0 && (km0.diemNghich || 0) > 0 && sim.kinhMach.manh.length && lan++ < 30) {   // tháo đúng món gây nghịch
-                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
+                let tot = -1, tn = 1e9; for (let k = 0; k < sim.kinhMach.manh.length; k++) { if (seedLocks.has(sim.kinhMach.manh[k].item) || sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const n2 = tinh(sim)?.diemNghich || 0; sim.kinhMach.manh.splice(k, 0, bo); if (n2 < tn) { tn = n2; tot = k; } }
                 if (tot < 0) break; boNghich.add(sim.kinhMach.manh[tot].item); sim.kinhMach.manh.splice(tot, 1); km0 = tinh(sim); } }
               best = diemChon(tinh(sim)); for (const p of sim.kinhMach.manh) conLai.delete(p.item); vong = 0; return nhuong(); }
-            if (vong >= VONG || hetHan()) return xong();   // tối đa ~2 giây tính toán, chia lát ≤ 50 ms để màn hình không đơ
-            const het = () => performance.now() - t0 > 50 || hetHan();
+            if (vong >= VONG || seedEvaluations >= seedBudget || hetHan()) return xong();   // tối đa ~2 giây tính toán, chia lát ≤ 50 ms để màn hình không đơ
+            const het = () => performance.now() - t0 > 50 || seedEvaluations >= seedBudget || hetHan();
             /* tm4-1115 (Huy: "Luôn tránh nghịch" để trống nhiều ô): trước chỉ thử 30 món phẩm cao nhất mỗi lượt; khi tránh nghịch, phần lớn món đó bị loại nên ô trống mãi dù túi còn món phẩm thấp hơn hợp ô.
                Giờ thử lần lượt MỌI món còn lại theo phẩm (mỗi đợt 30, tới khi hết giờ), món đã thử trong lượt không thử lại. */
             const dot30 = () => [...conLai].filter((id) => !sim._thu.has(id)).sort((x, y) => ((pinIds.has(y) - pinIds.has(x)) || (ct.items.get(y)?.pham_cap || 0) - (ct.items.get(x)?.pham_cap || 0))).slice(0, 30);
@@ -3738,13 +3759,13 @@ function kmMay(ctx, opt = {}) {
             if (sim._st === 1) { while (true) { while (sim._ds.length) { if (het()) break; const id = sim._ds.shift(); if (!conLai.has(id)) continue; sim._thu.add(id); const top = tryPiece(id); /* món build bị hoãn vì chưa nối được ở lượt ghim phải được đặt ngay khi có thể nối; không xét nó như món tùy chọn theo điểm */ if (top && (pinIds.has(id) || honHan(top.s, best))) { sim.kinhMach.manh.push(top.p); if (pinIds.has(id)) sim._giuBuild.add(id); best = top.s; conLai.delete(id); sim._doi = true; } }
                 if (sim._ds.length || het()) break; sim._ds = dot30(); if (!sim._ds.length) break; }
               if (sim._ds.length || (het() && !hetHan() && dot30().length)) break; duLuot ||= !dot30().length; sim._st = 2; sim._k = sim.kinhMach.manh.length - 1; }
-            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemChon(tinh(sim)); let tot = null;
+            if (sim._st === 2) { for (; sim._k >= 0; sim._k--) { if (het()) break; const k = Math.min(sim._k, sim.kinhMach.manh.length - 1); if (k < 0) break; if (seedLocks.has(sim.kinhMach.manh[k].item) || sim._giuBuild.has(sim.kinhMach.manh[k].item)) continue; const bo = sim.kinhMach.manh.splice(k, 1)[0]; const goc = diemChon(tinh(sim)); let tot = null;
                 const ids = [bo.item, ...[...conLai].filter((id) => pinIds.has(id)), ...[...conLai].filter((id) => !pinIds.has(id)).slice(0, 14)]; for (const id of new Set(ids)) { const top = tryPiece(id); if (top && pinIds.has(id)) { tot = { ...top, id }; break; } if (top && (!tot || honHan(top.s, tot.s))) tot = { ...top, id }; }
                 if (tot && (pinIds.has(tot.id) || honHan(tot.s, best)) && tot.id !== bo.item) { sim.kinhMach.manh.push(tot.p); if (pinIds.has(tot.id)) sim._giuBuild.add(tot.id); best = tot.s; conLai.delete(tot.id); conLai.add(bo.item); sim._doi = true; }
                 else if (honHan(goc, best)) { best = goc; conLai.add(bo.item); sim._doi = true; }
                 else sim.kinhMach.manh.splice(k, 0, bo); }
               if (sim._k >= 0 && !hetHan()) break; }
-            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, ids = L0.map((p, k) => ({ p, k })).filter((x) => !sim._giuBuild.has(x.p.item)).map((x) => x.k); const gp = ids.map((k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); return { k, con: diemChon(tinh(sim)) }; }); sim.kinhMach.manh = L0; sim._tt = gp.sort((a, b) => (b.con.hang - a.con.hang) || (b.con.diem - a.con.diem) || 0).map((x) => x.k); } sim._g = toHop(sim._tt.length, 2, thaoMax()); }   /* món góp ít xét trước; món build được ghim */
+            if (sim._st === 2) { if (kieu === 'nhanh' || thaoMax() < 2) { sim._st = 0; vong = sim._doi ? vong + 1 : VONG; break; } sim._st = 3; { const L0 = sim.kinhMach.manh, ids = L0.map((p, k) => ({ p, k })).filter((x) => !seedLocks.has(x.p.item) && !sim._giuBuild.has(x.p.item)).map((x) => x.k); const gp = ids.map((k) => { sim.kinhMach.manh = L0.filter((_, j) => j !== k); return { k, con: diemChon(tinh(sim)) }; }); sim.kinhMach.manh = L0; sim._tt = gp.sort((a, b) => (b.con.hang - a.con.hang) || (b.con.diem - a.con.diem) || 0).map((x) => x.k); } sim._g = toHop(sim._tt.length, 2, thaoMax()); }   /* món góp ít xét trước; món build được ghim */
             /* tm3 (Huy: tháo nhiều món cùng lúc): cách Kỹ thêm pha tháo 2 món một lúc rồi lấp lại tham lam (2 món đó + mảnh còn lại phẩm cao), nhận nếu tổng tăng.
                Cách cũ chỉ đổi từng món một nên kẹt khi phải bỏ 2 món nhỏ mới đặt được 1 món lớn. */
             if (sim._st === 3) { const L = sim.kinhMach.manh; let nhan = false, conTH = true;
@@ -3761,11 +3782,11 @@ function kmMay(ctx, opt = {}) {
     const giai = !theoKinhLo ? giaiCu : async (tranh = cheNghich === 'tranh', baoTien = () => {}, ms = 2000, pin = []) => {
       const isTemplate = Array.isArray(opt.templateIds), locks = isTemplate ? null : safe(nvKhoaTay, new Set());
       const fixed = isTemplate ? pin : nv.kinhMach.manh.filter(p => locks.has(p.item));
-      // Ma Huyết cần cân bằng nhiều tâm pháp và nguồn huyết nguyên. Thử thêm một
-      // điểm xuất phát giàu tài nguyên bằng bộ xếp đã có, rồi chấm lại cùng các lưới khác.
+      // Thử thêm lưới xuất phát từ cách xếp cũ cho hai hướng cần so sức trụ.
+      // Giữ mảnh khóa và dùng cùng cách chấm kinh lộ với các ứng viên khác.
       let seedPlan = null;
-      if (!isTemplate && huong.k === 'ma_huyet' && !pin.length && ms >= 650) {
-        const initial = kmMay(ctx, {...opt, huyetSeed:true});
+      if (!isTemplate && ['kiem', 'ma_huyet'].includes(huong.k) && !pin.length && ms >= 650) {
+        const initial = kmMay(ctx, {...opt, routeSeed:fixed});
         seedPlan = (await initial?.giai(tranh, () => {}, 450))?.plan;
       }
       const result = await huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin:isTemplate ? [] : pin, fixed,

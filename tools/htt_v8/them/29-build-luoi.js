@@ -34,10 +34,11 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
   const start = performance.now();
   let slice = start, compute = 0, last = start, evaluations = 0;
-  const limit = nhanh ? 1200 : 2800;
+  let usableSeed = false;
+  const limit = () => usableSeed ? (nhanh ? 420 : 960) : (nhanh ? 1200 : 2800);
   const time = Math.min(ms, nhanh ? 550 : 1350);
   const elapsed = () => compute + performance.now() - slice;
-  const expired = () => performance.now() - start >= time * 3 || elapsed() >= time || evaluations >= limit;
+  const expired = () => performance.now() - start >= time * 3 || elapsed() >= time || evaluations >= limit();
   const pause = async () => {
     const now = performance.now();
     if (now - slice < 12) return;
@@ -80,10 +81,20 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   const available = new Set(pool);
   const base = reconnect(old.filter(p => locked.has(p.item) || available.has(p.item)));
   consider(evaluate());
-  if (seedPlan?.every(p => available.has(p.item) || locked.has(p.item)) &&
-      fixed.every(p => seedPlan.some(q => kmKhoaManh(q) === kmKhoaManh(p)))) {
-    reconnect(seedPlan);
-    consider(evaluate());
+  if (seedPlan && fixed.every(p => seedPlan.some(q => kmKhoaManh(q) === kmKhoaManh(p)))) {
+    grid.manh = fixedPlan.slice();
+    for (const p of seedPlan) {
+      if (locked.has(p.item)) continue;
+      if (!available.has(p.item) || !allowed(p.item) ||
+          !K.validPlacements(sim, ct, p.item, rot).some(q => kmKhoaManh(q) === kmKhoaManh(p))) break;
+      grid.manh.push(p);
+    }
+    if (grid.manh.length === seedPlan.length) {
+      grid.manh = seedPlan.slice();
+      const candidate = evaluate();
+      usableSeed = !!candidate && kmLuoi(candidate.plan) !== kmLuoi(base);
+      consider(candidate);
+    }
   }
   async function place(plan, id) {
     grid.manh = plan;
@@ -119,8 +130,9 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
     return hold?.plan || plan;
   }
 
-  await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && elapsed() >= time * 0.52);
-  if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => expired() || elapsed() >= time * 0.72);
+  const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  await fill(best?.plan || base, pool, 0, () => expired() || !nhanh && best?.plan.length > fixed.length && phase(0.52));
+  if (!nhanh && !expired()) await fill(fixedPlan, pool, 2, () => phase(0.72));
   // Thử lại cùng món ở vị trí khác và thử tháo các mảnh kề nhau để đổi cả đường dẫn.
   // Thử các mảnh đang cản hoặc làm cầu trước. Giữ phương án tốt nhất của cả lần chạy.
   let seed = hat || 7;

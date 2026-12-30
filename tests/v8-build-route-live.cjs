@@ -15,6 +15,7 @@ const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const baseline = process.env.BUILD_ROUTE_BASELINE_ZIP;
 const v8Zip = process.env.V8_TEST_ZIP;
 const standaloneZip = process.env.BUILD_TEST_ZIP;
+const longOnly = process.env.BUILD_ROUTE_LONG === '1';
 const manual = {
   cheDo:'tt', kmTuDong:false, kmBuildTuDong:false, kmMuc:'chien', kmKieu:'nhanh',
   kmBamMau:false, khoaBo:false, khoaBuild:false, mauRepo:false, mauTuChat:false,
@@ -50,6 +51,7 @@ async function start(browser, id, zip) {
     const res = await page.goto(gameUrl, {waitUntil:'domcontentloaded', timeout:60000});
     assert(res?.ok());
     assert.equal(new URL(page.url()).origin, new URL(gameUrl).origin);
+    const asset = await page.locator('script[src^="/assets/index-"]').first().getAttribute('src');
     await press(button(page, 'Vào game'));
     const skip = page.getByText('Bỏ qua', {exact:true}).first();
     await press(skip);
@@ -57,11 +59,12 @@ async function start(browser, id, zip) {
     assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/)?.[1],live);
     await press(button(page, /(?:^|\s)Mods(?:\s|$)/i).filter({visible:true}).first());
     await press(button(page, 'Cài mod'));
-    const chooser = page.waitForEvent('filechooser');
-    await button(page, 'Chọn tệp .zip / .js').click({force:true});
+    await button(page, 'Chọn tệp .zip / .js').waitFor();
     const contents = readFileSync(zip);
     console.log(id, live, createHash('sha256').update(contents).digest('hex'));
-    await (await chooser).setFiles({name:id + '.zip', mimeType:'application/zip', buffer:contents});
+    await page.locator('.mod-install input[type=file]').setInputFiles({
+      name:id + '.zip', mimeType:'application/zip', buffer:contents,
+    });
     const name = id === standalone ? 'Hộ Đạo Build' : 'Hỗ Trợ Tân Thủ (bản Huy V8)';
     const confirm = page.getByText('Cài ' + name + '?', {exact:true});
     await confirm.waitFor();
@@ -78,7 +81,7 @@ async function start(browser, id, zip) {
       window.tuTienMods?.some(mod => mod.id === id), id, {timeout:65000});
     const tip = button(page,'Tắt gợi ý');
     if (await tip.isVisible()) await press(tip);
-    return {context,page,errors};
+    return {context,page,errors,asset};
   } catch (error) {
     await context.close();
     throw error;
@@ -196,7 +199,7 @@ async function solve(page, root, candidate, mode = 'best') {
 }
 
 async function trials(page, school) {
-  return page.evaluate(school => {
+  return page.evaluate(({school, longOnly}) => {
     const api = window.buildRouteNative;
     const K = api('character/meridians'), S = api('combat/setup');
     const A = api('combat/autoCombat'), Action = api('combat/actions'), R = api('combat/result');
@@ -245,7 +248,7 @@ async function trials(page, school) {
     }
     const rivalPool = [...content.enemies.values()].filter(i => i.canh_gioi === nv.canhGioi && !i.guong)
       .sort((a,b) => a.id.localeCompare(b.id));
-    const one = (def, seed, durable) => {
+    const one = (def, seed, durable, group = 'original') => {
       const req = {enemyId:def.id,batBuoc:false};
       const rival = S.createEnemyUnit({...def,tieu_canh_gioi:nv.tieuCanhGioi},content,req);
       if (rival.bac !== ta.bac) throw Error('Cảnh giới đối thủ lệch: ' + rival.bac + ' ≠ ' + ta.bac);
@@ -267,46 +270,73 @@ async function trials(page, school) {
       }
       const result = R.combatResult(battle,ta.bac);
       const round = (x,d=100) => Math.round(x*d)/d;
-      return {enemy:def.id,seed,durable,enemyHp:max,rank:rival.bac,rounds:battle.hiep,
+      const terminal = battle.ketThuc || null;
+      const outcome = !terminal ? 'unfinished' : result.enemyFled ? 'enemy-fled' :
+        terminal === 'het_hiep' ? 'round-cap' : result.boChay ? 'player-fled' :
+        !result.thang ? 'loss' : battle.dich.every(foe => foe.khiHuyet <= 0) ? 'kill' : 'other-win';
+      return {group,outcome,terminal,enemy:def.id,seed,durable,enemyHp:max,rank:rival.bac,rounds:battle.hiep,
         won:!!result.thang,ended:!!battle.ketThuc,hp:round(battle.ta.khiHuyet/ta.khiHuyetToiDa),
         damage:round(1-battle.dich[0].khiHuyet/max),spirit:round(battle.ta.linhLuc),minSpirit:round(minSpirit),
         enemyFled:!!result.enemyFled,playerFled:!!result.boChay,
         roster:battle.familiars?.map(x=>x.familiarId) || []};
     };
-    return {powers,spiritMax:ta.linhLucToiDa,spiritRegen:ta.linhLucMoiLuot,schoolPassive:ta.schoolPassive,probe,
-      trials:[one(rivalPool[0],7049,false),one(rivalPool[1],8039,false),one(rivalPool[0],7049,true)]};
-  }, school);
+    const trials = [one(rivalPool[0],7049,false),one(rivalPool[1],8039,false),one(rivalPool[0],7049,true)];
+    if (longOnly) {
+      const pool = rivalPool.slice(2);
+      const first = pool[Math.floor(pool.length / 3)], second = pool[Math.floor(pool.length * 2 / 3)];
+      if (!first || !second || first === second) throw Error('Thiếu đối thủ giữ riêng');
+      trials.push(one(first,10271,false,'holdout'),one(second,15733,true,'holdout'));
+    }
+    return {powers,spiritMax:ta.linhLucToiDa,spiritRegen:ta.linhLucMoiLuot,schoolPassive:ta.schoolPassive,probe,trials};
+  }, {school, longOnly});
 }
 
 test('Kinh lộ Chiến đấu qua ZIP trên game thật, cùng đối thủ và seed', {timeout:330000}, async t => {
   assert(baseline || v8Zip || standaloneZip, 'Đặt BUILD_ROUTE_BASELINE_ZIP, V8_TEST_ZIP hoặc BUILD_TEST_ZIP.');
   const browser = await browserFor(t);
   const oldRows = new Map();
+  let gameAsset;
   for (const [id,zip,candidate] of [[v8,baseline,false],[v8,v8Zip,true],[standalone,standaloneZip,true]]) {
     if (!zip) continue;
-    const {context,page,errors} = await start(browser,id,path.resolve(zip));
+    const {context,page,errors,asset} = await start(browser,id,path.resolve(zip));
     try {
-      for (const options of id === standalone ? probeCases.slice(0,1) : probeCases) {
-        const bag = await fixture(page,options);
-        const root = await panel(page,id,options.school);
-        const {after,solveMs} = await solve(page,root,candidate);
-        const row = await trials(page,options.school);
-        assert(row.powers.length && row.powers.every(p=>p.active));
-        if (options.school === 'kiem') {
-          const sword = row.probe.sword;
-          assert.equal(sword.single,1);
-          assert.equal(sword.multiple,2);
-          assert(sword.multipleRatio > sword.singleRatio,'Nhiều nguồn kiếm tăng uy Kiếm thế');
+      gameAsset ??= asset;
+      assert.equal(asset,gameAsset,'Game thay asset giữa hai ZIP, cần đối chứng lại trên cùng bản dựng');
+      console.log('Game JS', asset);
+      const cases = id === standalone ? probeCases.slice(0,1) :
+        longOnly ? probeCases.filter(o => o.school !== 'ngu_thu') : probeCases;
+      for (const options of cases) {
+        let firstGrid;
+        const repeats = longOnly && id === v8 ? 2 : 1;
+        for (let repeat = 1; repeat <= repeats; repeat++) {
+          const bag = await fixture(page,options);
+          const root = await panel(page,id,options.school);
+          const {after,solveMs} = await solve(page,root,candidate || longOnly);
+          const row = await trials(page,options.school);
+          assert.equal(row.powers.length,after.pieces.length);
+          assert(row.powers.length && row.powers.every(p=>p.active));
+          if (options.school === 'kiem') {
+            const sword = row.probe.sword;
+            assert.equal(sword.single,1);
+            assert.equal(sword.multiple,2);
+            assert(sword.multipleRatio > sword.singleRatio,'Nhiều nguồn kiếm tăng uy Kiếm thế');
+          }
+          if (options.school === 'ngu_thu') {
+            for (const result of row.trials) assert(result.roster.includes('fixture-thu'),'Ngự thú vẫn ra trận');
+            assert(row.probe.familiar.removed.length > 0);
+            assert(!row.probe.familiar.field.includes('fixture-thu'),'Bỏ tâm pháp làm Ngự thú không ra trận');
+          }
+          const instance = options.school + '|' + repeat;
+          const input = {bag, trials:row.trials.map(({group,enemy,seed,durable,rank,enemyHp}) =>
+            ({group,enemy,seed,durable,rank,enemyHp}))};
+          if (!candidate) oldRows.set(instance,input);
+          if (candidate && oldRows.has(instance)) assert.deepEqual(input,oldRows.get(instance));
+          const grid = JSON.stringify(after.pieces.slice().sort((a,b)=>a.item.localeCompare(b.item)));
+          const sameGrid = firstGrid === undefined ? null : firstGrid === grid;
+          firstGrid ??= grid;
+          console.log(JSON.stringify({id,candidate,school:options.school,realm:options.realm,repeat,sameGrid,
+            bag,solveMs,pieces:after.pieces,...row}));
         }
-        if (options.school === 'ngu_thu') {
-          for (const result of row.trials) assert(result.roster.includes('fixture-thu'),'Ngự thú vẫn ra trận');
-          assert(row.probe.familiar.removed.length > 0);
-          assert(!row.probe.familiar.field.includes('fixture-thu'),'Bỏ tâm pháp làm Ngự thú không ra trận');
-        }
-        const seeds = row.trials.map(({enemy,seed,rank,enemyHp})=>({enemy,seed,rank,enemyHp}));
-        if (!candidate) oldRows.set(options.school,seeds);
-        if (candidate && oldRows.has(options.school)) assert.deepEqual(seeds,oldRows.get(options.school));
-        console.log(JSON.stringify({id,candidate,school:options.school,realm:options.realm,bag,solveMs,pieces:after.pieces,...row}));
         if (id === standalone) {
           await fixture(page,options);
           const another = await panel(page,id,options.school);
