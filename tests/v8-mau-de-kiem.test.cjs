@@ -102,6 +102,7 @@ test('Nút chọn mẫu lưu riêng theo phái và cảnh giới, kể cả khi 
     ...state,
     CFG:cfg, BUILD_MAU:{tran}, MAU_C:{}, MAU_TEN:{}, MAU_GD:['PN','LK','TC','KĐ','NA'], safe,
     mauHuong:() => ({bo:0, muc:'chien'}), mauPhai:() => ({k:school}),
+    huyMaMuc:() => 'can', huyMaDung:() => false,
     boAct:() => 0, C:() => ({}), saveCfg:() => { saved = plain(cfg); },
     el:() => ({setAttribute(){}, append(label, buttons){ this.buttons = buttons; }}),
     chonNut:(rows, active, click) => Object.fromEntries(rows.map(([k]) => [k, {active:active(k), click:() => click(k)}])),

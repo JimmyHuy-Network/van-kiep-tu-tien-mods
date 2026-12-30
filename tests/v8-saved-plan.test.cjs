@@ -17,7 +17,7 @@ test('Build đã lưu khôi phục đúng bộ, kiếp và giá, không dùng ca
       tinh:n=>({'Linh lực':n.kinhMach.manh[0]?.item==='b'?10:5,'Hộ thể':3}),
       cs:k=>k,DV:{'Hộ thể':'%'}
     }),
-    CFG:cfg, boAct:()=>1, seedKey:()=>'s', G:()=>({shopView:()=>shop}),
+    CFG:cfg, boAct:()=>1, huyMaMuc:()=> 'can', seedKey:()=>'s', G:()=>({shopView:()=>shop}),
     safe:(fn,d)=>{try{return fn();}catch{return d;}}, S:{}, el, SO_TRON:['①','②'], num:String,
     nguonMon:()=>({loai:'thay',gia:999}),nguonTxt:n=>String(n.gia),
     huyMoNguon:()=>el('details','','Tra tất cả nguồn'), MUC:{}, huyNgoTinh:()=>0,

@@ -928,3 +928,10 @@ if (legacyZip) {
     console.log('Nâng cấp · V8 giữ cấu hình và món canh, Build nhận quyền');
   });
 }
+
+if (process.env.BUILD_TEST_OBJECTIVES === '1') {
+  require('./build-objectives-fixture.cjs')({
+    test, testTimeout, targets, V8, BUILD, fresh, boot, packageFor, reload, v8, standalone,
+    fold, button, activate, templateDirection, switchBoard, state,
+  });
+}

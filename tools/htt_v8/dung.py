@@ -38,6 +38,22 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('Build: tên API kinh mạch của game 0.3.6e',
+     _giua('const C = (m)', 'return CPX[m]; };'),
+     """const HUY_MERIDIAN_EXPORTS = {
+  banViec: 'copyWork', canhGioiDungManh: 'pieceRealm', kiemTraDat: 'placementProblem',
+  laManh: 'isPiece', loaiManh: 'pieceKind', namLinhNgo: 'comprehendYears',
+  tinhKinhMach: 'computeMeridianEffects', khuonCua: 'templateOf', taoKinhMach: 'createMeridians'
+};
+const C = (m) => { if (!TT || !TT.core) return {}; if (CPX[m]) return CPX[m];
+  const meridians = m === 'character/kinh_mach' && !TT.core[m];
+  const base = TT.core[m] || (meridians && TT.core['character/meridians']) || {};
+  CPX[m] = new Proxy(base, { get(t, k) {
+    const v = t[k]; if (v !== undefined || typeof k !== 'string' || k === 'then' || k.startsWith('__')) return v;
+    const alias = meridians && HUY_MERIDIAN_EXPORTS[k]; return (alias && t[alias]) || doLai(k);
+  } });
+  return CPX[m];
+};""", 1),
     ('lần đầu dùng: không đổi mục khi người chơi đã tự mở bảng', "CFG.daChao = VER; CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); if (!WIN.el) WIN.open(null); }), 2500);",
      "CFG.daChao = VER; if (WIN.el) { saveCfg(); return; } CFG.nhom = 'them'; CFG.sub['g_them'] = 'hd'; saveCfg(); WIN.open(null); }), 2500);", 1),
     ('đan: vùng đả thông theo hàm của game', "'với tới vùng bậc ' + reach(it, 'unlock_cell')", "huyVungDan(reach(it, 'unlock_cell'))", 1),

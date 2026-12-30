@@ -81,6 +81,7 @@ test('Build mục tiêu: không dùng lý do loại hay điểm cũ sau khi đ�
     '({ muaKhoa, muaCombo })',
   ].join('\n'), {
     MUA, CFG: {}, structuredClone, seedKey: () => 'test', huyChoMa: () => false,
+    huyMaMuc: () => 'can',
     huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run, boAct: () => 0,
     safe: fn => fn(), chanMua: () => false, mauCua: () => null, huyDuongCuaBo:() => null, huyHuongBo:() => ({k:'', ta:false, biet:false, diem:() => 0}), huyMaManh:m => m?.item?.id || m?.item,
     keIds: () => [], dgIds: () => [], tongKe: () => [],
@@ -118,7 +119,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
   // Điểm giả định chỉ để kiểm tra phép tính của mod. Cặp a+b mới cho thêm điểm.
   const scores = { '': 10, owned: 20, 'owned,a': 20, 'owned,b': 20, 'owned,a,b': 50 };
   const solver = {
-    mt: 'test', base: 999, camMa: () => false, cs: () => ({}),
+    mt: 'test', maMode: 'can', base: 999, camMa: () => false, cs: () => ({}),
     tinh({ kinhMach }) {
       assert.deepEqual(Object.keys(kinhMach.mastery), []);
       return scores[kinhMach.manh.map(q => q.item).join(',')];
@@ -132,7 +133,7 @@ test('Build đã chốt: tính lại nền đủ lực và phân biệt bước 
     '({ muaCombo, gopMon })',
   ].join('\n'), {
     CFG: { kmChot: true, kmBuild: { seed: 'test', mua, plan } },
-    structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MUA_MT: {},
+    structuredClone, performance, setTimeout, MUA: {}, AUTO: {}, MT_TEN: {},
     kmMay: () => solver, muaKhoa: () => 'new', seedKey: () => 'test',
     huyBuildDau: () => 'cùng bộ', runNow: () => ctx.run, boAct: () => 0,
     safe: fn => fn(), C: () => ({ laManh: () => true }), mauCua: () => null,

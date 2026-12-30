@@ -1,10 +1,11 @@
 /* Ước tính một mục tiêu ngang bậc, không dùng đan/phù hay thiêu thọ. Bảng chiến
    đấu và kinh lộ do game tính. Lịch dùng chiêu và quy đổi hộ thân là của mod. */
-function huyChienKinhLo(ctx) {
+function huyChienKinhLo(ctx, mode = null) {
   const ct = ctx.content;
   const setup = C('combat/setup'), damage = C('combat/damage');
   const turn = C('combat/turn'), demon = C('combat/demonBattle');
   const blood = C('combat/blood'), weapon = C('combat/weapon');
+  const balance = mode ? C('balance/path') : {};
   const familiar = C('combat/familiar'), orders = C('combat/familiarBattle');
   const create = setup.createPlayerSide || setup.taoBenTa;
   const devilCast = demon.__modPrivate?.demonCast || demon.demonCast;
@@ -53,6 +54,7 @@ function huyChienKinhLo(ctx) {
   const evaluate = (nv, km) => {
     const player = nv;
     const ta = create(player, ct);
+    const ma = mode ? huyMaDauTran(demon, balance, ta) : null;
     const spiritMax = ta.linhLucToiDa;
     const regen = ta.linhLucMoiLuot;
     const currentHp = ta.khiHuyet;
@@ -81,6 +83,8 @@ function huyChienKinhLo(ctx) {
       return attack + Math.max(0, nativeDamage(state, unit, foe, strongest) - attack) * uptime;
     });
     const teamDamage = team.reduce((sum, value) => sum + value, 0);
+    const demonTeam = ma?.ta ? team.reduce((sum, value, i) =>
+      sum + (['thi', 'hon', 'trung'].includes(roster[i].kind) ? value : 0), 0) : 0;
     const incoming = Math.max(1, nativeDamage(state, foe, ta, opponentHit));
     const backlash = Math.min(1, Math.max(0, turn.backlashChance(ta)));
     // Bản game live trừ 5% khí huyết tối đa mỗi hệ số phản phệ khi trúng phản phệ.
@@ -121,6 +125,19 @@ function huyChienKinhLo(ctx) {
       virtualHp = ta.khiHuyet;
       const evil = move.evil ? devilCast(state, move) : null;
       const cast = evil?.skill || move;
+      if (ma?.ta && alive && evil) {
+        ma.gain += evil.gain;
+        ma.burn += evil.burn;
+        if (move.maHoa) ma.casts++;
+        if (evil.maHoa) {
+          ma.enhanced++;
+          ma.schools.add(evil.school);
+          if (evil.leech || evil.school === 'quy' && offensive ||
+              evil.school === 'thi' && roster.some(f => f.kind === 'thi') ||
+              evil.school === 'doc' && cast.effects?.some(e => e.kind === 'poison') ||
+              evil.school === 'hop_hoan' && control) ma.useful++;
+        }
+      }
       if (offensive) {
         const withPack = cast.pack && orders.skillWithPack ? orders.skillWithPack(state, cast) : cast;
         const value = choice.dynamic ? damage.scoreCombatSkill(state, ta, foe, withPack) : choice.utility;
@@ -150,8 +167,12 @@ function huyChienKinhLo(ctx) {
       ta.khiHuyet = virtualHp;
       ta.linhLuc = Math.min(spiritMax, Math.round((ta.linhLuc + regen * (1 - backlash)) * 10) / 10);
       const sane = 1 - demon.loseControlChance(ta.demon);
+      if (ma && alive) {
+        ma.rounds++;
+        ma.risk += 1 - sane;
+      }
       const start = offense;
-      offense += attack + teamDamage;
+      offense += attack + teamDamage + (demonTeam ? demonTeam * (demon.demonFactor(ta.demon) - 1) : 0);
       const recovery = virtualHp < ta.khiHuyetToiDa * 0.45 && heals.find(c => ready(state, c.move));
       if (recovery) {
         const heal = Math.min(ta.khiHuyetToiDa - virtualHp, recovery.heal);
@@ -179,7 +200,7 @@ function huyChienKinhLo(ctx) {
       }
 
       let canControl = round >= controlUntil;
-      let noSpirit = false;
+      let noSpirit = false, noDemon = false;
       // Tự chiến đấu xét nhiều chiêu mỗi lượt. Chiêu yếu chỉ có tác dụng nếu
       // thực sự được dùng và còn linh lực sau khi trả giá của các chiêu trước.
       for (let i = 0; i < 8; i++) {
@@ -188,6 +209,7 @@ function huyChienKinhLo(ctx) {
           const m = c.move;
           if ((!c.utility && !m.nap) || m.lenh || (c.control && !canControl) || (ta.hoi[m.id] || 0) > round) continue;
           if (m.phi > ta.linhLuc + 1e-9 && m.phi <= spiritMax) noSpirit = true;
+          if (ma?.ta && m.dot && m.phi <= ta.linhLuc && demon.demonBlock(state, m)) noDemon = true;
           if (!ready(state, m)) continue;
           const preview = m.evil ? demon.previewDemonSkill(state, m) : m;
           const value = c.utility * (m.uy ? preview.uy / m.uy : 1);
@@ -198,7 +220,16 @@ function huyChienKinhLo(ctx) {
         if (best.control) canControl = false;
       }
       offense = start + (offense - start) * sane;
-      if (alive) diem += offense - start;
+      if (alive) {
+        diem += offense - start;
+        if (ma) {
+          ma.end = ta.demon.value;
+          ma.endRisk = demon.loseControlChance(ta.demon);
+          ma.level += ma.end;
+          ma.above += Number(demon.demonizedOn(ta.demon));
+          ma.blocked += Number(noDemon);
+        }
+      }
       if (noSpirit) dry++;
       if (first) receiveHit(round);
     }
@@ -218,7 +249,7 @@ function huyChienKinhLo(ctx) {
       }
     }
     if (!Number.isFinite(diem)) return null;
-    return { diem, satThuong: totalAttack, linhLucToiDa: spiritMax, hoiLinhLuc: regen,
+    return { diem, ma, diemMucTieu: ma ? diem * huyMaDiem(mode, ma) : diem, satThuong: totalAttack, linhLucToiDa: spiritMax, hoiLinhLuc: regen,
       linhLucCon: ta.linhLuc, luotCan: dry, khiHuyet: currentHp, hoThe: ta.hoThe, chuLuc, phapKhiChinh,
       dongDoi: team.length, soLuot: rounds };
   };
