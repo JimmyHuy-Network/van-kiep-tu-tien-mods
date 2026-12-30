@@ -3,7 +3,7 @@
   'use strict';
 
   const ID = 'ho_dao_build';
-  const VER = '0.1.3';
+  const VER = '0.1.4';
   const NAME = 'Hộ Đạo Build';
   const V8 = 'ho_tro_tan_thu_tm_v8';
   const LAUNCH_SIZE = 44;
@@ -5790,5 +5790,5 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     Object.assign(R, api);
     return api;
   }
-})("ho_dao_build", "0.1.3", "Hộ Đạo Build");
+})("ho_dao_build", "0.1.4", "Hộ Đạo Build");
 /*@HET CAP_NHAT*/
