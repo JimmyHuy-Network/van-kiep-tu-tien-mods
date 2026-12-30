@@ -51,7 +51,11 @@ function huyLoTrinhHuong(ctx) {
         next = demon.next;
       }
     }
-    if (HUY_KHE[key]) {
+    if (key === 'quy') {
+      const guide = huyLoTrinhQuy(ctx, state);
+      body.append(guide.body);
+      next = guide.next;
+    } else if (HUY_KHE[key]) {
       next = state.ok ? 'Mở Ngự linh → Kết khế, chọn đồng hành đúng loại và kiểm tra ngự lực trước khi vào trận.' :
         state.owned?.length ? 'Gắn một tâm pháp đúng loại vào ô đã thông. Sau đó mở Ngự linh → Kết khế.' :
           'Xem các tâm pháp đúng loại trong Build mẫu hoặc nguồn ở Build mục tiêu. Gắn Thông trước khi Kết khế.';

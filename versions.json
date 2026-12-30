@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.13",
-      "ngay": "2026-12-28",
-      "ghiChu": "Chẩn đoán Đột phá chỉ đọc, mẫu Build dễ kiếm, bố cục Kinh mạch và điều phối Hộ Đạo Build.",
+      "version": "8.12.14",
+      "ngay": "2026-12-29",
+      "ghiChu": "Hoàn thiện hướng Chiến đấu Quỷ tu (Luyện hồn).",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.13.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.13",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.14.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.14",
       "files": {
-        "main.js": "ce7c1e6bd64bb61f02dbf55eeb536ea4e3db3cb5e6774c629dfb823ebdbc5318",
-        "mod.yaml": "324ca7e897e53aa39c6169d88a42b04a2a9497f335634627e0568fa1e936f3a4"
+        "main.js": "fbe63e33fef178068d10a97e2ab664be65516477bf1cf75f5d1617ad9ebfde27",
+        "mod.yaml": "4dc9d3843ce729c259635d4c11fccbcf9b7a95c41f2569fef1515b426c93c010"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.1",
-      "ngay": "2026-12-28",
-      "ghiChu": "Thu gọn nút Hộ Đạo Build, kéo để đổi vị trí và chạm để mở hoặc thu bảng.",
+      "version": "0.1.2",
+      "ngay": "2026-12-29",
+      "ghiChu": "Hoàn thiện hướng Chiến đấu Quỷ tu (Luyện hồn).",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.1.zip",
-      "tag": "ho_dao_build-v0.1.1",
+      "release": "Ho-Dao-Build-0.1.2.zip",
+      "tag": "ho_dao_build-v0.1.2",
       "files": {
-        "main.js": "39e09a73b87c88f3f3e6005fd1f9aefcae9db888e118bf1eb6dc4a6fb9644353",
-        "mod.yaml": "af49d253b70ec4fcd55621b4c477682181381ba3a74e838f449494f90fe4669d"
+        "main.js": "6c8ffc411bb915e9b0fc685903979034b830d2e3db886edb8601672da5cbfac1",
+        "mod.yaml": "bcfee7517cc6f9bbfa4d8a91f308e3a2695dc8c925963abdef7e15e078f51cf8"
       }
     }
   }

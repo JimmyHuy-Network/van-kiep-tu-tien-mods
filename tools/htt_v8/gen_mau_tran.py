@@ -2,12 +2,14 @@
 
 python3 tools/htt_v8/gen_mau_tran.py <mon.json> --ket-qua docs/v2-matrix/tran-0.3.4.json --ngay 2026-12-22
 python3 tools/htt_v8/gen_mau_tran.py <mon.json> --de-kiem docs/v2-matrix/de-kiem-0.3.4b.json --ngay 2026-12-23
+python3 tools/htt_v8/gen_mau_tran.py <mon-0.3.6c.json> --quy-tu --ngay 2026-12-29
 
 mon.json: xuất từ game đang chạy bằng tools/mo_phong_mau/xuat-mon.cjs ({items, src, schools}). Không đưa tệp này vào repo.
 ket-qua: bộ món đã dò và số đo, theo phái rồi cảnh giới. Tệp dữ liệu cũ giữ nguyên mọi khóa khác, nên bản mod cũ vẫn đọc được:
 giai đoạn trong 'mau' và 'ung' vẫn là 1..5, còn Phàm Nhân (0) chỉ nằm trong 'tran'.
 de-kiem: phương án đồ dễ kiếm và số đo chuỗi trận dài. Chỉ thêm khóa 'de' và 'dai' vào ô có đo, mẫu đầy đủ giữ nguyên.
 Chạy lại với --ket-qua thì hai khóa này mất, phải chạy tiếp với --de-kiem.
+--quy-tu ghi riêng bộ Quỷ tu, dùng dữ liệu hàm game 0.3.6c. Mục tran.quy cũ phục vụ mod đã cài.
 """
 import argparse
 import json
@@ -21,12 +23,13 @@ parser = argparse.ArgumentParser()
 parser.add_argument('mon', type=Path)
 parser.add_argument('--ket-qua', type=Path)
 parser.add_argument('--de-kiem', type=Path)
+parser.add_argument('--quy-tu', action='store_true')
 parser.add_argument('--ngay', required=True)
 parser.add_argument('--data', type=Path, default=Path('data/build-mauV2.json'))
 args = parser.parse_args()
 game = json.loads(args.mon.read_text(encoding='utf-8'))
-if not (args.ket_qua or args.de_kiem):
-    parser.error('cần --ket-qua hoặc --de-kiem')
+if not (args.ket_qua or args.de_kiem or args.quy_tu):
+    parser.error('cần --ket-qua, --de-kiem hoặc --quy-tu')
 result = json.loads(args.ket_qua.read_text(encoding='utf-8')) if args.ket_qua else {'phai': {}}
 data = json.loads(args.data.read_text(encoding='utf-8'))
 items = {i['id']: i for i in game['items']}
@@ -202,6 +205,95 @@ def reason(cell):
     return f'Mặc định là mẫu đầy đủ: hợp hệ thắng {full}%{pets}, đồ dễ kiếm {easy}%. Đồ dễ kiếm bớt món chính khó kiếm từ {hard[0]} còn {hard[1]} nhưng chưa đạt mốc: {failed}.'
 
 
+def quy_tu():
+    def row(name, role, group='', alternatives=(), extra=False, upgrades=()):
+        return (name, role, group, alternatives, extra, upgrades)
+
+    capture = row('nhiep_hon_thuat', 'atk', 'bat')
+    mark = row('quy_hoa_chu', 'atk', alternatives=('am_hon_cham', 'bach_cot_dich'))
+    dodge = row('quy_anh_bo', 'def')
+    heal = row('thon_phach_cong', 'def')
+    wood = row('duong_hon_moc', 'def', 'chua')
+    opening = row('duong_quy_kinh', 'tl', 'khe', ('luyen_hon_quyet', 'duong_hon_quyet'))
+    jar = row('tu_hon_binh', 'def', 'chua', ('duong_hon_moc',))
+    call = row('thieu_hon_quyet', 'def', 'hien')
+    chorus = row('quy_khoc_thuat', 'atk', 'hop_kich')
+    spur = row('am_anh_thuc_hon', 'def', 'thuc', extra=True)
+    veil = row('le_quy_dien', 'def', 'liem', ('an_linh_chau', 'huyen_am_sa_y', 'u_tuc_hoan'))
+    early_spend = row('toai_hon_dinh', 'atk', alternatives=('toai_phach_chi', 'han_phach_chu'))
+    banner = row('bach_quy_phien', 'atk', 'chua', extra=True)
+    bell = row('tang_hon_chung', 'atk', 'chua', ('bach_quy_phien',), extra=True)
+    relic = row('van_hon_phien', 'atk', 'chua', ('van_quy_phien', 'tang_hon_chung', 'bach_quy_phien'), extra=True)
+    later = [capture, jar, call, chorus, mark, heal, veil, dodge, spur]
+    builds = [
+        [row('duong_hon_quyet', 'tl', 'khe'), row('thu_huyet_tram', 'atk'), dodge,
+         row('thu_mien_quyet', 'tl', alternatives=('thu_cot_dich', 'u_tuc_hoan', 'am_han_quyet'))],
+        [row('luyen_hon_quyet', 'tl', 'khe', ('duong_hon_quyet',)), capture, wood, mark, dodge, heal],
+        [opening, capture, jar, call, mark, heal, veil, early_spend],
+        [row(*opening[:4], upgrades=('bach_quy_chan_kinh',)), *later, banner],
+        [row(*opening[:4], upgrades=('u_minh_quy_dien', 'bach_quy_chan_kinh')), capture, jar, chorus,
+         row('toai_phach_thu', 'atk'), row('nhiep_hon_dai_phap', 'atk'), row('lang_ba_ngu_phong_kinh', 'tl'),
+         row('minh_phu_lenh', 'atk'), row('phong_do_chan_kinh', 'tl'), bell, spur,
+         row(*veil[:4], extra=True), row(*call[:4], extra=True)],
+        [row(*opening[:4], upgrades=('hoang_tuyen_quy_kinh', 'u_minh_quy_dien', 'bach_quy_chan_kinh')), capture, jar, chorus,
+         row('huyet_tuyen_ma_binh', 'def'), row('huyen_vu_chan_kinh', 'tl'), row('huyen_minh_chan_kinh', 'tl'),
+         row('nhiep_hon_dai_phap', 'atk'), row('khon_hon_chu', 'atk'), relic, spur,
+         row(*veil[:4], extra=True), row(*call[:4], extra=True)],
+    ]
+    # Giữ các nguồn đặc thù chứng thực từ encounter. Các món khác lấy nguồn theo chỉ mục game.
+    event_sources = {
+        'duong_hon_quyet': 'Hồn phiên vô chủ (Phàm Nhân–Trúc Cơ, thử Thần thức hoặc thắng trận); Chợ âm (từ Luyện Khí, 190 LT)',
+        'luyen_hon_quyet': 'Chợ âm (từ Luyện Khí, 610 LT)',
+        'nhiep_hon_thuat': 'Chợ âm (từ Luyện Khí, 420 LT); rơi hiếm ở Hồn phiên vô chủ',
+        'duong_hon_moc': 'Chợ âm (từ Luyện Khí, 420 LT)',
+        'duong_quy_kinh': 'Quỷ thành (Trúc Cơ–Kết Đan, đổi 5 năm tuổi thọ)',
+        'tu_hon_binh': 'Quỷ thành (Trúc Cơ–Kết Đan, 1500 LT)',
+        'thieu_hon_quyet': 'Quỷ thành (Trúc Cơ–Kết Đan, thắng trận Phá thành)',
+        'bach_quy_chan_kinh': 'Điện Quỷ Mẫu (Kết Đan, thắng trận hoặc lẻn thành công)',
+        'u_minh_quy_dien': 'Điện Quỷ Mẫu (từ Nguyên Anh, thắng trận hoặc lẻn thành công)',
+        'quy_khoc_thuat': 'Điện Quỷ Mẫu (từ Kết Đan, rơi hiếm khi thắng trận hoặc lẻn thành công)',
+        'am_anh_thuc_hon': 'Điện Quỷ Mẫu (từ Kết Đan, rơi hiếm khi đánh thẳng và thắng trận)',
+        'bach_quy_phien': 'Điện Quỷ Mẫu (từ Kết Đan, rơi hiếm khi đánh thẳng và thắng trận)',
+        'van_hon_phien': 'Rơi hiếm: Bách Quỷ Hộ Pháp (Hóa Thần)',
+        'van_quy_phien': 'Chế: Vạn Quỷ Phiên đồ phổ; rơi hiếm: Bách Quỷ Hộ Pháp (Hóa Thần)',
+    }
+    data['tranQuy'] = {}
+    for realm, build in enumerate(builds):
+        rows = []
+        for name, role, group, alternatives, extra, upgrades in build:
+            ids = ['item.' + x for x in (name, *alternatives, *upgrades)]
+            for item_id in ids:
+                item = items[item_id]
+                if item['_cg'] > realm:
+                    raise ValueError(f'Quỷ tu {REALM[realm]} không dùng được {item_id}')
+                familiar = item.get('ngu_linh') or {}
+                skill = item.get('chieu') or {}
+                ghost = familiar.get('loai') == 'hon'
+                valid = {
+                    '': True, 'khe': ghost and item['_l'] == 'tam_phap',
+                    'bat': ghost and skill.get('bat'),
+                    'chua': ghost and familiar.get('chua_hon', 0) > 0,
+                    'hien': ghost and skill.get('lenh') == 'hien',
+                    'hop_kich': ghost and skill.get('lenh') == 'hop_kich',
+                    'thuc': ghost and skill.get('lenh') == 'thuc',
+                    'liem': (item.get('bi_dong') or {}).get('an_tuc', 0) > 0,
+                }
+                if not valid[group]:
+                    raise ValueError(f'{item_id} thiếu chức năng Quỷ tu {group}')
+                add_item(item_id)
+                text = '; '.join(filter(None, (event_sources.get(item_id[5:]), source(item_id))))
+                if text:
+                    data['src'][item_id] = text
+            fields = [ids[0], role, group, ids[1:1 + len(alternatives)]]
+            if extra or upgrades:
+                fields.append(int(extra))
+            if upgrades:
+                fields.append(ids[1 + len(alternatives):])
+            rows.append(fields)
+        data['tranQuy'][str(realm)] = {'mon': rows, 'game': '0.3.6c', 'quy': True}
+    data['tranQuy']['5']['tru'] = {'mon': data['tran']['quy']['5']['mon'], 'game': '0.3.6c'}
+
+
 if args.de_kiem:
     easy = json.loads(args.de_kiem.read_text(encoding='utf-8'))
     for name, cell in easy['o'].items():
@@ -218,7 +310,10 @@ if args.de_kiem:
                 add_item(item_id)
                 data['src'][item_id] = easy_source(item_id)
 
-data['ngay'] = args.ngay
+if args.quy_tu:
+    quy_tu()
+if args.ket_qua or args.de_kiem:
+    data['ngay'] = args.ngay
 for path, label in ((args.ket_qua, 'mẫu đã thử trận'), (args.de_kiem, 'mẫu đồ dễ kiếm')):
     if path:
         data['nguon'] = data['nguon'].split('; ' + label)[0] + f'; {label}: docs/v2-matrix/{path.name}, ghi bằng tools/htt_v8/gen_mau_tran.py'
