@@ -88,8 +88,24 @@ function huyKmSoLuoi(ctx, model, plan) {
     const now = model.tinh(sim);
     km.mastery = {};
     const full = model.tinh(sim);
-    return before && now && full ? {before:model.cs(before), now:model.cs(now), full:model.cs(full), nam} : null;
+    return before && now && full ? {before:model.cs(before), now:model.cs(now), full:model.cs(full), nam,
+      combatBefore:model.combat?.(before), combatNow:model.combat?.(now), combatFull:model.combat?.(full)} : null;
   }, null);
+}
+function huyKmKinhLoDong(ctx, so) {
+  const {combatBefore:a, combatNow:b, combatFull:c} = so || {};
+  if (!a || !b || !c) return [];
+  const change = key => [a, b, c].map(x => num(x[key], 1)).join(' → ');
+  const lines = ['Ước tính Chiến đấu · đang dùng → vừa gắn → đủ lực · điểm ' + change('diem') +
+    ' · sát thương/lượt ' + change('satThuong') + ' · hồi linh lực/lượt ' + change('hoiLinhLuc') + ' · lượt thiếu linh lực ' + change('luotCan') + '/' + c.soLuot + '.'];
+  const route = c.phapKhiChinh;
+  if (route && Number.isFinite(route.heSo) && Array.isArray(route.duong)) {
+    const before = a.phapKhiChinh;
+    const prev = before && Number.isFinite(before.heSo) ? before.ten + ' ×' + num(before.heSo, 2) + ' · ' : '';
+    lines.push('Kinh lộ chủ lực · ' + prev + ['Đan điền', ...route.duong.map(id => itemName(ctx, id)), route.ten].join(' → ') +
+      ' · ×' + num(route.heSo, 2) + ' khi đủ lực.');
+  }
+  return lines;
 }
 function huyKmGhiChuSo(so) {
   return 'Đang dùng và Vừa gắn là số thật tính bằng hàm game.' + (so?.nam > 0.05 ?
