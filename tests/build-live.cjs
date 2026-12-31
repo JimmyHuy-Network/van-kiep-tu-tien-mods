@@ -426,6 +426,77 @@ async function autoLock(page, root) {
   await assertLockCalls(page);
 }
 
+test('Rê chuột qua món không làm nhảy lưới Kinh mạch', testTimeout(180000), async t => {
+  for (const ids of [[V8], [BUILD], [V8, BUILD]]) {
+    const narrow = ids.length > 1;
+    const {page, pageErrors} = await fresh(t);
+    try {
+      const mods = ids.map(id => packageFor(id));
+      await boot(page, mods);
+      if (narrow) await page.setViewportSize({width:390,height:844});
+      await synthetic(page, ids, Object.fromEntries(mods.map(mod => [mod.id,{daChao:mod.version}])));
+      const before = await state(page);
+      await page.keyboard.press('k');
+      const meridians = page.getByRole('tab',{name:'Kinh mạch · Túi đồ',exact:true});
+      if (await meridians.isVisible()) await activate(meridians);
+      const grid = page.locator('.km-than:visible');
+      await grid.waitFor();
+      const bulk = page.locator('.km-dan-nut[aria-pressed="true"]').filter({hasText:'Mở khóa hết'});
+      await bulk.waitFor();
+      const item = grid.locator('[data-manh="0"]').first();
+      await item.scrollIntoViewIfNeeded();
+      const metric = () => grid.evaluate(el => {
+        const {x, y, width, height} = el.getBoundingClientRect();
+        const scroll = [];
+        for (let p = el.parentElement; p; p = p.parentElement) scroll.push([p.scrollTop, p.scrollLeft]);
+        return {x, y, width, height, scroll};
+      });
+      const stable = async (label, previous) => {
+        // Đủ hơn một chu kỳ quét 700 ms của mod.
+        await page.waitForTimeout(850);
+        assert.deepEqual(await metric(),previous,label);
+        assert.equal(await page.locator('[data-htt-khoaly]').count(),0,'Không gắn lý do khóa vào hàng nút cả bộ');
+      };
+      if (!narrow) {
+        const baseline = await metric();
+        await item.hover();
+        const tip = page.locator('.ui-hover-tip[role="tooltip"]:visible');
+        await stable('Rê lên mảnh đang khóa',baseline);
+        await tip.first().waitFor();
+        await page.mouse.move(2,2);
+        await stable('Rời lưới',baseline);
+        const stock = page.locator('.bnv-tui [data-tui]:not(.trong)');
+        for (const tile of [stock.nth(0),stock.nth(1)]) {
+          await tile.scrollIntoViewIfNeeded();
+          const beforeHover = await metric();
+          await tile.hover();
+          await stable('Rê sang món trong túi',beforeHover);
+          await tip.first().waitFor();
+        }
+      }
+      await item.scrollIntoViewIfNeeded();
+      const beforeCard = await metric();
+      await item.click();
+      const card = page.locator(':is(.bnv-vat-modal,.bnv-the-noi):visible').filter({
+        has:page.locator('button[aria-label="Mở khóa"][aria-pressed="true"]')
+      });
+      const lock = card.getByRole('button',{name:'Mở khóa',exact:true});
+      await lock.waitFor();
+      const note = card.locator('[data-htt-khoaly]');
+      await note.waitFor();
+      assert.match(await note.innerText(),/Bạn hoặc game khóa.*đang gắn bộ 1/);
+      assert(await note.evaluate(el => el.scrollWidth <= el.clientWidth + 1),'Lý do khóa vừa trong thẻ món');
+      assert.deepEqual(await metric(),beforeCard,'Thẻ món không đẩy lưới');
+      assert.deepEqual(await state(page),before,'Rê và mở thẻ món chỉ đọc');
+      await activate(lock);
+      await lock.waitFor({state:'hidden'});
+      await note.waitFor({state:'hidden'});
+      assert.deepEqual((await state(page)).locks,[]);
+      assert.deepEqual(pageErrors,[]);
+    } finally { await page.context().close(); }
+  }
+});
+
 test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t, true);
   await boot(page, [packageFor(BUILD)]);

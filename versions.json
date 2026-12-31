@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.17",
-      "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
+      "version": "8.12.18",
+      "ngay": "2026-12-31",
+      "ghiChu": "Sửa lưới kinh mạch nhảy khi rê chuột qua món đang khóa.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.17.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.17",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.18.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.18",
       "files": {
-        "main.js": "c19d15d1ee2d1ae7e87ee239a1f52b360fe28cf40b74cc96b23700860a219167",
-        "mod.yaml": "5867fad3fa2c6a80096a3b76f9f8f8fff776998b83f2fb427ab4cf96087f2f1a"
+        "main.js": "f4a5458961ac5afea134efc44fd5cec641c332fc337b9c859245af350ca22b22",
+        "mod.yaml": "a4f9b0d47ddf61b5ee05e2a0bf72c80210b7c91552f5cf58a00fd1e3c0e1b452"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.5",
-      "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
+      "version": "0.1.6",
+      "ngay": "2026-12-31",
+      "ghiChu": "Sửa lưới kinh mạch nhảy khi rê chuột qua món đang khóa.",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.5.zip",
-      "tag": "ho_dao_build-v0.1.5",
+      "release": "Ho-Dao-Build-0.1.6.zip",
+      "tag": "ho_dao_build-v0.1.6",
       "files": {
-        "main.js": "713554a4543356bcfd1950475f9dfb347ed11882a42c54a2ba6ddcfc9452554c",
-        "mod.yaml": "3c02d2a3593de8b688aedeb4582b0f6400bf0f108f55e908644fc094617f6cb8"
+        "main.js": "3d44ef63e108d4d09c8347d35b34978dd85a398406c233658b483af98c53bce3",
+        "mod.yaml": "3f0e1a474adeb590860418d4a36f7da10d3d0d71cf4b680b2a5a050c1befe344"
       }
     }
   }

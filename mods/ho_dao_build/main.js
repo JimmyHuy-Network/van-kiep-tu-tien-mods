@@ -3,7 +3,7 @@
   'use strict';
 
   const ID = 'ho_dao_build';
-  const VER = '0.1.5';
+  const VER = '0.1.6';
   const NAME = 'Hộ Đạo Build';
   const V8 = 'ho_tro_tan_thu_tm_v8';
   const LAUNCH_SIZE = 44;
@@ -5313,7 +5313,10 @@ function huyKhoaFold(ctx, again) { const L = safe(() => huyKhoaLy(ctx), null); i
   return fold('km_khoa', '🔒 Món đang khóa (' + L.length + ')', nMod + ' món mod tự khóa' + (ngoaiKm.length ? ' · ' + ngoaiKm.length + ' món không gắn mà vẫn giữ khóa' : ''), (b) => {
     b.append(el('div', S.sub, 'Mod chỉ mở khóa món do chính mod khóa, khi món không còn lý do khóa: không gắn ở bộ đang dùng, không nằm trong bộ đã lưu, không thuộc build mục tiêu / build mẫu. Công tắc ở 🗂 Bộ kinh mạch và 🎯 Build mục tiêu. Bấm vào một món đang khóa trong game cũng thấy lý do. Bạn tự mở khóa một món thì mod nhớ và không khóa lại.'));
     for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }
-function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) => /Mở khóa/.test(b.textContent || '') && !b.closest('.htt-root,.htt-win,[data-htt-skip]') && (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
+function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) =>
+  (b.getAttribute('aria-label') || b.textContent || '').trim() === 'Mở khóa' &&
+  !b.closest('.htt-root,.htt-win,[data-htt-skip]') &&
+  (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
   const cu = [...document.querySelectorAll('[data-htt-khoaly]')]; if (!nut.length) { for (const e of cu) e.remove(); return; }
   const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.run.nhanVat) return; const L = safe(() => huyKhoaLy(ctx), []) || []; if (!L.length) return;
   const ten = L.map((x) => ({ x, t: norm(x.ten) })).filter((y) => y.t.length > 1).sort((a, b) => b.t.length - a.t.length); const giu = new Set();
@@ -5965,5 +5968,5 @@ function huyTiLe(c) { return CFG.heLo ? (typeof EV_API.tiLeThat === 'function' ?
     Object.assign(R, api);
     return api;
   }
-})("ho_dao_build", "0.1.5", "Hộ Đạo Build");
+})("ho_dao_build", "0.1.6", "Hộ Đạo Build");
 /*@HET CAP_NHAT*/
