@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.3.3';
+  const VER = '0.3.4';
   const TEN = 'Boss & Rơi Dị Bảo';
   let TT = null; let MOD = null;
   const LOI = [];
@@ -61,10 +61,10 @@
   // ═════ 2. Thay hàm dựng địch bằng mod.patch (chỉ gọi được ở pha boot) ═════
   const PATCH = []; const TD = { lan: 0, theo: new Map() };
   const GOC = { tao: null, cache: new Map() };
-  // Dấu mã nguồn đã đối chiếu với /mod/patchable.json của game 0.3.7b. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn đã đối chiếu với /mod/patchable.json của game 0.3.7c. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay hàm này (kèm thông báo) thay vì để mod chạy sai.
   const DAU = {
-    'core/combat/setup · createEnemyUnit': '4303e7ef',
+    'core/combat/setup · createEnemyUnit': '5cdd7593',
     'core/kernel/effects · applyEffects': '7815aa4a',
     'core/kernel/effects · effectCondition': '63f4f908',
     'core/kernel/conditions · checkCondition': '9977b323',
@@ -168,8 +168,9 @@
   }
 
   function datPatch() {
-    // createEnemyUnit(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký đã đối chiếu trên game 0.3.7b). ally = true: đồng minh / triệu hồi (không chỉnh).
+    // createEnemyUnit(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký đã đối chiếu trên game 0.3.7c). ally = true: đồng minh / triệu hồi (không chỉnh).
     thay('core/combat/setup', 'createEnemyUnit', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
+      // Giữ linh lực đầy của đơn vị do game 0.3.7c khởi tạo.
       const u = goc.apply(this, arguments);
       if (!CFG.bat || i || !u || typeof u !== 'object') return u;
       const id = u.id; if (!id || !BOSS.ma.has(id)) return u;
@@ -553,5 +554,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.3.3", "Boss & Rơi Dị Bảo");
+})("chinh_boss_di_bao", "0.3.4", "Boss & Rơi Dị Bảo");
 /*@HET CAP_NHAT*/

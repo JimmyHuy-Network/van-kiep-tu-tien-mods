@@ -70,15 +70,15 @@
     },
     "chinh_boss_di_bao": {
       "ten": "Boss & Rơi Dị Bảo",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "ngay": "2027-01-01",
-      "ghiChu": "Khôi phục chỉnh khí huyết và uy của boss trên game 0.3.7b.",
+      "ghiChu": "Khôi phục chỉnh khí huyết và uy boss trên game 0.3.7c, giữ linh lực gốc.",
       "zip": "dist/chinh_boss_di_bao.zip",
-      "release": "Chinh-Boss-Di-Bao-0.3.3.zip",
-      "tag": "chinh_boss_di_bao-v0.3.3",
+      "release": "Chinh-Boss-Di-Bao-0.3.4.zip",
+      "tag": "chinh_boss_di_bao-v0.3.4",
       "files": {
-        "main.js": "243ab1c54fc4896306fe6a74c74bf31c7bf569a613dee901cac090b67b93ba86",
-        "mod.yaml": "5ec275bcbc5e895c6ee5a0f13f1767581bf33dfaf6ecd7afc75ee0efd69225b3"
+        "main.js": "c70a975b85738e69d8554a10f61aca504fe6aec26a2c66876fa34b0908e761c8",
+        "mod.yaml": "761e30f11bccb25101687d667dfb963cc79f31b023934564c7b5853e56ff14b5"
       }
     },
     "he_thong_ho_dao": {
