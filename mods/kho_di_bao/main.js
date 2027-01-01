@@ -2,7 +2,7 @@
   'use strict';
 
   const ID = 'kho_di_bao';
-  const VER = '0.2.7';
+  const VER = '0.2.8';
   const TITLE = 'Kho Dị Bảo';
   const SLOT_KEY = 'mod:' + ID + ':so-o';
   const CARRY = 'core/progress/relicCarry';
@@ -382,6 +382,7 @@
           const stats = copyStats(run?.nhanVat);
           const daoTam = daoTamGoc(run?.nhanVat?.chiSo);
           if (stats && daoTam !== undefined) stats.dao_tam = daoTam;
+          // Game 0.3.7b cũng lưu lịch sử sự kiện của kiếp vào meta.pastEvents.
           const result = next.apply(this, arguments);
           if (!enabled || !run?.ketThuc) return result;
           if (meta.vatTheoKiep?.includes(BAT_DIET.id)) {
@@ -392,7 +393,7 @@
             data[ID] = { prior: { key, kiep: run.kiep, map: run.banDo, stats } };
           } else delete data[ID];
           return result;
-        }, { expect: '6a4dfcb8' });
+        }, { expect: 'fb97e645' });
         patch(UI, 'RelicCarrySelection', Native => {
           const Panel = mountVongXuyen(Native);
           return function (props) {
@@ -657,5 +658,5 @@
     Object.assign(R, api);
     return api;
   }
-})("kho_di_bao", "0.2.7", "Kho Dị Bảo");
+})("kho_di_bao", "0.2.8", "Kho Dị Bảo");
 /*@HET CAP_NHAT*/
