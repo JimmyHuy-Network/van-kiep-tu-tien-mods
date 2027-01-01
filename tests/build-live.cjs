@@ -426,6 +426,71 @@ async function autoLock(page, root) {
   await assertLockCalls(page);
 }
 
+for (const [id, mobile] of [[V8, false], [BUILD, true]]) {
+  test('Lý do khóa món trong kinh mạch game · ' + id, testTimeout(120000), async t => {
+    const {page, pageErrors} = await fresh(t, mobile);
+    // Ở màn hẹp, nút Cấu hình cài mod nằm ngoài lớp mở đầu.
+    if (!mobile) await page.setViewportSize({width:390, height:844});
+    await boot(page, [packageFor(id)]);
+    await synthetic(page, [id]);
+    const other = 'item.thanh_van_kiem_quyet';
+    await page.evaluate(other => {
+      const [names, get] = __tuTienPatch['core/character/meridians'];
+      const K = Object.fromEntries(names.split(',').map((name, i) => [name, get()[i]]));
+      const nv = game.state.run.nhanVat, km = nv.kinhMach;
+      const before = km.manh.slice();
+      for (const p of K.validPlacements(nv, game.env.content, other, [0,1,2,3])) {
+        km.manh = [...before, p];
+        if (K.computeMeridianEffects(nv, game.env.content).manh.every(piece => piece.thong)) break;
+        km.manh = before;
+      }
+      if (km.manh.length !== 2) throw Error('Không gắn được hai món thử');
+      km.loadouts[0].pieces = km.manh.slice();
+      nv.lockedItems = [...nv.lockedItems, other];
+    }, other);
+
+    await button(page, /^Nhân vật/).click();
+    await page.locator('button').filter({hasText:/^Kinh mạch · Túi đồ$/}).click();
+    if (!mobile) await page.setViewportSize({width:1280, height:900});
+    const grid = page.locator('.km-than');
+    await grid.waitFor();
+    const header = page.locator('.km-tieu-de-hang').filter({has:button(page, 'Mở khóa hết')});
+    assert.equal(await button(header, 'Mở khóa hết').getAttribute('aria-pressed'), 'true');
+    const banner = page.locator('[data-htt-khoaly]');
+    const items = [0, 1].map(index => grid.locator(`[data-manh="${index}"]`).first());
+    const measure = () => grid.evaluate(el => {
+      const {top, width, height} = el.getBoundingClientRect();
+      const scroll = [window.scrollY];
+      for (let node = el; node; node = node.parentElement) scroll.push(node.scrollTop);
+      return {top, width, height, scroll};
+    });
+    const before = await measure();
+    if (!mobile) {
+      for (const item of items) {
+        await item.hover();
+        // Đợi qua một lượt quét lock-label (700ms) khi con trỏ vẫn ở ô món.
+        await page.waitForTimeout(850);
+        assert.deepEqual(await measure(), before, 'Rê chuột giữ nguyên vị trí và cuộn của lưới');
+        assert.equal(await header.locator(banner).count(), 0, 'Nút mở khóa hết không có banner món');
+      }
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(850);
+      assert.deepEqual(await measure(), before, 'Rời món giữ nguyên vị trí và cuộn của lưới');
+    }
+    await (mobile ? items[0].tap() : items[0].click());
+    const action = page.locator('.hud-hanh-dong').getByRole('button', {name:'Mở khóa', exact:true});
+    await action.waitFor();
+    await banner.waitFor();
+    assert.match(await banner.innerText(), /Bạn hoặc game khóa món này/);
+    assert.equal(await header.locator(banner).count(), 0);
+    await (mobile ? action.tap() : action.click());
+    await banner.waitFor({state:'hidden'});
+    assert.deepEqual((await state(page)).locks, [other], 'Mở khóa riêng đúng một món');
+    assert.deepEqual(pageErrors, []);
+    console.log(id, mobile ? '390 × 844 (touch)' : '1280 × 900 (hover)', JSON.stringify(before));
+  });
+}
+
 test('Build độc lập trên giao diện 390 × 844', testTimeout(240000), async t => {
   const {page, pageErrors, invalidLocks} = await fresh(t, true);
   await boot(page, [packageFor(BUILD)]);

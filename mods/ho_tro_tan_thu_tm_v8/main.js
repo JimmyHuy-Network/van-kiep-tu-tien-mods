@@ -1,8 +1,8 @@
-// Hỗ Trợ Tân Thủ (bản Huy) 8.12.17 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
+// Hỗ Trợ Tân Thủ (bản Huy) 8.12.18 · dựng bằng tools/htt_v8/dung.py từ bản gốc 4.13.0 của Mèo Lão Tổ (Group Vạn Kiếp Tu Tiên) + phần vá của Huy. Đừng sửa tay tệp này: sửa tools/htt_v8/ rồi dựng lại.
 (function () {
 'use strict';
 const VA_ID = 'ho_tro_tan_thu_tm_v8';
-const VER = '8.12.17'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
+const VER = '8.12.18'; const VER_GOC = VER; const GOC_MEO = '4.13.0';
 const KHOA_CONG = {"kty": "EC", "x": "JU1R4iW8oHUO-ggBXQeHrZqZ2QZVCs8wyBvQvj1ss3c", "y": "fVnx402aRFoGOcIpvJfEWJfC7WfqSETvaUQ_UgpWMgU", "crv": "P-256"};
 const KHOA_KIN = {"salt": "qbUC+EOix7k6nbEF/oXr2g==", "iv": "ZDjlHU1lviLtRlDi", "iter": 300000, "ct": "ZmrLHvKIAaM69OmRBgc+3/fA6erOK6H0+xw2p0SO7FQenl+0SGM0ynusI9v3bjFJC9w4cT6GgUOOAcLZc8DgyQbrnGjN3o9mzS6Xq7TvGvZBodzQnREQfkJBnYmcrZGPzCLnqHYHOqNFIQRztUFGku3AdlToaxHa1uU93D9VpGyDlyum5TeIcPOJz9KRD4Cjj35D874SsCImsg=="};
 const KHOA_DP = null;
@@ -10346,7 +10346,12 @@ function huyKhoaFold(ctx, again) { const L = safe(() => huyKhoaLy(ctx), null); i
     for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }
 /* 7.2.10 (Huy): bấm vào một món đang khóa (thẻ món của game: túi, kinh mạch, kho) → hiện lý do khóa ngay dưới nút Mở khóa.
    Nút khóa của game: button[aria-pressed="true"] chữ "Mở khóa" (RQe). Món nhận theo tên: leo dần các khung cha tới khi gặp tên một món đang khóa (lấy tên dài nhất). */
-function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) => /Mở khóa/.test(b.textContent || '') && !b.closest('.htt-root,.htt-win,[data-htt-skip]') && (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
+function huyKhoaNhan() {
+  // Chỉ nhận nút của từng món; “Mở khóa hết” thuộc tiêu đề kinh mạch.
+  const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) =>
+    (b.getAttribute('aria-label') || b.textContent || '').trim() === 'Mở khóa' &&
+    !b.closest('.htt-root,.htt-win,[data-htt-skip]') &&
+    b.closest('.hud-hanh-dong,[role="dialog"],.bnv-the-noi,.bnv-vat-modal'));
   const cu = [...document.querySelectorAll('[data-htt-khoaly]')]; if (!nut.length) { for (const e of cu) e.remove(); return; }
   const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.run.nhanVat) return; const L = safe(() => huyKhoaLy(ctx), []) || []; if (!L.length) return;
   const ten = L.map((x) => ({ x, t: norm(x.ten) })).filter((y) => y.t.length > 1).sort((a, b) => b.t.length - a.t.length); const giu = new Set();
@@ -12189,5 +12194,5 @@ return r;
     Object.assign(R, api);
     return api;
   }
-})("ho_tro_tan_thu_tm_v8", "8.12.17", "Hỗ Trợ Tân Thủ (bản Huy V8)");
+})("ho_tro_tan_thu_tm_v8", "8.12.18", "Hỗ Trợ Tân Thủ (bản Huy V8)");
 /*@HET CAP_NHAT*/
