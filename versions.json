@@ -38,7 +38,7 @@
       "release": "Ho-Tro-Tan-Thu-V8-8.12.17.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.17",
       "files": {
-        "main.js": "c19d15d1ee2d1ae7e87ee239a1f52b360fe28cf40b74cc96b23700860a219167",
+        "main.js": "1cb3866e4ea126b5ea23b3c460991171d56d13b18b4f11d5bee8c76fbfce5b3a",
         "mod.yaml": "5867fad3fa2c6a80096a3b76f9f8f8fff776998b83f2fb427ab4cf96087f2f1a"
       }
     },
@@ -130,7 +130,7 @@
       "release": "Ho-Dao-Build-0.1.5.zip",
       "tag": "ho_dao_build-v0.1.5",
       "files": {
-        "main.js": "713554a4543356bcfd1950475f9dfb347ed11882a42c54a2ba6ddcfc9452554c",
+        "main.js": "e3e5bf15052bcb7712fa4d9ae99a3babb24f0f46a06d810247611d28b3fad12b",
         "mod.yaml": "3c02d2a3593de8b688aedeb4582b0f6400bf0f108f55e908644fc094617f6cb8"
       }
     }

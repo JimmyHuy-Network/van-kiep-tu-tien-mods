@@ -10346,7 +10346,12 @@ function huyKhoaFold(ctx, again) { const L = safe(() => huyKhoaLy(ctx), null); i
     for (const x of L.sort((p, q) => (q.mod - p.mod) || p.ten.localeCompare(q.ten, 'vi'))) b.append(el('div', S.sub + ';padding:2px 0;border-top:1px solid var(--vien-hud,#cbbd9f)', x.ten + ' · ' + (x.mod ? (x.ly.length ? x.ly.join('; ') : 'mod khóa, sẽ mở ở lần quét tới') : 'game hoặc bạn khóa (mod không đụng)' + (x.ly.length ? ' · ' + x.ly.join('; ') : '')))); }); }
 /* 7.2.10 (Huy): bấm vào một món đang khóa (thẻ món của game: túi, kinh mạch, kho) → hiện lý do khóa ngay dưới nút Mở khóa.
    Nút khóa của game: button[aria-pressed="true"] chữ "Mở khóa" (RQe). Món nhận theo tên: leo dần các khung cha tới khi gặp tên một món đang khóa (lấy tên dài nhất). */
-function huyKhoaNhan() { const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) => /Mở khóa/.test(b.textContent || '') && !b.closest('.htt-root,.htt-win,[data-htt-skip]') && (b.closest('.hud-hanh-dong') || b.closest('[role="dialog"],.bnv-the-noi,.bnv-vat-modal')));
+function huyKhoaNhan() {
+  // Chỉ nhận nút của từng món; “Mở khóa hết” thuộc tiêu đề kinh mạch.
+  const nut = [...document.querySelectorAll('button[aria-pressed="true"]')].filter((b) =>
+    (b.getAttribute('aria-label') || b.textContent || '').trim() === 'Mở khóa' &&
+    !b.closest('.htt-root,.htt-win,[data-htt-skip]') &&
+    b.closest('.hud-hanh-dong,[role="dialog"],.bnv-the-noi,.bnv-vat-modal'));
   const cu = [...document.querySelectorAll('[data-htt-khoaly]')]; if (!nut.length) { for (const e of cu) e.remove(); return; }
   const ctx = ctxNow(); if (!ctx || !ctx.run || !ctx.run.nhanVat) return; const L = safe(() => huyKhoaLy(ctx), []) || []; if (!L.length) return;
   const ten = L.map((x) => ({ x, t: norm(x.ten) })).filter((y) => y.t.length > 1).sort((a, b) => b.t.length - a.t.length); const giu = new Set();
