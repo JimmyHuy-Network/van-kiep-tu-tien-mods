@@ -26,7 +26,7 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
   const hooks = {
     [boss]: (def) => ({
       id: def?.id ?? 'enemy.boss', khiHuyet: 100, khiHuyetToiDa: 100, khiHuyetThapNhat: 100,
-      spellPower: 10, chieu: [{ uy: 20 }],
+      spellPower: 10, chieu: [{ uy: 20 }], linhLuc: 40, linhLucToiDa: 40,
     }),
     [effects]: (ar, c) => { for (const a of ar) {
       if (!hooks[condition](hooks[effectCond](a), c)) continue;
@@ -47,10 +47,10 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     [abyss]: (floor) => floor < 40 ? 0 : Math.min(0.05, 0.015 + (floor - 40) / 800),
   };
   const window = {};
-  const api = { gameVersion: '0.3.7b', game: { env: { content: {
+  const api = { gameVersion: '0.3.7c', game: { env: { content: {
     enemies: new Map([['enemy.boss', { id: 'enemy.boss', roi: [{ roi_di_bao: 0.02 }] }]]), encounters: new Map(),
   } } } };
-  const liveHash = { [boss]: '4303e7ef', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
+  const liveHash = { [boss]: '5cdd7593', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
   const patch = (key, name, fn, opts) => {
     const id = key + ' · ' + name;
     assert.equal(opts.expect, liveHash[id]);
@@ -60,7 +60,7 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     setTimeout(fn, ms) { if (ms === 800) fn(); }, navigator: {} });
   const mod = window.tuTienMods[0];
   assert.equal(mod.id, 'chinh_boss_di_bao');
-  assert.equal(mod.version, '0.3.3');
+  assert.equal(mod.version, '0.3.4');
   mod.boot(api, { patch });
   mod.ready(api, { ui: { addPanel() {} } });
   assert.equal(window.__CBD_DO().patch.length, Object.keys(liveHash).length);
@@ -173,6 +173,8 @@ test('createEnemyUnit scales only configured enemies and leaves allies on native
     assert.equal(unit[stat], original.boss(boss)[stat] * 2);
   }
   assert.equal(unit.chieu[0].uy, original.boss(boss).chieu[0].uy * 2);
+  assert.equal(unit.linhLuc, 40);
+  assert.equal(unit.linhLucToiDa, 40);
   assert.deepEqual(scaled.boss(outsider), original.boss(outsider));
   assert.deepEqual(scaled.boss(boss, {}, {}, true), original.boss(boss, {}, {}, true));
 });
