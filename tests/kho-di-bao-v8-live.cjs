@@ -102,18 +102,22 @@ test('Kho Dị Bảo + V8: đan qua tự luân hồi, đúng một lần', { tim
   await checkpoint('alive');
 
   // Only the disposable fixture is edited; Game.act still performs the real life-end transition.
-  const die = async (stats, giveIds = true) => {
-    await page.evaluate(({ stats, giveIds, ids }) => game.dev((ctx) => {
+  const die = async (stats) => {
+    const event = await page.evaluate(() => [...tuTien.content.encounters.values()]
+      .find(def => !def.tien_ich && (def.weight ?? 1) > 0)?.id);
+    assert(event, 'fixture cần một sự kiện game có thể lưu lại qua kiếp');
+    await page.evaluate(({ stats, event, ids }) => game.dev((ctx) => {
       Object.assign(ctx.run.nhanVat.chiSo, stats);
-      if (giveIds) {
-        const lore = ctx.meta.tienLo ??= { thanhTuu: [], cachChet: {} };
-        lore.relics = [...new Set([...(lore.relics ?? []), ...ids])];
-      }
+      const lore = ctx.meta.tienLo ??= { thanhTuu: [], cachChet: {} };
+      lore.relics = [...new Set([...(lore.relics ?? []), ...ids])];
+      ctx.run.history[event] = { lan: 1, namCuoi: ctx.run.nam };
       ctx.run.ketThuc = { lyDo: 'het_tho', nam: ctx.run.nam };
       ctx.run.active = undefined;
       ctx.run.tran = undefined;
-    }), { stats, giveIds, ids });
+    }), { stats, event, ids });
     await page.waitForFunction(() => game.state.run?.ketThuc && game.state.meta.modData?.kho_di_bao?.prior);
+    assert(await page.evaluate(id => game.state.meta.pastEvents?.[0]?.includes(id), event),
+      'endLife vẫn ghi lịch sử sự kiện của game cùng với chỉ số mod');
   };
   const benOpen = async () => {
     const ben = page.getByRole('dialog', { name: 'Bến Vong Xuyên', exact: true });
