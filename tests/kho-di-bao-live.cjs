@@ -350,8 +350,16 @@ test('Kho Dị Bảo: Túc Kiếp Quy Nguyên Đan trong Bến Vong Xuyên và �
     await page.waitForFunction(id => !game.state.run.nhanVat.tuiDo[id], item);
     const result = await statsAndPill();
     assert.deepEqual(result, { stats: { ...final, dao_tam: current }, pill: 0 }, scenario);
-    const notice = scenario === 'old snapshot' ? /Đạo tâm không có dữ liệu gốc/ : /Giữ Đạo tâm gốc ở mức/;
-    await page.getByText(notice).first().waitFor();
+    const notice = scenario === 'old snapshot' ? 'Đạo tâm không có dữ liệu gốc' : 'Giữ Đạo tâm gốc ở mức ' + current;
+    // Nạp save và dùng vật phẩm có thể xếp nhiều thông báo vào hàng đợi chung.
+    // Đóng các thông báo đứng trước để kiểm đúng thông báo của lần uống này.
+    await page.waitForFunction(text => {
+      const toast = document.querySelector('.mod-toast:not(.mod-fault)');
+      if (!toast) return false;
+      if (toast.textContent.includes(text)) return true;
+      toast.click();
+      return false;
+    }, notice);
     console.log('DAO TAM', { scenario, before: current, after: result.stats.dao_tam });
   }
   assert.deepEqual(errors,[]);
