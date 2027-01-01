@@ -17,14 +17,17 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     next() { nexts++; return seed; },
     pick(a) { assert.equal(this, rng); picks++; return a[0]; },
   };
-  const boss = 'core/combat/setup · taoBenDich';
+  const boss = 'core/combat/setup · createEnemyUnit';
   const effects = 'core/kernel/effects · applyEffects';
   const effectCond = 'core/kernel/effects · effectCondition';
   const condition = 'core/kernel/conditions · checkCondition';
   const abyss = 'core/tower/climb · towerRelicChance';
   const condKey = (c) => c.enc ? 'cond:' + c.enc.id : 'cond';
   const hooks = {
-    [boss]: () => ({ id: 'enemy.boss', khiHuyet: 100, spellPower: 10, chieu: [{ uy: 20 }] }),
+    [boss]: (def) => ({
+      id: def?.id ?? 'enemy.boss', khiHuyet: 100, khiHuyetToiDa: 100, khiHuyetThapNhat: 100,
+      spellPower: 10, chieu: [{ uy: 20 }],
+    }),
     [effects]: (ar, c) => { for (const a of ar) {
       if (!hooks[condition](hooks[effectCond](a), c)) continue;
       if ('roi_di_bao' in a) {
@@ -44,10 +47,10 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     [abyss]: (floor) => floor < 40 ? 0 : Math.min(0.05, 0.015 + (floor - 40) / 800),
   };
   const window = {};
-  const api = { gameVersion: '0.3.5m', game: { env: { content: {
+  const api = { gameVersion: '0.3.7b', game: { env: { content: {
     enemies: new Map([['enemy.boss', { id: 'enemy.boss', roi: [{ roi_di_bao: 0.02 }] }]]), encounters: new Map(),
   } } } };
-  const liveHash = { [boss]: 'ebb1642e', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
+  const liveHash = { [boss]: '4303e7ef', [effects]: '7815aa4a', [effectCond]: '63f4f908', [condition]: '9977b323', [abyss]: 'a06f7e86' };
   const patch = (key, name, fn, opts) => {
     const id = key + ' · ' + name;
     assert.equal(opts.expect, liveHash[id]);
@@ -57,7 +60,7 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     setTimeout(fn, ms) { if (ms === 800) fn(); }, navigator: {} });
   const mod = window.tuTienMods[0];
   assert.equal(mod.id, 'chinh_boss_di_bao');
-  assert.equal(mod.version, '0.3.2');
+  assert.equal(mod.version, '0.3.3');
   mod.boot(api, { patch });
   mod.ready(api, { ui: { addPanel() {} } });
   assert.equal(window.__CBD_DO().patch.length, Object.keys(liveHash).length);
@@ -157,4 +160,19 @@ test('older multiplier and boss settings are preserved; disabling restores all v
   assert.equal(off.co({ relic_chance: 0.07 }), false);
   off.exec([{ roi_di_bao: 0.02 }]);
   assert.deepEqual(off.rolls, [0.02]);
+});
+
+
+test('createEnemyUnit scales only configured enemies and leaves allies on native stats', () => {
+  const boss = { id: 'enemy.boss' };
+  const outsider = { id: 'enemy.other' };
+  const original = game({ hp: 1, dmg: 1 });
+  const scaled = game({ hp: 2, dmg: 2 });
+  const unit = scaled.boss(boss, {}, {}, false);
+  for (const stat of ['khiHuyet', 'khiHuyetToiDa', 'khiHuyetThapNhat', 'spellPower']) {
+    assert.equal(unit[stat], original.boss(boss)[stat] * 2);
+  }
+  assert.equal(unit.chieu[0].uy, original.boss(boss).chieu[0].uy * 2);
+  assert.deepEqual(scaled.boss(outsider), original.boss(outsider));
+  assert.deepEqual(scaled.boss(boss, {}, {}, true), original.boss(boss, {}, {}, true));
 });

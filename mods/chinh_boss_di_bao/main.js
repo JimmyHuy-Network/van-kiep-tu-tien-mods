@@ -1,6 +1,6 @@
 // Chỉnh Boss Dị Bảo — mod riêng của Huy cho Vạn Kiếp Tu Tiên (đối chiếu mã game 0.3.3).
 // Chỉnh sức mạnh boss (mặc định ×1) và tỉ lệ rơi Dị Bảo (tỉ lệ cố định hoặc hệ số), với hai công tắc độc lập.
-// Cách làm: mod.patch bọc core/combat/setup · taoBenDich (hàm dựng đơn vị địch của game; dungDich, ải, bí cảnh đều đi qua đây).
+// Cách làm: mod.patch bọc core/combat/setup · createEnemyUnit (hàm dựng đơn vị địch của game; buildEnemies, ải, bí cảnh đều đi qua đây).
 //   • Khí huyết: nhân khiHuyet, khiHuyetToiDa, khiHuyetThapNhat của đơn vị vừa dựng.
 //   • Sát thương: nhân uy của từng chiêu và spellPower, giống cách game tự chỉnh địch "gương" (dungDich).
 //   • Chỉ áp cho đơn vị địch (không phải đồng minh / triệu hồi) có id thuộc danh sách boss dị bảo. Không đụng tỉ lệ rơi, phần thưởng, save.
@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   const ID = 'chinh_boss_di_bao';
-  const VER = '0.3.2';
+  const VER = '0.3.3';
   const TEN = 'Boss & Rơi Dị Bảo';
   let TT = null; let MOD = null;
   const LOI = [];
@@ -61,10 +61,10 @@
   // ═════ 2. Thay hàm dựng địch bằng mod.patch (chỉ gọi được ở pha boot) ═════
   const PATCH = []; const TD = { lan: 0, theo: new Map() };
   const GOC = { tao: null, cache: new Map() };
-  // Dấu mã nguồn đã đối chiếu với /mod/patchable.json của game 0.3.5m. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn đã đối chiếu với /mod/patchable.json của game 0.3.7b. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay hàm này (kèm thông báo) thay vì để mod chạy sai.
   const DAU = {
-    'core/combat/setup · taoBenDich': 'ebb1642e',
+    'core/combat/setup · createEnemyUnit': '4303e7ef',
     'core/kernel/effects · applyEffects': '7815aa4a',
     'core/kernel/effects · effectCondition': '63f4f908',
     'core/kernel/conditions · checkCondition': '9977b323',
@@ -168,8 +168,8 @@
   }
 
   function datPatch() {
-    // taoBenDich(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký đã đối chiếu trên game 0.3.5m). ally = true: đồng minh / triệu hồi (không chỉnh).
-    thay('core/combat/setup', 'taoBenDich', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
+    // createEnemyUnit(def, content, req = {}, ally = false, build, peer = false) → đơn vị địch (chữ ký đã đối chiếu trên game 0.3.7b). ally = true: đồng minh / triệu hồi (không chỉnh).
+    thay('core/combat/setup', 'createEnemyUnit', (goc) => { GOC.tao = goc; return function (e, n, t, i) {
       const u = goc.apply(this, arguments);
       if (!CFG.bat || i || !u || typeof u !== 'object') return u;
       const id = u.id; if (!id || !BOSS.ma.has(id)) return u;
@@ -182,7 +182,7 @@
   // chỉ số gốc ước tính của một boss (dựng bằng hàm gốc, ở cảnh giới ghi trong dữ liệu; địch gặp thật có thể lệch một bậc)
   function chiSoGoc(id) {
     if (GOC.cache.has(id)) return GOC.cache.get(id);
-    const ct = content(); const dung = GOC.tao || safe(() => TT.core['combat/setup'].taoBenDich, null);
+    const ct = content(); const dung = GOC.tao || safe(() => TT.core['combat/setup'].createEnemyUnit, null);
     const r = safe(() => { const u = dung(ct.enemies.get(id), ct, {}, false, 'cbd|do|' + id); return { hp: u.khiHuyetToiDa, dmg: Math.max(0, ...(u.chieu || []).map((c) => c.uy || 0)) }; }, null);
     GOC.cache.set(id, r); return r;
   }
@@ -553,5 +553,5 @@
     Object.assign(R, api);
     return api;
   }
-})("chinh_boss_di_bao", "0.3.2", "Boss & Rơi Dị Bảo");
+})("chinh_boss_di_bao", "0.3.3", "Boss & Rơi Dị Bảo");
 /*@HET CAP_NHAT*/
