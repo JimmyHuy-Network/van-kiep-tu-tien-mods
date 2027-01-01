@@ -31,15 +31,15 @@
     },
     "ho_tro_tan_thu_tm_v8": {
       "ten": "Hỗ Trợ Tân Thủ (bản Huy V8)",
-      "version": "8.12.17",
-      "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
+      "version": "8.12.18",
+      "ngay": "2027-01-01",
+      "ghiChu": "Sửa banner lý do khóa nhận nhầm nút Mở khóa hết, gây nhảy lưới kinh mạch khi rê chuột.",
       "zip": "dist/ho_tro_tan_thu_tm_v8.zip",
-      "release": "Ho-Tro-Tan-Thu-V8-8.12.17.zip",
-      "tag": "ho_tro_tan_thu_tm_v8-v8.12.17",
+      "release": "Ho-Tro-Tan-Thu-V8-8.12.18.zip",
+      "tag": "ho_tro_tan_thu_tm_v8-v8.12.18",
       "files": {
-        "main.js": "1cb3866e4ea126b5ea23b3c460991171d56d13b18b4f11d5bee8c76fbfce5b3a",
-        "mod.yaml": "5867fad3fa2c6a80096a3b76f9f8f8fff776998b83f2fb427ab4cf96087f2f1a"
+        "main.js": "e7aab0e92ad8369e2b10d382a54c185c8e7c7b6a9f7633d0ce2fb693e8c66a24",
+        "mod.yaml": "a4f9b0d47ddf61b5ee05e2a0bf72c80210b7c91552f5cf58a00fd1e3c0e1b452"
       }
     },
     "ma_tu_chi_nam": {
@@ -123,15 +123,15 @@
     },
     "ho_dao_build": {
       "ten": "Hộ Đạo Build",
-      "version": "0.1.5",
-      "ngay": "2026-12-30",
-      "ghiChu": "Xếp Chiến đấu nhận đúng Huyết tu, tính Huyết chủng, Huyết nguyên, Huyết bạo và giữ mảnh lõi.",
+      "version": "0.1.6",
+      "ngay": "2027-01-01",
+      "ghiChu": "Sửa banner lý do khóa nhận nhầm nút Mở khóa hết, gây nhảy lưới kinh mạch khi rê chuột.",
       "zip": "dist/ho_dao_build.zip",
-      "release": "Ho-Dao-Build-0.1.5.zip",
-      "tag": "ho_dao_build-v0.1.5",
+      "release": "Ho-Dao-Build-0.1.6.zip",
+      "tag": "ho_dao_build-v0.1.6",
       "files": {
-        "main.js": "e3e5bf15052bcb7712fa4d9ae99a3babb24f0f46a06d810247611d28b3fad12b",
-        "mod.yaml": "3c02d2a3593de8b688aedeb4582b0f6400bf0f108f55e908644fc094617f6cb8"
+        "main.js": "7e5e6558bd53ee37cec360738614365a41fe5476c78786f7e79bbac32f2c4f16",
+        "mod.yaml": "3f0e1a474adeb590860418d4a36f7da10d3d0d71cf4b680b2a5a050c1befe344"
       }
     }
   }
