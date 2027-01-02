@@ -14,7 +14,7 @@ const solve = runInNewContext(source + '\nhuyGiaiLuoiChien', {
 });
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
-function fixture(old, {allowed, natal, power, rank = () => 0, cores, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
+function fixture(old, {allowed, natal, power, mauHuyet = false, rank = () => 0, cores, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
   const items = new Map(['phap','kiem','yeu','ho','ngoai'].map(id => [id, {id}]));
   const nv = {natal, tuiDo:Object.fromEntries([...items.keys()].map(id => [id, 1])), kinhMach:{manh:old}};
   const K = {
@@ -32,7 +32,7 @@ function fixture(old, {allowed, natal, power, rank = () => 0, cores, locked = []
   return solve({nv, ct:{items}, K, tinh, diemChon:km => ({hang:rank(km), diem:km.power}),
     honHan:(a,b) => a.hang > b.hang || a.hang === b.hang && a.diem > b.diem,
     camMa:() => false, pin, fixed:locked, templateIds,
-    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0, seedPlan, loi:cores});
+    nhanh:false, tranh, baoTien:() => {}, ms:250, thao:2, hopHuong:() => 0, seedPlan, mauHuyet, loi:cores});
 }
 const layout = result => Array.from(result.plan, key).sort();
 
@@ -193,4 +193,35 @@ test('Kinh lộ qua tâm pháp đến pháp khí, bỏ bản mệnh kể cả tr
   });
   assert.deepEqual(layout(result), layout({plan:[pos('phap',1),pos('kiem',2)]}));
   assert(result.sau.manh.every(p => p.thong));
+});
+
+test('Mẫu nhiều vị trí đặt vẫn thử các chiêu cuối trước khi hết lượt chấm lưới', async () => {
+  const result = await fixture([], {
+    allowed:{phap:Array(2900).fill(1), kiem:[2], ho:[3], yeu:[4]},
+    mauHuyet:true, cores:new Set(['phap']), templateIds:['phap','kiem','ho','yeu'],
+    rank:km => km.manh.filter(p => p.item !== 'yeu').length,
+    power:plan => -plan.length,
+  });
+  assert.deepEqual(layout(result), layout({plan:[pos('phap',1),pos('kiem',2),pos('ho',3)]}));
+});
+
+test('Áp bộ đi đường đã xác nhận được thay chiêu chiến đấu, tự xếp thường vẫn phải giữ', () => {
+  const js = readFileSync(join(__dirname, '../tools/htt_v8/them/30-kinh-mach.js'), 'utf8');
+  const fn = js.slice(js.indexOf('function kmApDung('), js.indexOf('return { loi: Math.max(1, thieu) }; }') + 'return { loi: Math.max(1, thieu) }; }'.length);
+  const manh = [pos('huyet', 0)], nv = {kinhMach:{manh}};
+  const game = {state:{run:{nhanVat:nv}}, placePiece:p => manh.push(p), removePiece:i => manh.splice(i,1)};
+  const apply = runInNewContext(fn + '\nkmApDung', {
+    BUILD_OWNER:{canBuild:() => true, canAuto:() => true}, TT:{game}, G:() => game,
+    C:() => ({banViec:() => null}), ctxNow:() => ({run:game.state.run, content:{}}),
+    safe:(f, def) => { try { return f(); } catch { return def; } },
+    huyDuongCuaBo:() => 'ma_huyet', boAct:() => 0, mauHuong:() => ({muc:'chien'}),
+    huyBuildDieuKien:() => ({requirements:[{active:['huyet']}]}), huyChoMa:() => true,
+    huyDkGhim:() => [], huyDkNhom:r => r?.requirements || [], huyDkTheoPlan:() => ({}),
+    huyDkGiuManh:() => false, kmKhoaManh:key, DATA_VER:0, CTX_RUN:null, KM_LOI:'',
+  });
+  const travel = [pos('an_tuc', 1)];
+  assert.match(apply(travel), /mảnh bắt buộc/);
+  assert.equal(manh[0].item, 'huyet');
+  assert.equal(apply(travel, {diDuong:true}), null);
+  assert.deepEqual(manh.map(key), travel.map(key));
 });

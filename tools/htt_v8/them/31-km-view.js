@@ -279,9 +279,9 @@ function huyKmView(a, ctx, again) {
         Object.assign(KM_GIU, { k: kmKhoa, tom, out, KQ }); if (!tom.isConnected) again();
       }, 'nut-chinh');
       /* Áp một cách xếp do người chơi bấm (Tự xếp, theo mẫu, hoàn tác). Hỏng thì trả lại như cũ và giữ nguyên bản hoàn tác. Xong thì tự xếp đứng yên tới khi có món mới / đổi tùy chọn. */
-      const apDung = (plan, { theoMau = false, hoanTac = false, tin = '' } = {}) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return false; }
+      const apDung = (plan, { theoMau = false, diDuong = false, hoanTac = false, tin = '' } = {}) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return false; }
         const cuList = runNow().nhanVat.kinhMach.manh.map((p) => ({ ...p }));
-        const e0 = kmApDung(plan, { phucHoi: hoanTac }); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return false; }   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */
+        const e0 = kmApDung(plan, { phucHoi: hoanTac, diDuong }); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return false; }   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */
         if (hoanTac) { delete CFG.kmHoanTac[boAct(runNow().nhanVat)]; saveCfg(); } else kmGhiHoanTac(cuList);
         act(hoanTac ? 'hoàn tác kinh mạch' : 'áp kinh mạch'); CTX_RUN = null; DATA_VER++; kmGhiMocTuDong(ctxNow());
         const t = tin || (hoanTac ? 'Đã hoàn tác về cách xếp trước.' : theoMau ? 'Đã xếp theo mẫu.' : 'Xếp xong.');

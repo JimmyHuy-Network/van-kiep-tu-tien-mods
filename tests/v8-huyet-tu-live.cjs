@@ -58,14 +58,18 @@ const functions = page => page.evaluate(() => {
 const travel = page => page.evaluate(() => {
   const core = (name, key) => { const [names, get] = __tuTienPatch['core/' + name]; return get()[names.split(',').indexOf(key)]; };
   const ctx = game.readCtx(), nv = ctx.run.nhanVat, km = core('character/meridians', 'computeMeridianEffects')(nv, ctx.content);
-  return {aura:core('character/path', 'demonAura')(nv, ctx.content, km), hidden:core('character/path', 'concealment')(km),
+  const slot = ctx.run.viTri;
+  const risk = core('world/exposure', 'exposureSite')(ctx, slot)
+    ? core('world/exposure', 'detectChance')(ctx, slot)
+    : core('world/exposure', 'righteousDetectChance')(ctx, slot);
+  return {risk, aura:core('character/path', 'demonAura')(nv, ctx.content, km), hidden:core('character/path', 'concealment')(km),
     worst:Math.max(0, ...ctx.run.daKhamPha.map(slot => core('world/exposure', 'detectChance')(ctx, slot)))};
 });
 
 describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(process.env.V8_TEST_JOBS) || 3}, () => {
   const expected = [['chong', 'nap'], ['tran', 'chong', 'no', 'nap', 'dot'], ...Array(4).fill(['tran', 'chong', 'no', 'nap', 'dot', 'tieu'])];
   for (const [part, realms] of [['Phàm Nhân tới Trúc Cơ', [0, 1, 2]], ['Kết Đan tới Hóa Thần', [3, 4, 5]]]) {
-    run('Theo build mẫu xếp đủ bộ và đủ chức năng: ' + part, async page => {
+    run('Theo build mẫu đối chiếu từng món và đủ chức năng: ' + part, async page => {
       for (const realm of realms) {
         // Phần tử thứ năm bằng 1 là món thêm khi còn ô trống, không bắt buộc vừa.
         const ids = template[realm].mon.filter(x => !x[4]).map(x => x[0]);
@@ -73,10 +77,22 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
         const before = await wholeRun(page);
         await previewTemplate(page);
         assert.equal(await wholeRun(page), before, 'Xem trước không sửa save');
+        // docs/qa/build-kinh-lo.md: chiến đấu chỉ lấy ứng viên từ mẫu, không thưởng lấp ô.
+        const preview = await fold(page, 'km_xem_mon').innerText();
+        const names = await page.evaluate(ids => Object.fromEntries(ids.map(id => [id, game.env.content.items.get(id).ten])),
+          template[realm].mon.map(x => x[0]));
         await press(page, '✓ Áp dụng');
         const got = await functions(page);
-        assert.deepEqual(ids.filter(id => !got.active.includes(id)), [], 'Đủ món mẫu ở cảnh giới ' + realm);
-        assert.deepEqual(expected[realm].filter(k => !got.roles.includes(k)), [], 'Đủ chức năng ở cảnh giới ' + realm);
+        assert.equal(got.total, got.active.length);
+        assert(got.active.length && got.active.every(id => Object.hasOwn(names, id)));
+        const placed = preview.split('\n').find(line => line.startsWith('Món mẫu xếp Thông: '));
+        const unused = preview.split('\n').find(line => line.startsWith('Món mẫu chưa dùng: ')) || '';
+        assert(placed, preview);
+        for (const id of ids) {
+          assert.equal(placed.includes(names[id]), got.active.includes(id), id);
+          assert.equal(unused.includes(names[id]), !got.active.includes(id), id);
+        }
+        assert.deepEqual(expected[realm].filter(k => !got.roles.includes(k)), [], 'Đủ chức năng ở cảnh giới ' + realm + ' · ' + preview);
         assert.deepEqual([got.over, got.relics], [[], []]);
       }
     }, 180000);
@@ -91,11 +107,17 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
     const name = id => page.evaluate(id => game.env.content.items.get(id).ten, id);
     assert.match(text, new RegExp('Huyết Ảnh Chỉ.*dùng tạm thay ' + await name(need[0])));
     for (const missing of ['Huyết Bạo Chỉ', 'Câu Hồn Tỏa']) assert.match(text, new RegExp(missing));
-    assert.match(text, /Vòng Huyết tu còn thiếu: chiêu nổ xuất huyết, chiêu đốt ma niệm\./);
+    await openV8Fold(page, 'km_mau_dk');
+    assert.match(await fold(page, 'km_mau_dk').innerText(), /Vòng Huyết tu còn thiếu: chiêu nổ xuất huyết, chiêu đốt ma niệm\./);
     await previewTemplate(page);
     assert.match(await page.getByText(/^Chưa có: /).first().innerText(), /Huyết Bạo Chỉ/);
     assert.equal(await page.getByLabel('Chế độ Tự xếp').inputValue(), 'mau');
-    await press(page, '✓ Áp dụng');
+    if (await page.getByText('Bộ đang dùng đã xếp như cách này.', {exact:true}).isVisible()) {
+      assert.equal(await button(page, '✓ Áp dụng').count(), 0);
+      assert.deepEqual(await gear(page), [...worn].sort());
+    } else {
+      await press(page, '✓ Áp dụng');
+    }
     const got = await functions(page);
     assert(got.active.includes(item('huyet_anh_chi')) && got.active.includes(item('duong_huyet_quyet')), got.active.join());
   });
@@ -112,7 +134,7 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
       await openFold(page, 'km_mau');
       await openV8Fold(page, 'km_mau_mon');
       await previewTemplate(page);
-      const text = await page.locator('body').innerText();
+      const text = await fold(page, 'km_xem_mon').innerText();
       assert.match(text, new RegExp('Ma niệm ' + demon + ' trên trần khống ma 43'));
       assert.equal(/mất kiểm soát/.test(text), real.lose > 0);
       if (warn) assert.match(text, warn);
@@ -125,8 +147,9 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
     await setCharacter(page, {...blood, stats:{tam_ma:62, dao_tam:3}, grid:worn, explored:25});
     let text = await openFold(page, 'km_di'), real = await travel(page);
     assert(real.aura > real.hidden && real.worst > 0, JSON.stringify(real));
-    assert.match(text, new RegExp('Ma khí ' + Math.round(real.aura) + ' · Liễm tức 0 · còn lộ ' + Math.round(real.aura)));
-    assert.match(text, new RegExp(Math.round(real.worst * 100) + '%'));
+    assert(text.includes('Còn lộ ' + Math.round(real.aura) + ' điểm ma khí'), text);
+    assert(text.includes('Liễm tức 0 · ma khí ' + Math.round(real.aura)), text);
+    assert(text.includes('nguy cơ ' + Math.round(real.risk * 1000) / 10 + '%'), text);
     assert.match(text, /Chưa có món nào tăng Liễm tức/);
     assert.match(text, /Nên tìm: /);
     assert.equal(await button(page, 'Xem bộ đi đường').count(), 0);
@@ -139,11 +162,23 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
     await fold(page, 'km_di').getByText(/^Sau khi đổi: /).waitFor();
     assert.equal(await wholeRun(page), before, 'Xem trước không sửa save');
     text = await fold(page, 'km_di').innerText();
-    assert.match(text, /Sau khi đổi: Ma khí 31 · Liễm tức 50 · đã che kín/);
+    assert.match(text, /Sau khi đổi: Liễm tức 50 · ma khí 31 · nguy cơ 0%/);
     assert.match(text, /dưới 1\/3.*đạo cơ chuyển sang chính đạo/);
-    await fold(page, 'km_di').getByRole('button', {name:'✓ Áp dụng', exact:true}).dispatchEvent('click');
+    const apply = fold(page, 'km_di').getByRole('button', {name:'✓ Áp dụng', exact:true});
+    // Rủi ro phụ thuộc nơi đứng. Phương án phải hết hạn nếu đã chuyển vùng.
+    await apply.evaluate(button => {
+      const run = game.state.run, old = run.viTri;
+      const other = run.daKhamPha.find(id => id !== old);
+      if (other == null) throw Error('Thiếu nơi thứ hai trong kiếp thử');
+      try { run.viTri = other; button.click(); } finally { run.viTri = old; }
+    });
+    await fold(page, 'km_di').getByText(/đã đổi.*để tính lại/).waitFor();
+    assert.equal(await wholeRun(page), before);
+    await press(page, 'Xem bộ đi đường');
+    await apply.dispatchEvent('click');
     await settle(page);
     real = await travel(page);
+    assert.deepEqual([real.hidden, real.aura], [50, 31]);
     assert(real.hidden >= real.aura && real.worst === 0, JSON.stringify(real));
   });
 

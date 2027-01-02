@@ -449,6 +449,9 @@ for (const [id, mobile] of [[V8, false], [BUILD, true]]) {
       nv.lockedItems = [...nv.lockedItems, other];
     }, other);
 
+    const v8Panel = page.locator('.htt-win');
+    if (await v8Panel.isVisible()) await page.keyboard.press('f');
+    await v8Panel.waitFor({state:'hidden'});
     await button(page, /^Nhân vật/).click();
     await page.locator('button').filter({hasText:/^Kinh mạch · Túi đồ$/}).click();
     if (!mobile) await page.setViewportSize({width:1280, height:900});
