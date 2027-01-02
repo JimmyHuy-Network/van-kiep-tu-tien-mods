@@ -149,6 +149,49 @@ ca('Cài chung 8 mod: game nhận đủ các hàm thay, không hai mod nào thay
   assert.deepEqual(await page.evaluate(() => [...__TLR_DO().patch, ...__CBD_DO().patch].filter(p => !p.ok)), []);
 });
 
+ca('Ma Tu nhận nguồn Tàng Kinh Các và trần ma niệm khi bật chung', () => tatCa, async page => {
+  const cap = await page.evaluate(() => {
+    game.dev(({run}) => { run.nhanVat.path = 'ta'; run.nhanVat.chiSo.tam_ma = 18; });
+    const {run, content} = game.readCtx();
+    const km = tuTien.core['character/meridians'].computeMeridianEffects(run.nhanVat, content);
+    return Math.round(tuTien.core['character/path'].controlCap(run.nhanVat, content, km));
+  });
+  await moBang(page, MA_TU);
+  await page.getByText(/cống hiến đang có:/).first().waitFor();
+  await page.getByText('trần khống chế ' + cap + ' (').first().waitFor();
+  assert((await page.evaluate(() => __MTCN().phaiTa)).length > 0);
+});
+
+ca('Trường Sinh thể và Chỉnh Chỉ Số cùng bọc openCtx', () => chinh, async page => {
+  await page.evaluate(id => {
+    const key = 'tu-tien:mods', config = JSON.parse(localStorage.getItem(key));
+    config.options ??= {};
+    config.options[id] = {...config.options[id], tho_menh_truong_sinh:true};
+    localStorage.setItem(key, JSON.stringify(config));
+  }, KHO);
+  await taiLai(page);
+  const result = await page.evaluate(ids => {
+    const seen = JSON.parse(localStorage.getItem('tu-tien:mods.patchSeen'));
+    const hashes = ids.map(id => seen[id].hashes['core/kernel/context · openCtx']);
+    const run = structuredClone(game.state.run), nv = run.nhanVat;
+    nv.theChat = 'the_chat.truong_sinh';
+    const core = (path, method) => {
+      const [names, get] = __tuTienPatch['core/' + path];
+      return get()[names.split(',').indexOf(method)];
+    };
+    const max = core('character/character', 'maxLifespan')(nv);
+    nv.tuoi = max - 0.25;
+    const session = core('kernel/context', 'openCtx')(game.env, run, structuredClone(game.state.meta));
+    try {
+      const stat = core('character/stats', 'effectiveStat');
+      const delta = stat(nv, 'ngo_tinh', game.env.content) - stat(structuredClone(nv), 'ngo_tinh', game.env.content);
+      for (const step of core('kernel/time', 'passSpan')(session.ctx, 0.5)) { /* chạy hết bước thời gian */ }
+      return {hashes, delta, aged:nv.tuoi >= max, ended:!!run.ketThuc};
+    } finally { session.close(); }
+  }, [KHO, CHI_SO]);
+  assert.deepEqual(result, {hashes:['144ffb4d','144ffb4d'], delta:10, aged:true, ended:false});
+});
+
 ca('Tỉ lệ rơi Dị Bảo cố định không bị Thu Hoạch ×10 nhân thêm', () => tatCa, async page => {
   await page.evaluate(id => localStorage.setItem('mod:' + id + ':cfg', JSON.stringify({bat:true, roi:10, ch:1, lt:1, tv:1})), THU_HOACH);
   await taiLai(page, tatCa.ids);

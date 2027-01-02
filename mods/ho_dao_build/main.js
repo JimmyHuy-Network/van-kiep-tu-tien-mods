@@ -201,6 +201,8 @@ function vkBuildOwnership(id) {
     };
 
     const HORIZON = 20;
+const laTangKinh = s => s.kind === 'special' && s.from === 'tang_kinh_cac';
+const nhanNguon = s => laTangKinh(s) ? 'Tàng Kinh Các' : SOURCE_LABEL[s.kind] || s.kind;
 const SOURCE_LABEL = { enemy: 'Quái rơi', enemy_rare: 'Quái rơi (hiếm)', beast_clan: 'Tộc yêu rơi', enemy_family: 'Họ quái rơi',
 loot: 'Bảng rơi trận', loot_rare: 'Rơi hiếm sau trận', encounter: 'Sự kiện', encounter_rare: 'Sự kiện (hiếm)', shelf: 'Cửa hàng / Đấu giá',
 recipe: 'Luyện chế', sect_treasury: 'Bảo khố tông môn', forage: 'Hái lượm', special: 'Cơ duyên đặc biệt' };
@@ -358,10 +360,10 @@ if (im) { if (im.complete && !im.naturalWidth) hong(); else im.addEventListener(
 return w; };
 const itemTipNode = (id) => { const k = safe(() => TT.ui.kit.itemCard({ id }), null); if (!(k instanceof Node)) return itemInfo(id);
 const w = el('div', 'display:grid;gap:4px;white-space:normal'); w.append(k); const cx = ctxNow();
-if (cx) { const kinds = [...new Set((srcMap(cx).get(id) || []).map((x) => SOURCE_LABEL[x.kind] || x.kind))]; w.append(el('div', S.sub, (kinds.length ? 'Nguồn: ' + kinds.join(', ') + ' · ' : '') + 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0))); }
+if (cx) { const kinds = [...new Set((srcMap(cx).get(id) || []).map((x) => nhanNguon(x)))]; w.append(el('div', S.sub, (kinds.length ? 'Nguồn: ' + kinds.join(', ') + ' · ' : '') + 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0))); }
 return w; };
 const itemInfo = (id) => safe(() => { const cx = ctxNow() || { content: TT.game.env.content }; const it = cx.content.items.get(id); if (!it) return id;
-const kinds = cx.run ? [...new Set((srcMap(cx).get(id) || []).map((x) => SOURCE_LABEL[x.kind] || x.kind))] : [];
+const kinds = cx.run ? [...new Set((srcMap(cx).get(id) || []).map((x) => nhanNguon(x)))] : [];
 return [it.ten, [PHAM[it.pham_cap] ? PHAM[it.pham_cap] + ' phẩm' : '', loaiName(it.loai), it.canh_gioi !== undefined ? 'dùng từ ' + realmName(it.canh_gioi, 0).replace(/ Sơ kỳ$/, '') : ''].filter(Boolean).join(' · '),
 it.mo_ta || '', it.gia ? 'Giá gốc ~' + num(it.gia) + ' linh thạch' : '', kinds.length ? 'Nguồn: ' + kinds.join(', ') : '', cx.run ? 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0) : ''].filter(Boolean).join('\n'); }, id);
 let TIP = null;
@@ -2369,7 +2371,7 @@ function huyNguonNgan(ctx, id) {
   if (BUILD_MAU.src?.[id]) return BUILD_MAU.src[id];
   const S = srcReady(ctx);
   if (!S) { srcWarm(); return 'đang tra nguồn'; }
-  const nhan = [...new Set((S.get(id) || []).map(z => SOURCE_LABEL[z.kind] || z.kind))].slice(0, 3);
+  const nhan = [...new Set((S.get(id) || []).map(z => nhanNguon(z)))].slice(0, 3);
   return nhan.length ? nhan.join(', ') : 'game không ghi nguồn';
 }
 function huyKhoaBo(bo) { return CFG.kmBoRieng === false ? 'chung' : String(Number.isInteger(bo) ? bo : 0); }
@@ -3498,11 +3500,11 @@ function mauNguonWiki(ctx, id) { const s = BUILD_MAU.src[id] || ''; const m = /B
     if (m) { const ten = m[1].trim(); const minh = !!(tm && tm.co && tm.ten && norm(tm.ten) === norm(ten)); const cb = safe(() => ctx.run.tongMon.capBac, null);
       return { loai: 'kho', minh, txt: '🏯 Bảo khố ' + ten + (minh ? ' (tông mình, đổi ở Tàng Kinh Các bằng CH)' : ' (tông khác)') + ' · ' + bacTxt + (minh && typeof cb === 'number' ? ' · bạn đang là ' + (MAU_BAC[cb] || 'bậc ' + cb) : '') + (s.replace(m[0], '').replace(/^[;\s]+/, '') ? ' · khác: ' + s.replace(m[0], '').replace(/^[;\s]+/, '') : '') }; }
     return s ? { loai: 'khac', txt: '📜 ' + s } : { loai: 'khong', txt: '❓ wiki không ghi nguồn (có thể ở hàng ngẫu nhiên của tiệm hoặc phần thưởng)' }; }
-function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map((z) => SOURCE_LABEL[z.kind] || z.kind))];
+function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map(nhanNguon))];
     const det = el('details', 'margin:0 0 3px 14px'); det.append(el('summary', 'cursor:pointer;' + F(12), '🔎 Nguồn khác trong game' + (nhan.length ? ': ' + nhan.join(', ') : ' (bấm để dò)'))); let xong = false;
     det.addEventListener('toggle', () => { if (!det.open || xong) return; xong = true; const body = el('div', 'display:grid;gap:3px;padding-left:8px'); det.append(body); const m = safe(() => srcMap(ctx), new Map()); const Lm = m.get(id) || [];
       const sk = Lm.filter((z) => z.kind === 'encounter' || z.kind === 'encounter_rare' || z.kind === 'special' || z.kind === 'recipe' || z.kind === 'forage').slice(0, 6);
-      for (const z of sk) body.append(el('div', S.sub, '· ' + (SOURCE_LABEL[z.kind] || z.kind) + ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, '')) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
+      for (const z of sk) body.append(el('div', S.sub, '· ' + nhanNguon(z) + (laTangKinh(z) ? '' : ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, ''))) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
       safe(() => noiSan(ctx, id, body, m));
       if (Lm.some((z) => z.kind === 'shelf')) body.append(el('div', S.sub, '· Có thể lên kệ tiệm, nhưng chưa thấy ở nơi đã khám phá năm nay (kệ đổi mỗi năm).'));
       if (!body.childNodes.length) body.append(el('div', S.sub, 'Game không ghi nguồn cụ thể cho món này (cơ duyên / phần thưởng).')); });

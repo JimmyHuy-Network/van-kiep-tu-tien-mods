@@ -38,6 +38,13 @@ def _giua(dau, cuoi):
 
 # ───── VÁ ─────
 VA = [
+    ('Nguồn Tàng Kinh Các 1', 'SOURCE_LABEL[x.kind] || x.kind', 'nhanNguon(x)', 4),
+    ('Nguồn Tàng Kinh Các 2', 'SOURCE_LABEL[s.kind] || s.kind', 'nhanNguon(s)', 1),
+    ('Nguồn Tàng Kinh Các 3', 'SOURCE_LABEL[s3.kind] || s3.kind', 'nhanNguon(s3)', 1),
+    ('Nguồn Tàng Kinh Các 4', 'const SOURCE_LABEL =', "const laTangKinh = s => s.kind === 'special' && s.from === 'tang_kinh_cac';\nconst nhanNguon = s => laTangKinh(s) ? 'Tàng Kinh Các' : SOURCE_LABEL[s.kind] || s.kind;\nconst SOURCE_LABEL =", 1),
+    ('Nguồn Tàng Kinh Các 5', 'let kho = false, luyen = false;', 'let kho = false, tangKinh = false, luyen = false;', 1),
+    ('Nguồn Tàng Kinh Các 6', "if (s.kind === 'sect_treasury') kho = true;", "if (laTangKinh(s)) tangKinh = true; else if (s.kind === 'sect_treasury') kho = true;", 1),
+    ('Nguồn Tàng Kinh Các 7', "if (kho) out.push(line('🏯", "if (tangKinh) out.push(line('📚 Tàng Kinh Các'));\nif (kho) out.push(line('🏯", 1),
     ('Build: tên API kinh mạch của game 0.3.6e',
      _giua('const C = (m)', 'return CPX[m]; };'),
      """const HUY_MERIDIAN_EXPORTS = {

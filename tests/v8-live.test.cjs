@@ -31,7 +31,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
   }
   await mods.first().waitFor({ state: 'visible', timeout: 20000 });
   // Require the actual game version in the rendered UI; never silently exercise an unknown baseline.
-  const gameVersion = process.env.V8_TEST_GAME_VERSION || manifestField('game_version');
+  const gameVersion = process.env.V8_TEST_GAME_VERSION || '0.3.7e';
   assert((await page.locator('body').innerText()).includes(gameVersion),
     `CHƯA KIỂM CHỨNG đúng phiên bản: UI không hiện game ${gameVersion}`);
   await mods.first().click();
@@ -304,14 +304,14 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
         const [names, get] = __tuTienPatch[key];
         return Object.fromEntries(names.split(',').map((name,i)=>[name,get()[i]]));
       };
-      const K=funcs('core/character/kinh_mach'), L=funcs('core/character/meridianLoadout');
+      const K=funcs('core/character/meridians'), L=funcs('core/character/meridianLoadout');
       nv.canhGioi=5; nv.tieuCanhGioi=3; nv.tuVi=8200;
       nv.theChat='the_chat.kiem_cot'; nv.linhCan={pham:'thien',he:['kim']};
-      const km=nv.kinhMach=K.taoKinhMach(ct.theChat.get(nv.theChat),nv.linhCan,{int:()=>42,pick:a=>a[0],shuffle:a=>a},ct.linhCan.get('linh_can.thien'));
+      const km=nv.kinhMach=K.createMeridians(ct.theChat.get(nv.theChat),nv.linhCan,{int:()=>42,pick:a=>a[0],shuffle:a=>a},ct.linhCan.get('linh_can.thien'));
       km.trangThai.fill('thong');
       const item='item.vo_minh_kiem'; nv.tuiDo[item]=1; km.daLinhNgo=[item];
       const pos=K.validPlacements(nv,ct,item,[0,1,2,3]).find(p=>{
-        km.manh=[p];const ok=K.tinhKinhMach(nv,ct).manh.every(m=>m.thong);km.manh=[];return ok;
+        km.manh=[p];const ok=K.computeMeridianEffects(nv,ct).manh.every(m=>m.thong);km.manh=[];return ok;
       });
       if (!pos) throw Error('Synthetic fixture has no valid piece');
       km.loadouts=[{pieces:[pos],used:true},{pieces:[],used:true}];km.activeLoadout=1;

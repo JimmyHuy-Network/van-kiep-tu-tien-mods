@@ -92,8 +92,8 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     });
     await press(page, applyName);
     const real = await page.evaluate(() => {
-      const [names, get] = __tuTienPatch['core/character/kinh_mach'];
-      return get()[names.split(',').indexOf('tinhKinhMach')](game.state.run.nhanVat, game.env.content).linhLuc;
+      const [names, get] = __tuTienPatch['core/character/meridians'];
+      return get()[names.split(',').indexOf('computeMeridianEffects')](game.state.run.nhanVat, game.env.content).linhLuc;
     });
     assert(Math.abs(row[1] - real) <= 0.051, `${row[1]} / ${real}`);
     assert(row[2] > row[1]);

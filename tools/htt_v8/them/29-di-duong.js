@@ -168,6 +168,6 @@ function huyNguonNgan(ctx, id) {
   if (BUILD_MAU.src?.[id]) return BUILD_MAU.src[id];
   const S = srcReady(ctx);
   if (!S) { srcWarm(); return 'đang tra nguồn'; }
-  const nhan = [...new Set((S.get(id) || []).map(z => SOURCE_LABEL[z.kind] || z.kind))].slice(0, 3);
+  const nhan = [...new Set((S.get(id) || []).map(z => nhanNguon(z)))].slice(0, 3);
   return nhan.length ? nhan.join(', ') : 'game không ghi nguồn';
 }

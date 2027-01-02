@@ -25,7 +25,7 @@
       "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
       "tag": "ho_tro_tan_thu_tm-v7.2.6",
       "files": {
-        "main.js": "77c07db9bfc80fafb895d314e010b4c72aa3060d94980c8939b49c45a10be949",
+        "main.js": "4a59e77b95827936028f71cedb6a938a43135add3bcec373e27c030e3ab34579",
         "mod.yaml": "04db56f166ff9dfa13456bf29f1f2744c6afde9c8acc60d84ffa181a528634a3"
       }
     },
@@ -38,7 +38,7 @@
       "release": "Ho-Tro-Tan-Thu-V8-8.12.18.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.18",
       "files": {
-        "main.js": "e7aab0e92ad8369e2b10d382a54c185c8e7c7b6a9f7633d0ce2fb693e8c66a24",
+        "main.js": "c9a17aeabbafa0184ca55c9e9b10b86cf9728675fde26279d64088bb2dee0271",
         "mod.yaml": "a4f9b0d47ddf61b5ee05e2a0bf72c80210b7c91552f5cf58a00fd1e3c0e1b452"
       }
     },
@@ -51,7 +51,7 @@
       "release": "Ma-Tu-Chi-Nam-0.9.1.zip",
       "tag": "ma_tu_chi_nam-v0.9.1",
       "files": {
-        "main.js": "4d911fc15a2bdfa10693ea2fefb3ddcd370ca39a14f9fd11bb89ae0a01917db5",
+        "main.js": "2e805c6d7337c1f6798bbeeeee19118acad6f8d1ffda8dfc3d86009dcff75796",
         "mod.yaml": "2037b01f18b9bff36726511c1ce509ffd7ae73d70645f874faf3ee9eaf31b4fd"
       }
     },
@@ -130,7 +130,7 @@
       "release": "Ho-Dao-Build-0.1.6.zip",
       "tag": "ho_dao_build-v0.1.6",
       "files": {
-        "main.js": "7e5e6558bd53ee37cec360738614365a41fe5476c78786f7e79bbac32f2c4f16",
+        "main.js": "ed45bec28d14ccb4d966b17dd00bec523813c8a4ddc32fd65cf90a7964bb716d",
         "mod.yaml": "3f0e1a474adeb590860418d4a36f7da10d3d0d71cf4b680b2a5a050c1befe344"
       }
     }

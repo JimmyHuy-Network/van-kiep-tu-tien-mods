@@ -16,7 +16,7 @@ async function install(page, ids) {
   await button('Vào game').click();
   await page.getByText('Bỏ qua', { exact: true }).first().click();
   await page.getByText('Cấu hình', { exact: true }).last().click();
-  assert.match(await page.locator('body').innerText(), /0\.3\.4/);
+  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7e');
   await page.getByRole('button', { name: /(?:^|\s)Mods(?:\s|$)/i }).first().click();
   for (const mod of ids) {
     const file = path.resolve(__dirname, '../dist', mod + '.zip');
@@ -38,13 +38,15 @@ async function install(page, ids) {
   const skip = page.getByText('Bỏ qua', { exact: true }).first();
   await skip.or(button('Khởi đầu')).first().waitFor();
   if (await skip.isVisible()) await skip.click();
+  const consent = page.getByRole('checkbox', { name: /Tôi đồng ý/ });
+  if (await consent.isVisible()) await consent.check();
   await button('Khởi đầu').click();
   await page.waitForFunction(() => !!window.game?.state?.run?.nhanVat);
 }
 
 // Disposable runs only. External updater requests and third-party assets are blocked.
 for (const scenario of ['beginner', 'advanced', 'full']) {
-  test('Hộ Đạo 0.3.4 · ' + scenario, { timeout: 210000 }, async t => {
+  test('Hộ Đạo 0.3.7e · ' + scenario, { timeout: 210000 }, async t => {
     const browser = await browserFor(t);
     const context = await browser.newContext({ locale: 'vi-VN', serviceWorkers: 'block' });
     await context.route('**/*', route => new URL(route.request().url()).origin === new URL(gameUrl).origin

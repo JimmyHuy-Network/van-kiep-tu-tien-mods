@@ -48,16 +48,16 @@ async function previewTemplate(page) {
 // Chức năng của Huyết tu đọc thẳng từ dữ liệu món và lưới của game, không hỏi mod.
 const functions = page => page.evaluate(() => {
   const core = (name, key) => { const [names, get] = __tuTienPatch['core/' + name]; return get()[names.split(',').indexOf(key)]; };
-  const nv = game.state.run.nhanVat, content = game.env.content, km = core('character/kinh_mach', 'tinhKinhMach')(nv, content);
+  const nv = game.state.run.nhanVat, content = game.env.content, km = core('character/meridians', 'computeMeridianEffects')(nv, content);
   const has = {tran:i => i.bi_dong_phai?.includes('huyet_nang'), chong:i => i.chieu?.effects?.some(e => e.kind === 'bleed'), no:i => i.chieu?.consume?.status === 'bleed',
     nap:i => i.chieu?.nap > 0, dot:i => i.chieu?.dot > 0, tieu:i => i.chieu?.huyet_nguyen > 0 || i.net?.some(n => n.base === 'essence')};
   const active = km.manh.filter(m => m.thong).map(m => content.items.get(m.item.id || m.item));
   return {roles:Object.keys(has).filter(k => active.some(has[k])), active:active.map(i => i.id).sort(), total:km.manh.length,
-    over:active.filter(i => (core('character/kinh_mach', 'canhGioiDungManh')(i) ?? 0) > nv.canhGioi).map(i => i.id), relics:active.filter(i => i.tag?.includes('di_bao')).map(i => i.id)};
+    over:active.filter(i => (core('character/meridians', 'pieceRealm')(i) ?? 0) > nv.canhGioi).map(i => i.id), relics:active.filter(i => i.tag?.includes('di_bao')).map(i => i.id)};
 });
 const travel = page => page.evaluate(() => {
   const core = (name, key) => { const [names, get] = __tuTienPatch['core/' + name]; return get()[names.split(',').indexOf(key)]; };
-  const ctx = game.readCtx(), nv = ctx.run.nhanVat, km = core('character/kinh_mach', 'tinhKinhMach')(nv, ctx.content);
+  const ctx = game.readCtx(), nv = ctx.run.nhanVat, km = core('character/meridians', 'computeMeridianEffects')(nv, ctx.content);
   return {aura:core('character/path', 'demonAura')(nv, ctx.content, km), hidden:core('character/path', 'concealment')(km),
     worst:Math.max(0, ...ctx.run.daKhamPha.map(slot => core('world/exposure', 'detectChance')(ctx, slot)))};
 });
@@ -105,7 +105,7 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
       await setCharacter(page, {...blood, stats:{tam_ma:demon, dao_tam:3}, grid:worn});
       const real = await page.evaluate(() => {
         const core = (name, key) => { const [names, get] = __tuTienPatch['core/' + name]; return get()[names.split(',').indexOf(key)]; };
-        const nv = game.state.run.nhanVat, content = game.env.content, km = core('character/kinh_mach', 'tinhKinhMach')(nv, content), cap = core('character/path', 'controlCap')(nv, content, km);
+        const nv = game.state.run.nhanVat, content = game.env.content, km = core('character/meridians', 'computeMeridianEffects')(nv, content), cap = core('character/path', 'controlCap')(nv, content, km);
         return {cap, lose:core('combat/demonBattle', 'loseControlChance')({path:'ta', value:nv.chiSo.tam_ma, cap})};
       });
       assert.equal(real.cap, 43);
@@ -170,7 +170,7 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
     await setCharacter(page, blood);
     const result = await page.evaluate(({fresh, old}) => {
       const mod = name => { const [names, get] = __tuTienPatch['core/' + name], f = get(); return Object.fromEntries(names.split(',').map((k, i) => [k, f[i]])); };
-      const K = mod('character/kinh_mach'), S = mod('combat/setup'), A = mod('combat/autoCombat'), R = mod('combat/result'), P = mod('character/path'), content = game.env.content, base = game.readCtx();
+      const K = mod('character/meridians'), S = mod('combat/setup'), A = mod('combat/autoCombat'), R = mod('combat/result'), P = mod('character/path'), content = game.env.content, base = game.readCtx();
       const foes = [...content.enemies.values()].filter(e => e.canh_gioi === 1 && (e.muc || 'thuong') === 'thuong' && !e.guong).map(e => e.id).sort().filter((_, i) => i % 5 === 0).slice(0, 24);
       const fight = ids => {
         const nv = structuredClone(base.run.nhanVat);
@@ -179,19 +179,19 @@ describe('V8 Build mẫu Huyết tu trên game thật', {concurrency:Number(proc
         nv.kinhMach.manh = [];
         for (const id of ids) for (const p of K.validPlacements(nv, content, id, [0, 1, 2, 3])) {
           nv.kinhMach.manh.push(p);
-          if (K.tinhKinhMach(nv, content).manh.every(m => m.thong)) break;
+          if (K.computeMeridianEffects(nv, content).manh.every(m => m.thong)) break;
           nv.kinhMach.manh.pop();
         }
         let win = 0;
         for (const [i, enemyId] of foes.entries()) {
           const ctx = {...base, run:{...base.run, seed:'huyet-tu', nhanVat:structuredClone(nv), tran:undefined}, enc:undefined, rngFor:k => Object.getPrototypeOf(base.rngFor('x')).constructor.fromSeed('huyet' + i + '|' + k)};
-          const t = S.batDauTran(ctx, {enemyId, batBuoc:true});
-          S.giaoChien(t);
-          for (let n = 0; !t.ketThuc && n < 400; n++) A.aiLuotTa(t, content);
-          if (R.ketQuaTran(t).thang) win++;
+          const t = S.beginCombat(ctx, {enemyId, batBuoc:true});
+          S.engage(t);
+          for (let n = 0; !t.ketThuc && n < 400; n++) A.aiPlayerTurn(t, content);
+          if (R.combatResult(t, nv.canhGioi).thang) win++;
           nv.chiSo.tam_ma = t.ta.demon.value;
         }
-        return {placed:nv.kinhMach.manh.length, win, demon:nv.chiSo.tam_ma, cap:P.controlCap(nv, content, K.tinhKinhMach(nv, content)), n:foes.length};
+        return {placed:nv.kinhMach.manh.length, win, demon:nv.chiSo.tam_ma, cap:P.controlCap(nv, content, K.computeMeridianEffects(nv, content)), n:foes.length};
       };
       return {fresh:fight(fresh), old:fight(old)};
     }, {fresh:template[1].mon.filter(x => !x[4]).map(x => x[0]), old:data.mau.ma[1].map(x => x[0])});

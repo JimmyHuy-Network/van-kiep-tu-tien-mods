@@ -626,11 +626,11 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
     return s ? { loai: 'khac', txt: '📜 ' + s } : { loai: 'khong', txt: '❓ wiki không ghi nguồn (có thể ở hàng ngẫu nhiên của tiệm hoặc phần thưởng)' }; }
   /* 8.9.0 (Huy: tự tìm nguồn mọi món, không chỉ mua): món chưa có tiệm / đấu giá / bảo khố nào tới kịp → hiện nguồn từ bảng nguồn món CỦA GAME (content/itemSources: quái rơi, sự kiện,
      luyện, hái, cơ duyên) và nơi săn quái đã khám phá (dùng lại noiSan của Mèo, không viết lại). Chỉ là nơi / loại nguồn, không đảm bảo "bây giờ có" như kệ tiệm. Dựng khi mở. */
-  function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map((z) => SOURCE_LABEL[z.kind] || z.kind))];
+  function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map(nhanNguon))];
     const det = el('details', 'margin:0 0 3px 14px'); det.append(el('summary', 'cursor:pointer;' + F(12), '🔎 Nguồn khác trong game' + (nhan.length ? ': ' + nhan.join(', ') : ' (bấm để dò)'))); let xong = false;
     det.addEventListener('toggle', () => { if (!det.open || xong) return; xong = true; const body = el('div', 'display:grid;gap:3px;padding-left:8px'); det.append(body); const m = safe(() => srcMap(ctx), new Map()); const Lm = m.get(id) || [];
       const sk = Lm.filter((z) => z.kind === 'encounter' || z.kind === 'encounter_rare' || z.kind === 'special' || z.kind === 'recipe' || z.kind === 'forage').slice(0, 6);
-      for (const z of sk) body.append(el('div', S.sub, '· ' + (SOURCE_LABEL[z.kind] || z.kind) + ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, '')) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
+      for (const z of sk) body.append(el('div', S.sub, '· ' + nhanNguon(z) + (laTangKinh(z) ? '' : ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, ''))) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
       safe(() => noiSan(ctx, id, body, m));
       if (Lm.some((z) => z.kind === 'shelf')) body.append(el('div', S.sub, '· Có thể lên kệ tiệm, nhưng chưa thấy ở nơi đã khám phá năm nay (kệ đổi mỗi năm).'));
       if (!body.childNodes.length) body.append(el('div', S.sub, 'Game không ghi nguồn cụ thể cho món này (cơ duyên / phần thưởng).')); });
