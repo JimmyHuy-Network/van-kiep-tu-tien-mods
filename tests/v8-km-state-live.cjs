@@ -196,6 +196,9 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     for (let i = 0; i < 300 && !await built(); i++) await sleep(100);
     const fold = page.locator('[data-khung="km_build"]').first();
     assert.match(await fold.locator('> .htt-khung-dau').innerText(), /Đã lập/, 'Mod báo đã lập xong thì cửa sổ đang mở không được ghi Chưa lập');
+    // Danh sách hiện nằm trong khung con mặc định thu gọn của cửa sổ mới.
+    await openV8Fold(page, 'km_build');
+    await openV8Fold(page, 'km_build_mon');
     assert(await fold.locator('[data-htt-saved-plan="0"]').first().isVisible(), 'Danh sách phải hiện ở cửa sổ đang mở');
   });
 
