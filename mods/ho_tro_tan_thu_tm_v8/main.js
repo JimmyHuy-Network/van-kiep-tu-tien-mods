@@ -8480,7 +8480,7 @@ if (CFG.kmDuDoan === undefined) CFG.kmDuDoan = true; if (CFG.kmDuDoanXa === unde
           lines.push(condition.text, ...(condition.external || []));
           if (displayed.k === 'ngu_thu' && !condition.ok) lines.push('Chưa dùng được yêu thú Kết khế với cách này.');
         }
-        if (!plan || (!model.toanLuoi && unplaced.length === start.owned.length)) {
+        if (!plan?.length || (!model.toanLuoi && unplaced.length === start.owned.length)) {
           message(['Chưa tìm được bố cục có món mẫu đang Thông.', ...lines].join(' · ')); return;
         }
         if (model.combat && !huyDkGiuManh(huyBuildDieuKien(now.ctx, displayed.k), condition)) {

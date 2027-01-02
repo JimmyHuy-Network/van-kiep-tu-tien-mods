@@ -45,6 +45,25 @@ async function best(page) {
   await button(page, applyName).first().waitFor();
   await settle(page);
 }
+// Chấm chiến đấu có thể bỏ món yếu. Đối chiếu từng tên với lưới thật sau khi áp.
+async function applyPreview(page, text, own) {
+  const names = await page.evaluate(ids => ids.map(id => game.env.content.items.get(id).ten), own);
+  const line = prefix => text.split('\n').find(row => row.startsWith(prefix)) || '';
+  const placed = line('Món mẫu xếp Thông: '), unused = line('Món mẫu chưa dùng: ');
+  const expected = own.filter((id, i) => placed.includes(names[i]));
+  assert(expected.length > 0, text);
+  for (const [i, id] of own.entries()) assert.equal(unused.includes(names[i]), !expected.includes(id), text);
+  await press(page, applyName);
+  assert.deepEqual((await state(page)).items, has(expected), 'Chỉ gắn đúng món đã báo Thông');
+  const active = await page.evaluate(() => {
+    const [keys, get] = __tuTienPatch['core/character/meridians'];
+    const effects = get()[keys.split(',').indexOf('computeMeridianEffects')];
+    return effects(game.state.run.nhanVat, game.env.content).manh.filter(m => m.thong)
+      .map(m => m.item.id || m.item).sort();
+  });
+  assert.deepEqual(active, has(expected), 'Game xác nhận mọi mảnh đã áp đều Thông');
+  return active;
+}
 async function byTemplate(page) {
   await page.getByRole('combobox', {name:'Chế độ Tự xếp'}).selectOption('mau');
   await settle(page);
@@ -150,18 +169,16 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await setCharacter(page, {bag:[...basic, first, ...template], cfg:{...manual, kmTuDong:true, ...sword}});
     await page.evaluate(() => { game.state.run.nhanVat.kinhMach.manh = []; });
     await meridians(page);
-    await byTemplate(page);
-    await press(page, applyName);
-    assert.deepEqual((await state(page)).items, has(template));
+    const applied = await applyPreview(page, await byTemplate(page), template);
     await page.evaluate(() => game.saveNow(game.state.run));
     await reload(page);
     await sleep(16000);
     await passYear(page);
     await sleep(7000);
-    assert.deepEqual((await state(page)).items, has(template));
+    assert.deepEqual((await state(page)).items, applied);
     await page.evaluate(() => { game.state.run.nhanVat.tuiDo['item.trong_nhac_kiem_phap'] = 1; });
     await passYear(page);
-    await page.waitForFunction(old => game.state.run.nhanVat.kinhMach.manh.map(p => p.item).sort().join() !== old, has(template).join(), {timeout:15000});
+    await page.waitForFunction(old => game.state.run.nhanVat.kinhMach.manh.map(p => p.item).sort().join() !== old, applied.join(), {timeout:15000});
   }, 120000);
 
   run('Cửa sổ mod bị dựng lại lúc đang lập Build mục tiêu, kết quả hiện ở cửa sổ đang mở', async page => {
@@ -238,10 +255,9 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
       }
       const missing = await page.evaluate(ids => ids.map(id => game.env.content.items.get(id).ten).join(', '), template.filter(id => !own.includes(id)));
       if (missing) assert(text.includes('Chưa có: ' + missing), text);
-      else assert.doesNotMatch(text, /Chưa có|Chưa xếp Thông/);
+      else assert.doesNotMatch(text, /Chưa có:/);
       assert.match(text, /Trả về túi: .*Thương Lan Kiếm/);
-      await press(page, applyName);
-      assert.deepEqual((await state(page)).items, has(own), 'Chỉ gắn món mẫu, không lấp món khác');
+      await applyPreview(page, text, own);
     });
 
   run('Theo build mẫu: đủ món nhưng không có chỗ đặt thì báo rõ, không tự đổi chế độ', async page => {
@@ -249,7 +265,7 @@ describe('V8 Kinh mạch trên game thật', {concurrency:Number(process.env.V8_
     await meridians(page);
     const text = await byTemplate(page);
     assert.match(text, /Chưa tìm được bố cục/);
-    assert.match(text, /Chưa xếp Thông/);
+    assert.match(text, /Món mẫu chưa dùng:/);
     assert.equal(await button(page, applyName).count(), 0);
     assert.equal(await page.getByRole('combobox', {name:'Chế độ Tự xếp'}).inputValue(), 'mau');
     assert.deepEqual((await state(page)).items, []);
