@@ -7,7 +7,7 @@ const {openV8Panel} = require('./v8-support.cjs');
 const {BOSS, CHI_SO, HE, KHO, LUU, MA_TU, THU_HOACH, V8, batTat, caiNhieuMod, field, inLife, ready} = require('./tuong-thich-fixture.cjs');
 
 const nam5 = [V8, KHO, LUU, HE, CHI_SO], dan = 'item.kho_di_bao_bat_diet', chiSo = ['than_thuc', 'ngo_tinh', 'khi_van', 'than_phap', 'can_cot'];
-const kiepTruoc = {than_thuc:41, ngo_tinh:59, khi_van:20, than_phap:92, can_cot:37};
+const kiepTruoc = {than_thuc:41, ngo_tinh:59, khi_van:20, than_phap:92, can_cot:37, dao_tam:76.25};
 const nut = (page, name) => page.getByRole('button', {name, exact:true});
 
 // Toàn bộ thứ người chơi có: kiếp, dữ liệu xuyên kiếp, chỉ số hiệu lực, lựa chọn của các mod và số bản lưu.
@@ -97,7 +97,9 @@ async function veCheckpoint(page) {
   if (!await cp.bang.isVisible()) await cp.nut.click();
   await cp.bang.getByRole('button', {name:'Về check point'}).click();
   await page.getByText(/Mọi thứ từ lúc đó tới giờ/).waitFor();
-  await nut(page, 'Về check point').last().click();
+  // Tự săn phải chờ người chơi qua nhiều nhịp, không tự bấm Hủy.
+  await page.waitForTimeout(1600);
+  await page.getByRole('alertdialog').getByRole('button', {name:'Về check point', exact:true}).click();
   await page.getByText(/Mọi thứ từ lúc đó tới giờ/).waitFor({state:'hidden'});
   await page.waitForTimeout(2500);
 }
@@ -291,7 +293,7 @@ ca('Luân hồi gốc: kiếp mới có một viên đan, chỉ số gốc kiế
   await chet(page); await moBen(page); await luanHoi(page, 3); await page.waitForTimeout(3000);
   const moi = await chup(page);
   assert.equal(moi.run.nhanVat.tuiDo[dan], 1); assert.equal(moi.run.modData[HE], undefined);
-  assert.deepEqual(moi.meta.modData[KHO].prior.stats, Object.fromEntries(chiSo.map(k => [k, cu.run.nhanVat.chiSo[k]])));
+  assert.deepEqual(moi.meta.modData[KHO].prior.stats, Object.fromEntries([...chiSo, 'dao_tam'].map(k => [k, cu.run.nhanVat.chiSo[k]])));
   assert.deepEqual(moi.eff, Object.fromEntries(chiSo.map(k => [k, moi.run.nhanVat.chiSo[k]])));
   assert.deepEqual(moi.mod['mod:' + V8 + ':cfg'].kmMauBo, {});
   await luuLai(page); await taiLai(page);

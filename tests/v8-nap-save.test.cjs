@@ -41,3 +41,28 @@ test('Bản dựng kiểm save ở đầu mỗi nhịp, trước khi làm bướ
   const s = readFileSync(scriptPath, 'utf8'), nhip = s.slice(s.indexOf('function autoTick() {'), s.indexOf('function autoStep() {'));
   assert(nhip.indexOf('huyNapKiem') > 0 && nhip.indexOf('huyNapKiem') < nhip.indexOf('autoStep()'));
 });
+
+for (const id of ['ho_tro_tan_thu_tm', 'ho_tro_tan_thu_tm_v8', 'ho_dao_build']) {
+  test(id + ' chờ xác nhận nạp save cả khi không săn món', () => {
+    const source = readFileSync(join(__dirname, '..', 'mods', id, 'main.js'), 'utf8');
+    const start = Math.min(source.indexOf('const autoXacNhanGame ='), source.indexOf('function autoTick() {'));
+    const body = source.slice(start, source.indexOf('function autoStep() {'));
+    let textContent, scheduled, steps = 0;
+    const AUTO = {on:true, wdN:0};
+    const tick = runInNewContext(body + '\nautoTick', {
+      AUTO, BUILD_OWNER:{ownsAuto:()=>true}, huyLaSan:()=>true, monSan:()=>null,
+      huySanMonDungNeuDoiKiep:()=>false, huyNapKiem:()=>false, safe:f=>f(), yen:f=>f(),
+      document:{querySelector:()=>({textContent})}, trackStat(){}, runNow:()=>null,
+      autoStep(){ steps++; }, setTimeout(fn, ms){ scheduled = ms; },
+    });
+    for (textContent of ['Về check point', 'Khôi phục bản lưu']) {
+      for (let i = 0; i < 30; i++) tick();
+      assert.equal(scheduled, 500);
+      assert.equal(steps, 0);
+      assert.equal(AUTO.wdN, 0);
+    }
+    textContent = 'Xác nhận khác';
+    tick();
+    assert.equal(steps, 1);
+  });
+}

@@ -529,7 +529,8 @@ if (!AUTO.on) return;
 if (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);
 if (safe(huyNapKiem, false) || !AUTO.on) return;
 if (!BUILD_OWNER.ownsAuto()) return autoStop('Đã tắt lượt tự động.', true);
-if (huyLaSan() && monSan() && autoXacNhanGame()) { AUTO.timer = setTimeout(autoTick, 500); return; }
+const prompt = autoXacNhanGame();
+if (prompt && ((huyLaSan() && monSan()) || /Về check point|Khôi phục bản lưu/.test(prompt.textContent))) { AUTO.timer = setTimeout(autoTick, 500); return; }
 let wait = 450;
 try { safe(trackStat); wait = autoStep() ?? 450; } catch (e) { note(e); autoStop('Lỗi: ' + (e.message || e)); return; }
 if (AUTO.on) { const r0 = runNow(); const sig = r0 ? [r0.nam, r0.viTri, r0.oNoi, r0.active && r0.active.id, r0.active && r0.active.done, r0.active && JSON.stringify(r0.active.waiting || '').slice(0, 40), r0.tran && r0.tran.hiep, r0.tran && r0.tran.ketThuc, Object.keys(r0.nhanVat.tuiDo || {}).length, AUTO.n, BAN.on].join('|') : '';

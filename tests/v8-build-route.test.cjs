@@ -14,9 +14,9 @@ const solve = runInNewContext(source + '\nhuyGiaiLuoiChien', {
 });
 const pos = (item, x) => ({item, x, y:0, xoay:0});
 
-function fixture(old, {allowed, power, rank = () => 0, cores, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
+function fixture(old, {allowed, natal, power, rank = () => 0, cores, locked = [], templateIds, pin = [], tranh = false, seedPlan} = {}) {
   const items = new Map(['phap','kiem','yeu','ho','ngoai'].map(id => [id, {id}]));
-  const nv = {tuiDo:Object.fromEntries([...items.keys()].map(id => [id, 1])), kinhMach:{manh:old}};
+  const nv = {natal, tuiDo:Object.fromEntries([...items.keys()].map(id => [id, 1])), kinhMach:{manh:old}};
   const K = {
     laManh:() => true, itemPlaceError:() => null, namLinhNgo:() => 0,
     loaiManh:it => it.id === 'phap' ? 'tam_phap' : 'phap_khi',
@@ -182,4 +182,15 @@ test('Vòng Huyết Hải gieo, thu và tiêu Huyết nguyên, nổ Huyết ch�
   assert.deepEqual({...inactive.huyet},{gieo:0,thu:0,tieu:0,no:0,satThuongNo:0,chiTieu:0});
   assert.deepEqual(score(hero,layout).huyet,active.huyet,'Các lượt thử lưới không dùng chung Huyết chủng');
   assert.deepEqual(hero,initial);
+});
+
+test('Kinh lộ qua tâm pháp đến pháp khí, bỏ bản mệnh kể cả trong mẫu và lưới gợi ý', async () => {
+  const result = await fixture([], {
+    allowed:{phap:[1], kiem:[2], ngoai:[0]},
+    natal:{item:'ngoai'}, templateIds:['phap','kiem','ngoai'],
+    seedPlan:[pos('ngoai',0), pos('phap',1), pos('kiem',2)],
+    power:plan => plan.reduce((n,p) => n + (p.item === 'ngoai' ? 100 : 1), 0),
+  });
+  assert.deepEqual(layout(result), layout({plan:[pos('phap',1),pos('kiem',2)]}));
+  assert(result.sau.manh.every(p => p.thong));
 });

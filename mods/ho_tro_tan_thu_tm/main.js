@@ -1664,8 +1664,10 @@ AUTO.on = true; AUTO.n = 0; AUTO.why = ''; if (!tiep || !AUTO.origin) { AUTO.tir
 AUTO.stM = AUTO.stM || {}; if (!tiep || !AUTO.stM[AUTO.mode]) AUTO.stM[AUTO.mode] = newStat(); AUTO.st = AUTO.stM[AUTO.mode]; AUTO.st.last = null; AUTO.st.lan++; safe(trackStat); AUTO.vayOk = !!r.tran?.req?.siegeLock; AUTO.mayTran = null; alog((AUTO.mode === 'tong' ? '▶ Bắt đầu tông vụ. Trận được đánh: ' : AUTO.mode === 'cd' ? '▶ Bắt đầu đi cơ duyên. Trận được đánh: ' : '▶ Bắt đầu săn. Được đánh: ') + Object.keys(CFG.san.mau).filter((k) => CFG.san.mau[k]).map((k) => mucTen(k)).join(', ') + '.'); autoBadge(); autoTick();
 }
 const allowed = (lv) => !!(lv && CFG.san.mau[lv]);
+const autoXacNhanGame = () => yen(() => document.querySelector('.hud-man-hoi [role="alertdialog"], [role="alertdialog"].hud-xac-nhan'));
 function autoTick() {
 if (!AUTO.on) return;
+if (/Về check point|Khôi phục bản lưu/.test(autoXacNhanGame()?.textContent)) { AUTO.timer = setTimeout(autoTick, 500); return; }
 let wait = 450;
 try { safe(trackStat); wait = autoStep() ?? 450; } catch (e) { note(e); autoStop('Lỗi: ' + (e.message || e)); return; }
 if (AUTO.on) { const r0 = runNow(); const sig = r0 ? [r0.nam, r0.viTri, r0.oNoi, r0.active && r0.active.id, r0.active && r0.active.done, r0.active && JSON.stringify(r0.active.waiting || '').slice(0, 40), r0.tran && r0.tran.hiep, r0.tran && r0.tran.ketThuc, Object.keys(r0.nhanVat.tuiDo || {}).length, AUTO.n, BAN.on].join('|') : '';
@@ -1673,7 +1675,7 @@ if (sig === AUTO.wdSig) { if (++AUTO.wdN >= 25) { AUTO.wdN = 0; autoStop('Đứn
 if (AUTO.on) AUTO.timer = setTimeout(autoTick, wait);
 }
 function autoStep() {
-{ const p = yen(() => document.querySelector('.hud-man-hoi [role="alertdialog"], [role="alertdialog"].hud-xac-nhan')); if (p) { const b = [...p.querySelectorAll('button')].find((x) => !x.classList.contains('nut-chinh')); if (b) { b.click(); alog('✋ Bảng xác nhận của game: chọn Hủy.'); return 500; } } }
+{ const p = autoXacNhanGame(); if (p) { const b = [...p.querySelectorAll('button')].find((x) => !x.classList.contains('nut-chinh')); if (b) { b.click(); alog('✋ Bảng xác nhận của game: chọn Hủy.'); return 500; } } }
 const s = TT.state(); const r = s.run; const g = G();
 if (!r || r.ketThuc) return autoStop('Kiếp đã kết thúc.');
 if (r.realmTrip) { AUTO.choTrip = true; return autoStop('Đang ở trong bí cảnh: tự săn tạm nghỉ. Ra khỏi bí cảnh là mod tự săn tiếp.', false, 'trip'); }
