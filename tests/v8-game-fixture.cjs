@@ -76,7 +76,7 @@ async function installZip(page, buffer, cfg, world) {
   await setup(page.getByRole('button', {name:'Vào game', exact:true}));
   await setup(page.getByText('Bỏ qua', {exact:true}).first());
   await page.getByText('Cấu hình', {exact:true}).last().dispatchEvent('click');
-  const wanted = process.env.V8_TEST_GAME_VERSION || manifestField('game_version');
+  const wanted = process.env.V8_TEST_GAME_VERSION || '0.3.7f';
   const gameText = await page.locator('body').innerText();
   const gameVersion = gameText.match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1];
   if (gameVersion !== wanted) throw new Error('CHƯA KIỂM CHỨNG: game bản ' + (gameVersion ?? 'không rõ') + ', cần ' + wanted);
@@ -158,13 +158,13 @@ async function reload(page) {
 // color: hệ của mọi ô, trừ voSac ô đầu là vô sắc. path, stats: đạo cơ và chỉ số ghi thẳng. explored: số nơi gần nhất coi như đã đi qua.
 async function setCharacter(page, character, {refresh = true} = {}) {
   await page.evaluate(async ({c, key, refresh}) => {
-    const [names, get] = __tuTienPatch['core/character/kinh_mach'], fns = get();
+    const [names, get] = __tuTienPatch['core/character/meridians'], fns = get();
     const K = Object.fromEntries(names.split(',').map((n, i) => [n, fns[i]]));
     const run = game.state.run, nv = run.nhanVat, content = game.env.content;
     Object.assign(nv, {canhGioi:c.realm ?? 2, tieuCanhGioi:3, theChat:c.body || 'the_chat.kiem_cot', linhCan:{pham:'thien', he:c.elements || ['kim']}});
-    const km = nv.kinhMach = K.taoKinhMach(content.theChat.get(nv.theChat), nv.linhCan,
+    const km = nv.kinhMach = K.createMeridians(content.theChat.get(nv.theChat), nv.linhCan,
       {int:() => 42, pick:a => a[0], shuffle:a => a}, content.linhCan.get('linh_can.thien'));
-    if (c.open === 'canh_gioi') km.trangThai = K.khuonCua(content, nv).vung.map(z => z >= 0 && z <= nv.canhGioi ? 'thong' : 'an');
+    if (c.open === 'canh_gioi') km.trangThai = K.templateOf(content, nv).vung.map(z => z >= 0 && z <= nv.canhGioi ? 'thong' : 'an');
     else if (c.open !== false) km.trangThai.fill('thong');
     if (c.color) { let n = c.voSac || 0; km.mau = km.mau.map((m, i) => km.trangThai[i] !== 'thong' ? m : n-- > 0 ? 'vo_sac' : c.color); }
     if (c.colors) km.mau = c.colors;
@@ -176,7 +176,7 @@ async function setCharacter(page, character, {refresh = true} = {}) {
     km.manh = [];
     for (const id of c.grid || []) for (const p of K.validPlacements(nv, content, id, [0, 1, 2, 3])) {
       km.manh.push(p);
-      if (K.tinhKinhMach(nv, content).manh.every(m => m.thong)) break;
+      if (K.computeMeridianEffects(nv, content).manh.every(m => m.thong)) break;
       km.manh.pop();
     }
     if (km.manh.length !== (c.grid || []).length) throw Error('Không dựng được lưới thử');

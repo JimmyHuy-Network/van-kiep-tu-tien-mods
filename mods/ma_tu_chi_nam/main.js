@@ -123,9 +123,11 @@
     return items.filter((it) => KM_LOAI.has(it.loai) && !laTa(it, PT)).map((it) => { const he = heOf(it); const hop = !he.length || he.some((h) => T.he.includes(h)); const d = Number(it.canh_gioi || 0) - T.cg; let w = (Number(it.pham_cap) || 1) * (hop ? 1 : 0.35) * (d >= -1 && d <= 1 ? 1 : d > 1 ? 0.25 : 0.1); if (co.all.has(it.id)) w *= 2; return w; }).sort((a, b) => b - a).slice(0, 8).reduce((s, x) => s + x, 0);
   }
 
+  const laTangKinh = s => s?.kind === 'special' && s.from === 'tang_kinh_cac';
+  const nguonCongPhap = s => s?.kind === 'sect_treasury' || laTangKinh(s);
   let SRC = null, SRC_CT = null;
   const nguon = (ctx, id) => { if (SRC_CT !== ctx.content) { const f = fn('content/itemSources', 'itemSources'); SRC = f ? safe(() => f(ctx.content), null) : null; SRC_CT = ctx.content; }
-    const l = (SRC && SRC.get && SRC.get(id)) || []; return [...new Set(l.map((s) => SRC_TEN[s.kind] || s.kind).filter(Boolean))].slice(0, 3).join(', '); };
+    const l = (SRC && SRC.get && SRC.get(id)) || []; return [...new Set(l.map((s) => laTangKinh(s) ? 'Tàng Kinh Các' : SRC_TEN[s.kind] || s.kind).filter(Boolean))].slice(0, 3).join(', '); };
   const tenCG = (cg) => { const f = fn('kernel/realms', 'tenCanhGioi'); return (f && safe(() => f(cg, 0), null)) || ('Cảnh giới ' + cg); };
 
 
@@ -176,14 +178,14 @@
   }
 
   // ───── Tàng kinh các / bảo khố tông môn: gợi ý mua ─────
-  // Danh sách món lấy từ nguồn rơi của game (content/itemSources, loại sect_treasury). Giá cống hiến: dùng nếu nguồn có ghi.
+  // Danh sách món lấy từ nguồn rơi của game (content/itemSources, Tàng Kinh Các và bảo khố). Giá cống hiến: dùng nếu nguồn có ghi.
   const giaCH = (s) => { for (const k of ['congHien', 'cong_hien', 'cost', 'gia', 'price']) if (typeof (s && s[k]) === 'number') return s[k]; return null; };
   function tangKinh(ctx, T, PT, best, co) {
     nguon(ctx, ''); if (!SRC || !SRC.forEach) return null;
     const ct = ctx.content; const tv = safe(() => ctx.run.tongMon && ctx.run.tongMon.slot && TT.game.tongMonView && TT.game.tongMonView(), null);
     const khoa = [tv && tv.ten, ctx.run.tongMon && ctx.run.tongMon.slot, ctx.run.tongMon && ctx.run.tongMon.id].filter(Boolean).map((x) => norm(x));
     const out = []; let dungTong = 0;
-    SRC.forEach((l, id) => { const ss = (l || []).filter((s) => s && s.kind === 'sect_treasury'); if (!ss.length) return; const it = safe(() => ct.items.get(id), null); if (!it || it.loai !== 'cong_phap') return;
+    SRC.forEach((l, id) => { const ss = (l || []).filter(nguonCongPhap); if (!ss.length) return; const it = safe(() => ct.items.get(id), null); if (!it || it.loai !== 'cong_phap') return;
       const cuaTong = khoa.length && ss.some((s) => khoa.some((k) => norm(JSON.stringify(s)).includes(k))); if (cuaTong) dungTong++;
       out.push({ it, cuaTong, gia: ss.map(giaCH).find((x) => x != null) }); });
     const loc = dungTong ? out.filter((x) => x.cuaTong) : out;
@@ -400,7 +402,7 @@
 
     // 4b. Tàng kinh các
     const tk = tangKinh(ctx, T, PT, best, co); const c4b = card('📚 Tàng kinh các / bảo khố tông môn');
-    if (!tk || !tk.tong) ln(c4b, 'Game không ghi món nào có nguồn "Bảo khố tông môn", hoặc chưa đọc được nguồn rơi.', S.sub);
+    if (!tk || !tk.tong) ln(c4b, 'Game không ghi món nào có nguồn Tàng Kinh Các hoặc bảo khố, hoặc chưa đọc được nguồn rơi.', S.sub);
     else {
       ln(c4b, (tk.tv ? 'Tông: ' + (tk.tv.ten || '?') + ' · ' : 'Chưa vào tông · ') + 'cống hiến đang có: ' + Math.round(tk.ch) + (tk.tv && !tk.dungTong ? ' · không tách được kho riêng của tông này, đang xét kho mọi tông' : ''), S.sub);
       const gl = (x) => x.it.ten + ' · ' + (PHAM[x.it.pham_cap] || x.it.pham_cap) + ' phẩm · ' + tenCG(x.it.canh_gioi | 0).replace(/ Sơ kỳ$/, '') + (x.gia != null ? ' · ' + x.gia + ' cống hiến' + (tk.ch < x.gia ? ' (thiếu ' + Math.round(x.gia - tk.ch) + ')' : ' (đủ)') : '') + ' · ' + x.why;

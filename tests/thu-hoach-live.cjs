@@ -11,7 +11,7 @@ const {routeGame} = require('./game-http.cjs');
 const {field, inLife, ready, THU_HOACH: id} = require('./tuong-thich-fixture.cjs');
 
 const name = 'Điều Chỉnh Thu Hoạch';
-const patchable = {
+const expectedByMod = {
   'core/kernel/effects · addStones': '626905a1',
   'core/progress/tong_mon · doiCongHien': 'aa65716c',
   'core/kernel/effects · addTuViAutoBreak': 'd7553339',
@@ -19,10 +19,17 @@ const patchable = {
   'core/combat/loot · drawLoot': '031cf63f',
   'core/combat/loot · drawJackpot': '3925b813',
   'core/combat/loot · dropBeastCore': '75912938',
-  'core/combat/loot · tableDropChances': '26f27a2f',
+  'core/combat/loot · tableDropChances': 'b03320b5',
   'core/combat/loot · beastCoreChance': '30395288',
   'core/world/hunt · huntDrops': 'dad832a2',
 };
+// Game 0.3.7f giữ tên yêu cầu trong patchSeen, nhưng dùng dấu của hàm mới.
+const renamed = {
+  'core/progress/tong_mon · doiCongHien': 'core/progress/sect · changeContribution',
+  'core/kernel/effects · addTuViAutoBreak': 'core/kernel/effects · addCultivationAutoBreak',
+  'core/character/character · addTuVi': 'core/character/character · addCultivation',
+};
+const patchable = {};
 const additionalDisplayHooks = ['core/combat/loot · beastCoreChance', 'core/world/hunt · huntDrops'];
 const rejected = {
   'core/combat/loot · dropBeastCore': 'dfa44a8e',
@@ -126,11 +133,13 @@ const snapshot = page => page.evaluate(() => {
   const character = core('core/character/character');
   const effects = core('core/kernel/effects');
   const hunt = core('core/world/hunt');
-  const {tuViCan} = core('core/kernel/realms');
+  const {cultivationNeeded} = core('core/kernel/realms');
   const source = game.readCtx();
   const {content} = source;
   const enemies = [...content.enemies.values()];
-  const beast = enemies.find(e => e.loai === 'yeu_thu' && loot.beastCoreChance(source, e));
+  // Cần quái còn ngân sách rút đồ sau khi game trừ giá trị đồ cố định và yêu đan.
+  const beast = enemies.find(e => e.loai === 'yeu_thu' && loot.beastCoreChance(source, e) &&
+    loot.tableDropChances(content, e).size > 2 && !e.roi?.some(r => r.if?.ngau_nhien));
   const enemy = enemies.find(e => !e.roi?.some(r => r.if?.ngau_nhien) && loot.tableDropChances(content, e).size > 2 && loot.jackpotLines(
     content, loot.enemyLootTable(content, e), e.canh_gioi, e.toc, undefined, e.ho_quai,
   ).length);
@@ -140,6 +149,7 @@ const snapshot = page => page.evaluate(() => {
     const ctx = {...source, run:structuredClone(source.run), meta:structuredClone(source.meta)};
     ctx.run.pity = {};
     ctx.rngFor = key => ({
+      next() { return sample; },
       chance(p) { calls.push([key, p]); return (key.startsWith('hunt:') ? beastSample : sample) < p; },
       int(min) { return min; },
       pick(items) { return items[0]; },
@@ -149,6 +159,12 @@ const snapshot = page => page.evaluate(() => {
     return {ctx, calls, tally};
   }
   const coreChance = loot.beastCoreChance(source, beast);
+  // 0.3.7f vẫn cho tra cứu món đã tắt nhưng loại giá của nó khỏi ngân sách.
+  const disabled = new content.items.constructor(content.items);
+  disabled.turnOff([coreChance.id]);
+  const missing = new Map(content.items);
+  missing.delete(coreChance.id);
+  const offers = items => [...loot.tableDropChances({...content, items}, beast)];
   function coreDrop(def, rank, factor, sample, eligible = true) {
     const {ctx, calls} = scenario(sample);
     const coreId = coreChance.id;
@@ -167,13 +183,13 @@ const snapshot = page => page.evaluate(() => {
     const {ctx} = scenario(0.99);
     const nv = ctx.run.nhanVat;
     if (nearGate) {
-      Object.assign(nv, {canhGioi:2, tieuCanhGioi:1, tuVi:tuViCan(2, 1) - 0.125, binhCanh:0});
+      Object.assign(nv, {canhGioi:2, tieuCanhGioi:1, tuVi:cultivationNeeded(2, 1) - 0.125, binhCanh:0});
     }
     const before = nv.tuVi;
     const extra = globalThis.__TLR_THEM?.tv || 0;
     // autoBreak bật để chạy nhánh bế quan có vòng xử lý trước khi gọi addTuVi.
     if (auto) ctx.autoBreak = ['item.invalid_test_pill'];
-    (auto ? effects.addTuViAutoBreak : character.addTuVi)(ctx, input);
+    (auto ? effects.addCultivationAutoBreak : character.addCultivation)(ctx, input);
     return {
       gained:nv.tuVi - before,
       gate:nv.binhCanh || 0,
@@ -199,6 +215,9 @@ const snapshot = page => page.evaluate(() => {
   return {
     enemy:enemy.id,
     beast:beast.id,
+    disabled:{known:!!disabled.get(coreChance.id), off:disabled.isOff(coreChance.id),
+      core:!!loot.beastCoreChance({...source, content:{...content, items:disabled}}, beast),
+      table:offers(disabled), missing:offers(missing)},
     coreChance:coreChance.chance,
     huntCore:hunt.huntDrops(source, beast.id).find(row => row.id === coreChance.id)?.chance,
     table:[...loot.tableDropChances(content, enemy)].sort(([a], [b]) => a.localeCompare(b)),
@@ -240,10 +259,12 @@ test('game thật: cài và nâng Thu Hoạch, đối chiếu fingerprint và lu
     if (!response.ok) throw new Error('Không tải được dấu hàm: HTTP ' + response.status);
     return response.json();
   });
-  assert.equal(live.v, field(id, 'game_version'));
-  for (const [hook, hash] of Object.entries(patchable)) {
-    const [module, method] = hook.split(' · ');
-    assert.equal(live.files[module][method].hash, hash, hook);
+  assert.equal(live.v, '0.3.7f');
+  for (const [hook, expected] of Object.entries(expectedByMod)) {
+    const [module, method] = (renamed[hook] || hook).split(' · ');
+    const {hash, was} = live.files[module][method];
+    assert(hash === expected || was === expected, hook);
+    patchable[hook] = hash;
   }
   console.log('Game', live.v, patchable);
   const vanilla = await snapshot(page);
@@ -287,6 +308,11 @@ test('game thật: cài và nâng Thu Hoạch, đối chiếu fingerprint và lu
   assert.deepEqual(double.table.map(([id]) => id), vanilla.table.map(([id]) => id));
   for (const [i, [id, p]] of vanilla.table.entries()) assert(Math.abs(double.table[i][1] - (1 - (1 - p)**2)) < 1e-12, id);
   assert.deepEqual(double.noTable, []);
+  for (const {disabled} of [vanilla, double]) {
+    assert.deepEqual([disabled.known, disabled.off, disabled.core], [true, true, false]);
+    assert(disabled.table.length > 0);
+    assert.deepEqual(disabled.table, disabled.missing);
+  }
   assert.deepEqual(double.normal.items, [...vanilla.normal.items, ...vanilla.normal.items]);
   assert.deepEqual(double.normal.calls, [
     ...vanilla.normal.calls,

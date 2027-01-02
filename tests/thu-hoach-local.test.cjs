@@ -18,12 +18,12 @@ const hashes = {
   [loot + 'drawLoot']: '031cf63f',
   [loot + 'drawJackpot']: '3925b813',
   [loot + 'dropBeastCore']: '75912938',
-  [loot + 'tableDropChances']: '26f27a2f',
+  [loot + 'tableDropChances']: 'b03320b5',
   [loot + 'beastCoreChance']: '30395288',
   [hunt]: 'dad832a2',
 };
 
-function fixture(cfg = {}, sample = 0.45, liveHashes = hashes) {
+function fixture(cfg = {}, sample = 0.45, liveHashes = hashes, navigator = {}, gameVersion = '0.3.7f') {
   const calls = [];
   const offers = new Map([['part', 0.4], ['none', 0], ['certain', 1]]);
   const beast = { loai: 'yeu_thu', canh_gioi: 1 };
@@ -94,21 +94,22 @@ function fixture(cfg = {}, sample = 0.45, liveHashes = hashes) {
   const tried = {};
   const window = {};
   const global = {
-    window, Map, localStorage: { getItem: () => JSON.stringify(cfg) },
+    window, navigator, Map, localStorage: { getItem: () => JSON.stringify(cfg) },
     setTimeout(fn, ms) { if (ms === 1000) fn(); },
     setInterval() {},
   };
   vm.runInNewContext(js, global);
   const [mod] = window.tuTienMods;
-  const api = { game: { env: { content } }, core: { 'combat/loot': { fixedCache } } };
+  const api = { gameVersion, game: { env: { content } }, core: { 'combat/loot': { fixedCache } } };
   mod.boot(api, { patch(p, name, wrap, opts) {
     const key = p + ' · ' + name;
     tried[key] = opts.expect;
     if (opts.expect === liveHashes[key]) hooks[key] = wrap(original[key] ?? (() => {}));
   } });
-  assert.deepEqual(tried, hashes);
+  assert.deepEqual(tried, gameVersion === '0.3.7e'
+    ? {...hashes, [loot + 'tableDropChances']: '8f6b79bc'} : hashes);
   mod.ready(api, { ui: { addPanel() {} } });
-  return { hooks, original, ctx, offers, beast, calls, directDrop, fixedCache, extra: global.__TLR_THEM };
+  return { diag: window.__TLR_DO, hooks, original, ctx, offers, beast, calls, directDrop, fixedCache, extra: global.__TLR_THEM };
 }
 
 test('×1 retains vanilla table identity, hunt RNG, rolls, and jackpot', () => {
@@ -200,4 +201,21 @@ test('unexpected game fingerprint leaves the targeted hook untouched', () => {
   const key = loot + 'dropBeastCore';
   const { hooks, original } = fixture({ roi: 2 }, 0.45, { ...hashes, [key]: '00000000' });
   assert.equal(hooks[key], original[key]);
+});
+
+test('Trình duyệt từ chối sao chép vẫn trả chẩn đoán và ghi lỗi', async () => {
+  const navigator = {clipboard: {writeText: async () => { throw Error('Denied'); }}};
+  const {diag} = fixture({}, 0.45, hashes, navigator);
+  assert(diag().patch.every(p => p.ok));
+  await new Promise(resolve => setImmediate(resolve));
+  assert(diag().loi.includes('Denied'));
+});
+
+test('Bảng rơi giữ dấu riêng của 0.3.7e và từ chối dấu lạ trên 0.3.7f', () => {
+  const key = loot + 'tableDropChances';
+  const previous = {...hashes, [key]: '8f6b79bc'};
+  const old = fixture({roi:2}, 0.45, previous, {}, '0.3.7e');
+  assert.equal(old.hooks[key](old.ctx.content, old.beast).get('part'), 1 - 0.6 ** 2);
+  const current = fixture({roi:2}, 0.45, previous);
+  assert.equal(current.hooks[key], current.original[key]);
 });

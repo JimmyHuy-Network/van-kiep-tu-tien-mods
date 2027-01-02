@@ -201,6 +201,8 @@ function vkBuildOwnership(id) {
     };
 
     const HORIZON = 20;
+const laTangKinh = s => s.kind === 'special' && s.from === 'tang_kinh_cac';
+const nhanNguon = s => laTangKinh(s) ? 'Tàng Kinh Các' : SOURCE_LABEL[s.kind] || s.kind;
 const SOURCE_LABEL = { enemy: 'Quái rơi', enemy_rare: 'Quái rơi (hiếm)', beast_clan: 'Tộc yêu rơi', enemy_family: 'Họ quái rơi',
 loot: 'Bảng rơi trận', loot_rare: 'Rơi hiếm sau trận', encounter: 'Sự kiện', encounter_rare: 'Sự kiện (hiếm)', shelf: 'Cửa hàng / Đấu giá',
 recipe: 'Luyện chế', sect_treasury: 'Bảo khố tông môn', forage: 'Hái lượm', special: 'Cơ duyên đặc biệt' };
@@ -358,10 +360,10 @@ if (im) { if (im.complete && !im.naturalWidth) hong(); else im.addEventListener(
 return w; };
 const itemTipNode = (id) => { const k = safe(() => TT.ui.kit.itemCard({ id }), null); if (!(k instanceof Node)) return itemInfo(id);
 const w = el('div', 'display:grid;gap:4px;white-space:normal'); w.append(k); const cx = ctxNow();
-if (cx) { const kinds = [...new Set((srcMap(cx).get(id) || []).map((x) => SOURCE_LABEL[x.kind] || x.kind))]; w.append(el('div', S.sub, (kinds.length ? 'Nguồn: ' + kinds.join(', ') + ' · ' : '') + 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0))); }
+if (cx) { const kinds = [...new Set((srcMap(cx).get(id) || []).map((x) => nhanNguon(x)))]; w.append(el('div', S.sub, (kinds.length ? 'Nguồn: ' + kinds.join(', ') + ' · ' : '') + 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0))); }
 return w; };
 const itemInfo = (id) => safe(() => { const cx = ctxNow() || { content: TT.game.env.content }; const it = cx.content.items.get(id); if (!it) return id;
-const kinds = cx.run ? [...new Set((srcMap(cx).get(id) || []).map((x) => SOURCE_LABEL[x.kind] || x.kind))] : [];
+const kinds = cx.run ? [...new Set((srcMap(cx).get(id) || []).map((x) => nhanNguon(x)))] : [];
 return [it.ten, [PHAM[it.pham_cap] ? PHAM[it.pham_cap] + ' phẩm' : '', loaiName(it.loai), it.canh_gioi !== undefined ? 'dùng từ ' + realmName(it.canh_gioi, 0).replace(/ Sơ kỳ$/, '') : ''].filter(Boolean).join(' · '),
 it.mo_ta || '', it.gia ? 'Giá gốc ~' + num(it.gia) + ' linh thạch' : '', kinds.length ? 'Nguồn: ' + kinds.join(', ') : '', cx.run ? 'Đang có: ' + ((cx.run.nhanVat.tuiDo || {})[id] || 0) : ''].filter(Boolean).join('\n'); }, id);
 let TIP = null;
@@ -527,7 +529,8 @@ if (!AUTO.on) return;
 if (huyLaSan() && huySanMonDungNeuDoiKiep()) return autoStop('Đã đổi kiếp. Dừng săn món.', true);
 if (safe(huyNapKiem, false) || !AUTO.on) return;
 if (!BUILD_OWNER.ownsAuto()) return autoStop('Đã tắt lượt tự động.', true);
-if (huyLaSan() && monSan() && autoXacNhanGame()) { AUTO.timer = setTimeout(autoTick, 500); return; }
+const prompt = autoXacNhanGame();
+if (prompt && ((huyLaSan() && monSan()) || /Về check point|Khôi phục bản lưu/.test(prompt.textContent))) { AUTO.timer = setTimeout(autoTick, 500); return; }
 let wait = 450;
 try { safe(trackStat); wait = autoStep() ?? 450; } catch (e) { note(e); autoStop('Lỗi: ' + (e.message || e)); return; }
 if (AUTO.on) { const r0 = runNow(); const sig = r0 ? [r0.nam, r0.viTri, r0.oNoi, r0.active && r0.active.id, r0.active && r0.active.done, r0.active && JSON.stringify(r0.active.waiting || '').slice(0, 40), r0.tran && r0.tran.hiep, r0.tran && r0.tran.ketThuc, Object.keys(r0.nhanVat.tuiDo || {}).length, AUTO.n, BAN.on].join('|') : '';
@@ -1880,7 +1883,7 @@ function huyChienKinhLo(ctx, mode = null) {
   return (nv, km) => safe(() => evaluate(nv, km), null);
 }
 async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, fixed, templateIds,
-  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, loi = new Set(), uuTienMa}) {
+  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, mauHuyet = false, loi = new Set(), uuTienMa}) {
   const sim = structuredClone(nv), grid = sim.kinhMach;
   const old = grid.manh;
   const locked = new Set(fixed.map(p => p.item));
@@ -2014,6 +2017,11 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
 
   const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  // Mẫu có mảnh lõi cần thử cả vòng chiêu trước khi xét hết vị trí của từng món.
+  // Vẫn so điểm toàn lưới, giữ khóa và không cộng điểm cho số ô đã lấp.
+  if (mauHuyet && loi.size) {
+    await fill(fixedPlan, pool, 1, () => phase(0.25), 3);
+  }
   const coreCandidates = pool.filter(id => loi.has(id) && !base.some(p => p.item === id));
   const template = coreCandidates.length && safe(() => K.templateOf(ct, sim), null);
   if (template && typeof K.pieceCells === 'function') {
@@ -2369,7 +2377,7 @@ function huyNguonNgan(ctx, id) {
   if (BUILD_MAU.src?.[id]) return BUILD_MAU.src[id];
   const S = srcReady(ctx);
   if (!S) { srcWarm(); return 'đang tra nguồn'; }
-  const nhan = [...new Set((S.get(id) || []).map(z => SOURCE_LABEL[z.kind] || z.kind))].slice(0, 3);
+  const nhan = [...new Set((S.get(id) || []).map(z => nhanNguon(z)))].slice(0, 3);
   return nhan.length ? nhan.join(', ') : 'game không ghi nguồn';
 }
 function huyKhoaBo(bo) { return CFG.kmBoRieng === false ? 'chung' : String(Number.isInteger(bo) ? bo : 0); }
@@ -3498,11 +3506,11 @@ function mauNguonWiki(ctx, id) { const s = BUILD_MAU.src[id] || ''; const m = /B
     if (m) { const ten = m[1].trim(); const minh = !!(tm && tm.co && tm.ten && norm(tm.ten) === norm(ten)); const cb = safe(() => ctx.run.tongMon.capBac, null);
       return { loai: 'kho', minh, txt: '🏯 Bảo khố ' + ten + (minh ? ' (tông mình, đổi ở Tàng Kinh Các bằng CH)' : ' (tông khác)') + ' · ' + bacTxt + (minh && typeof cb === 'number' ? ' · bạn đang là ' + (MAU_BAC[cb] || 'bậc ' + cb) : '') + (s.replace(m[0], '').replace(/^[;\s]+/, '') ? ' · khác: ' + s.replace(m[0], '').replace(/^[;\s]+/, '') : '') }; }
     return s ? { loai: 'khac', txt: '📜 ' + s } : { loai: 'khong', txt: '❓ wiki không ghi nguồn (có thể ở hàng ngẫu nhiên của tiệm hoặc phần thưởng)' }; }
-function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map((z) => SOURCE_LABEL[z.kind] || z.kind))];
+function nguonGameBox(ctx, id) { const srcs = srcReady(ctx); const L = srcs ? (srcs.get(id) || []) : []; const nhan = [...new Set(L.filter((z) => z.kind !== 'shelf' && z.kind !== 'sect_treasury').map(nhanNguon))];
     const det = el('details', 'margin:0 0 3px 14px'); det.append(el('summary', 'cursor:pointer;' + F(12), '🔎 Nguồn khác trong game' + (nhan.length ? ': ' + nhan.join(', ') : ' (bấm để dò)'))); let xong = false;
     det.addEventListener('toggle', () => { if (!det.open || xong) return; xong = true; const body = el('div', 'display:grid;gap:3px;padding-left:8px'); det.append(body); const m = safe(() => srcMap(ctx), new Map()); const Lm = m.get(id) || [];
       const sk = Lm.filter((z) => z.kind === 'encounter' || z.kind === 'encounter_rare' || z.kind === 'special' || z.kind === 'recipe' || z.kind === 'forage').slice(0, 6);
-      for (const z of sk) body.append(el('div', S.sub, '· ' + (SOURCE_LABEL[z.kind] || z.kind) + ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, '')) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
+      for (const z of sk) body.append(el('div', S.sub, '· ' + nhanNguon(z) + (laTangKinh(z) ? '' : ': ' + (safe(() => ctx.content.encounters.get(z.from)?.ten, null) || String(z.from).replace(/^(ev|enemy|item)\./, ''))) + (z.minCg ? ' · từ ' + realmName(z.minCg, 0).replace(/ Sơ kỳ$/, '') : '')));
       safe(() => noiSan(ctx, id, body, m));
       if (Lm.some((z) => z.kind === 'shelf')) body.append(el('div', S.sub, '· Có thể lên kệ tiệm, nhưng chưa thấy ở nơi đã khám phá năm nay (kệ đổi mỗi năm).'));
       if (!body.childNodes.length) body.append(el('div', S.sub, 'Game không ghi nguồn cụ thể cho món này (cơ duyên / phần thưởng).')); });
@@ -3544,11 +3552,12 @@ function mauXepPanel(displayed, realm, apDung, cach = {}) {
       const M = layMau(ctx, board);
       if (!M || signature(M) !== template) return null;
       const current = nv.kinhMach.manh.map(p => ({...p}));
-      const lock = new Set([...nvKhoaTay(), ...(M.muc === 'dulich' ? [] : huyDkGhim(huyBuildDieuKien(ctx, M.k)))]);
+      const travel = !!cach.them || M.muc === 'dulich';
+      const lock = new Set([...nvKhoaTay(), ...(travel ? [] : huyDkGhim(huyBuildDieuKien(ctx, M.k)))]);
       const fixed = current.filter(p => lock.has(p.item));
       const candidates = [...new Set([...ids, ...(!cach.them && M.ungXep || [])])];
       const owned = candidates.filter(id => current.some(p => p.item === id) || nv.tuiDo?.[id] > 0);
-      const stamp = JSON.stringify([nv.canhGioi, nv.tieuCanhGioi, nv.kinhMach, nv.path, nv.chiSo, nv.thuongThe, nv.fire, nv.intent, nv.familiarSlots, nv.familiars, M.muc === 'dulich' && ctx.run.viTri,
+      const stamp = JSON.stringify([nv.canhGioi, nv.tieuCanhGioi, nv.kinhMach, nv.path, nv.chiSo, nv.thuongThe, nv.fire, nv.intent, nv.familiarSlots, nv.familiars, travel && ctx.run.viTri,
         Object.entries(nv.tuiDo || {}).sort(), [...lock].sort(), CFG.kmCam, CFG.kmNghich, CFG.kmNghichCD, huyChoMa()]);
       return {ctx, current, fixed, owned, stamp};
     }
@@ -3585,7 +3594,7 @@ function mauXepPanel(displayed, realm, apDung, cach = {}) {
           lines.push(condition.text, ...(condition.external || []));
           if (displayed.k === 'ngu_thu' && !condition.ok) lines.push('Chưa dùng được yêu thú Kết khế với cách này.');
         }
-        if (!plan || (!model.toanLuoi && unplaced.length === start.owned.length)) {
+        if (!plan?.length || (!model.toanLuoi && unplaced.length === start.owned.length)) {
           message(['Chưa tìm được bố cục có món mẫu đang Thông.', ...lines].join(' · ')); return;
         }
         if (model.combat && !huyDkGiuManh(huyBuildDieuKien(now.ctx, displayed.k), condition)) {
@@ -3623,7 +3632,7 @@ function mauXepPanel(displayed, realm, apDung, cach = {}) {
             if (!latest || latest.stamp !== start.stamp) { message(expired); return; }
             if (KM_TD.dang || inTrip()) { message('Đang bận. Hãy thử lại khi rảnh.'); return; }
             mauBoGiu();
-            apDung(plan, { theoMau: true });
+            apDung(plan, { theoMau: true, diDuong: !!cach.them });
           }, 'nut-chinh');
           if (cach.gon) {
             const nut = el('div');
@@ -3991,7 +4000,7 @@ function kmMay(ctx, opt = {}) {
     const risk = mt === 'dulich' ? huyLoHienTai(ctx, nv) : null;
     const maMode = huyMaMuc(ctx, board, mt);
     const maCombat = mt === 'chien' && huyMaDung(ctx, board) ? maMode : null;
-    const estimator = mt === 'chien' && (!opt.routeSeed || maCombat) ? huyChienKinhLo(ctx, maCombat) : null;
+    const estimator = mt === 'chien' && (!opt.routeSeed || (maCombat && !opt.templateIds)) ? huyChienKinhLo(ctx, maCombat) : null;
     const inputs = new WeakMap(), scores = new WeakMap();
     const tinh = n0 => {
       const km = safe(() => K.tinhKinhMach(n0, ct), null);
@@ -4103,7 +4112,9 @@ function kmMay(ctx, opt = {}) {
         const d = diemChon(sau);
         if (d.hang < 0) return;
         const n = nang(grid.manh);
-        if (!best || n > best.n || (n === best.n && honHan(d, best.d)))
+        // Lưới mồi Huyết tu cần đủ nhóm chiêu trước khi so trọng số món.
+        if (!best || (opt.routeSeed && d.hang !== best.d.hang
+          ? d.hang > best.d.hang : n > best.n || (n === best.n && honHan(d, best.d))))
           best = { plan: grid.manh.slice(), n, sau, d, moi, boNghich };
       };
       consider();
@@ -4157,6 +4168,7 @@ function kmMay(ctx, opt = {}) {
         const t = tinhMs + performance.now() - slice;
         return hetGio() || du() && t >= ms / 8 || duChinh() && t >= ms / 2;
       };
+      if (opt.routeSeed) await dien(ids, 1);
       const luot = ids.length > 2 ? 400 : ids.length;
       for (let i = 0; i < luot && !xong(); i++) {
         grid.manh = i ? fixed.slice() : fixed.concat(old.filter(p => ids.includes(p.item) && !fixed.some(q => q.item === p.item)));
@@ -4251,13 +4263,18 @@ function kmMay(ctx, opt = {}) {
       // Thử thêm lưới xuất phát từ cách xếp cũ cho hai hướng cần so sức trụ.
       // Giữ mảnh khóa và dùng cùng cách chấm kinh lộ với các ứng viên khác.
       let seedPlan = null;
-      if (!maCombat && !isTemplate && ['kiem', 'ma_huyet'].includes(huong.k) && !pin.length && ms >= 650) {
+      // Thử trước bố cục đủ vòng Huyết tu bằng bộ xếp mẫu nhẹ.
+      // Bộ chấm chiến đấu vẫn kiểm lại từng vị trí và so điểm với các lưới khác.
+      if (isTemplate && mt === 'chien' && huong.k === 'ma_huyet' && ms >= 650) {
+        const initial = kmMay(ctx, {...opt, routeSeed:fixed});
+        seedPlan = (await initial?.giai(tranh, baoTien, Math.min(1200, ms / 2), fixed))?.plan;
+      } else if (!maCombat && !isTemplate && ['kiem', 'ma_huyet'].includes(huong.k) && !pin.length && ms >= 650) {
         const initial = kmMay(ctx, {...opt, routeSeed:fixed});
         seedPlan = (await initial?.giai(tranh, () => {}, 450))?.plan;
       }
       const result = await huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin:isTemplate ? [] : pin, fixed,
         templateIds:opt.templateIds, nhanh:kieu === 'nhanh', tranh, baoTien, ms, thao:thaoMax(), hat:opt.hat, hopHuong:mt === 'dulich' ? id => ct.items.get(id)?.bi_dong?.an_tuc || 0 : huong.diem, seedPlan,
-        loi:coreItems, uuTienMa:maCombat && MA_T?.ta && maMode !== 'can' ? id => huyMaUuTienMon(ct.items.get(id), maMode, MA_T) : null});
+        mauHuyet:isTemplate && mt === 'chien' && huong.k === 'ma_huyet', loi:coreItems, uuTienMa:maCombat && MA_T?.ta && maMode !== 'can' ? id => huyMaUuTienMon(ct.items.get(id), maMode, MA_T) : null});
       return result || (isTemplate ? null : {plan:nv.kinhMach.manh, sau:moc, giu:true, duLuot:false, moi:new Set(), boNghich:new Set()});
     };
     const nvMoc = structuredClone(nv); nvMoc.kinhMach.mastery = {}; const moc = tinh(nvMoc); const maGan = [...new Set((nv.kinhMach.manh || []).filter((p) => camMa(p.item)).map((p) => p.item))];
@@ -4417,9 +4434,10 @@ function kmMoiBox() {
     box.append(button, out);
     return box;
   }
-function kmApDung(plan, { phucHoi = false } = {}) { if (!BUILD_OWNER.canBuild() || !BUILD_OWNER.canAuto()) return 'Build hoặc tự săn đang do mod khác điều khiển.'; const K = C('character/kinh_mach'); const ctx = ctxNow(); const b2 = safe(() => K.banViec(ctx), null); if (b2) return b2;
+function kmApDung(plan, { phucHoi = false, diDuong = false } = {}) { if (!BUILD_OWNER.canBuild() || !BUILD_OWNER.canAuto()) return 'Build hoặc tự săn đang do mod khác điều khiển.'; const K = C('character/kinh_mach'); const ctx = ctxNow(); const b2 = safe(() => K.banViec(ctx), null); if (b2) return b2;
     const path = ctx ? huyDuongCuaBo(ctx) : null;
-    const rules = ctx && !phucHoi && mauHuong(ctx.run.nhanVat, boAct(ctx.run.nhanVat)).muc === 'chien' ? huyBuildDieuKien(ctx, path) : null;
+    // Bộ đi đường do người chơi xác nhận dùng điều kiện Liễm tức như lúc xem trước.
+    const rules = ctx && !phucHoi && !diDuong && mauHuong(ctx.run.nhanVat, boAct(ctx.run.nhanVat)).muc === 'chien' ? huyBuildDieuKien(ctx, path) : null;
     const current = rules && !huyChoMa(ctx) ? huyDkDuocDung(rules, id => laDoMa(ctx.content, id)) : rules;
     const pinned = new Set(huyDkGhim(current));
     if (huyDkNhom(current).some(g => g.active?.length) && !huyDkGiuManh(current, huyDkTheoPlan(ctx, path, plan)))
@@ -5132,9 +5150,9 @@ function huyKmView(a, ctx, again) {
         Object.assign(KM_GIU, { k: kmKhoa, tom, out, KQ }); if (!tom.isConnected) again();
       }, 'nut-chinh');
       /* Áp một cách xếp do người chơi bấm (Tự xếp, theo mẫu, hoàn tác). Hỏng thì trả lại như cũ và giữ nguyên bản hoàn tác. Xong thì tự xếp đứng yên tới khi có món mới / đổi tùy chọn. */
-      const apDung = (plan, { theoMau = false, hoanTac = false, tin = '' } = {}) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return false; }
+      const apDung = (plan, { theoMau = false, diDuong = false, hoanTac = false, tin = '' } = {}) => { const b2 = safe(() => K.banViec(ctxNow()), null); if (b2) { toast(b2 + ': áp sau.'); return false; }
         const cuList = runNow().nhanVat.kinhMach.manh.map((p) => ({ ...p }));
-        const e0 = kmApDung(plan, { phucHoi: hoanTac }); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return false; }   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */
+        const e0 = kmApDung(plan, { phucHoi: hoanTac, diDuong }); if (typeof e0 === 'string' || (e0 && e0.loi)) { const lo = typeof e0 === 'string' ? e0 : e0.loi + ' mảnh không gắn được' + (KM_LOI ? ' (' + KM_LOI + ')' : ''); safe(() => kmApDung(cuList, { phucHoi: true })); KM_LOI = 'áp cách xếp mới hỏng: ' + lo + '. Đã trả lại như cũ.'; toast('⚠ ' + KM_LOI); act(KM_LOI); again(); return false; }   /* tm3-2000: hỏng thì hoàn tác, không ghi 'Xếp xong' */
         if (hoanTac) { delete CFG.kmHoanTac[boAct(runNow().nhanVat)]; saveCfg(); } else kmGhiHoanTac(cuList);
         act(hoanTac ? 'hoàn tác kinh mạch' : 'áp kinh mạch'); CTX_RUN = null; DATA_VER++; kmGhiMocTuDong(ctxNow());
         const t = tin || (hoanTac ? 'Đã hoàn tác về cách xếp trước.' : theoMau ? 'Đã xếp theo mẫu.' : 'Xếp xong.');

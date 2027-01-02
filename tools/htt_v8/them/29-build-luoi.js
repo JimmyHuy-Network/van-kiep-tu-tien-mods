@@ -1,6 +1,6 @@
 /* Tìm lưới chiến đấu trên bản sao. Chấp nhận lưới theo điểm toàn bộ, kể cả khi một bước trung gian yếu hơn. */
 async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, fixed, templateIds,
-  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, loi = new Set(), uuTienMa}) {
+  nhanh, tranh, baoTien, ms, thao, hat, hopHuong, seedPlan, mauHuyet = false, loi = new Set(), uuTienMa}) {
   const sim = structuredClone(nv), grid = sim.kinhMach;
   const old = grid.manh;
   const locked = new Set(fixed.map(p => p.item));
@@ -134,6 +134,11 @@ async function huyGiaiLuoiChien({nv, ct, K, tinh, diemChon, honHan, camMa, pin, 
   }
 
   const phase = ratio => expired() || (usableSeed ? evaluations >= limit() * ratio : elapsed() >= time * ratio);
+  // Mẫu có mảnh lõi cần thử cả vòng chiêu trước khi xét hết vị trí của từng món.
+  // Vẫn so điểm toàn lưới, giữ khóa và không cộng điểm cho số ô đã lấp.
+  if (mauHuyet && loi.size) {
+    await fill(fixedPlan, pool, 1, () => phase(0.25), 3);
+  }
   const coreCandidates = pool.filter(id => loi.has(id) && !base.some(p => p.item === id));
   const template = coreCandidates.length && safe(() => K.templateOf(ct, sim), null);
   if (template && typeof K.pieceCells === 'function') {

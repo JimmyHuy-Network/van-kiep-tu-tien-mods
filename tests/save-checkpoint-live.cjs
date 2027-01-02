@@ -41,7 +41,7 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
     await page.getByText('Cấu hình', { exact: true }).last().click();
   }
   await mods.waitFor({ timeout: 30000 });
-  assert.match(await page.locator('body').innerText(), /0\.3\.4/);
+  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7f');
   await mods.click();
   await page.getByRole('button', { name: /Cài mod$/ }).click();
   await Promise.all([
@@ -61,6 +61,8 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
   assert.equal(await launcher.isVisible(), false, 'không nổi ở màn chưa vào kiếp');
   await skip.or(button('Khởi đầu')).first().waitFor();
   if (await skip.isVisible()) await skip.click();
+  const consent = page.getByRole('checkbox', { name: /Tôi đồng ý/ });
+  if (await consent.isVisible()) await consent.check();
   await button('Khởi đầu').click();
   await launcher.waitFor();
   assert.equal(await page.locator('#' + id).count(), 1);

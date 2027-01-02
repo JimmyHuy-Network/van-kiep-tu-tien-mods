@@ -12,7 +12,7 @@
       "release": "Dieu-Chinh-Thu-Hoach-0.3.5.zip",
       "tag": "dieu_chinh_thu_hoach-v0.3.5",
       "files": {
-        "main.js": "578cbaff1823a8388ba2e2cc3088749b809fad3a6146b3d4fa2c30c19f248688",
+        "main.js": "b11c508a28f5f1adc3c46cb9e6bf8cccb98a7bec540b01f14586825eff742da3",
         "mod.yaml": "f311bce5d2c9d32e5599cff437ba3fcbb10a750d0e03d0c67b9c6f9f9013e44a"
       }
     },
@@ -25,7 +25,7 @@
       "release": "Ho-Tro-Tan-Thu-7.2.6.zip",
       "tag": "ho_tro_tan_thu_tm-v7.2.6",
       "files": {
-        "main.js": "77c07db9bfc80fafb895d314e010b4c72aa3060d94980c8939b49c45a10be949",
+        "main.js": "29bf49662c7861453073783698092ad54db4e2030da13c661f7fc23203133114",
         "mod.yaml": "04db56f166ff9dfa13456bf29f1f2744c6afde9c8acc60d84ffa181a528634a3"
       }
     },
@@ -38,7 +38,7 @@
       "release": "Ho-Tro-Tan-Thu-V8-8.12.18.zip",
       "tag": "ho_tro_tan_thu_tm_v8-v8.12.18",
       "files": {
-        "main.js": "e7aab0e92ad8369e2b10d382a54c185c8e7c7b6a9f7633d0ce2fb693e8c66a24",
+        "main.js": "f6e2abed0fb82ddf862d3079a5f34cc93e04bdc42fa154a72c1edd90ecdf1c6f",
         "mod.yaml": "a4f9b0d47ddf61b5ee05e2a0bf72c80210b7c91552f5cf58a00fd1e3c0e1b452"
       }
     },
@@ -51,7 +51,7 @@
       "release": "Ma-Tu-Chi-Nam-0.9.1.zip",
       "tag": "ma_tu_chi_nam-v0.9.1",
       "files": {
-        "main.js": "4d911fc15a2bdfa10693ea2fefb3ddcd370ca39a14f9fd11bb89ae0a01917db5",
+        "main.js": "2e805c6d7337c1f6798bbeeeee19118acad6f8d1ffda8dfc3d86009dcff75796",
         "mod.yaml": "2037b01f18b9bff36726511c1ce509ffd7ae73d70645f874faf3ee9eaf31b4fd"
       }
     },
@@ -77,7 +77,7 @@
       "release": "Chinh-Boss-Di-Bao-0.3.4.zip",
       "tag": "chinh_boss_di_bao-v0.3.4",
       "files": {
-        "main.js": "c70a975b85738e69d8554a10f61aca504fe6aec26a2c66876fa34b0908e761c8",
+        "main.js": "03684e3514a0d1b64bb23a53069d451efa7676f63b5117e8e501a1f9416ec3e0",
         "mod.yaml": "761e30f11bccb25101687d667dfb963cc79f31b023934564c7b5853e56ff14b5"
       }
     },
@@ -130,7 +130,7 @@
       "release": "Ho-Dao-Build-0.1.6.zip",
       "tag": "ho_dao_build-v0.1.6",
       "files": {
-        "main.js": "7e5e6558bd53ee37cec360738614365a41fe5476c78786f7e79bbac32f2c4f16",
+        "main.js": "32828ab69fdf68c787f484f54883c0e0002b447591fdca9b7d48d484ebc2d6c1",
         "mod.yaml": "3f0e1a474adeb590860418d4a36f7da10d3d0d71cf4b680b2a5a050c1befe344"
       }
     }

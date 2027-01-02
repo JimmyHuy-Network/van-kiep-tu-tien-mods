@@ -13,7 +13,7 @@ const targets = [V8, BUILD];
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const focusPersistence = process.env.BUILD_TEST_FOCUS_PERSISTENCE === '1';
 const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
-const version = process.env.BUILD_TEST_GAME_VERSION || manifestField('game_version');
+const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.7f';
 const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
 };
@@ -449,6 +449,9 @@ for (const [id, mobile] of [[V8, false], [BUILD, true]]) {
       nv.lockedItems = [...nv.lockedItems, other];
     }, other);
 
+    const v8Panel = page.locator('.htt-win');
+    if (await v8Panel.isVisible()) await page.keyboard.press('f');
+    await v8Panel.waitFor({state:'hidden'});
     await button(page, /^Nhân vật/).click();
     await page.locator('button').filter({hasText:/^Kinh mạch · Túi đồ$/}).click();
     if (!mobile) await page.setViewportSize({width:1280, height:900});
