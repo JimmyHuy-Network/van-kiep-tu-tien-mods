@@ -6,7 +6,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const js = fs.readFileSync(path.resolve(__dirname, '../mods/chinh_boss_di_bao/main.js'), 'utf8');
-function game(cfg = {}, seed = 0.2, difficulty = 1) {
+function game(cfg = {}, seed = 0.2, difficulty = 1, navigator = {}) {
   const ctx = {
     enc: { id: 'ev.di_bao_van_dan_trung' }, first: false, won: true,
     rngFor(key) { stream.push(key); return rng; },
@@ -57,7 +57,7 @@ function game(cfg = {}, seed = 0.2, difficulty = 1) {
     hooks[id] = fn(hooks[id]);
   };
   vm.runInNewContext(js, { window, localStorage: { getItem: () => JSON.stringify(cfg) },
-    setTimeout(fn, ms) { if (ms === 800) fn(); }, navigator: {} });
+    setTimeout(fn, ms) { if (ms === 800) fn(); }, navigator });
   const mod = window.tuTienMods[0];
   assert.equal(mod.id, 'chinh_boss_di_bao');
   assert.equal(mod.version, '0.3.4');
@@ -177,4 +177,12 @@ test('createEnemyUnit scales only configured enemies and leaves allies on native
   assert.equal(unit.linhLucToiDa, 40);
   assert.deepEqual(scaled.boss(outsider), original.boss(outsider));
   assert.deepEqual(scaled.boss(boss, {}, {}, true), original.boss(boss, {}, {}, true));
+});
+
+test('Trình duyệt từ chối sao chép vẫn trả chẩn đoán và ghi lỗi', async () => {
+  const navigator = {clipboard: {writeText: async () => { throw Error('Denied'); }}};
+  const {diag} = game({}, 0.2, 1, navigator);
+  assert(diag().patch.every(p => p.ok));
+  await new Promise(resolve => setImmediate(resolve));
+  assert(diag().loi.includes('Denied'));
 });

@@ -23,7 +23,7 @@ const hashes = {
   [hunt]: 'dad832a2',
 };
 
-function fixture(cfg = {}, sample = 0.45, liveHashes = hashes) {
+function fixture(cfg = {}, sample = 0.45, liveHashes = hashes, navigator = {}) {
   const calls = [];
   const offers = new Map([['part', 0.4], ['none', 0], ['certain', 1]]);
   const beast = { loai: 'yeu_thu', canh_gioi: 1 };
@@ -94,7 +94,7 @@ function fixture(cfg = {}, sample = 0.45, liveHashes = hashes) {
   const tried = {};
   const window = {};
   const global = {
-    window, Map, localStorage: { getItem: () => JSON.stringify(cfg) },
+    window, navigator, Map, localStorage: { getItem: () => JSON.stringify(cfg) },
     setTimeout(fn, ms) { if (ms === 1000) fn(); },
     setInterval() {},
   };
@@ -108,7 +108,7 @@ function fixture(cfg = {}, sample = 0.45, liveHashes = hashes) {
   } });
   assert.deepEqual(tried, hashes);
   mod.ready(api, { ui: { addPanel() {} } });
-  return { hooks, original, ctx, offers, beast, calls, directDrop, fixedCache, extra: global.__TLR_THEM };
+  return { diag: window.__TLR_DO, hooks, original, ctx, offers, beast, calls, directDrop, fixedCache, extra: global.__TLR_THEM };
 }
 
 test('×1 retains vanilla table identity, hunt RNG, rolls, and jackpot', () => {
@@ -200,4 +200,12 @@ test('unexpected game fingerprint leaves the targeted hook untouched', () => {
   const key = loot + 'dropBeastCore';
   const { hooks, original } = fixture({ roi: 2 }, 0.45, { ...hashes, [key]: '00000000' });
   assert.equal(hooks[key], original[key]);
+});
+
+test('Trình duyệt từ chối sao chép vẫn trả chẩn đoán và ghi lỗi', async () => {
+  const navigator = {clipboard: {writeText: async () => { throw Error('Denied'); }}};
+  const {diag} = fixture({}, 0.45, hashes, navigator);
+  assert(diag().patch.every(p => p.ok));
+  await new Promise(resolve => setImmediate(resolve));
+  assert(diag().loi.includes('Denied'));
 });

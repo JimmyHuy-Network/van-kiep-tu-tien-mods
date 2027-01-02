@@ -190,7 +190,9 @@
 
   // ═════ Dò: __CBD_DO() trong F12, kết quả tự chép vào bộ nhớ tạm ═════
   window.__CBD_DO = () => { const out = { mod: VER, che_do_roi_di_bao: CFG.roiMode, ti_le_co_dinh: phanTramCoDinh(), he_so_roi_di_bao: heSoRoi(), game: safe(() => TT.gameVersion, null), cfg: CFG, patch: PATCH, boss: BOSS.ds.map((b) => b.nhom + ':' + b.id + ':' + b.cg + ':' + b.muc), da_ap: TD.lan, theo: [...TD.theo.entries()], loi: LOI.slice(-10) };
-    const s = JSON.stringify(out, null, 1); safe(() => navigator.clipboard.writeText(s)); return out; };
+    const s = JSON.stringify(out, null, 1); safe(() => navigator.clipboard?.writeText(s)?.catch(e => {
+      if (LOI.length < 30) LOI.push(String(e?.message || e).slice(0, 200));
+    })); return out; };
 
   // ═════ Giao diện ═════
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };

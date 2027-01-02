@@ -158,7 +158,9 @@
     const r = runLive(); out.nv = r && r.nhanVat ? { linhThach: r.nhanVat.linhThach, congHien: r.nhanVat.congHien, giongNhau: safe(() => TT.state().run === TT.game.state.run, null), keys: Object.keys(r.nhanVat) } : null;
     out.mods = safe(() => TT.state().run.mods || TT.state().meta.mods, null);
     out.patch = PATCH; out.roi = { enN: ROI.enN, khoa: ROI.khoa }; out.them = TD.them;
-    const s = JSON.stringify(out, null, 1); safe(() => navigator.clipboard.writeText(s)); return out; };
+    const s = JSON.stringify(out, null, 1); safe(() => navigator.clipboard?.writeText(s)?.catch(e => {
+      if (LOI.length < 30) LOI.push(String(e?.message || e).slice(0, 200));
+    })); return out; };
 
   // ═════ Giao diện ═════
   const el = (tag, css, txt) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (txt != null) e.textContent = txt; return e; };
