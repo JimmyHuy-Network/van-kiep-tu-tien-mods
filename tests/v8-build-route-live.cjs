@@ -10,7 +10,7 @@ const samples = require('../data/build-mauV2.json');
 
 const v8 = 'ho_tro_tan_thu_tm_v8';
 const standalone = 'ho_dao_build';
-const live = process.env.BUILD_TEST_GAME_VERSION || '0.3.7e';
+const live = process.env.BUILD_TEST_GAME_VERSION || '0.3.7f';
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const baseline = process.env.BUILD_ROUTE_BASELINE_ZIP;
 const v8Zip = process.env.V8_TEST_ZIP;

@@ -13,7 +13,7 @@ const targets = [V8, BUILD];
 const useProxy = process.env.BUILD_TEST_USE_HTTPS_PROXY === '1';
 const focusPersistence = process.env.BUILD_TEST_FOCUS_PERSISTENCE === '1';
 const testTimeout = native => ({timeout:useProxy ? native * 2 : native});
-const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.7e';
+const version = process.env.BUILD_TEST_GAME_VERSION || '0.3.7f';
 const manual = {
   kmTuDong:false, kmBuildTuDong:false, khoaBuild:false, khoaBo:false, mauRepo:false, mauTuChat:false, kmKieu:'nhanh',
 };

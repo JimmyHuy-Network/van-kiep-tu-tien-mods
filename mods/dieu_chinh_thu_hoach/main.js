@@ -61,17 +61,19 @@
   const PATCH = []; let MOD = null;
   const lan = (e, key, p) => { if (p >= 1) return true; if (p <= 0) return false; const r = safe(() => e.rngFor('tlr:' + key), null); return r && typeof r.chance === 'function' ? !!r.chance(p) : Math.random() < p; };
   const soLan = (e, key, k) => Math.floor(k) + (lan(e, key, k - Math.floor(k)) ? 1 : 0);   // ×2,5 → 2 hoặc 3 lần
-  // Dấu mã nguồn (hash) của từng hàm trong game 0.3.5o, lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
+  // Dấu mã nguồn (hash) của từng hàm trong game 0.3.5o (tableDropChances: 0.3.7f), lấy từ /mod/patchable.json. Truyền vào mod.patch qua { expect }:
   // game lên bản mà hàm đổi thì game tự BỎ phần thay của hàm đó (kèm thông báo) thay vì để mod chạy sai trên hàm lạ.
   const DAU = {
     'core/kernel/effects · addStones': '626905a1', 'core/progress/tong_mon · doiCongHien': 'aa65716c',
     'core/kernel/effects · addTuViAutoBreak': 'd7553339', 'core/character/character · addTuVi': '45d9994d',
     'core/combat/loot · drawLoot': '031cf63f', 'core/combat/loot · drawJackpot': '3925b813',
-    'core/combat/loot · dropBeastCore': '75912938', 'core/combat/loot · tableDropChances': '26f27a2f',
+    'core/combat/loot · dropBeastCore': '75912938', 'core/combat/loot · tableDropChances': 'b03320b5',
     'core/combat/loot · beastCoreChance': '30395288', 'core/world/hunt · huntDrops': 'dad832a2',
   };
   function thay(path, name, f) { try { const expect = DAU[path + ' · ' + name]; MOD.patch(path, name, f, expect ? { expect } : undefined); PATCH.push({ ham: path + ' · ' + name, ok: true }); } catch (e) { PATCH.push({ ham: path + ' · ' + name, ok: false, loi: String((e && e.message) || e).slice(0, 200) }); } }
   function datPatch() {
+    // 0.3.7e đọc giá trực tiếp từ items.get, trước thay đổi liveDef của 0.3.7f.
+    if (TT.gameVersion === '0.3.7e') DAU['core/combat/loot · tableDropChances'] = '8f6b79bc';
     thay('core/kernel/effects', 'addStones', (goc) => function (e, n) { const k = hs('lt'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.lt += m - n; n = m; } return goc.call(this, e, n); });
     thay('core/progress/tong_mon', 'doiCongHien', (goc) => function (e, n) { const k = hs('ch'); if (typeof n === 'number' && n > 0 && k !== 1) { const m = Math.round(n * k); TD.them.ch += m - n; n = m; } return goc.call(this, e, n); });
     // Game 0.3.5o: cả hai hàm nhận (ctx, n). Bế quan gọi addTuViAutoBreak,
@@ -111,7 +113,7 @@
       }
     });
 
-    // Bảng gốc 0.3.5o đã trừ đồ riêng và giá trị kỳ vọng của yêu đan khỏi ngân sách.
+    // Bảng gốc 0.3.7f dùng liveDef để bỏ yêu đan bị tắt khi trừ đồ riêng và giá trị kỳ vọng của yêu đan khỏi ngân sách.
     // Đây là ước tính cho drawLoot. Với hệ số lẻ, lượt thêm chỉ xảy ra theo phần lẻ.
     let contentGoc, contentBang, heSoBang;
     thay('core/combat/loot', 'tableDropChances', (goc) => function (data, enemy, rank) {

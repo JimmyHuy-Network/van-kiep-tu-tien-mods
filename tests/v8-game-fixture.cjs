@@ -76,7 +76,7 @@ async function installZip(page, buffer, cfg, world) {
   await setup(page.getByRole('button', {name:'Vào game', exact:true}));
   await setup(page.getByText('Bỏ qua', {exact:true}).first());
   await page.getByText('Cấu hình', {exact:true}).last().dispatchEvent('click');
-  const wanted = process.env.V8_TEST_GAME_VERSION || '0.3.7e';
+  const wanted = process.env.V8_TEST_GAME_VERSION || '0.3.7f';
   const gameText = await page.locator('body').innerText();
   const gameVersion = gameText.match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1];
   if (gameVersion !== wanted) throw new Error('CHƯA KIỂM CHỨNG: game bản ' + (gameVersion ?? 'không rõ') + ', cần ' + wanted);

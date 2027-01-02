@@ -41,7 +41,7 @@ test('Tự Lưu Save: nút nổi Checkpoint qua ZIP chính thức của game', {
     await page.getByText('Cấu hình', { exact: true }).last().click();
   }
   await mods.waitFor({ timeout: 30000 });
-  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7e');
+  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7f');
   await mods.click();
   await page.getByRole('button', { name: /Cài mod$/ }).click();
   await Promise.all([

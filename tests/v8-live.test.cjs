@@ -31,7 +31,7 @@ test('game thật (opt-in): cài ZIP V8 qua màn Mods trong hồ sơ sạch', { 
   }
   await mods.first().waitFor({ state: 'visible', timeout: 20000 });
   // Require the actual game version in the rendered UI; never silently exercise an unknown baseline.
-  const gameVersion = process.env.V8_TEST_GAME_VERSION || '0.3.7e';
+  const gameVersion = process.env.V8_TEST_GAME_VERSION || '0.3.7f';
   assert((await page.locator('body').innerText()).includes(gameVersion),
     `CHƯA KIỂM CHỨNG đúng phiên bản: UI không hiện game ${gameVersion}`);
   await mods.first().click();

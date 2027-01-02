@@ -16,7 +16,7 @@ async function install(page, ids) {
   await button('Vào game').click();
   await page.getByText('Bỏ qua', { exact: true }).first().click();
   await page.getByText('Cấu hình', { exact: true }).last().click();
-  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7e');
+  assert.equal((await page.locator('body').innerText()).match(/Phiên bản (\d+\.\d+\.\d+[a-z]*)/i)?.[1], '0.3.7f');
   await page.getByRole('button', { name: /(?:^|\s)Mods(?:\s|$)/i }).first().click();
   for (const mod of ids) {
     const file = path.resolve(__dirname, '../dist', mod + '.zip');
@@ -46,7 +46,7 @@ async function install(page, ids) {
 
 // Disposable runs only. External updater requests and third-party assets are blocked.
 for (const scenario of ['beginner', 'advanced', 'full']) {
-  test('Hộ Đạo 0.3.7e · ' + scenario, { timeout: 210000 }, async t => {
+  test('Hộ Đạo 0.3.7f · ' + scenario, { timeout: 210000 }, async t => {
     const browser = await browserFor(t);
     const context = await browser.newContext({ locale: 'vi-VN', serviceWorkers: 'block' });
     await context.route('**/*', route => new URL(route.request().url()).origin === new URL(gameUrl).origin
